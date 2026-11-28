@@ -338,3 +338,23 @@ html .app .piloto-caja .piloto-ops > * * { color: inherit; }
 @media (max-width: 760px) {
   html .app :has(> label > input[type="date"]) { flex-wrap: wrap; }
 }
+
+/* ---------- 320 a 380 px ---------- */
+@media (max-width: 760px) {
+  html .app .set, html .app .spanel { display: block; min-width: 0; max-width: 100%; }
+  html .app .set .keys, html .app .set .cgrid, html .app .conn .keys { grid-template-columns: minmax(0, 1fr); }
+  html .app .set .spanel > * { min-width: 0; max-width: 100%; }
+}
+@media (max-width: 380px) {
+  html .app .tb2-para__btn b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html .app .tb2-sep { display: none; }
+  html .app .set { padding-inline: 12px; }
+  html .app .tb2-cifra { align-items: center; }
+}
+@media (max-width: 420px) {
+  html .app .conn .crow { flex-wrap: wrap; row-gap: 0; }
+  html .app .conn .crow > .ct { flex: 1 1 calc(100% - 56px); min-width: 0; }
+  html .app .conn .chead { flex-wrap: wrap; gap: 8px; }
+  html .app .conn, html .app .conn > * { min-width: 0; max-width: 100%; }
+  html .app .conn .cgrid { grid-template-columns: minmax(0, 1fr); }
+}
