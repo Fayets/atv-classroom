@@ -276,3 +276,32 @@ html .app .ctn-ven > span:last-child { border: 0; }
 html .app .ctn-ven > span b { font-size: 18px; line-height: 1.4; }
 html .app .ctn-ven > span em { display: none; }
 html .app .ctn-falta { margin: var(--e2) 0 0; padding: 8px 10px; border-radius: var(--r1); font-size: var(--t-meta); }
+
+/* ---------- Juan IA: primero escribir; las preguntas que propone, como lista ---------- */
+html .app .jhome { display: flex; flex-direction: column; justify-content: flex-start; gap: var(--e3); max-width: 720px; margin: 0 auto; padding: 24px 20px; }
+html .app .jhome .jcara { display: none; }
+html .app .jhome .jojo { display: none; }
+html .app .jhome h1, html .app .jhome h2 { margin: 0; font-size: var(--t-titulo); line-height: 1.3; letter-spacing: -0.02em; }
+html .app .jhome h1 em, html .app .jhome h2 em { display: block; font-size: var(--t-meta); font-weight: 400; font-style: normal; letter-spacing: 0; color: var(--fg2); }
+html .app .jhome h1 br, html .app .jhome h2 br { display: none; }
+html .app .jhome .jbox2 { order: 2; margin: 0; border-radius: var(--r2); box-shadow: inset 0 0 0 1px var(--line2); }
+html .app .jhome .jbox2:focus-within { box-shadow: inset 0 0 0 1px var(--fg), 0 0 0 3px rgba(192, 57, 43, 0.12); }
+html .app .jhome .jpregs { order: 3; display: flex; flex-direction: column; gap: 0; margin: 0; }
+html .app .jhome .jpregs > * { display: flex; flex-direction: row; align-items: center; gap: 12px; min-height: var(--alto); width: 100%; margin: 0; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; text-align: left; }
+html .app .jhome .jpregs > *::before { content: none; }
+html .app .jhome .jpregs > * > small, html .app .jhome .jpregs > * > :first-child { width: 150px; flex: none; margin: 0; }
+html .app .jhome .jpregs > * > b, html .app .jhome .jpregs > * > :nth-child(2) { flex: 1; min-width: 0; font-size: var(--t-cuerpo); font-weight: 500; }
+html .app .jhome .jpregs > * > :nth-child(3) { flex: none; font-size: 0; }
+html .app .jhome .jideas, html .app .jhome .jmer { order: 4; }
+html .app .jnuevo { background: var(--fg); color: var(--sheet); box-shadow: none; border-radius: var(--r1); }
+@media (max-width: 760px) {
+  html .app .jhome { padding: 14px 16px; }
+  html .app .jhome .jpregs > * { flex-wrap: wrap; gap: 2px; }
+  html .app .jhome .jpregs > * > :first-child { width: 100%; }
+}
+
+/* ---------- Classroom y Biblioteca ---------- */
+@media (max-width: 760px) { html .app .cls-chat.vacio { display: none; } }
+html .app .cls-izq { border-radius: var(--r2); }
+html .app :is(.cls-fila, .cls-chat) { border-radius: var(--r2); }
+html .app .lib .lhead .b, html .app .lib .lhead .pillb, html .app .lib .lhead > button { background: var(--fg); color: var(--sheet); box-shadow: none; }
