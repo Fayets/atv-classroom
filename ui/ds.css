@@ -181,3 +181,10 @@ html .app .head.slim > small { font: 400 var(--t-meta)/1.4 var(--sans); letter-s
   html .app table[data-ds-tabla] td:not(:first-child)::before { content: attr(data-th); flex: none; font-size: var(--t-meta); font-weight: 400; color: var(--fg2); text-align: left; }
   html .app table[data-ds-tabla] td:empty { display: none; }
 }
+
+/* ---------- dedo: lo que era chico suma área sin agrandar el dibujo ---------- */
+@media (pointer: coarse) {
+  html .app :is(.sb-movil__logo, .sb .sb-cred, .tb2-link, .fold-h, .cto-f, .rmmas, .convs .row, .eq2-feed summary) { min-height: 44px; }
+  html .app :is(.sw, .rmcheck, .rmcitar, .rmborrar, .ix) { position: relative; }
+  html .app :is(.sw, .rmcheck, .rmcitar, .rmborrar, .ix)::before { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+}

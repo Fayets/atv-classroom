@@ -876,12 +876,13 @@ function proyectoHtml(r) {
 	<section class="rm2-paso is-${p.estado === "aprobado" ? "ok" : p.estado === "en curso" ? "ahora" : "luego"}" aria-label="Hito ${p.n}: ${esc(p.titulo)}">
 		<div class="rm2-principal">
 			<header class="rm2-paso__cab">
-				<div class="rm2-paso__ojo"><span>Hito ${p.n} de ${r.pasos.length}</span><span class="rm2-chip">${ESTADO[p.estado] ?? ""}</span>${fechas ? `<span class="rm2-fechas">${fechas}</span>` : ""}${menuDs("rm-hito", { nombre: "Acciones del hito", cuerpo: `<button data-rm-editar="titulo" data-n="${p.n}">${ic("pencil")}<span>Cambiar el título</span></button><button data-rm-agregar="paso" data-n="${p.n}">${ic("plus")}<span>Agregar un hito después</span></button><button data-rm-borrar-paso="${p.n}" data-titulo="${esc(p.titulo)}">${ic("trash-2")}<span>Sacar este hito</span></button>` })}</div>
+				<div class="rm2-paso__ojo"><span>Hito ${p.n} de ${r.pasos.length}</span><span class="rm2-chip">${ESTADO[p.estado] ?? ""}</span>${fechas ? `<span class="rm2-fechas">${fechas}</span>` : ""}${menuDs("rm-hito", { nombre: "Acciones del hito", cuerpo: `<button data-ds-ir=".rm2-paso__cab h2[data-rm-editar]">${ic("pencil")}<span>Cambiar el título</span></button><button data-ds-ir="[data-rm-agregar=paso]">${ic("plus")}<span>Agregar un hito después</span></button><button data-rm-borrar-paso="${p.n}" data-titulo="${esc(p.titulo)}">${ic("trash-2")}<span>Sacar este hito</span></button>` })}</div>
 				<h2 data-rm-editar="titulo" data-n="${p.n}" title="Tocá para editar">${esc(p.titulo)}</h2>
 				${p.detalle ? `<p class="rm2-detalle" data-rm-editar="detalle" data-n="${p.n}" title="Tocá para editar">${esc(p.detalle)}</p>` : `<p class="rm2-detalle rm2-sin" data-rm-editar="detalle" data-n="${p.n}">Sumá una descripción</p>`}
 				${p.tareas.length ? `<div class="rm2-progreso"><span class="rm2-barrita" aria-hidden="true"><i style="width:${(listas / p.tareas.length) * 100}%"></i></span><small>${listas} de ${p.tareas.length} tareas listas</small></div>` : ""}
 			</header>
 			<div class="rm2-tareas">${cuerpo(p)}</div>
+			<div class="rm2-nuevo-hito"><button class="rmmas ds-sr" tabindex="-1" data-rm-agregar="paso" data-n="${p.n}">+ Agregar un hito después de este</button></div>
 		</div>
 		${lado}
 	</section>

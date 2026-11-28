@@ -68,6 +68,12 @@ document.addEventListener(
 	true,
 );
 
+// Una opción de menú que abre algo "en el lugar" (un campo para escribir) toca el elemento que está a la vista.
+document.addEventListener("click", e => {
+	const ir = e.target.closest("[data-ds-ir]");
+	if (ir) setTimeout(() => document.querySelector(ir.dataset.dsIr)?.click(), 20);
+});
+
 document.addEventListener("keydown", e => {
 	const menu = document.querySelector(".ds-menu.is-open");
 	if (!menu) return;
