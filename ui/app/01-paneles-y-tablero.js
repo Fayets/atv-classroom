@@ -4,7 +4,11 @@
 // claro/oscuro y tu perfil (cuenta, configuración, navegador y sesión) van arriba a la derecha, como en el Classroom.
 // En tablet se puede plegar a un riel de íconos; en el celular es un cajón que se abre desde la barra de arriba.
 // Los botones conservan sus data-view / data-section / data-dock: los clics los maneja 13-acciones-y-avisos.js.
-let sbRiel = stored("sbRiel", false);
+// Sin elección guardada, la barra arranca plegada en pantallas angostas (tablet) y desplegada en las demás.
+let sbRiel = stored("sbRiel", null);
+const sbAngosta = matchMedia("(max-width:1099px)");
+const sbPlegada = () => sbRiel ?? sbAngosta.matches;
+sbAngosta.addEventListener("change", () => renderSide());
 let sbCajon = false;
 let sbPildoraAntes = null;
 // En el celular la barra es un cajón: el riel no aplica.
@@ -35,22 +39,24 @@ function renderSide() {
 	setHtml("side", `
 	<div class="sb-cab">
 		<button class="sb-cred" data-view="tablero" aria-label="Ir al tablero"><span class="sb-cred__logo">${document.getElementById("logo").innerHTML}</span><span class="sb-cred__txt"><b>Leverage</b><small>${esc(empresa)}</small></span></button>
-		<button class="sb-plegar" data-sb-riel aria-label="${sbRiel ? "Mostrar la barra" : "Plegar la barra"}" title="${sbRiel ? "Mostrar la barra" : "Plegar la barra"}">${ic("panel-left")}</button>
+		<button class="sb-plegar" data-sb-riel aria-label="${sbPlegada() ? "Mostrar la barra" : "Plegar la barra"}" title="${sbPlegada() ? "Mostrar la barra" : "Plegar la barra"}">${ic("panel-left")}</button>
 	</div>
 	<div class="sb-espacio"><span class="sb-etq">Tu espacio</span>${carpetaSelector()}</div>
 	${avisos ? `<div class="sb-avisos">${avisos}</div>` : ""}
 	<nav class="sb-nav" aria-label="Principal"><span class="sb-pildora" aria-hidden="true"></span>${SB_SECCIONES().map(([titulo, items]) => `<div class="sb-grupo"><span class="sb-etq">${titulo}</span>${items.map(item).join("")}</div>`).join("")}</nav>`);
 	const side = document.getElementById("side");
 	side.classList.add("sb");
-	const riel = sbRiel && !sbCelular.matches;
+	const riel = sbPlegada() && !sbCelular.matches;
 	side.classList.toggle("is-riel", riel);
 	side.classList.toggle("is-cajon", sbCajon);
 	document.getElementById("sb-fondo")?.classList.toggle("is-abierto", sbCajon);
 	document.body.classList.toggle("sb-riel", riel);
 	moverPildora();
 	renderBarraMovil(count);
+	renderBarraAbajo(count);
 	renderArriba();
 	document.querySelector(".app")?.classList.toggle("chat", esVistaDeChat());
+	document.querySelector(".app")?.classList.toggle("conversando", esVistaDeChat() || (view.type === "bandeja" && Boolean(bwAbierto && bandejaChat)));
 	renderConvs();
 	renderPanel();
 }
@@ -99,6 +105,15 @@ function renderBarraMovil(count) {
 	setHtml("sb-movil", `<button class="sb-movil__menu" data-sb-cajon aria-label="Abrir el menú"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><button class="sb-movil__logo" data-view="tablero" aria-label="Ir al tablero">${document.getElementById("logo").innerHTML}<span>Leverage</span></button><span class="sp"></span>${count ? `<button class="sb-movil__cuenta" data-view="bandeja" aria-label="Bandeja: ${count} sin ver">${ic("inbox")}<span>${count}</span></button>` : ""}${sbCelular.matches ? perfilHtml(true) : ""}`);
 }
 
+/** En el celular, abajo y al alcance del pulgar: las cuatro secciones de todos los días y "Más" (el cajón). */
+function renderBarraAbajo(count) {
+	const items = SB_SECCIONES().flatMap(([, lista]) => lista);
+	const fijas = ["tablero", "bandeja", "equipo", state.instagram?.connected ? "dms" : "juan"].map(id => items.find(i => i[0] === id)).filter(Boolean);
+	const boton = ([id, icono, texto, activas = [id]]) => `<button data-view="${id}" ${activas.includes(view.type) ? 'aria-current="page"' : ""}>${ic(icono)}<span>${texto}</span>${id === "bandeja" && count ? `<span class="sb-cuenta">${count}</span>` : ""}</button>`;
+	const enMas = !fijas.some(([id, , , activas = [id]]) => activas.includes(view.type));
+	setHtml("sb-abajo", `${fijas.map(boton).join("")}<button data-sb-cajon aria-label="Más secciones" ${enMas ? 'aria-current="page"' : ""}>${ic("layout-grid")}<span>Más</span></button>`);
+}
+
 /** Arriba de todo, como en el Classroom: a la izquierda dónde estás (migas) y a la derecha el piloto automático,
  * el modo claro/oscuro y tu perfil. El perfil abre un menú con tu cuenta, la configuración, el navegador y la sesión. */
 let perfilAbierto = false;
@@ -141,7 +156,7 @@ function renderArriba() {
 
 document.addEventListener("click", e => {
 	if (e.target.closest("[data-sb-riel]")) {
-		sbRiel = !sbRiel;
+		sbRiel = !sbPlegada();
 		store("sbRiel", sbRiel);
 		sbPildoraAntes = null;
 		renderSide();

@@ -1,0 +1,65 @@
+// Piezas del sistema de diseño (ver ui/ds.css). Por ahora, el menú que aparece al pedirlo: acciones secundarias y
+// filtros viven ahí en lugar de estar todos desplegados. Las opciones usan los mismos data-* de siempre, así que
+// los clics los siguen atendiendo los manejadores de cada pantalla.
+// La app repinta la pantalla seguido: qué menú está abierto se guarda acá y se vuelve a pintar abierto.
+let dsAbierto = "";
+
+/** menuDs("id", { icono | texto, nombre, n, cuerpo, izq, borde }) → el botón y su caja. */
+function menuDs(id, { icono = "ellipsis", texto = "", nombre = "", n = 0, cuerpo = "", izq = false, borde = false, seguir = false } = {}) {
+	const abierto = dsAbierto === id;
+	const dibujo = icono === "ellipsis" ? '<svg class="i" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>' : icono === "filtro" ? '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>' : icono ? ic(icono) : "";
+	return `<div class="ds-menu${abierto ? " is-open" : ""}${izq ? " izq" : ""}" data-ds="${id}"${seguir ? " data-ds-seguir" : ""}><button type="button" class="ds-menu__btn${borde ? " con-borde" : ""}" data-ds-btn="${id}" aria-haspopup="true" aria-expanded="${abierto}"${nombre ? ` aria-label="${nombre}" title="${nombre}"` : ""}>${dibujo}${texto ? `<span>${texto}</span>` : ""}${n ? `<span class="ds-menu__n">${n}</span>` : ""}</button><div class="ds-menu__caja">${cuerpo}</div></div>`;
+}
+
+function cerrarMenusDs(menos = "") {
+	for (const m of document.querySelectorAll(".ds-menu.is-open")) {
+		if (m.dataset.ds === menos) continue;
+		m.classList.remove("is-open");
+		m.querySelector("[data-ds-btn]")?.setAttribute("aria-expanded", "false");
+	}
+	if (dsAbierto !== menos) dsAbierto = "";
+}
+
+// En captura: corre antes que los manejadores de pantalla (que pueden repintar y sacar el nodo).
+document.addEventListener(
+	"click",
+	e => {
+		const boton = e.target.closest("[data-ds-btn]");
+		if (boton) {
+			const menu = boton.closest(".ds-menu");
+			const abrir = !menu.classList.contains("is-open");
+			cerrarMenusDs(menu.dataset.ds);
+			menu.classList.toggle("is-open", abrir);
+			boton.setAttribute("aria-expanded", String(abrir));
+			dsAbierto = abrir ? menu.dataset.ds : "";
+			if (abrir) menu.querySelector(".ds-menu__caja :is(button, a, input, select)")?.focus({ preventScroll: true });
+			return;
+		}
+		const menu = e.target.closest(".ds-menu");
+		if (!menu) return cerrarMenusDs();
+		// Elegir una opción cierra el menú, salvo en los de filtros (se tocan varios seguidos).
+		if (e.target.closest(".ds-menu__caja :is(button, a)") && !menu.hasAttribute("data-ds-seguir")) {
+			dsAbierto = "";
+			setTimeout(() => menu.classList.remove("is-open"), 0);
+		}
+	},
+	true,
+);
+
+document.addEventListener("keydown", e => {
+	const menu = document.querySelector(".ds-menu.is-open");
+	if (!menu) return;
+	if (e.key === "Escape") {
+		e.stopPropagation();
+		const boton = menu.querySelector("[data-ds-btn]");
+		cerrarMenusDs();
+		boton?.focus();
+	}
+	if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+		const items = [...menu.querySelectorAll(".ds-menu__caja :is(button, a, input, select)")];
+		if (!items.length) return;
+		e.preventDefault();
+		const i = items.indexOf(document.activeElement);
+		items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+	}
+}, true);
