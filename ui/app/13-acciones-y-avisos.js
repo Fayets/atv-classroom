@@ -27,6 +27,7 @@ document.addEventListener("click", e => {
 document.addEventListener("click", async e => {
 	const conectar = e.target.closest("[data-sw-conectar]");
 	const quitar = e.target.closest("[data-sw-quitar]");
+	const value = id => document.getElementById(id)?.value ?? "";
 	if (conectar) {
 		const res = await api("/software", { method: "POST", body: JSON.stringify({ nombre: value("sw-nombre"), url: value("sw-url"), clave: value("sw-clave"), campo: value("sw-campo"), descripcion: value("sw-desc"), permiso: value("sw-permiso") }) });
 		const r = await res.json().catch(() => ({}));
@@ -48,6 +49,7 @@ document.addEventListener("change", async e => {
 document.addEventListener("click", async e => {
 	const t = e.target.closest("[data-onb-enlaces]");
 	if (!t) return;
+	const value = id => document.getElementById(id)?.value ?? "";
 	const agenda = value("onb-agenda");
 	const url = value("onb-cobro-url");
 	const cobro = url ? { nombre: value("onb-cobro-nombre") || "Cobro", precio: Number(value("onb-cobro-precio")) || 0, moneda: "USD", url } : undefined;

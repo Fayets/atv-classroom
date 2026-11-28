@@ -103,8 +103,10 @@ html[data-theme="dark"] .sb {
 .sb-cred { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 12px; text-align: left; }
 .sb-cred:hover { background: var(--sb-hover); }
 .sb-cred__logo { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--sb-tinta); }
-.sb-cred__logo .logo-iso { width: 19px; height: auto; }
-html .sb .sb-cred__logo .logo-iso path { fill: var(--sb-sobre-tinta); }
+/* el mismo isotipo y los mismos grises que la barra del Classroom */
+.sb-cred__logo .logo-iso { width: 16px; height: auto; }
+html .sb .sb-cred__logo .logo-iso path { fill: #bebdb7; }
+html[data-theme="dark"] .sb .sb-cred__logo .logo-iso path { fill: #5b5a58; }
 .sb-cred__txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .sb-cred__txt b { font-size: 15px; font-weight: 700; letter-spacing: -0.025em; white-space: nowrap; }
 .sb-cred__txt small { font-size: 12px; color: var(--sb-t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2322,4 +2324,9 @@ html[data-theme="dark"] .ctn-est.prep { color: #e0bd6a; }
   .ctn-pasos::before { left: 24px; }
   .ctn-pasos li { grid-template-columns: 22px 34px minmax(0, 1fr); }
   .ctn-paso__acc { grid-column: 3; justify-content: flex-start; }
+}
+
+/* Tus claves: el título usa todo el ancho (el espaciador le comía la mitad y se cortaba en el celular). */
+.keys .card .ch .sp {
+	display: none;
 }

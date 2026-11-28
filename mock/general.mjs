@@ -1,5 +1,5 @@
 // El resto de la app en el mock: Tickets, Configuración (dueño, horario libre, no contactar, agentes, cupo de gasto,
-// claves, software), Lo aprendido (reglas y skills), Biblioteca, Automatizaciones y Juan IA (frenar, borrar). Todo se
+// Píxel), Lo aprendido (reglas y skills), Biblioteca, Automatizaciones y Juan IA (frenar, borrar). Todo se
 // guarda en st y se ve al instante. Lo que en la app real sale afuera (Instagram, Composio, el teléfono) acá se simula
 // y se dice que es de prueba. No se entrega.
 import * as bib from './biblioteca.mjs'
@@ -38,8 +38,6 @@ export function crearGeneral({ st, equipo }) {
     { id: 'R-2', origen: 'agente', agente: 'Camila', tema: 'Contenido', at: hace(900), texto: 'Las secuencias con un caso real van con el nombre del alumno.' },
   ]
   st.skills ??= [{ nombre: 'reporte-semanal', origen: 'base' }, { nombre: 'propia-guion-reel-error-comun', origen: 'propia' }]
-  st.software ??= [{ id: 'sw1', nombre: 'Calendly', permiso: 'leer' }, { id: 'sw2', nombre: 'Google Sheets', permiso: 'editar' }]
-  st.claves ??= []
   st.settings.offTime ??= { on: true, from: 23, to: 8 }
   st.settings.blocked ??= []
 
@@ -50,7 +48,6 @@ export function crearGeneral({ st, equipo }) {
     if (p === '/gasto') return st.gasto
     if (p === '/decisiones') return st.aprendido
     if (p === '/skills') return st.skills
-    if (p === '/software') return st.software
     // Píxel de Meta e Importar: datos de prueba con la forma que leen esas secciones de Configuración.
     if (p === '/conversiones') return { pixeles: [{ id: '1234567890', nombre: 'Píxel Escala Digital', cuenta: 'Escala Digital Ads', dias_sin_disparar: 0, muerto: false }], estado: { token_cargado: true, probado: hace(300), termina: null, avisos: [] }, linea: null }
     if (p === '/import') return { skills: [{ name: 'guion-reel', from: 'Claude Code', imported: Boolean(st.importado) }, { name: 'reporte-semanal', from: 'Claude Code', imported: true }], instructions: [{ from: 'CLAUDE.md de tu carpeta' }] }
@@ -121,36 +118,10 @@ export function crearGeneral({ st, equipo }) {
       st.settings.agentesSimultaneos = c.cantidad ?? null
       return { ok: true }
     }
-    if (p === '/objetivo/cuenta') {
-      st.settings.objetivo = { ...(st.settings.objetivo ?? {}), ...c }
-      return { ok: true }
-    }
     if (p === '/gasto/cupo') {
       const usd = Number(c.usd)
       if (!(usd >= 0)) return { error: 'El cupo tiene que ser un número' }
       st.gasto.cupo = usd
-      return { ok: true }
-    }
-    if (p === '/connections/keys') {
-      if (!c.name || !c.value) return { error: 'Faltan el nombre y la clave' }
-      st.claves.push({ id: uid('k'), name: c.name, host: c.host ?? '', mask: `${String(c.value).slice(0, 3)}…${String(c.value).slice(-2)}` })
-      return { ok: true }
-    }
-    if ((m = /^\/connections\/keys\/([^/]+)$/.exec(p))) {
-      st.claves = st.claves.filter((k) => k.id !== m[1])
-      return { ok: true }
-    }
-    if (p === '/software') {
-      if (!String(c.nombre ?? '').trim()) return { error: 'Falta el nombre' }
-      st.software.push({ id: uid('sw'), nombre: c.nombre.trim(), permiso: c.permiso ?? 'leer' })
-      return { ok: true }
-    }
-    if ((m = /^\/software\/([^/]+)$/.exec(p))) {
-      if (metodo === 'DELETE') st.software = st.software.filter((s) => s.id !== m[1])
-      else {
-        const s = st.software.find((x) => x.id === m[1])
-        if (s && c.permiso) s.permiso = c.permiso
-      }
       return { ok: true }
     }
     // ---------- Lo aprendido ----------
@@ -246,7 +217,6 @@ export function crearGeneral({ st, equipo }) {
       return { ok: true }
     }
     if (p === '/soporte') return { ok: true, respuesta: 'Recibimos tu consulta (esto es de prueba: en la app real llega al equipo de ATV).' }
-    if (p === '/phone') return { ok: true, simulado: true }
     if (p === '/connections/instagram/sync') {
       if (st.instagram) st.instagram.lastSync = ahoraIso()
       return { ok: true }

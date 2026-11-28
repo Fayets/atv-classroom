@@ -14,6 +14,7 @@ import { estado, mensajes, rutinas, hace, uso, corridas } from './datos.mjs'
 import { crearEquipo } from './equipo.mjs'
 import { crearComercial, semillaVentas } from './comercial.mjs'
 import { crearGeneral } from './general.mjs'
+import { crearSistema } from './sistema.mjs'
 import * as ventas from './ventas.mjs'
 import * as bib from './biblioteca.mjs'
 import * as cls from './classroom.mjs'
@@ -25,7 +26,7 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=
 
 // Los datos viven en un solo lugar y se guardan en disco (el server real también guarda su estado).
 const GUARDADO = join(RAIZ, 'mock', '.guardado.json')
-const VERSION_DATOS = 5
+const VERSION_DATOS = 6
 function semilla() {
   const st = estado()
   st.roadmaps = bib.roadmaps()
@@ -45,7 +46,7 @@ async function cargar() {
     return semilla()
   }
 }
-let datos, st, chats, rut, equipo, comercial, general
+let datos, st, chats, rut, equipo, comercial, general, sistema
 let guardando = null
 const guardar = () => {
   clearTimeout(guardando)
@@ -57,6 +58,7 @@ function usar(d) {
   equipo = crearEquipo({ st, chats, rut, guardar })
   comercial = crearComercial({ st, equipo })
   general = crearGeneral({ st, equipo })
+  sistema = crearSistema({ st, equipo })
 }
 usar(await cargar())
 
@@ -91,18 +93,15 @@ async function appJs() {
 
 // Respuestas de las rutas GET que no son /state. Lo que no está acá devuelve una lista vacía.
 function rutaGet(p, url) {
+  // Onboarding, carpetas de clientes, Conexiones, navegador y licencias (mock/sistema.mjs).
+  const deSistema = sistema.get(p, url)
+  if (deSistema !== undefined) return deSistema
   // Ventas: oportunidades, llamadas, notas y chats con lo que se cambió (mock/comercial.mjs).
   const deVentas = comercial.get(p, url)
   if (deVentas !== undefined) return deVentas
   const deGeneral = general.get(p)
   if (deGeneral !== undefined) return deGeneral
   // Ventas y Contenido (mock/ventas.mjs)
-  if (p === '/embudos') return {
-    negocio: { pitch: 'Programa High Ticket para profesionales del bienestar que quieren vender online: 12 semanas, con acompañamiento 1 a 1.', web: 'https://escaladigital.com' },
-    hosting: true, voz: 0, redes: [], crm: { contactos: [{ nombre: 'Natalia Ferreyra', etapa: 'cliente' }, { nombre: 'Lucas Benítez', etapa: 'lead' }, { nombre: 'Juli Gómez', etapa: 'cliente' }] },
-    publicados: [{ tipo: 'pagina', nombre: 'Landing del programa High Ticket', link: 'https://escaladigital.com/programa' }, { tipo: 'formulario', nombre: 'Aplicación al programa', link: 'https://escaladigital.com/aplicar' }, { tipo: 'gancho', nombre: 'Avisos de nuevas aplicaciones', link: '' }],
-    workflows: [{ id: 'w1', nombre: 'Aplicación → agenda en Calendly', agente: 'ven-setter', corridas: 47, activo: true }, { id: 'w2', nombre: 'No vino → recordatorio por WhatsApp', agente: 'ven-closer', corridas: 12, activo: false }],
-  }
   if (p === '/classroom/piloto') return cls.piloto()
   if (p === '/classroom/consultas') return cls.consultas()
   if (p === '/classroom/clientes') return cls.clientes(url.searchParams.get('buscar') ?? '')
@@ -126,7 +125,7 @@ function rutaGet(p, url) {
   const deEquipo = equipo.get(p)
   if (deEquipo !== undefined) return deEquipo
   // Varios proyectos en roadmaps; roadmap sigue siendo el que está en marcha (lo leen Juan IA y otras partes).
-  if (p === '/state') return { ...st, ventas: undefined, biblioteca: undefined, flujos: undefined, gasto: undefined, aprendido: undefined, contenido: undefined, roadmap: st.roadmaps.find((r) => r.pasos.some((x) => x.estado !== 'aprobado')) ?? st.roadmaps[0] ?? null }
+  if (p === '/state') return sistema.estado({ ...st, ventas: undefined, biblioteca: undefined, flujos: undefined, gasto: undefined, aprendido: undefined, contenido: undefined, roadmap: st.roadmaps.find((r) => r.pasos.some((x) => x.estado !== 'aprobado')) ?? st.roadmaps[0] ?? null }, url.searchParams.get('cliente'))
   if (p === '/routines') return rut
   const m = /^\/agents\/([^/]+)\/messages$/.exec(p)
   if (m) return chats[m[1]] ?? []
@@ -147,11 +146,13 @@ function rutaGet(p, url) {
   return p in vacios ? vacios[p] : []
 }
 
-async function rutaPost(p, cuerpo, metodo) {
+async function rutaPost(p, cuerpo, metodo, url) {
   if (p === '/mock/reiniciar') {
     usar(semilla())
     return { ok: true }
   }
+  const deSistema = sistema.post(p, cuerpo, metodo, url)
+  if (deSistema !== undefined) return deSistema
   // Tu equipo: pedidos a los agentes, aprobaciones, KPIs, fichas, roadmap, #ceo y rutinas (mock/equipo.mjs).
   const deVentas = comercial.post(p, cuerpo, metodo)
   if (deVentas !== undefined) return deVentas
@@ -229,6 +230,19 @@ createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': TIPOS['.js'], 'cache-control': 'no-store' })
       return res.end(await appJs())
     }
+    const permiso = sistema.autorizar(p, url)
+    if (permiso) {
+      guardar()
+      res.writeHead(200, { 'content-type': TIPOS['.html'], 'cache-control': 'no-store' })
+      return res.end(permiso)
+    }
+    // Solo para probar la pantalla de licencia: /mock/licencia?estado=falta|vencida|aviso|ok
+    if (p === '/mock/licencia') {
+      const e = url.searchParams.get('estado')
+      st.licencia = e === 'falta' ? { activa: false, falta: true } : e === 'vencida' ? { activa: false, motivo: 'vencida' } : e === 'aviso' ? { activa: true, aviso: true, dias: 3, hasta: new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10) } : { activa: true }
+      guardar()
+      return json(res, st.licencia)
+    }
     if (p.startsWith('/ui/')) {
       const archivo = normalize(join(UI, p.slice(4)))
       if (!archivo.startsWith(UI)) return json(res, { error: 'No' }, 403)
@@ -257,7 +271,7 @@ createServer(async (req, res) => {
       return res.end('# Guiones de reels de la semana\n\nPara: Escala Digital · Lo escribió Bruno\n\n## 1. "3 errores que te frenan a vender online"\n\n**Gancho:** Si vendés online y no te compran, mirá esto.\n\n- Error 1: hablás de vos y no de lo que le pasa a tu cliente.\n- Error 2: no pedís nada al final.\n- Error 3: cambiás de oferta cada semana.\n\n**Pedido:** Comentá GUIA y te la mando.\n\n## 2. "Cómo armé mi agenda de 6 meses"\n\n**Gancho:** Hace un año no tenía ni un cliente.\n\n1. Elegí un solo dolor.\n2. Hice 30 historias con casos.\n3. Pedí la llamada, siempre.\n')
     }
     if (req.method === 'GET') return json(res, rutaGet(p, url))
-    const respuesta = await rutaPost(p, await leerCuerpo(req), req.method)
+    const respuesta = await rutaPost(p, await leerCuerpo(req), req.method, url)
     guardar()
     return json(res, respuesta, respuesta?.error ? 400 : 200)
   } catch (e) {
