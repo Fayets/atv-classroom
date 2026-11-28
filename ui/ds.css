@@ -148,6 +148,21 @@ html .app .head.slim > .i { display: none; }
 html .app .head.slim > b { font-size: var(--t-titulo); font-weight: 700; letter-spacing: -0.02em; }
 html .app .head.slim > small { font: 400 var(--t-meta)/1.4 var(--sans); letter-spacing: 0; text-transform: none; color: var(--fg2); }
 @media (max-width: 760px) { html .app .head.slim { padding: 14px 16px 10px; } }
+/* cabecera de pantalla: título, una línea y las acciones (cabDs en 01) */
+.app .ds-cab { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin: 0; padding: 0; }
+.app .ds-cab__t { min-width: 0; }
+.app .ds-cab h1 { margin: 0; font-size: var(--t-titulo); line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; }
+.app .ds-cab p { margin: 2px 0 0; font-size: var(--t-meta); line-height: 1.45; color: var(--fg2); }
+.app .ds-cab__acc { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; max-width: 100%; }
+.app .ds-barra { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.app .ds-nota { font-size: var(--t-meta); color: var(--fg2); }
+.app .ds-der { margin-left: auto; padding-left: 12px; color: var(--fg2); font-size: var(--t-meta); }
+.ds-solo-grande { display: inline-flex; align-items: center; gap: 4px; }
+.ds-solo-chico { display: none; }
+@media (max-width: 760px) {
+  .ds-solo-grande { display: none !important; }
+  .ds-solo-chico { display: inline-flex; }
+}
 .app .empty { padding: 32px 20px; font-size: var(--t-cuerpo); }
 .app .empty b { font-size: var(--t-sub); }
 .ds-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

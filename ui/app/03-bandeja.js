@@ -97,13 +97,15 @@ function bandejaChatsHtml() {
 	if (!todos.some(c => c.id === bandejaChat)) bandejaChat = todos[0].id;
 	const piden = todos.filter(c => c.piden > 0).length;
 	const filtrados = todos.filter(c => (bwFiltro === "todos" || (bwFiltro === "piden" && c.piden > 0) || (bwFiltro === "reportes" && c.tieneReportes) || (bwFiltro === "entregas" && c.tieneEntregas)) && (!bwBusca || `${c.nombre} ${c.ultimo?.txt ?? ""}`.toLowerCase().includes(bwBusca.toLowerCase())));
-	const chip = (id, txt, rojo) => `<button class="bwchip ${bwFiltro === id ? "on" : ""} ${rojo ? "rojo" : ""}" data-bw-filtro="${id}">${txt}</button>`;
+	const FILTROS = [["todos", "Todos los chats"], ["piden", `Te necesitan${piden ? ` · ${piden}` : ""}`], ["reportes", "Con reportes"], ["entregas", "Con entregas"]];
+	const filtro = menuDs("bw-filtro", { icono: "filtro", nombre: "Filtrar chats", borde: true, n: bwFiltro === "todos" ? 0 : 1, cuerpo: FILTROS.map(([id, txt]) => `<button class="${bwFiltro === id ? "on" : ""}" aria-pressed="${bwFiltro === id}" data-bw-filtro="${id}">${txt}</button>`).join("") });
+	const activo = bwFiltro === "todos" ? "" : `<div class="ds-barra ds-activos"><span class="ds-nota">${FILTROS.find(([id]) => id === bwFiltro)[1]}</span><button class="lnk" data-bw-filtro="todos">Limpiar</button></div>`;
 	const fila = c => {
 		const cara = c.id === "ceo" ? `<span class="bwcara">${ic("hash")}</span>` : avatar(c.a, "bw");
 		const n = (c.pidenNuevos ?? c.piden) + c.sinLeer;
 		return `<button class="bwfila ${c.id === bandejaChat ? "on" : ""} ${c.piden ? "pide" : ""}" data-bw-chat="${esc(c.id)}">${cara}<span class="bwft"><span class="bwfl"><b>${esc(c.nombre)}</b><small class="${n ? "nuevo" : ""}">${horaChat(c.ultimo?.at)}</small></span><span class="bwfl"><span class="bwprev">${c.ultimo ? (c.ultimo.rojo ? `<b>${esc(c.ultimo.txt.split(" · ")[0])}</b> · ${esc(c.ultimo.txt.split(" · ").slice(1).join(" · "))}` : esc(c.ultimo.txt)) : "Sin novedades"}</span>${n ? `<i class="bwn">${n}</i>` : ""}</span></span></button>`;
 	};
-	const lista = `<aside class="bwlista" aria-label="Chats"><div class="bwcab"><div class="bwtit"><h1>Bandeja</h1><button class="b ghost" data-read-all>Marcar todo leído</button></div><label class="bwbusca">${ic("search")}<span class="tbvh">Buscar</span><input id="bw-busca" value="${esc(bwBusca)}" placeholder="Buscar un chat o un reporte" autocomplete="off"></label><div class="bwchips">${chip("todos", "Todos")}${chip("piden", `Te necesitan${piden ? ` · ${piden}` : ""}`, piden > 0)}${chip("reportes", "Reportes")}${chip("entregas", "Entregas")}</div></div><div class="bwfilas">${filtrados.map(fila).join("") || `<p class="bwvacio">Ningún chat con eso.</p>`}</div></aside>`;
+	const lista = `<aside class="bwlista" aria-label="Chats"><div class="bwcab"><div class="bwtit"><h1>Bandeja</h1>${menuDs("bw-mas", { nombre: "Más acciones", cuerpo: `<button data-read-all>${ic("check")}<span>Marcar todo como leído</span></button>` })}</div><div class="bwbarra"><label class="bwbusca">${ic("search")}<span class="tbvh">Buscar</span><input id="bw-busca" value="${esc(bwBusca)}" placeholder="Buscar un chat o un reporte" autocomplete="off"></label>${filtro}</div>${activo}</div><div class="bwfilas">${filtrados.map(fila).join("") || `<p class="bwvacio">Ningún chat con eso.</p>`}</div></aside>`;
 	return `<div class="bw ${bwAbierto ? "abierto" : ""}">${lista}${hiloBandejaHtml(todos.find(c => c.id === bandejaChat))}</div>`;
 }
 

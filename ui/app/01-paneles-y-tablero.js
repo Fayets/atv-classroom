@@ -224,7 +224,7 @@ let fiBorrador = null;
 const AG_INFO = [["archivos", "folder", "Archivos"], ["actividad", "clock", "Actividad"], ["ficha", "user-round", "Ficha"]];
 /** El agente del chat abierto: el del chat de trabajo o el de la Bandeja. */
 const agInfoAgente = () => (view.type === "agent" ? activeAgent() : view.type === "bandeja" && bwAbierto && bandejaChat && bandejaChat !== "ceo" ? state.agents.find(a => a.id === bandejaChat) : null);
-const agInfoBotones = () => AG_INFO.map(([id, icono, texto]) => `<button class="ic ag-info-btn ${agInfo === id ? "on" : ""}" data-ag-info="${id}" data-tip="${texto}" aria-label="${texto}" aria-pressed="${agInfo === id}">${ic(icono)}</button>`).join("");
+const agInfoBotones = () => `<span class="ds-solo-grande">${AG_INFO.map(([id, icono, texto]) => `<button class="ic ag-info-btn ${agInfo === id ? "on" : ""}" data-ag-info="${id}" data-tip="${texto}" aria-label="${texto}" aria-pressed="${agInfo === id}">${ic(icono)}</button>`).join("")}</span><span class="ds-solo-chico">${menuDs("ag-info", { nombre: "Archivos, actividad y ficha", cuerpo: AG_INFO.map(([id, icono, texto]) => `<button data-ag-info="${id}">${ic(icono)}<span>${texto}</span></button>`).join("") })}</span>`;
 function agEstado(a) {
 	const piden = pending().filter(r => r.agentId === a.id).length;
 	if (a.busy) return ["trabaja", "Trabajando"];
@@ -496,7 +496,7 @@ function historialListaHtml() {
 	const todos = eventosHistorial();
 	const lista = todos.filter(e => Date.parse(e.at) >= desde && Date.parse(e.at) < hasta);
 	const cuenta = id => todos.filter(e => Date.parse(e.at) >= { hoy: hoy.getTime(), ayer: hoy.getTime() - 86_400_000, 7: hoy.getTime() - 6 * 86_400_000, 30: hoy.getTime() - 29 * 86_400_000, todo: 0 }[id] && Date.parse(e.at) < (id === "ayer" ? hoy.getTime() : Infinity)).length;
-	const filtros = `<div class="hs2-filtros" role="group" aria-label="Período">${HIST_RANGOS.map(([id, txt]) => `<button class="${histRango === id ? "on" : ""}" aria-pressed="${histRango === id}" data-hist-rango="${id}">${txt}<span>${cuenta(id)}</span></button>`).join("")}</div>`;
+	const filtros = `<div class="ds-barra">${menuDs("hist-periodo", { icono: "clock", texto: HIST_RANGOS.find(([id]) => id === histRango)?.[1] ?? "Período", nombre: "Cambiar el período", borde: true, izq: true, cuerpo: HIST_RANGOS.map(([id, txt]) => `<button class="${histRango === id ? "on" : ""}" aria-pressed="${histRango === id}" data-hist-rango="${id}"><span>${txt}</span><span class="ds-der">${cuenta(id)}</span></button>`).join("") })}<span class="ds-nota">${lista.length} ${lista.length === 1 ? "cosa" : "cosas"}</span></div>`;
 	if (!lista.length) return `${filtros}<div class="tb2-vacio hs2-vacio-g"><b>${histRango === "hoy" ? "Hoy todavía no pasó nada" : "No pasó nada en esos días"}</b><span>Lo que haga tu equipo y lo que decidas vos queda acá.</span></div>`;
 	const ver = lista.slice(0, histCuantos);
 	const dias = Map.groupBy ? Map.groupBy(ver, e => diaClave(e.at)) : new Map(ver.reduce((m, e) => m.set(diaClave(e.at), [...(m.get(diaClave(e.at)) ?? []), e]), new Map()));
@@ -509,10 +509,7 @@ function historialListaHtml() {
 function historialHtml() {
 	const prog = histTab !== "hist";
 	return `<div class="tablero tb2 hs2">
-	<header class="tb2-cab">
-		<div class="tb2-titulo"><p class="tb2-ojo">${fechaLarga(new Date())}</p><h1>${prog ? `Lo que tu equipo <em>tiene agendado.</em>` : `Lo que ya <em>pasó.</em>`}</h1></div>
-		${tbCapsula()}
-	</header>
+	${cabDs("Tablero", prog ? "Lo que tu equipo tiene agendado en los próximos 7 días." : "Lo que ya pasó, del más nuevo al más viejo.", tbCapsula())}
 	${prog ? programadosHtml() : historialListaHtml()}
 </div>`;
 }
@@ -607,10 +604,9 @@ function tableroHtml() {
 	const okCard = r => {
 		const ag = quien(r.agentId);
 		return `<article class="tb2-pide ${r.kind === "accion" ? "is-accion" : ""}">
-			<span class="tb2-tipo">${app(r)}${tipo(r)}</span>
-			<b class="tb2-pide__t">${esc(actionOf(r)?.title ?? r.title)}</b>
-			<span class="tb2-quien">${ag ? avatar(ag, "xs") : ""}<span>${esc(r.author)}${r.at ? ` · ${ago(r.at).toLowerCase()}` : ""}</span></span>
-			<div class="tb2-bots"><button class="b go" data-approve="${r.id}">Aprobar</button><button class="b" data-ver-pedido="${r.id}">Ver</button></div>
+			${ag ? avatar(ag, "sm") : ""}
+			<div class="tb2-pide__txt"><b class="tb2-pide__t">${esc(actionOf(r)?.title ?? r.title)}</b><span class="tb2-quien"><span class="tb2-tipo">${app(r)}${tipo(r)}</span><span>${esc(r.author)}${r.at ? ` · ${ago(r.at).toLowerCase()}` : ""}</span></span></div>
+			<div class="tb2-bots"><button class="b" data-ver-pedido="${r.id}">Ver</button><button class="b go" data-approve="${r.id}">Aprobar</button></div>
 		</article>`;
 	};
 	// Una métrica propuesta no es un pedido de trabajo: se ve como una ficha de número, con la meta en grande.
@@ -637,11 +633,10 @@ function tableroHtml() {
 	const sec = (clave, titulo, n, cuerpo, extraCab = "") => `<section class="tb2-sec tb2-${clave}" aria-label="${titulo}"><header class="tb2-sec__cab"><h2>${titulo}</h2>${n ? `<span class="tb2-n">${n}</span>` : ""}<span class="sp"></span>${extraCab}</header>${cuerpo}</section>`;
 	const cifra = (n, texto, cls = "") => `<div class="tb2-cifra ${cls}"><b>${n}</b><small>${texto}</small></div>`;
 	const d = tbDestino();
+	const pedido = `<form class="tbpedido tb2-pedido" id="tb-form">${tbParaHtml()}<label class="tbcampo"><span class="tbvh">Pedido para ${esc(d?.name ?? "tu equipo")}</span><textarea id="tb-input" rows="1" autocomplete="off" placeholder="${d?.role === "asistente" && !sbCelular.matches ? "Pedí algo: armame el reporte de la semana para mañana…" : "¿Qué necesitás?"}"></textarea></label>${botonVoz("tb-input")}<button class="send" aria-label="Enviar el pedido">${ic("arrow-up")}</button></form>`;
 	return `<div class="tablero tb2">
-	<header class="tb2-cab">
-		<div class="tb2-titulo"><p class="tb2-ojo">${fechaLarga(ahora)}${empresa ? `<span class="tb2-ojo__emp"> · ${esc(empresa)}</span>` : ""}</p><h1>${saludo}${primerNombre ? `, ${esc(primerNombre)}` : ""}.<br><em>Esto es lo de tu equipo hoy.</em></h1></div>
-		${tbCapsula()}
-	</header>
+	${cabDs("Tablero", `${saludo}${primerNombre ? `, ${esc(primerNombre)}` : ""}. ${fechaLarga(ahora)}${empresa ? ` · ${esc(empresa)}` : ""}`, tbCapsula())}
+	${pedido}
 	<div class="tb2-marcador" role="list">
 		${cifra(okReq.length, okReq.length === 1 ? "espera tu OK" : "esperan tu OK", okReq.length ? "is-pide" : "")}
 		${cifra(enCurso.filter(a => a.busy).length, "trabajando ahora", enCurso.some(a => a.busy) ? "is-vivo" : "")}
@@ -655,11 +650,15 @@ function tableroHtml() {
 		</div><div class="tb2-col">
 		${sec("vivo", "Trabajando ahora", enCurso.length, enCurso.length ? `<div class="tb2-lista">${enCurso.map(cursoCard).join("")}</div>` : vacio("Nadie está trabajando", `Escribile a ${esc(d?.name ?? "tu equipo")} abajo y lo pone en marcha.`))}
 		${okKpi.length ? sec("kpis", "Métricas propuestas", okKpi.length, `<p class="tb2-sec__nota">Tu equipo quiere medir esto todos los días. No es trabajo para aprobar: es un número para seguir.</p><div class="tb2-lista">${okKpi.map(kpiCard).join("")}</div>`) : ""}
-		${sec("prog", "Lo que viene", agenda.length, agenda.length ? `<ol class="tb2-agenda">${agenda.slice(0, 6).map(x => `<li><span class="tb2-agenda__cuando">${esc(x.cuando)}</span><span class="tb2-agenda__txt"><b>${esc(x.nombre)}</b><small>${esc(x.quien)}</small></span></li>`).join("")}</ol>` : vacio("No hay nada programado", "Las rutinas se prenden en Rutinas."), `<button class="tb2-link" data-view="historial" data-hist-tab="prog">Ver todo ${ic("chevron-right")}</button>`)}
+		${sec("prog", "Lo que viene", agenda.length, agenda.length ? `<ol class="tb2-agenda">${agenda.slice(0, 4).map(x => `<li><span class="tb2-agenda__cuando">${esc(x.cuando)}</span><span class="tb2-agenda__txt"><b>${esc(x.nombre)}</b><small>${esc(x.quien)}</small></span></li>`).join("")}</ol>` : vacio("No hay nada programado", "Las rutinas se prenden en Rutinas."), `<button class="tb2-link" data-view="historial" data-hist-tab="prog">Ver todo ${ic("chevron-right")}</button>`)}
 		</div>
 	</div>
-	<form class="tbpedido tb2-pedido" id="tb-form">${tbParaHtml()}<label class="tbcampo"><span class="tbvh">Pedido para ${esc(d?.name ?? "tu equipo")}</span><textarea id="tb-input" rows="1" autocomplete="off" placeholder="${d?.role === "asistente" && !sbCelular.matches ? "Armame el reporte de la semana para mañana…" : "¿Qué necesitás?"}"></textarea></label>${botonVoz("tb-input")}<button class="send" aria-label="Enviar">${ic("arrow-up")}</button></form>
 </div>`;
+}
+
+/** La cabecera de una pantalla: qué es, en una línea, y a la derecha lo que se puede hacer. */
+function cabDs(titulo, linea = "", acciones = "") {
+	return `<header class="ds-cab"><div class="ds-cab__t"><h1>${titulo}</h1>${linea ? `<p>${linea}</p>` : ""}</div>${acciones ? `<div class="ds-cab__acc">${acciones}</div>` : ""}</header>`;
 }
 
 function headerFor(a) {

@@ -1,0 +1,109 @@
+/* ======================================================================
+   ATV Leverage · pantallas, sobre el sistema de ds.css. Una sección por pantalla.
+   ====================================================================== */
+
+/* ---------- Tablero, Programados e Historial ---------- */
+html .app .tablero.tb2 { display: flex; flex-direction: column; gap: var(--e4); width: 100%; max-width: 1180px; margin: 0 auto; padding: 18px 24px 32px; }
+html .app .tb2 .tbpedido { position: static; transform: none; width: 100%; min-height: 0; margin: 0; padding: 6px; display: flex; align-items: center; gap: 4px; border-radius: var(--r2); background: var(--sheet); box-shadow: inset 0 0 0 1px var(--line2); flex: none; }
+html .app .tb2 .tbpedido:focus-within { box-shadow: inset 0 0 0 1px var(--fg), 0 0 0 3px rgba(192, 57, 43, 0.12); }
+html .app .tb2 .tbpedido .tbcampo { flex: 1; min-width: 0; }
+html .app .tb2 .tbpedido textarea { width: 100%; font-size: var(--t-cuerpo); }
+html .app .tb2 .tbpedido .send { width: var(--alto); height: var(--alto); flex: none; border-radius: var(--r1); }
+@media (pointer: coarse) { html .app .tb2 .tbpedido textarea { font-size: 16px; } }
+
+html .app .tb2-marcador { display: flex; flex-wrap: wrap; gap: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html .app .tb2-cifra { display: flex; flex-direction: row; align-items: baseline; gap: 6px; min-width: 0; padding: 0 18px 0 0; margin: 0 18px 0 0; border: 0; border-right: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; flex: none; }
+html .app .tb2-cifra:last-child { border: 0; margin: 0; padding: 0; }
+html .app .tb2-cifra b { font-size: 18px; line-height: 1.3; font-weight: 700; }
+html .app .tb2-cifra small { margin: 0; font-size: var(--t-meta); color: var(--fg2); }
+html .app .tb2-cifra.is-pide b { color: var(--rojo-texto); }
+
+html .app .tb2-grilla { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--e5); align-items: start; margin: 0; }
+html .app .tb2-col { display: flex; flex-direction: column; gap: var(--e5); min-width: 0; }
+html .app .tb2-sec { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html .app .tb2-sec__cab { display: flex; align-items: center; gap: 8px; min-height: 28px; margin: 0; padding: 0 0 6px; border-bottom: 1px solid var(--line); }
+html .app .tb2-sec__cab h2 { margin: 0; font-size: var(--t-sub); font-weight: 600; }
+html .app .tb2-sec__cab .sp { flex: 1; }
+html .app .tb2-sec__nota { margin: 8px 0 0; font-size: var(--t-meta); color: var(--fg2); }
+html .app :is(.tb2-lista, .tb2-entregas, .tb2-agenda) { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; }
+html .app :is(.tb2-pide, .tb2-curso, .tb2-entrega, .tb2-agenda li, .tb2-kpi) { margin: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+html .app :is(.tb2-pide, .tb2-curso, .tb2-entrega, .tb2-agenda li, .tb2-kpi):last-child { border-bottom: 0; }
+html .app .tb2-pide { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 10px 0; }
+html .app .tb2-pide::before { content: none; }
+html .app .tb2-pide__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+html .app .tb2-pide__t { margin: 0; font-size: var(--t-cuerpo); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .app .tb2-pide .tb2-quien { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; margin: 0; font-size: var(--t-meta); color: var(--fg2); }
+html .app .tb2-pide .tb2-tipo { display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 0; background: none; color: var(--rojo-texto); font-size: var(--t-meta); font-weight: 600; }
+html .app .tb2-pide .tb2-app { width: 13px; height: 13px; }
+html .app .tb2-pide .tb2-bots { display: flex; gap: 6px; flex: none; margin: 0; }
+html .app .tb2-pide .tb2-bots .b { flex: none; }
+
+html .app .tb2-curso { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; padding: 9px 0; text-align: left; }
+html .app .tb2-curso:hover { background: var(--suave); }
+html .app .tb2-curso__txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+html .app .tb2-curso__cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+html .app .tb2-curso__cab b { min-width: 0; font-size: var(--t-cuerpo); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .app .tb2-curso__cab b small { margin-left: 6px; font-weight: 400; color: var(--fg2); }
+html .app .tb2-curso__tarea { display: none; }
+html .app .tb2-curso__txt > span:last-child:not(.tb2-curso__cab) { margin: 0; padding: 0; border: 0; font-size: var(--t-meta); color: var(--fg2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .app .tb2-ag { background: none; padding: 0; box-shadow: none; flex: none; font-size: var(--t-rot); }
+
+html .app .tb2-entrega { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 0; text-align: left; }
+html .app button.tb2-entrega:hover { background: var(--suave); }
+html .app .tb2-hoja { width: 30px; height: 34px; flex: none; }
+html .app .tb2-entrega__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+html .app .tb2-entrega__txt b { font-size: var(--t-cuerpo); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .app .tb2-agenda li { display: flex; gap: 12px; padding: 9px 0; }
+html .app .tb2-agenda__cuando { width: 104px; flex: none; font-size: var(--t-meta); color: var(--fg2); }
+html .app .tb2-agenda__txt b { font-size: var(--t-cuerpo); font-weight: 500; }
+html .app .tb2-kpi { display: flex; gap: 12px; padding: 10px 0; }
+html .app .tb2-kpi__meta { flex: none; width: 64px; padding: 4px 0; background: none; border: 0; box-shadow: none; text-align: left; }
+html .app .tb2-kpi__meta b { font-size: 18px; }
+html .app .tb2-kpi__txt { min-width: 0; }
+html .app .tb2-vacio { padding: 16px 0; border: 0; background: none; text-align: left; align-items: flex-start; }
+
+/* programados e historial: agenda en filas */
+html .app .hs2-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: var(--e5); align-items: start; }
+html .app .hs2-agenda { display: flex; flex-direction: column; gap: var(--e4); }
+html .app :is(.hs2-dia, .hs2-caja) { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html .app :is(.hs2-dia, .hs2-caja) h3 { display: flex; align-items: baseline; gap: 8px; margin: 0; padding: 0 0 6px; border-bottom: 1px solid var(--line); font-size: var(--t-sub); font-weight: 600; }
+html .app .hs2-dia.is-hoy h3 { border-bottom-color: var(--rojo); }
+html .app .hs2-caja ul li { padding: 8px 0; border-bottom: 1px solid var(--line); background: none; box-shadow: none; border-radius: 0; }
+html .app .hs2-lado { display: flex; flex-direction: column; gap: var(--e5); }
+@media (max-width: 1023px) {
+  html .app :is(.tb2-grilla, .hs2-cuerpo) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  html .app .tablero.tb2 { padding: 14px 16px 24px; }
+  html .app .tb2-marcador { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+  html .app .tb2-cifra { margin: 0; padding: 0; border: 0; }
+  html .app .tb2-pide { flex-wrap: wrap; }
+  html .app .tb2-pide__txt { flex-basis: calc(100% - 48px); }
+  html .app .tb2-pide__t { white-space: normal; }
+  html .app .tb2-pide .tb2-bots { width: 100%; }
+  html .app .tb2-pide .tb2-bots .b { flex: 1; }
+}
+@media (max-width: 760px) {
+  html .app .hs2-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "hora hora" "que acc"; gap: 2px 8px; align-items: center; padding: 8px 0; }
+  html .app .hs2-fila > time { grid-area: hora; width: auto; }
+  html .app .hs2-fila > .hs2-que { grid-area: que; min-width: 0; }
+  html .app .hs2-fila > .hs2-acc { grid-area: acc; margin: 0; }
+  html .app .tb2-sec__nota { display: none; }
+}
+
+/* ---------- Bandeja y conversaciones ---------- */
+html .app .bwcab { gap: 8px; padding: 12px 12px 8px; }
+html .app .bwtit { display: flex; align-items: center; justify-content: space-between; }
+html .app .bwtit h1 { margin: 0; font-size: var(--t-titulo); }
+html .app .bwbarra { display: flex; align-items: center; gap: 6px; }
+html .app .bwbarra .bwbusca { flex: 1; min-width: 0; margin: 0; }
+html .app .ds-activos { justify-content: space-between; }
+/* la elegida: fondo suave y filo rojo, no un bloque negro que grita */
+html .app :is(.bwfila.on, .convs .row.on, .convs [aria-current]) { background: var(--suave); color: var(--fg); box-shadow: inset 3px 0 0 var(--rojo); }
+html .app :is(.bwfila.on, .convs .row.on, .convs [aria-current]) :is(b, small, .bwprev, span:not(.bwn):not(.badge):not(.bwcara)) { color: inherit; }
+html .app .bwfila.pide::before { content: none; }
+@media (max-width: 760px) {
+  /* la conversación ocupa toda la pantalla, como en una app de mensajes (se vuelve con la flecha) */
+  .app.conversando .sb-movil { display: none; }
+  .app.conversando .main { padding-top: env(safe-area-inset-top, 0px); }
+}
