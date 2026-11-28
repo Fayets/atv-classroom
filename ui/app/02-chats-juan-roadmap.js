@@ -791,10 +791,7 @@ function roadmapHtml() {
 		? `<form class="rm3-nuevo" id="rm-nuevo"><b>Proyecto nuevo</b><label>Nombre<input id="rm-nuevo-titulo" maxlength="80" placeholder="Ej.: Lanzamiento del curso de marzo" autocomplete="off" required></label><label>Meta <small>(opcional)</small><input id="rm-nuevo-meta" maxlength="120" placeholder="Ej.: 50 alumnos antes del 31 de marzo" autocomplete="off"></label><div class="rm3-nuevo__bots"><button type="button" class="b" data-rm-nuevo-no>Cancelar</button><button class="b go">Crear proyecto</button></div><small class="rm3-nota">Arranca con un primer hito vacío: Juan te arma las tareas o las sumás vos.</small></form>`
 		: "";
 	return `<div class="rm2 rm3" id="rm2">
-	<header class="rm2-cab">
-		<div class="rm2-titulo"><p class="tb2-ojo">Roadmap · tus proyectos</p><h1>${enMarcha.length ? `${enMarcha.length} ${enMarcha.length === 1 ? "proyecto" : "proyectos"} <em>en marcha.</em>` : "Ningún proyecto <em>en marcha.</em>"}</h1></div>
-		${rmNuevo ? "" : `<button class="b go rm3-crear" data-rm-nuevo>${ic("plus")}Nuevo proyecto</button>`}
-	</header>
+	${cabDs("Roadmap", enMarcha.length ? `${enMarcha.length} ${enMarcha.length === 1 ? "proyecto" : "proyectos"} en marcha · ${terminados.length} terminado${terminados.length === 1 ? "" : "s"}` : "Ningún proyecto en marcha", rmNuevo ? "" : `<button class="b go rm3-crear" data-rm-nuevo>${ic("plus")}Nuevo proyecto</button>`)}
 	${nuevo}
 	${enMarcha.length ? `<ul class="rm3-lista">${enMarcha.map(ficha).join("")}</ul>` : `<div class="tb2-vacio"><b>No hay proyectos en marcha</b><span>Creá uno, o pedile al Asistente un plan de varios pasos y aparece acá.</span></div>`}
 	${terminados.length ? `<section class="rm3-hechos"><h2>Terminados<span>${terminados.length}</span></h2><ul class="rm3-lista">${terminados.map(ficha).join("")}</ul></section>` : ""}
@@ -862,8 +859,8 @@ function proyectoHtml(r) {
 		${puerta}
 		${p.resultado ? `<section class="rm2-caja rm2-logro"><h3>Lo que se logró</h3><p>${esc(p.resultado)}</p></section>` : ""}
 		<section class="rm2-caja"><h3>Entregas<span>${entregas.length}</span></h3>${entregas.length ? `<div class="rm2-entregas">${entregas.map(e => rmFila(e.link ? { link: e.link } : { archivo: e.archivo }, "", e.t)).join("")}</div>` : `<p class="rm2-vacio">Lo que entregue el equipo en este hito va a quedar acá.</p>`}</section>
-		${equipoDe(p) ? `<section class="rm2-caja"><h3>Quiénes trabajan</h3><ul class="rm2-gente">${equipoDe(p)}</ul></section>` : ""}
-		${p.notas?.length ? `<section class="rm2-caja"><h3>Notas</h3><ul class="rm2-notas">${p.notas.map(n => `<li>${esc(n)}</li>`).join("")}</ul></section>` : ""}
+		${equipoDe(p) ? `<details class="rm2-caja" data-ds-plegado="rm-gente" ${dsPlegados.has("rm-gente") ? "open" : ""}><summary><h3>Quiénes trabajan</h3></summary><ul class="rm2-gente">${equipoDe(p)}</ul></details>` : ""}
+		${p.notas?.length ? `<details class="rm2-caja" data-ds-plegado="rm-notas" ${dsPlegados.has("rm-notas") ? "open" : ""}><summary><h3>Notas<span>${p.notas.length}</span></h3></summary><ul class="rm2-notas">${p.notas.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>` : ""}
 	</aside>`;
 	const fin = rmTerminado(r);
 	const otros = rmProyectos().filter(x => x.id !== r.id && !rmTerminado(x)).length;
@@ -879,13 +876,12 @@ function proyectoHtml(r) {
 	<section class="rm2-paso is-${p.estado === "aprobado" ? "ok" : p.estado === "en curso" ? "ahora" : "luego"}" aria-label="Hito ${p.n}: ${esc(p.titulo)}">
 		<div class="rm2-principal">
 			<header class="rm2-paso__cab">
-				<p class="rm2-paso__ojo"><span>Hito ${p.n} de ${r.pasos.length}</span><span class="rm2-chip">${ESTADO[p.estado] ?? ""}</span>${fechas ? `<span class="rm2-fechas">${fechas}</span>` : ""}</p>
+				<div class="rm2-paso__ojo"><span>Hito ${p.n} de ${r.pasos.length}</span><span class="rm2-chip">${ESTADO[p.estado] ?? ""}</span>${fechas ? `<span class="rm2-fechas">${fechas}</span>` : ""}${menuDs("rm-hito", { nombre: "Acciones del hito", cuerpo: `<button data-rm-editar="titulo" data-n="${p.n}">${ic("pencil")}<span>Cambiar el título</span></button><button data-rm-agregar="paso" data-n="${p.n}">${ic("plus")}<span>Agregar un hito después</span></button><button data-rm-borrar-paso="${p.n}" data-titulo="${esc(p.titulo)}">${ic("trash-2")}<span>Sacar este hito</span></button>` })}</div>
 				<h2 data-rm-editar="titulo" data-n="${p.n}" title="Tocá para editar">${esc(p.titulo)}</h2>
 				${p.detalle ? `<p class="rm2-detalle" data-rm-editar="detalle" data-n="${p.n}" title="Tocá para editar">${esc(p.detalle)}</p>` : `<p class="rm2-detalle rm2-sin" data-rm-editar="detalle" data-n="${p.n}">Sumá una descripción</p>`}
 				${p.tareas.length ? `<div class="rm2-progreso"><span class="rm2-barrita" aria-hidden="true"><i style="width:${(listas / p.tareas.length) * 100}%"></i></span><small>${listas} de ${p.tareas.length} tareas listas</small></div>` : ""}
 			</header>
 			<div class="rm2-tareas">${cuerpo(p)}</div>
-			<footer class="rm2-pie"><button class="rmmas" data-rm-agregar="paso" data-n="${p.n}">+ Agregar un hito después de este</button><button class="rm2-sacar" data-rm-borrar-paso="${p.n}" data-titulo="${esc(p.titulo)}">${ic("trash-2")}Sacar el hito</button></footer>
 		</div>
 		${lado}
 	</section>

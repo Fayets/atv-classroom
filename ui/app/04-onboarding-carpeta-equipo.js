@@ -451,7 +451,7 @@ function equipoHtml() {
 	};
 
 	const cuentas = Object.keys(EQ_ESTADO).map(k => [k, state.agents.filter(a => estado(a) === k).length]).filter(([k, n]) => n || k === "trabaja");
-	const filtros = `<div class="eq2-filtros" role="group" aria-label="Filtrar por estado">${cuentas.map(([k, n]) => `<button class="eq2-est is-${k} ${eqFiltro === k ? "on" : ""}" data-eq-filtro="${k}" aria-pressed="${eqFiltro === k}"><i aria-hidden="true"></i>${EQ_ESTADO[k]}<b>${n}</b></button>`).join("")}</div>`;
+	const filtros = menuDs("eq-filtro", { icono: "filtro", texto: eqFiltro ? EQ_ESTADO[eqFiltro] : "Estado", nombre: "Filtrar por estado", borde: true, n: eqFiltro ? 1 : 0, cuerpo: cuentas.map(([k, n]) => `<button class="${eqFiltro === k ? "on" : ""}" data-eq-filtro="${k}" aria-pressed="${eqFiltro === k}"><span class="eq2-est is-${k} solo"><i aria-hidden="true"></i></span><span>${EQ_ESTADO[k]}</span><span class="ds-der">${n}</span></button>`).join("") + (eqFiltro ? `<hr><button data-eq-filtro="${eqFiltro}">Limpiar</button>` : "") });
 	const ultimas = talks().filter(t => t.from !== t.to).slice(0, 8).map(t => {
 		const cara = id => (id === "dueno" ? `<span class="lv-ava xs">${esc(initials(name || "Vos"))}</span>` : avatar({ id }, "xs"));
 		return `<li><button data-eq-sel="${esc(t.from === "dueno" ? t.to : t.from)}"><span class="eq2-par">${cara(t.from)}<i aria-hidden="true">→</i>${cara(t.to)}<span><b>${esc(quienEq(t.from))}</b> a <b>${esc(quienEq(t.to))}</b></span><time>${ago(t.at)}</time></span><p>${esc(textoEq(t.text))}</p></button></li>`;
@@ -463,25 +463,17 @@ function equipoHtml() {
 	});
 	const kpis = rows.length ? `<h3 class="clabel">KPIs</h3><div class="kt" style="margin:0;max-width:none"><table><thead><tr><th>KPI</th><th>Hoy</th><th>Meta</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>` : "";
 	const trabajando = state.agents.filter(a => a.busy).length;
-	const titulo = trabajando ? `${state.agents.length} agentes, <em>${trabajando} trabajando ahora.</em>` : `${state.agents.length} agentes, <em>todos tranquilos.</em>`;
-	return `<div class="eqm eq2">
-	<header class="eq-cab">
-		<div><p class="tb2-ojo">Tu equipo · en vivo${carpeta ? ` · ${esc(state.carpeta?.nombre ?? "")}` : company ? ` · ${esc(company)}` : ""}</p><h1>${titulo}</h1></div>
-		${filtros}
-	</header>
+	const esperan = state.agents.filter(a => piden(a.id)).length;
+	return `<div class="eqm eq2 ${eqDetalle ? "con-detalle" : ""}">
+	${cabDs("Equipo", `${state.agents.length} agentes · ${trabajando ? `${trabajando} trabajando ahora` : "todos tranquilos"}${esperan ? ` · ${esperan} te ${esperan === 1 ? "necesita" : "necesitan"}` : ""}${carpeta ? ` · ${esc(state.carpeta?.nombre ?? "")}` : ""}`, filtros)}
 	<div class="eq2-cuerpo">
 		<section class="eq2-mapa" aria-label="Tu equipo">
-			<div class="eq2-cima">
-				<span class="eq2-yo"><span class="lv-ava">${esc(initials(name || "Vos"))}</span><span><b>Vos</b><small>Decidís y aprobás</small></span></span>
-				<span class="eq2-flecha" aria-hidden="true"></span>
-				${assistant ? fila(assistant, true) : ""}
-			</div>
-			<p class="eq2-reparte">El Asistente reparte lo que le pedís entre las áreas.</p>
+			${assistant ? `<div class="eq2-cima">${fila(assistant, true)}<p class="eq2-reparte">Reparte entre las áreas lo que le pedís.</p></div>` : ""}
 			<div class="eq2-areas">${areas.map(bandeja).join("")}${sueltos.length ? `<section class="eq2-area"><header><span class="eq2-pestana">Sin área</span></header><div class="eq2-gente">${sueltos.map(a => fila(a)).join("")}</div></section>` : ""}</div>
 		</section>
 		${eqCredencial(state.agents.find(a => a.id === eqSel), estado, EQ_ESTADO, piden)}
 	</div>
-	${ultimas ? `<section class="eq2-feed" aria-label="Lo último que se dijeron"><header><h2>Lo último que se dijeron</h2><small>Órdenes, pedidos y reportes entre el equipo y vos</small></header><ol>${ultimas}</ol></section>` : ""}
+	${ultimas ? `<details class="eq2-feed" ${eqCharlas ? "open" : ""}><summary data-eq-charlas><b>Lo último que se dijeron</b><small>Órdenes, pedidos y reportes entre el equipo y vos</small></summary><ol>${ultimas}</ol></details>` : ""}
 	${kpis}
 </div>${modal}`;
 }
@@ -500,7 +492,8 @@ function eqCredencial(a, estado, ESTADO, piden) {
 	const modelo = MODELOS.find(([id]) => id === (a.modelo ?? (typeof a.model === "string" ? a.model : "")))?.[1];
 	const jefe = bossId(a);
 	const hechas = state.requests.filter(r => r.agentId === a.id && r.state !== "pendiente" && r.state !== "reemplazado").sort((x, y) => y.at.localeCompare(x.at)).slice(0, 4);
-	return `<article class="eq-cred eq2-cred is-${e}" aria-label="Credencial de ${esc(a.name)}">
+	return `<article class="eq-cred eq2-cred is-${e}" aria-label="Ficha de ${esc(a.name)}">
+		<button class="ic eq2-cerrar" data-eq-cerrar aria-label="Cerrar la ficha">${ic("x")}</button>
 		<div class="eq-cred__lamina">
 			<span class="eq-cred__mono" aria-hidden="true">${esc(initials(a.name))}</span>
 			<div class="eq-cred__tapa"><span>ATV · Agente</span><span class="eq-cred__estado"><i></i>${ESTADO[e]}</span></div>
@@ -524,7 +517,22 @@ function drawOrg() {
 	for (const anim of raiz.getAnimations({ subtree: true })) anim.startTime = 0;
 }
 
+// En pantallas angostas la ficha del agente sube desde abajo cuando lo tocás.
+let eqDetalle = false;
+let eqCharlas = false;
+document.addEventListener("keydown", e => {
+	if (e.key !== "Escape" || !eqDetalle || view.type !== "equipo") return;
+	eqDetalle = false;
+	lastBody = "";
+	renderBody();
+});
 document.addEventListener("click", e => {
+	if (e.target.closest?.("[data-eq-charlas]")) eqCharlas = !e.target.closest("details").open;
+	if (e.target.closest?.("[data-eq-cerrar]") || e.target.classList?.contains("con-detalle")) {
+		eqDetalle = false;
+		lastBody = "";
+		return renderBody();
+	}
 	const filtro = e.target.closest?.("[data-eq-filtro]");
 	if (filtro) {
 		eqFiltro = eqFiltro === filtro.dataset.eqFiltro ? null : filtro.dataset.eqFiltro;
@@ -534,6 +542,7 @@ document.addEventListener("click", e => {
 	const t = e.target.closest?.("[data-eq-sel]");
 	if (!t) return;
 	eqSel = t.dataset.eqSel;
+	eqDetalle = true;
 	lastBody = "";
 	renderBody();
 	// En pantallas angostas la credencial queda abajo del equipo: se baja hasta ella.

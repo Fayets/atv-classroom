@@ -3,6 +3,12 @@
 // los clics los siguen atendiendo los manejadores de cada pantalla.
 // La app repinta la pantalla seguido: qué menú está abierto se guarda acá y se vuelve a pintar abierto.
 let dsAbierto = "";
+/** Secciones plegables (<details data-ds-plegado="id">) que quedaron abiertas: se vuelven a pintar abiertas. */
+const dsPlegados = new Set();
+document.addEventListener("toggle", e => {
+	const id = e.target.dataset?.dsPlegado;
+	if (id) e.target.open ? dsPlegados.add(id) : dsPlegados.delete(id);
+}, true);
 
 /** menuDs("id", { icono | texto, nombre, n, cuerpo, izq, borde }) → el botón y su caja. */
 function menuDs(id, { icono = "ellipsis", texto = "", nombre = "", n = 0, cuerpo = "", izq = false, borde = false, seguir = false } = {}) {
