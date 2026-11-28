@@ -305,3 +305,36 @@ html .app .jnuevo { background: var(--fg); color: var(--sheet); box-shadow: none
 html .app .cls-izq { border-radius: var(--r2); }
 html .app :is(.cls-fila, .cls-chat) { border-radius: var(--r2); }
 html .app .lib .lhead .b, html .app .lib .lhead .pillb, html .app .lib .lhead > button { background: var(--fg); color: var(--sheet); box-shadow: none; }
+
+/* ---------- Gestión: la misma cabecera en todas ---------- */
+html .app #main[data-vista] .head.slim { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; max-width: 1180px; width: 100%; margin: 0 auto; padding: 18px 24px 8px; border: 0; background: none; min-height: 0; }
+html .app #main[data-vista] .head.slim > .i:first-child { display: none; }
+html .app #main[data-vista] .head.slim > b { font-size: var(--t-titulo); font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
+html .app #main[data-vista] .head.slim > small { font: 400 var(--t-meta)/1.4 var(--sans); letter-spacing: 0; text-transform: none; color: var(--fg2); }
+/* sin tarjetas dentro de tarjetas: secciones separadas por una línea */
+html .app .carpv > section, html .app .carpv > section > .card, html .app .carpv .sform.card { border: 0; border-radius: 0; background: none; box-shadow: none; padding-inline: 0; }
+html .app .carpv > section { margin: 0; padding: 12px 0; border-top: 1px solid var(--line); }
+html .app .carpv > section:first-of-type { border-top: 0; }
+html .app .carpv h3 { font: 600 var(--t-sub)/1.4 var(--sans); letter-spacing: -0.01em; text-transform: none; color: var(--fg); }
+html .app #main[data-vista="decisiones"] .card.req, html .app #main[data-vista="decisiones"] #body .card { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; margin: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+html .app #main[data-vista="decisiones"] #body .card > .ch { flex: 1; min-width: 220px; border: 0; padding: 10px 0; }
+html .app #main[data-vista="decisiones"] #body .card > .body2 { padding: 4px 0; border: 0; }
+/* el piloto: elegida con borde y punto, no un bloque negro */
+html .app .set :is(.ochoice.on, .opt.on, .radio.on, label.on) { background: var(--suave); color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+html .app .set :is(.ochoice.on, .opt.on, .radio.on, label.on) :is(b, small, span, p) { color: inherit; }
+@media (max-width: 760px) { html .app #main[data-vista] .head.slim { padding: 14px 16px 8px; } }
+html .app .piloto-caja .piloto-ops > * { background: none; color: var(--fg); box-shadow: inset 0 0 0 1px var(--borde); }
+html .app .piloto-caja .piloto-ops > :is(.on, [aria-checked="true"], [aria-pressed="true"]) { background: var(--suave); box-shadow: inset 0 0 0 1px var(--fg); }
+html .app .piloto-caja .piloto-ops > * * { color: inherit; }
+
+/* ---------- celular: ajustes finos ---------- */
+@media (max-width: 760px) {
+  html .app .dmmodos button { padding-inline: 10px; font-size: var(--t-meta); }
+  html .app :is(.cto-filtros, .cto-pasos, .ctos-filtros, .cto-seg, .rep-per, .rep-barra) { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  html .app :is(.cto-filtros, .cto-pasos, .ctos-filtros, .cto-seg, .rep-per) > * { flex: none; }
+  html .app input[type="date"] { min-width: 0; max-width: 40vw; }
+  html .app #main[data-vista="decisiones"] #body .card > .ch { min-width: 0; flex-basis: 100%; }
+}
+@media (max-width: 760px) {
+  html .app :has(> label > input[type="date"]) { flex-wrap: wrap; }
+}

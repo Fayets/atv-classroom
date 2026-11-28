@@ -155,7 +155,7 @@ export const rutinas = [
 ]
 
 export const uso = {
-  accounts: [{ provider: 'anthropic', email: 'franco@escaladigital.com', limits: [{ label: 'Sesión de 5 h', used: 38, resetsAt: new Date(Date.now() + 2 * 3600_000).toISOString() }, { label: 'Semana', used: 72, resetsAt: new Date(Date.now() + 3 * 86_400_000).toISOString() }] }],
+  accounts: [{ provider: 'anthropic', email: 'franco@escaladigital.com', limits: [{ label: 'Sesión de 5 h', used: 38, resetsAt: Date.now() + 2 * 3600_000 }, { label: 'Semana', used: 72, resetsAt: Date.now() + 3 * 86_400_000 }] }],
   today: 4.12, week: 31.8, month: 118.4,
   rows: agentes.slice(0, 6).map((a, i) => ({ agent: a.name, today: +(1.4 - i * 0.2).toFixed(2), week: +(9 - i).toFixed(2), month: +(34 - i * 4).toFixed(2) })),
 }

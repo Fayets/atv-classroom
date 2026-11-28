@@ -17,6 +17,22 @@ function menuDs(id, { icono = "ellipsis", texto = "", nombre = "", n = 0, cuerpo
 	return `<div class="ds-menu${abierto ? " is-open" : ""}${izq ? " izq" : ""}" data-ds="${id}"${seguir ? " data-ds-seguir" : ""}><button type="button" class="ds-menu__btn${borde ? " con-borde" : ""}" data-ds-btn="${id}" aria-haspopup="true" aria-expanded="${abierto}"${nombre ? ` aria-label="${nombre}" title="${nombre}"` : ""}>${dibujo}${texto ? `<span>${texto}</span>` : ""}${n ? `<span class="ds-menu__n">${n}</span>` : ""}</button><div class="ds-menu__caja">${cuerpo}</div></div>`;
 }
 
+// En el celular las tablas se leen como fichas (ds.css): cada celda lleva el nombre de su columna.
+let dsTablasPendiente = false;
+new MutationObserver(() => {
+	if (dsTablasPendiente) return;
+	dsTablasPendiente = true;
+	queueMicrotask(() => {
+		dsTablasPendiente = false;
+		for (const tabla of document.querySelectorAll(".app table:not([data-ds-tabla])")) {
+			const titulos = [...tabla.querySelectorAll("thead th")].map(th => th.textContent.trim());
+			if (!titulos.length) continue;
+			tabla.dataset.dsTabla = "";
+			for (const fila of tabla.querySelectorAll("tbody tr")) [...fila.children].forEach((celda, i) => (celda.dataset.th = titulos[i] ?? ""));
+		}
+	});
+}).observe(document.documentElement, { childList: true, subtree: true });
+
 function cerrarMenusDs(menos = "") {
 	for (const m of document.querySelectorAll(".ds-menu.is-open")) {
 		if (m.dataset.ds === menos) continue;

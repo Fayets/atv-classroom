@@ -169,3 +169,15 @@ html .app .head.slim > small { font: 400 var(--t-meta)/1.4 var(--sans); letter-s
 @media (prefers-reduced-motion: reduce) {
   .app *, .app *::before, .app *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------- tablas como fichas en el celular (el nombre de la columna lo pone 00-z-ds.js) ---------- */
+@media (max-width: 760px) {
+  html .app :is(.kt, table[data-ds-tabla]) { min-width: 0 !important; width: 100%; max-width: 100%; overflow: visible; border: 0; background: none; box-shadow: none; }
+  html .app table[data-ds-tabla], html .app table[data-ds-tabla] :is(tbody, tr, td) { display: block; width: 100% !important; min-width: 0 !important; }
+  html .app table[data-ds-tabla] thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html .app table[data-ds-tabla] tr { height: auto; margin: 0; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+  html .app table[data-ds-tabla] td { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: auto; padding: 3px 0; border: 0; background: none; text-align: right; white-space: normal; }
+  html .app table[data-ds-tabla] td:first-child { justify-content: flex-start; text-align: left; font-weight: 600; }
+  html .app table[data-ds-tabla] td:not(:first-child)::before { content: attr(data-th); flex: none; font-size: var(--t-meta); font-weight: 400; color: var(--fg2); text-align: left; }
+  html .app table[data-ds-tabla] td:empty { display: none; }
+}
