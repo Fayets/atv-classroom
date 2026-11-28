@@ -203,7 +203,7 @@ function renderHead() {
 	// La pantalla abierta queda marcada en la hoja: el diseño (atv.css) adapta la cabecera según cuál sea.
 	const hoja = document.getElementById("main");
 	if (hoja) hoja.dataset.vista = view.type;
-	if (view.type === "onboarding" || view.type === "tablero" || view.type === "historial" || view.type === "bandeja") {
+	if (["onboarding", "tablero", "historial", "bandeja", "equipo", "roadmap", "dms", "contenido"].includes(view.type)) {
 		setHtml("head", "");
 		return;
 	}
