@@ -118,13 +118,18 @@ class MensajePreparado(BaseModel):
     texto: str = Field(min_length=1, max_length=4000)
     canal_id: int | None = None
     cliente_id: int | None = None
+    # Quién lo escribió: el CSM de Leverage o Juan AI (la app). Juan AI cuenta además qué leyó, para la tarjeta.
+    origen: str = Field(default="leverage", pattern="^(leverage|juan)$")
+    fuentes: list[str] = Field(default_factory=list, max_length=8)
 
 
 @router.post("/piloto/borradores")
-def piloto_preparar(body: MensajePreparado, agente: dict = Depends(agente_desde_request)):
-    """El CSM de Leverage deja listo un mensaje a nombre de la persona dueña de la clave: queda pendiente, con el botón
-    para mandarlo. Solo con una clave personal: la general no es de nadie y no puede hablar en nombre de alguien."""
+async def piloto_preparar(body: MensajePreparado, agente: dict = Depends(agente_desde_request)):
+    """El CSM de Leverage (o Juan AI) deja listo un mensaje a nombre de la persona dueña de la clave: queda pendiente,
+    con el botón para mandarlo. Solo con una clave personal: la general no es de nadie y no puede hablar en nombre de
+    alguien."""
     from src.services import piloto_service
+    from src.services.tiempo_real import hub
 
     service.puede_piloto(agente)
     persona = agente.get("persona")
@@ -132,7 +137,54 @@ def piloto_preparar(body: MensajePreparado, agente: dict = Depends(agente_desde_
         raise HTTPException(status_code=403, detail="Para dejar un mensaje a tu nombre, entrá con el classroom desde Leverage.")
     if body.canal_id is None and body.cliente_id is None:
         raise HTTPException(status_code=422, detail="Falta el cliente.")
-    return piloto_service.preparar_por_persona(persona["id"], body.texto, body.canal_id, body.cliente_id)
+    fuentes = [f.strip()[:60] for f in body.fuentes if f and f.strip()]
+    datos = await run_in_threadpool(piloto_service.preparar_por_persona, persona["id"], body.texto, body.canal_id, body.cliente_id, body.origen, fuentes)
+    # El chat abierto lo muestra en el momento.
+    canal = await run_in_threadpool(piloto_service.info_canal, datos["canal_id"])
+    await hub.emitir_equipo_del_canal({"tipo": "piloto", "canal_id": datos["canal_id"]}, canal)
+    return datos
+
+
+# ---------- Juan AI como CSM: los pedidos del botón del chat, para la app de Juan AI de cada persona ----------
+
+
+def _persona_juan(agente: dict) -> dict:
+    service.puede_piloto(agente)
+    persona = agente.get("persona")
+    if not persona:
+        raise HTTPException(status_code=403, detail="Juan AI entra con la clave personal de quien lo usa.")
+    return persona
+
+
+class FinPedido(BaseModel):
+    borrador_id: int | None = None
+    error: str | None = Field(default=None, max_length=500)
+
+
+@router.get("/juan/pedidos")
+def juan_pedidos(agente: dict = Depends(agente_desde_request)):
+    """Lo que esta persona le pidió a Juan AI desde el classroom y todavía espera (el más viejo primero)."""
+    from src.services import juan_service
+
+    return {"pedidos": juan_service.pendientes(_persona_juan(agente)["id"])}
+
+
+@router.post("/juan/pedidos/{pedido_id}/tomar")
+def juan_tomar(pedido_id: int, agente: dict = Depends(agente_desde_request)):
+    from src.services import juan_service
+
+    return juan_service.tomar(_persona_juan(agente)["id"], pedido_id)
+
+
+@router.post("/juan/pedidos/{pedido_id}/terminar")
+async def juan_terminar(pedido_id: int, body: FinPedido, agente: dict = Depends(agente_desde_request)):
+    from src.services import juan_service, piloto_service
+    from src.services.tiempo_real import hub
+
+    p = await run_in_threadpool(juan_service.terminar, _persona_juan(agente)["id"], pedido_id, body.borrador_id, body.error)
+    canal = await run_in_threadpool(piloto_service.info_canal, p["canal_id"])
+    await hub.emitir_equipo_del_canal({"tipo": "piloto", "canal_id": p["canal_id"]}, canal)
+    return p
 
 
 @router.post("/piloto/borradores/{borrador_id}/enviar")

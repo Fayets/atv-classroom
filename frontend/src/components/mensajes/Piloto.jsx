@@ -157,12 +157,22 @@ export function TarjetaBorrador({ borrador, onListo, como = null }) {
   }
 
   const voz = borrador.mio ? 'en tu voz' : `en la voz de ${borrador.voz_nombre || borrador.de_nombre || 'quien lleva el chat'}`
+  const deJuan = borrador.origen === 'juan'
+  // Lo que leyó Juan AI (el primero es la marca "Juan AI", que ya dice el título).
+  const leyo = deJuan ? (borrador.fuentes || []).filter((f) => f !== 'Juan AI') : []
   return (
-    <section className={`msj-borrador${borrador.para_vos ? ' is-para-vos' : ''}`} aria-label="Borrador del piloto">
+    <section className={`msj-borrador${borrador.para_vos ? ' is-para-vos' : ''}${deJuan ? ' is-juan' : ''}`} aria-label={deJuan ? 'Borrador de Juan AI' : 'Borrador del piloto'}>
       <div className="msj-borrador__cab">
-        <b>{borrador.para_vos ? 'Para vos' : 'Borrador del piloto'} · {voz}</b>
-        {borrador.para_vos && borrador.motivo ? <span>No salió solo: {borrador.motivo}</span> : borrador.fuentes?.length ? <span>Usó {borrador.fuentes.join(', ')}</span> : null}
+        <b>{deJuan ? 'Borrador de Juan AI' : borrador.para_vos ? 'Para vos' : 'Borrador del piloto'} · {voz}</b>
+        {deJuan ? null : borrador.para_vos && borrador.motivo ? <span>No salió solo: {borrador.motivo}</span> : borrador.fuentes?.length ? <span>Usó {borrador.fuentes.join(', ')}</span> : null}
       </div>
+      {leyo.length ? (
+        <div className="msj-borrador__fuentes" aria-label="Lo que leyó">
+          {leyo.map((f) => (
+            <span key={f}>{f}</span>
+          ))}
+        </div>
+      ) : null}
       {editando ? (
         <textarea
           className="msj-borrador__campo"
@@ -196,7 +206,7 @@ export function TarjetaBorrador({ borrador, onListo, como = null }) {
         <button type="button" className="is-suave" disabled={ocupado} onClick={() => hacer('descartar')}>
           Descartar
         </button>
-        {error ? <span className="msj-borrador__error" role="alert">{error}</span> : <span className="msj-borrador__nota">Lo que cambies le enseña al piloto</span>}
+        {error ? <span className="msj-borrador__error" role="alert">{error}</span> : <span className="msj-borrador__nota">{deJuan ? 'No sale hasta que lo mandes' : 'Lo que cambies le enseña al piloto'}</span>}
       </div>
     </section>
   )

@@ -42,6 +42,7 @@ from src.controllers.tools_controller import router as tools_router
 from src.controllers.cuellos_controller import router as cuellos_router
 from src.controllers.agentes_controller import router as agentes_router
 from src.controllers.leverage_controller import router as leverage_router
+from src.controllers.juan_controller import router as juan_router
 from src.controllers.seguimiento_controller import router as seguimiento_router
 from src.db import init_db
 from src.schemas import HealthResponse
@@ -300,6 +301,7 @@ app.include_router(onboarding_equipo_router)
 app.include_router(mensajes_ws_router)
 app.include_router(agentes_router)
 app.include_router(leverage_router)
+app.include_router(juan_router)
 app.include_router(seguimiento_router)
 
 ensure_upload_dirs()

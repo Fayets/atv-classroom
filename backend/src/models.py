@@ -1035,3 +1035,24 @@ class SeguimientoEnvio(db.Entity):
     error = Optional(str, nullable=True)
     creado_en = Required(datetime, default=datetime.utcnow)
     enviado_en = Optional(datetime, nullable=True)
+
+
+class JuanPedido(db.Entity):
+    """Un pedido a Juan AI en un chat de cliente: alguien del equipo tocó "Que conteste Juan AI" (modo "borrador")
+    o "Abrir en Juan AI" (modo "abrir"), o lo armó solo un trigger de su Juan AI (origen "sin_respuesta"). Lo toma
+    la app de Juan AI de esa persona, con su clave personal: si está cerrada, el pedido espera. estado: "pendiente",
+    "tomado", "listo" (dejó el borrador o abrió el chat), "error" o "vencido" (pasó un día sin que nadie lo tome)."""
+
+    _table_ = (DB_SCHEMA, "juan_pedidos")
+
+    id = PrimaryKey(int, auto=True)
+    canal_id = Required(int, index=True)
+    admin_id = Required(int, index=True)  # quien lo pidió: el borrador sale a su nombre
+    modo = Required(str, default="borrador")
+    origen = Required(str, default="boton")
+    estado = Required(str, default="pendiente")
+    borrador_id = Optional(int, nullable=True)
+    error = Optional(str, nullable=True)
+    creado_en = Required(datetime, default=datetime.utcnow)
+    tomado_en = Optional(datetime, nullable=True)
+    listo_en = Optional(datetime, nullable=True)

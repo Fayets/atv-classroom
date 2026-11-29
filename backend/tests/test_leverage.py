@@ -136,6 +136,21 @@ def test_la_api_de_agentes_acepta_la_clave_personal(base, monkeypatch):
     assert cliente.get("/api/agentes/yo", headers={"X-Agente-Key": c["clave"]}).status_code == 401
 
 
+def _sin_aviso_en_vivo(monkeypatch):
+    """El aviso al chat abierto: sin base ni websockets en las pruebas."""
+    from src.services import piloto_service
+    from src.services.tiempo_real import hub
+
+    avisos = []
+
+    async def emitir(evento, canal):
+        avisos.append(evento)
+
+    monkeypatch.setattr(piloto_service, "info_canal", lambda canal_id: {"id": canal_id, "tipo": "cliente"})
+    monkeypatch.setattr(hub, "emitir_equipo_del_canal", emitir)
+    return avisos
+
+
 def test_dejar_un_mensaje_listo_solo_a_nombre_de_la_persona(base, monkeypatch):
     """POST /api/agentes/piloto/borradores: con la clave personal queda a nombre de esa persona; con la general, no."""
     from src.controllers.agentes_controller import router
@@ -144,7 +159,8 @@ def test_dejar_un_mensaje_listo_solo_a_nombre_de_la_persona(base, monkeypatch):
     general = "clave-general-con-piloto"
     monkeypatch.setattr(agentes_service, "_claves", lambda: {"leverage-piloto": {"sha256": hashlib.sha256(general.encode()).hexdigest(), "scopes": ["lectura", "piloto"]}})
     pedidos = []
-    monkeypatch.setattr(piloto_service, "preparar_por_persona", lambda admin_id, texto, canal_id=None, cliente_id=None: pedidos.append((admin_id, texto, canal_id, cliente_id)) or {"id": 9, "estado": "pendiente"})
+    monkeypatch.setattr(piloto_service, "preparar_por_persona", lambda admin_id, texto, canal_id=None, cliente_id=None, origen="leverage", fuentes=None: pedidos.append((admin_id, texto, canal_id, cliente_id)) or {"id": 9, "estado": "pendiente", "canal_id": 5})
+    _sin_aviso_en_vivo(monkeypatch)
     c = svc.canjear(_codigo_de(svc.autorizar({"rol": "coach", "usuario_id": 2}, VUELTA, ESTADO)["url"]), VUELTA)
     app = FastAPI()
     app.include_router(router)

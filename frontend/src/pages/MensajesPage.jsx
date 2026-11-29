@@ -12,6 +12,7 @@ import AppHeader from '../components/AppHeader'
 import Alerta from '../components/mensajes/Alerta'
 import Alertas from '../components/mensajes/Alertas'
 import AccionesRapidas from '../components/mensajes/AccionesRapidas'
+import JuanAI from '../components/mensajes/JuanAI'
 import QuePenso from '../components/mensajes/QuePenso'
 import Avatar from '../components/mensajes/Avatar'
 import RoadmapCliente from '../components/mensajes/RoadmapCliente'
@@ -377,6 +378,7 @@ function PanelCliente({ item, alVerFicha, llamadaId = null, onLlamadaUsada, pens
         <span>Ver contexto</span>
         <em>Timeline</em>
       </button>
+      <JuanAI canalId={item.id} />
       <AccionesRapidas canalId={item.id} clienteId={cliente.id} cliente={cliente.nombre} plan={cliente.plan} alCrearRoadmap={() => setPedidoRoadmap((n) => n + 1)} />
       <ContextoCliente clienteId={cliente.id} abierto={contexto} alCerrar={cerrarContexto} />
       <RoadmapCliente key={cliente.id} clienteId={cliente.id} canalId={item.id} cliente={cliente.nombre.split(' ')[0]} pedido={pedidoRoadmap} llamadaId={llamadaId} onLlamadaUsada={onLlamadaUsada} />

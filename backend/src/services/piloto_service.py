@@ -357,6 +357,8 @@ def _borrador_dict(b: PilotoBorrador) -> dict:
     return {
         "id": b.id, "canal_id": b.canal_id, "admin_id": b.admin_id, "texto": b.texto, "tema": b.tema, "seguro": b.seguro,
         "para_vos": b.para_vos, "motivo": b.motivo, "fuentes": fuentes, "estado": b.estado, "creado_en": _iso(b.creado_en),
+        # Lo escribió Juan AI (la app de quien lo pidió): la tarjeta lo dice y muestra qué leyó.
+        "origen": "juan" if fuentes[:1] == ["Juan AI"] else "piloto",
     }
 
 
@@ -511,7 +513,7 @@ def borradores_pendientes(limite: int = 50) -> list[dict]:
     return salida
 
 
-def preparar_por_persona(admin_id: int, texto: str, canal_id: int | None = None, cliente_id: int | None = None) -> dict:
+def preparar_por_persona(admin_id: int, texto: str, canal_id: int | None = None, cliente_id: int | None = None, origen: str = "leverage", fuentes: list[str] | None = None) -> dict:
     """Un mensaje que alguien del equipo le pidió a su CSM de Leverage que mande: queda como borrador pendiente a su
     nombre, con el botón para mandarlo en su Bandeja de Leverage (y en el classroom, como cualquier borrador del piloto).
     No sale hasta que esa persona lo aprueba."""
@@ -533,7 +535,9 @@ def preparar_por_persona(admin_id: int, texto: str, canal_id: int | None = None,
         hasta = next(iter(db.select(f'SELECT max(id) FROM "{DB_SCHEMA}"."mensajes_canal" WHERE canal = $cid')), None) or 0
         b = PilotoBorrador(
             canal_id=cid, admin_id=admin_id, hasta_mensaje_id=hasta, texto=texto[:4000], tema="otro", seguro=True,
-            para_vos=False, motivo="Lo dejó listo tu CSM en Leverage", fuentes_json=json.dumps(["leverage"]),
+            para_vos=False,
+            motivo="Lo escribió Juan AI" if origen == "juan" else "Lo dejó listo tu CSM en Leverage",
+            fuentes_json=json.dumps(["Juan AI", *(fuentes or [])] if origen == "juan" else ["leverage"]),
         )
         db.flush()
         quien = Admin.get(id=admin_id)
