@@ -4,7 +4,7 @@
    Clases propias (jx-*) para no heredar los estilos del chat anterior.
    ====================================================================== */
 html .app .jx { --jx-borde: var(--borde); display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100%; background: var(--sheet); color: var(--fg); border-radius: inherit; }
-html .app .jx.con-riel { grid-template-columns: minmax(0, 1fr) 288px; }
+html .app .jx.con-riel { grid-template-columns: 288px minmax(0, 1fr); }
 html .app .jx-main { display: flex; flex-direction: column; min-width: 0; }
 html .app .jx :is(button, select, input, textarea) { font-family: inherit; }
 
@@ -18,7 +18,7 @@ html .app .jx-icono:hover { background: var(--suave); color: var(--fg); }
 html .app .jx-icono .i { width: 17px; height: 17px; }
 
 /* ---------- el inicio ---------- */
-html .app .jx-arriba { display: flex; justify-content: flex-end; padding: 10px 14px 0; }
+html .app .jx-arriba { display: flex; justify-content: flex-start; padding: 10px 14px 0; }
 html .app .jx.con-riel .jx-arriba .jx-boton { color: var(--mut); }
 html .app .jx-centro { width: 100%; max-width: 784px; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px; padding: clamp(12px, 5vh, 56px) 24px 48px; }
 html .app .jx-saludo { display: flex; flex-direction: column; gap: 12px; }
@@ -74,7 +74,7 @@ html .app .jx-lecturas .i { width: 16px; height: 16px; color: var(--mut); transi
 html .app .jx-lecturas button:hover .i { color: var(--rojo-texto); transform: translate(2px, -2px); }
 
 /* ---------- el historial ---------- */
-html .app .jx-riel { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 10px 10px 16px; border-left: 1px solid var(--line); }
+html .app .jx-riel { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 10px 10px 16px; border-right: 1px solid var(--line); }
 html .app .jx-riel > header { display: flex; align-items: center; gap: 4px; padding-left: 8px; }
 html .app .jx-riel > header b { flex: 1; font-size: var(--t-cuerpo); }
 html .app .jx-cerrar { display: none; }
@@ -116,7 +116,7 @@ html .app .jx-abajo { width: 100%; max-width: 784px; margin: 0 auto; box-sizing:
 /* ---------- tablet y celular: el historial es una hoja que entra de costado ---------- */
 @media (max-width: 1099px) {
   html .app .jx.con-riel { grid-template-columns: minmax(0, 1fr); }
-  html .app .jx-riel { position: fixed; z-index: 80; top: 0; right: 0; bottom: 0; width: min(340px, 88vw); overflow-y: auto; overscroll-behavior: contain; border: 0; background: var(--sheet); box-shadow: var(--flota), 0 0 0 100vmax rgba(20, 16, 12, 0.4); padding-top: calc(12px + env(safe-area-inset-top, 0px)); padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  html .app .jx-riel { position: fixed; z-index: 80; top: 0; left: 0; bottom: 0; width: min(340px, 88vw); overflow-y: auto; overscroll-behavior: contain; border: 0; background: var(--sheet); box-shadow: var(--flota), 0 0 0 100vmax rgba(20, 16, 12, 0.4); padding-top: calc(12px + env(safe-area-inset-top, 0px)); padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
   html .app .jx-cerrar { display: grid; }
 }
 @media (max-width: 760px) {

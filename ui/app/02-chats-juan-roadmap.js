@@ -351,8 +351,7 @@ function accionesHtml(pasos, clave, vivo) {
 }
 
 let juanBusca = "";
-let juanHistorial = false; // en pantallas angostas, el historial abierto como hoja
-let juanSinRiel = stored("juanSinRiel", false);
+let juanHistorial = false; // los chats arrancan guardados: se despliegan con el ícono de arriba a la izquierda
 const juanAngosto = matchMedia("(max-width:1099px)");
 
 const JUAN_MARCA = '<span class="jx-marca" aria-hidden="true">J</span>';
@@ -377,15 +376,15 @@ function juanHtml() {
 	const hablando = juanEnviando && (juanEnviando.id ?? null) === (juanAbierto ?? null) ? { rol: "yo", texto: juanEnviando.marca } : null;
 	const abierto = chats.find(c => c.id === juanAbierto);
 	const chat = hablando ? { ...(abierto ?? { id: "", titulo: "", proyecto: proyectoElegido() || undefined }), mensajes: [...(abierto?.mensajes ?? []), hablando], esperando: true } : abierto;
-	const verRiel = juanAngosto.matches ? juanHistorial : !juanSinRiel;
-	const botonHistorial = `<button class="jx-boton" data-jx-historial aria-expanded="${verRiel}">${ICONO_HISTORIAL}<span>Conversaciones</span></button>`;
-	const marco = (clase, contenido) => `<div class="jx ${clase} ${verRiel ? "con-riel" : ""}"><section class="jx-main">${contenido}</section>${verRiel ? juanRiel(chats) : ""}</div>`;
+	const verRiel = juanHistorial;
+	const botonHistorial = `<button class="jx-icono jx-abrir" data-jx-historial aria-expanded="${verRiel}" aria-label="${verRiel ? "Guardar las conversaciones" : "Ver las conversaciones"}" data-tip="Conversaciones">${ICONO_HISTORIAL}</button>`;
+	const marco = (clase, contenido) => `<div class="jx ${clase} ${verRiel ? "con-riel" : ""}">${verRiel ? juanRiel(chats) : ""}<section class="jx-main">${contenido}</section></div>`;
 
 	if (chat) {
 		const burbujas = chat.mensajes.map((m, i) => (m.rol === "yo" ? `<div class="jx-yo">${md(m.texto)}</div>` : `<div class="jx-el">${JUAN_MARCA}<div class="jx-el__txt">${accionesHtml(m.pasos, `${chat.id}-${i}`, false)}${m.frenado ? `<p class="jx-pensando">${esc(m.texto)}</p>` : `${md(textoDeJuan(m.texto))}${archivosDe(m.texto).map(r => fileCard(r)).join("")}`}</div></div>`)).join("");
 		const vivos = chat.esperando ? (state.juanPasos?.[chat.id] ?? []) : [];
 		const espera = chat.esperando ? `<div class="jx-el">${JUAN_MARCA}<div class="jx-el__txt">${accionesHtml(vivos, `${chat.id}-vivo`, true) || '<p class="jx-pensando">Pensando…</p>'}</div></div>` : "";
-		return marco("jx-charla", `<header class="jx-barra"><button class="jx-boton" data-juan-nuevo>${ic("chevron-left")}<span>Inicio</span></button><b class="jx-titulo">${esc(chat.titulo || "Chat nuevo")}</b>${botonHistorial}</header><div class="jmsgs jx-hilo" data-charla="${chat.id}:${chat.mensajes.length}"><div class="jx-col">${burbujas}${espera}</div></div><div class="jx-abajo">${juanCaja(chat, true)}</div>`);
+		return marco("jx-charla", `<header class="jx-barra">${botonHistorial}<button class="jx-boton" data-juan-nuevo>${ic("chevron-left")}<span>Inicio</span></button><b class="jx-titulo">${esc(chat.titulo || "Chat nuevo")}</b></header><div class="jmsgs jx-hilo" data-charla="${chat.id}:${chat.mensajes.length}"><div class="jx-col">${burbujas}${espera}</div></div><div class="jx-abajo">${juanCaja(chat, true)}</div>`);
 	}
 
 	const tema = JUAN_TEMAS.find(t => t[0] === juanTema) ?? JUAN_TEMAS[0];
@@ -676,18 +675,14 @@ document.addEventListener("keydown", e => {
 document.addEventListener("click", e => {
 	const hist = e.target.closest("[data-jx-historial]");
 	if (hist || (juanHistorial && view.type === "juan" && e.target.classList?.contains("con-riel"))) {
-		if (juanAngosto.matches) juanHistorial = !juanHistorial;
-		else {
-			juanSinRiel = !juanSinRiel;
-			store("juanSinRiel", juanSinRiel);
-		}
+		juanHistorial = !juanHistorial;
 		lastBody = "";
 		return renderBody();
 	}
 	const t = e.target.closest("[data-juan-nuevo],[data-juan-abrir],[data-juan-borrar],[data-juan-frenar],[data-juan-tema],[data-juan-idea],[data-juan-plegar]");
 	if (!t) return;
 	const d = t.dataset;
-	if (d.juanAbrir || "juanNuevo" in d) juanHistorial = false;
+	if ((d.juanAbrir || "juanNuevo" in d) && juanAngosto.matches) juanHistorial = false;
 	if (d.juanBorrar) return void borrarChatDeJuan(d.juanBorrar);
 	if (d.juanFrenar) return void frenarJuan(d.juanFrenar);
 	if (d.juanPlegar) juanPlegados[juanPlegados.has(d.juanPlegar) ? "delete" : "add"](d.juanPlegar);

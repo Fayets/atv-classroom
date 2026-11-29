@@ -128,7 +128,7 @@ function migasHtml() {
 	if (view.type === "agent") niveles.push(activeAgent()?.name);
 	if (view.type === "ceo") niveles.push("#ceo");
 	if (view.type === "roadmap" && rmProyecto) niveles.push(rmProyectos().find(r => r.id === rmProyecto)?.titulo.split(" · ")[0]);
-	if (view.type === "historial") niveles.push(histTab === "hist" ? "Historial" : "Programados");
+	if (view.type === "historial") niveles.push(histTab === "info" ? "Info sobre entregas" : histTab === "hist" ? "Historial" : "Programados");
 	if (view.type === "bandeja" && bwAbierto && bandejaChat) niveles.push(bandejaChat === "ceo" ? "#ceo" : state.agents.find(a => a.id === bandejaChat)?.name);
 	const lista = niveles.filter(Boolean);
 	return `<nav class="lv-migas" aria-label="Estás en">${lista.map((n, i) => (i === 1 && item && lista.length > 2 ? `<button data-view="${item[0]}">${esc(n)}</button>` : `<span ${i === lista.length - 1 ? 'aria-current="page"' : ""}>${esc(n)}</span>`)).join('<i aria-hidden="true">›</i>')}</nav>`;
@@ -509,6 +509,7 @@ function historialListaHtml() {
 }
 
 function historialHtml() {
+	if (histTab === "info") return tableroHtml(true);
 	const prog = histTab !== "hist";
 	return `<div class="tablero tb2 hs2">
 	${cabDs("Tablero", prog ? "Lo que tu equipo tiene agendado en los próximos 7 días." : "Lo que ya pasó, del más nuevo al más viejo.", tbCapsula())}
@@ -586,7 +587,7 @@ document.addEventListener("click", e => {
  * Lo que espera tu OK va primero y más grande; al lado, quién está trabajando ahora y las métricas que te proponen
  * (otro tipo de pedido, con otro diseño); abajo, lo que se entregó hoy y lo que viene. Al pie, el pedido al equipo.
  * No tiene animaciones de entrada: el tablero se vuelve a pintar entero cada pocos segundos. */
-function tableroHtml() {
+function tableroHtml(info = false) {
 	const okReq = [...pending()].sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""));
 	const okKpi = proposed();
 	const enCurso = state.agents.filter(a => a.busy || a.queued).sort((a, b) => Number(Boolean(b.busy)) - Number(Boolean(a.busy)));
@@ -636,24 +637,25 @@ function tableroHtml() {
 	const cifra = (n, texto, cls = "") => `<div class="tb2-cifra ${cls}"><b>${n}</b><small>${texto}</small></div>`;
 	const d = tbDestino();
 	const pedido = `<form class="tbpedido tb2-pedido" id="tb-form">${tbParaHtml()}<label class="tbcampo"><span class="tbvh">Pedido para ${esc(d?.name ?? "tu equipo")}</span><textarea id="tb-input" rows="1" autocomplete="off" placeholder="${d?.role === "asistente" && !sbCelular.matches ? "Pedí algo: armame el reporte de la semana para mañana…" : "¿Qué necesitás?"}"></textarea></label>${botonVoz("tb-input")}<button class="send" aria-label="Enviar el pedido">${ic("arrow-up")}</button></form>`;
+	// Lo que es solo para mirar (entregas, quién trabaja, lo que viene) vive en su propia ventana: "Info sobre entregas".
+	const hechoHoy = sec("hecho", "Entregado hoy", entregas.length, entregas.length ? `<div class="tb2-entregas">${entregas.slice(0, 6).map(entregaCard).join("")}</div>${entregas.length > 6 ? `<button class="tb2-link" data-view="historial" data-hist-tab="hist">Ver las otras ${entregas.length - 6} ${ic("chevron-right")}</button>` : ""}` : vacio("Todavía no hay entregas hoy", "Lo que el equipo termine va a quedar acá, listo para abrir."));
+	const trabajando = sec("vivo", "Trabajando ahora", enCurso.length, enCurso.length ? `<div class="tb2-lista">${enCurso.map(cursoCard).join("")}</div>` : vacio("Nadie está trabajando", `Escribile a ${esc(d?.name ?? "tu equipo")} desde el Tablero y lo pone en marcha.`));
+	const viene = sec("prog", "Lo que viene", agenda.length, agenda.length ? `<ol class="tb2-agenda">${agenda.slice(0, 6).map(x => `<li><span class="tb2-agenda__cuando">${esc(x.cuando)}</span><span class="tb2-agenda__txt"><b>${esc(x.nombre)}</b><small>${esc(x.quien)}</small></span></li>`).join("")}</ol>` : vacio("No hay nada programado", "Las rutinas se prenden en Rutinas."), `<button class="tb2-link" data-view="historial" data-hist-tab="prog">Ver todo ${ic("chevron-right")}</button>`);
+	if (info)
+		return `<div class="tablero tb2 tb-infov">
+	${cabDs("Info sobre entregas", `Qué se entregó hoy, quién está trabajando y qué viene. ${fechaLarga(ahora)}`, `<button class="b" data-view="tablero">${ic("chevron-left")}Volver al Tablero</button>`)}
+	<div class="tb-info3">${hechoHoy}${trabajando}${viene}</div>
+</div>`;
+	const activos = enCurso.filter(a => a.busy).length;
+	const resumen = `${entregas.length} ${entregas.length === 1 ? "entrega" : "entregas"} hoy, ${activos} trabajando`;
+	const botonInfo = `<button class="tb-info" data-view="historial" data-hist-tab="info" aria-label="Info sobre entregas: ${resumen}" data-tip="Info sobre entregas">${ic("activity")}${activos ? '<i aria-hidden="true"></i>' : ""}</button>`;
 	return `<div class="tablero tb2">
-	${cabDs("Tablero", `${saludo}${primerNombre ? `, ${esc(primerNombre)}` : ""}. ${fechaLarga(ahora)}${empresa ? ` · ${esc(empresa)}` : ""}`, tbCapsula())}
+	${cabDs("Tablero", `${saludo}${primerNombre ? `, ${esc(primerNombre)}` : ""}. ${fechaLarga(ahora)}${empresa ? ` · ${esc(empresa)}` : ""}`, botonInfo + tbCapsula())}
 	<section class="tablero-pedir" aria-labelledby="pedir-t"><h2 id="pedir-t">¿Qué necesitás hoy?</h2>${pedido}</section>
-	<div class="tb2-marcador" role="list">
-		${cifra(okReq.length, okReq.length === 1 ? "espera tu OK" : "esperan tu OK", okReq.length ? "is-pide" : "")}
-		${cifra(enCurso.filter(a => a.busy).length, "trabajando ahora", enCurso.some(a => a.busy) ? "is-vivo" : "")}
-		${cifra(entregas.length, entregas.length === 1 ? "entrega hoy" : "entregas hoy")}
-		${cifra(agenda.length, "en la agenda")}
-	</div>
-	<div class="tb2-grilla">
+	<div class="tb2-grilla ${okKpi.length ? "" : "una"}">
 		<div class="tb2-col">
 		${sec("ok", "Esperan tu OK", okReq.length, okReq.length ? `<div class="tb2-lista">${okReq.map(okCard).join("")}</div>` : vacio("Nada espera tu OK", "Cuando alguien del equipo te pida algo, aparece acá."), okReq.length ? `<button class="tb2-link" data-view="bandeja">Ir a la Bandeja ${ic("chevron-right")}</button>` : "")}
-		${sec("hecho", "Entregado hoy", entregas.length, entregas.length ? `<div class="tb2-entregas">${entregas.slice(0, 6).map(entregaCard).join("")}</div>${entregas.length > 6 ? `<button class="tb2-link" data-view="historial" data-hist-tab="hist">Ver las otras ${entregas.length - 6} ${ic("chevron-right")}</button>` : ""}` : vacio("Todavía no hay entregas hoy", "Lo que el equipo termine va a quedar acá, listo para abrir."))}
-		</div><div class="tb2-col">
-		${sec("vivo", "Trabajando ahora", enCurso.length, enCurso.length ? `<div class="tb2-lista">${enCurso.map(cursoCard).join("")}</div>` : vacio("Nadie está trabajando", `Escribile a ${esc(d?.name ?? "tu equipo")} abajo y lo pone en marcha.`))}
-		${okKpi.length ? sec("kpis", "Métricas propuestas", okKpi.length, `<p class="tb2-sec__nota">Tu equipo quiere medir esto todos los días. No es trabajo para aprobar: es un número para seguir.</p><div class="tb2-lista">${okKpi.map(kpiCard).join("")}</div>`) : ""}
-		${sec("prog", "Lo que viene", agenda.length, agenda.length ? `<ol class="tb2-agenda">${agenda.slice(0, 4).map(x => `<li><span class="tb2-agenda__cuando">${esc(x.cuando)}</span><span class="tb2-agenda__txt"><b>${esc(x.nombre)}</b><small>${esc(x.quien)}</small></span></li>`).join("")}</ol>` : vacio("No hay nada programado", "Las rutinas se prenden en Rutinas."), `<button class="tb2-link" data-view="historial" data-hist-tab="prog">Ver todo ${ic("chevron-right")}</button>`)}
-		</div>
+		</div>${okKpi.length ? `<div class="tb2-col">${sec("kpis", "Métricas propuestas", okKpi.length, `<div class="tb2-lista">${okKpi.map(kpiCard).join("")}</div>`)}</div>` : ""}
 	</div>
 </div>`;
 }
