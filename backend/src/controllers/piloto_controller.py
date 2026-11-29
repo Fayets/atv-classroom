@@ -34,7 +34,7 @@ def del_canal(canal_id: int, sesion: dict = Depends(sesion_mensajes)):
 
 
 class Envio(BaseModel):
-    texto: str | None = Field(default=None, max_length=4000)
+    texto: str | None = Field(default=None, max_length=10000)
     como: int | None = None  # área VA: sale a nombre de la cuenta elegida en "Enviar como"
 
 

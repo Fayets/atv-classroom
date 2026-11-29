@@ -1635,7 +1635,7 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
                 onPaste={alPegar}
                 onClick={(e) => e.target.selectionStart !== texto.length && setFantasma(null)}
                 placeholder={fantasma ? '' : solo1a1 ? 'Pedí tu sesión 1 a 1' : esDirecto ? `Escribile a ${canal.nombre.split(' ')[0]}` : angosto ? `Escribí en #${canal.nombre}` : `Escribí en #${canal.nombre} · @ para etiquetar`}
-                maxLength={4000}
+                maxLength={10000}
               />
             </div>
             <button
@@ -1893,7 +1893,7 @@ function Edicion({ texto, canales, mencionar, rapidos, onGuardar, onCancelar }) 
             guardar()
           } else if (e.key === 'Escape') onCancelar()
         }}
-        maxLength={4000}
+        maxLength={10000}
       />
       {verEmojis ? <SelectorEmojis onElegir={poner} onCerrar={cerrarEmojis} /> : null}
       <div className="msj-edicion__emojis">

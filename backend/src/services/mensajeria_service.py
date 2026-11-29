@@ -24,7 +24,7 @@ from src.services.cuenta_service import foto_de, fotos_de
 from src.services.roles_canal import validar_roles
 from src.services.tiempo_real import puede_ver
 
-MAX_TEXTO = 4000
+MAX_TEXTO = 10000
 MAX_ADJUNTOS = 10
 
 

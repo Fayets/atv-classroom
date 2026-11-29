@@ -300,7 +300,7 @@ def procesar(canal_id: int, hasta_id: int, pedir=_pedir, enviar=None) -> dict | 
             viejo.estado, viejo.resuelto_en = "vencido", datetime.utcnow()
         sale, motivo = decidir(cfg["modo"], cfg["bloqueados"], r["tema"], r["seguro"])
         b = PilotoBorrador(
-            canal_id=canal_id, admin_id=admin_id, voz_id=r["voz_id"], hasta_mensaje_id=hasta_id, texto=r["texto"][:4000], tema=r["tema"], seguro=r["seguro"],
+            canal_id=canal_id, admin_id=admin_id, voz_id=r["voz_id"], hasta_mensaje_id=hasta_id, texto=r["texto"][:10000], tema=r["tema"], seguro=r["seguro"],
             para_vos=cfg["modo"] == "automatico" and not sale, motivo=motivo, fuentes_json=json.dumps(r["fuentes"], ensure_ascii=False),
         )
         b.flush()
@@ -317,7 +317,7 @@ def procesar(canal_id: int, hasta_id: int, pedir=_pedir, enviar=None) -> dict | 
         return {"tipo": "borrador", "canal_id": canal_id, "admin_id": admin_id, "borrador_id": bid, "para_vos": True}
     with db_session:
         b = PilotoBorrador[bid]
-        b.estado, b.mensaje_id, b.texto_final, b.cambio_pct, b.resuelto_en = "automatico", mensaje["id"], r["texto"][:4000], 0, datetime.utcnow()
+        b.estado, b.mensaje_id, b.texto_final, b.cambio_pct, b.resuelto_en = "automatico", mensaje["id"], r["texto"][:10000], 0, datetime.utcnow()
     return {"tipo": "mensaje", "canal_id": canal_id, "mensaje": mensaje, "canal": canal}
 
 
@@ -432,11 +432,11 @@ class PilotoServices:
         with db_session:
             b = PilotoBorrador[borrador_id]
             b.estado = "enviado" if cambio == 0 else "editado"
-            b.mensaje_id, b.texto_final, b.cambio_pct, b.resuelto_en = mensaje["id"], final[:4000], cambio, datetime.utcnow()
+            b.mensaje_id, b.texto_final, b.cambio_pct, b.resuelto_en = mensaje["id"], final[:10000], cambio, datetime.utcnow()
             if b.admin_id == sesion["usuario_id"] and not quien.get("enviado_por"):
                 # Como una sugerencia del Tab usada: la corrección alimenta la voz de quien escribe.
                 SugerenciaIA(admin_id=b.admin_id, canal_id=canal_id, sugerencia=propuesto[:2000], usada=True, modelo=f"piloto:{MODELO}",
-                             voz_id=b.voz_id or b.admin_id, enviado=final[:4000], mensaje_id=mensaje["id"], cambio_pct=cambio)
+                             voz_id=b.voz_id or b.admin_id, enviado=final[:10000], mensaje_id=mensaje["id"], cambio_pct=cambio)
         return mensaje, canal
 
     def descartar(self, sesion: dict, borrador_id: int) -> dict:
@@ -534,7 +534,7 @@ def preparar_por_persona(admin_id: int, texto: str, canal_id: int | None = None,
         # Vale hasta que alguien del equipo escriba en ese chat: ahí se vence, como los borradores del piloto.
         hasta = next(iter(db.select(f'SELECT max(id) FROM "{DB_SCHEMA}"."mensajes_canal" WHERE canal = $cid')), None) or 0
         b = PilotoBorrador(
-            canal_id=cid, admin_id=admin_id, hasta_mensaje_id=hasta, texto=texto[:4000], tema="otro", seguro=True,
+            canal_id=cid, admin_id=admin_id, hasta_mensaje_id=hasta, texto=texto[:10000], tema="otro", seguro=True,
             para_vos=False,
             motivo="Lo escribió Juan AI" if origen == "juan" else "Lo dejó listo tu CSM en Leverage",
             fuentes_json=json.dumps(["Juan AI", *(fuentes or [])] if origen == "juan" else ["leverage"]),
@@ -561,7 +561,7 @@ def enviar_por_agente(borrador_id: int, texto: str | None) -> tuple[dict, dict]:
     with db_session:
         b = PilotoBorrador[borrador_id]
         b.estado = "enviado" if cambio == 0 else "editado"
-        b.mensaje_id, b.texto_final, b.cambio_pct, b.resuelto_en = mensaje["id"], final[:4000], cambio, datetime.utcnow()
+        b.mensaje_id, b.texto_final, b.cambio_pct, b.resuelto_en = mensaje["id"], final[:10000], cambio, datetime.utcnow()
     return mensaje, canal
 
 

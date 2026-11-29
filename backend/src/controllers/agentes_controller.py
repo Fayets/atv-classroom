@@ -111,11 +111,11 @@ async def piloto_borradores(agente: dict = Depends(agente_desde_request)):
 
 
 class EnvioBorrador(BaseModel):
-    texto: str | None = Field(default=None, max_length=4000)
+    texto: str | None = Field(default=None, max_length=10000)
 
 
 class MensajePreparado(BaseModel):
-    texto: str = Field(min_length=1, max_length=4000)
+    texto: str = Field(min_length=1, max_length=10000)
     canal_id: int | None = None
     cliente_id: int | None = None
     # Quién lo escribió: el CSM de Leverage o Juan AI (la app). Juan AI cuenta además qué leyó, para la tarjeta.

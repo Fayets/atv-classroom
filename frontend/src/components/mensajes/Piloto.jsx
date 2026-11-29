@@ -178,7 +178,7 @@ export function TarjetaBorrador({ borrador, onListo, como = null }) {
           className="msj-borrador__campo"
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
-          maxLength={4000}
+          maxLength={10000}
           autoFocus
           // Al abrir para editar, el cursor queda al final (lo normal es sumar o retocar el cierre).
           onFocus={(e) => e.target.setSelectionRange(e.target.value.length, e.target.value.length)}
