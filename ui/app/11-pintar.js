@@ -267,7 +267,7 @@ function vigilarAltoDelChat() {
 function renderShell() {
 	const isChat = view.type === "agent" || view.type === "ceo";
 	document.getElementById("main").innerHTML = `<button class="mback" data-mback aria-label="Volver">${ic("chevron-left")}</button><div id="head"></div><div class="thread solo" id="body"></div>
-	${isChat ? `<div class="composer"><form class="box" id="composer"><div id="thumbs"></div><button type="button" class="ic" id="attach" data-tip="Adjuntar" aria-label="Adjuntar archivo">${ic("plus")}</button><input type="file" id="attach-input" multiple hidden><div class="campo"><div class="espejo" id="espejo" aria-hidden="true"></div><textarea id="input" rows="1" placeholder="${view.type === "ceo" ? "Escribí en #ceo" : "Escribile a tu equipo"}"></textarea></div>${botonVoz("input")}<button class="send" id="send" aria-label="Enviar">${ic("arrow-up")}</button></form></div>` : "<div></div>"}
+	${isChat ? `<div class="composer"><form class="box" id="composer"><div id="thumbs"></div><button type="button" class="ic" id="attach" data-tip="Adjuntar" aria-label="Adjuntar archivo">${ic("plus")}</button><input type="file" id="attach-input" multiple hidden><div class="campo"><div class="espejo" id="espejo" aria-hidden="true"></div><textarea id="input" rows="1" placeholder="${sbCelular.matches ? "Mensaje" : view.type === "ceo" ? "Escribí en #ceo" : "Escribile a tu equipo"}"></textarea></div>${botonVoz("input")}<button class="send" id="send" aria-label="Enviar">${ic("arrow-up")}</button></form></div>` : "<div></div>"}
 	<div id="file"></div>`;
 	lastBody = "";
 	estadoScroll.body.pegado = true;
@@ -292,11 +292,15 @@ function markCeoRead() {
 	store("ceoReadAt", ceoReadAt);
 }
 
+// La flecha de los chats en el celular vuelve a la pantalla de la que se vino.
+let vistaAnterior = null;
+
 function go(next) {
 	if (next.type === "classroom" && sinClassroom()) next = { type: "tablero" };
 	// Entrar al chat de un agente desde cualquier lado lo deja leído en la Bandeja.
 	if (next.type === "agent" && next.id) marcarChatLeido(next.id);
 	if (next.type === "ceo") marcarChatLeido("ceo");
+	if (view.type !== next.type || view.id !== next.id) vistaAnterior = view;
 	// El navegador sigue abierto al salir del Classroom, pero vuelve a su ancho de siempre.
 	if (next.type !== "classroom") {
 		document.getElementById("dock")?.classList.remove("ancho");

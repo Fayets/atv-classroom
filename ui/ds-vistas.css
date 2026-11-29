@@ -574,3 +574,57 @@ html .app .cls-quien { display: flex; align-items: baseline; flex-wrap: wrap; ga
 /* el nombre del cliente se lee entero: lo que baja de renglón es el estado */
 html .app .cls-q .cls-q-top { flex-wrap: wrap; }
 html .app .cls-q .cls-q-top b { flex: none; max-width: 100%; overflow: visible; white-space: nowrap; text-overflow: clip; }
+
+/* ---------- Celular (29/11, noche): Tablero ordenado, Piloto con aire, vuelta atrás en los chats ---------- */
+/* La espera de un chat en Piloto es una pastilla roja: el texto va siempre blanco, también en oscuro. */
+html .app .clsdos .cls-vos small.cls-espera, html[data-theme="dark"] .app .clsdos .cls-vos small.cls-espera { color: #fff; }
+@media (max-width: 760px) {
+  /* Tablero: título con el ícono de info a su derecha; saludo y fecha en dos renglones; la cápsula, de lado a lado. */
+  html .app .tb2 > .ds-cab { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 14px 12px; }
+  html .app .tb2 > .ds-cab .ds-cab__acc { display: contents; }
+  html .app .tb2 > .ds-cab .tb-info { grid-column: 2; grid-row: 1; }
+  html .app .tb2 > .ds-cab .tbseg { grid-column: 1 / -1; grid-row: 2; display: flex; width: 100%; box-sizing: border-box; margin: 0; }
+  html .app .tb2 > .ds-cab .tbseg > button { flex: 1 1 0; min-width: 0; justify-content: center; padding-inline: 6px; }
+  html .app .tb2 .tb-fecha { display: block; }
+  html .app .tb2 .ds-cab p { margin-top: 4px; }
+  /* Lo que espera tu OK: cada pedido es una ficha; los botones van debajo del texto, a su medida. */
+  html .app .tb2-sec__cab { border-bottom: 0; padding-bottom: 2px; }
+  html .app .tb2 :is(.tb2-ok, .tb2-kpis) .tb2-lista { gap: 8px; margin-top: 6px; }
+  html .app .tb2 .tb2-ok .tb2-pide, html .app .tb2 .tb2-kpis .tb2-kpi { padding: 14px; border: 0; border-radius: var(--r2); background: var(--sheet); box-shadow: inset 0 0 0 1px var(--line2, var(--line)); }
+  html .app .tb2 .tb2-ok .tb2-pide { align-items: flex-start; gap: 10px 12px; }
+  html .app .tb2 .tb2-ok .tb2-pide > .av { margin-top: 2px; }
+  html .app .tb2 .tb2-ok .tb2-pide .tb2-bots { width: 100%; gap: 8px; }
+  html .app .tb2 .tb2-ok .tb2-pide:has(> .av) .tb2-bots { padding-left: 44px; box-sizing: border-box; }
+  html .app .tb2 .tb2-ok .tb2-pide .tb2-bots .b { flex: 0 0 auto; min-width: 92px; height: 40px; justify-content: center; }
+  /* Sin pendientes: una ficha suave en vez de texto suelto. */
+  html .app .tb2 .tb2-vacio { margin-top: 6px; padding: 16px; border-radius: var(--r2); background: var(--suave); }
+
+  /* Classroom › Piloto: margen a los costados, como el resto de las pantallas. */
+  html .app #body > :is(.cls, .clsdos) { box-sizing: border-box; width: 100%; max-width: none; padding: 0 16px 24px; }
+  html .app .clsdos .cls-izq { padding: 0; }
+  html .app .cls-tit { font-size: 20px; align-items: center; }
+  html .app .cls-izq > .muted { font-size: 14px; line-height: 1.5; }
+  /* Cada chat: la cara, el nombre y el motivo entero; la espera debajo, sin taparlos. */
+  html .app .clsdos .cls-vos { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto; gap: 6px 12px; align-items: start; padding: 14px; }
+  html .app .clsdos .cls-vos > :first-child { grid-row: 1 / 3; }
+  html .app .clsdos .cls-vos .cls-txt { min-width: 0; }
+  html .app .clsdos .cls-vos .cls-txt small { white-space: normal; overflow: visible; }
+  html .app .clsdos .cls-vos small.cls-espera { grid-column: 2; justify-self: start; }
+  html .app .clsdos .cls-izq > .b { align-self: center; }
+  /* Las pestañas de arriba ocupan el ancho y se reparten parejo. */
+  html .app .cls-cab { padding-left: 16px; padding-right: 16px; box-sizing: border-box; }
+  html .app .cls-cab .cls-tabs { display: flex; width: 100%; box-sizing: border-box; }
+  html .app .cls-cab .cls-tabs > button { flex: 1 1 0; min-width: 0; justify-content: center; padding-inline: 6px; }
+  /* Modo de cada coach: el nombre arriba y los tres modos de lado a lado. */
+  html .app .cls-modos .cls-fila { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 0; }
+  html .app .cls-modos .cls-seg { display: flex; width: 100%; box-sizing: border-box; }
+  html .app .cls-modos .cls-seg > button { flex: 1 1 0; min-width: 0; height: 36px; padding-inline: 4px; justify-content: center; }
+  html .app .clsdos .ajcard { padding: 16px; }
+
+  /* Chat con un agente: la flecha para volver se toca cómoda. */
+  html .app.chat .mback { top: 6px; left: 4px; width: 44px; height: 44px; border-radius: 12px; color: var(--fg); }
+  html .app.chat .mback .i { width: 22px; height: 22px; }
+  /* El texto de ayuda de la caja nunca se parte en dos renglones. */
+  html .app :is(#input, #juan-input, #tb-input)::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 760px) { html .app .cls-modos .cls-fila { border-radius: 0; } }

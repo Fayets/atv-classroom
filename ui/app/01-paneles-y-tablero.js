@@ -626,7 +626,7 @@ function tableroHtml(info = false) {
 	const sec = (clave, titulo, n, cuerpo, extraCab = "") => `<section class="tb2-sec tb2-${clave}" aria-label="${titulo}"><header class="tb2-sec__cab"><h2>${titulo}</h2>${n ? `<span class="tb2-n">${n}</span>` : ""}<span class="sp"></span>${extraCab}</header>${cuerpo}</section>`;
 	const cifra = (n, texto, cls = "") => `<div class="tb2-cifra ${cls}"><b>${n}</b><small>${texto}</small></div>`;
 	const d = tbDestino();
-	const pedido = `<form class="tbpedido tb2-pedido" id="tb-form">${tbParaHtml()}<label class="tbcampo"><span class="tbvh">Pedido para ${esc(d?.name ?? "tu equipo")}</span><textarea id="tb-input" rows="1" autocomplete="off" placeholder="${d?.role === "asistente" && !sbCelular.matches ? "Pedí algo: armame el reporte de la semana para mañana…" : "¿Qué necesitás?"}"></textarea></label>${botonVoz("tb-input")}<button class="send" aria-label="Enviar el pedido">${ic("arrow-up")}</button></form>`;
+	const pedido = `<form class="tbpedido tb2-pedido" id="tb-form">${tbParaHtml()}<label class="tbcampo"><span class="tbvh">Pedido para ${esc(d?.name ?? "tu equipo")}</span><textarea id="tb-input" rows="1" autocomplete="off" placeholder="${d?.role === "asistente" ? (sbCelular.matches ? "Ej.: el reporte de la semana" : "Pedí algo: armame el reporte de la semana para mañana…") : sbCelular.matches ? "Contale qué necesitás…" : "¿Qué necesitás?"}"></textarea></label>${botonVoz("tb-input")}<button class="send" aria-label="Enviar el pedido">${ic("arrow-up")}</button></form>`;
 	// Lo que es solo para mirar (entregas, quién trabaja, lo que viene) vive en su propia ventana: "Info sobre entregas".
 	const hechoHoy = sec("hecho", "Entregado hoy", entregas.length, entregas.length ? `<div class="tb2-entregas">${entregas.slice(0, 6).map(entregaCard).join("")}</div>${entregas.length > 6 ? `<button class="tb2-link" data-view="historial" data-hist-tab="hist">Ver las otras ${entregas.length - 6} ${ic("chevron-right")}</button>` : ""}` : vacio("Todavía no hay entregas hoy", "Lo que el equipo termine va a quedar acá, listo para abrir."));
 	const trabajando = sec("vivo", "Trabajando ahora", enCurso.length, enCurso.length ? `<div class="tb2-lista">${enCurso.map(cursoCard).join("")}</div>` : vacio("Nadie está trabajando", `Escribile a ${esc(d?.name ?? "tu equipo")} desde el Tablero y lo pone en marcha.`));
@@ -640,7 +640,7 @@ function tableroHtml(info = false) {
 	const resumen = `${entregas.length} ${entregas.length === 1 ? "entrega" : "entregas"} hoy, ${activos} trabajando`;
 	const botonInfo = `<button class="tb-info" data-view="historial" data-hist-tab="info" aria-label="Info sobre entregas: ${resumen}" data-tip="Info sobre entregas">${ic("activity")}${activos ? '<i aria-hidden="true"></i>' : ""}</button>`;
 	return `<div class="tablero tb2">
-	${cabDs("Tablero", `${saludo}${primerNombre ? `, ${esc(primerNombre)}` : ""}. ${fechaLarga(ahora)}${empresa ? ` · ${esc(empresa)}` : ""}`, botonInfo + tbCapsula())}
+	${cabDs("Tablero", `<span class="tb-hola">${saludo}${primerNombre ? `, ${esc(primerNombre)}` : ""}.</span> <span class="tb-fecha">${fechaLarga(ahora)}${empresa ? ` · ${esc(empresa)}` : ""}</span>`, botonInfo + tbCapsula())}
 	<section class="tablero-pedir" aria-labelledby="pedir-t"><h2 id="pedir-t">¿Qué necesitás hoy?</h2>${pedido}</section>
 	<div class="tb2-grilla ${okKpi.length ? "" : "una"}">
 		<div class="tb2-col">

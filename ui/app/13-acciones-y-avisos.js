@@ -514,11 +514,11 @@ document.addEventListener("click", async e => {
 	renderBody();
 });
 
-// En el celular se ve una cosa por vez: en el chat, la flecha muestra con quién más podés hablar.
+// En el celular se ve una cosa por vez: en el chat, la flecha vuelve a donde estabas (si venías de otro chat, al Tablero).
 const onPhone = matchMedia("(max-width:760px)");
 document.addEventListener("click", e => {
 	const app = document.querySelector(".app");
-	if (e.target.closest("[data-mback]")) app.classList.add("showside");
+	if (e.target.closest("[data-mback]")) go(vistaAnterior && !["agent", "ceo"].includes(vistaAnterior.type) ? vistaAnterior : { type: "tablero" });
 	else if (e.target.closest(".side [data-agent],.side [data-view],.convs [data-agent],.convs [data-view],.menu [data-view],.menu [data-section]")) app.classList.remove("showside");
 }, true);
 
