@@ -54,8 +54,7 @@ function renderSide() {
 	moverPildora();
 	renderBarraMovil(count);
 	renderArriba();
-	document.querySelector(".app")?.classList.toggle("chat", esVistaDeChat());
-	document.querySelector(".app")?.classList.toggle("conversando", esVistaDeChat() || (view.type === "bandeja" && Boolean(bwAbierto && bandejaChat)));
+	dsModo();
 	renderConvs();
 	renderPanel();
 }

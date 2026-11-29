@@ -117,12 +117,19 @@ function bossId(a) {
 	return captain?.id ?? state.agents.find(x => x.role === "asistente")?.id ?? null;
 }
 
+/** Los avisos importantes de una cuenta: una campanita con el número arriba a la derecha (9+ si son más). */
+function avisosCarpeta(n, otras = false) {
+	if (!n) return "";
+	const texto = `${n} ${n === 1 ? "aviso importante" : "avisos importantes"}${otras ? " en tus otras cuentas" : ""}`;
+	return `<span class="carp-avisos" title="${texto}"><span class="tbvh">${texto}</span>${ic("bell")}<b aria-hidden="true">${n > 9 ? "9+" : n}</b></span>`;
+}
+
 function carpetaSelector() {
 	const clientes = state.clientes ?? [];
 	const actual = state.carpeta?.nombre ?? "Principal";
-	const opcion = (id, nombre, n) => `<button class="carpo ${carpeta === id ? "on" : ""}" data-carp="${esc(id)}"><span class="cini">${esc(initials(nombre))}</span><b>${esc(nombre)}</b>${n ? `<span class="badge">${n}</span>` : ""}</button>`;
+	const opcion = (id, nombre, n) => `<button class="carpo ${carpeta === id ? "on" : ""}" data-carp="${esc(id)}"><span class="cini">${esc(initials(nombre))}</span><b>${esc(nombre)}</b>${avisosCarpeta(n)}</button>`;
 	const otros = clientes.filter(c => c.id !== carpeta).reduce((t, c) => t + c.pendientes, 0) + (carpeta ? (state.pendientesPrincipal ?? 0) : 0);
-	return `<div class="carps"><button class="carp" data-carp-open aria-expanded="${carpetasOpen}"><span class="cini">${esc(initials(actual))}</span><span class="ct"><b>${esc(actual)}</b><small>${carpeta ? "Cliente" : "Tu empresa"}</small></span>${otros ? `<span class="badge">${otros}</span>` : ""}${ic(carpetasOpen ? "chevron-up" : "chevron-down")}</button>
+	return `<div class="carps"><button class="carp" data-carp-open aria-expanded="${carpetasOpen}"><span class="cini">${esc(initials(actual))}</span><span class="ct"><b>${esc(actual)}</b><small>${carpeta ? "Cliente" : "Tu empresa"}</small></span>${avisosCarpeta(otros, true)}${ic(carpetasOpen ? "chevron-up" : "chevron-down")}</button>
 	${carpetasOpen ? `<div class="carpm">${opcion("", state.settings?.owner?.company || "Tu empresa", state.pendientesPrincipal)}${clientes.map(c => opcion(c.id, c.nombre, c.pendientes)).join("")}<button class="carpo" data-cli-new><span class="cini">${ic("plus")}</span><b>Nuevo cliente</b></button></div>` : ""}</div>`;
 }
 

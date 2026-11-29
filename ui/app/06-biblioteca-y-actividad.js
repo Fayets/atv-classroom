@@ -223,7 +223,7 @@ const TITLES = {
 	contenido: ["Contenido", "qué es cada pieza y lo que trajo", "activity"],
 	ajustes: ["Configuración", "de esta Mac", "settings"],
 	biblioteca: ["Biblioteca", "el material de tu negocio", "book-open"],
-	carpeta: ["Negocio", "embudos y leads", "folder-open"],
+	carpeta: ["Configuración", "de esta Mac", "settings"], // Negocio / Embudos se ve dentro de Configuración
 	tickets: ["Tickets", "el trabajo en curso de tu equipo", "ticket"],
 	rutinas: ["Rutinas", "lo que tus agentes hacen solos", "clock"],
 	uso: ["Uso", "los límites de cada cuenta que usan tus agentes", "gauge"],

@@ -166,7 +166,7 @@ html[data-theme="dark"] .sb-pildora::after { background: radial-gradient(120% 14
 .sb-item.is-on { color: var(--sb-sobre-tinta); font-weight: 600; }
 .sb-item:active { transform: scale(0.98); }
 .sb-item__txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.sb-cuenta { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center; background: var(--rojo); color: #fff; font-size: 11px; font-weight: 700; }
+.sb-cuenta { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center; background: var(--rojo); color: #fff; font-size: 11px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 
 /* abajo: el piloto automático y las acciones */
 .sb-pie { margin-top: auto; padding-top: 14px; display: flex; flex-direction: column; gap: 6px; }
@@ -241,6 +241,16 @@ html[data-theme="dark"] .sb-pildora::after { background: radial-gradient(120% 14
   .sb-piloto__punto { animation: none; }
 }
 .sb-espacio :is(.carp, .carpo) .badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center; background: var(--rojo); color: #fff; font-size: 11px; font-weight: 700; line-height: 1; }
+/* avisos de cada cuenta: campanita con el número arriba a la derecha */
+.sb-espacio .carp-avisos { position: relative; flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin-right: 2px; color: var(--fg2); --anillo: var(--sb-fondo, var(--bg)); }
+.sb-espacio .carpo .carp-avisos { --anillo: var(--sheet); }
+.sb-espacio .carp-avisos > .i { width: 18px; height: 18px; }
+.sb-espacio .carp-avisos > b { position: absolute; top: 0; left: 15px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--rojo); color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; line-height: 1; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--anillo); }
+/* barra plegada: no hay lugar para la campanita; queda el número sobre la esquina de la inicial */
+.sb.is-riel .sb-espacio .carp { position: relative; }
+.sb.is-riel .sb-espacio .carp .carp-avisos { position: absolute; top: 2px; left: calc(50% + 4px); width: auto; height: auto; margin: 0; }
+.sb.is-riel .sb-espacio .carp .carp-avisos > .i { display: none; }
+.sb.is-riel .sb-espacio .carp .carp-avisos > b { position: static; }
 
 /* ======================================================================
    El Tablero (tableroHtml en 01-paneles-y-tablero.js), con el lenguaje del Inicio del Classroom

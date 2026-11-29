@@ -102,11 +102,8 @@ html .app .ds-activos { justify-content: space-between; }
 html .app :is(.bwfila.on, .convs .row.on, .convs [aria-current]) { background: var(--suave); color: var(--fg); box-shadow: inset 3px 0 0 var(--rojo); }
 html .app :is(.bwfila.on, .convs .row.on, .convs [aria-current]) :is(b, small, .bwprev, span:not(.bwn):not(.badge):not(.bwcara)) { color: inherit; }
 html .app .bwfila.pide::before { content: none; }
-@media (max-width: 760px) {
-  /* la conversación ocupa toda la pantalla, como en una app de mensajes (se vuelve con la flecha) */
-  .app.conversando .sb-movil { display: none; }
-  .app.conversando .main { padding-top: env(safe-area-inset-top, 0px); }
-}
+/* Celular: la barra de arriba (menú, logo, avisos, perfil) queda siempre, también dentro de una conversación
+   (29/11, pedido del usuario; antes se escondía y la cabecera de la charla subía a ocupar su lugar). */
 
 /* ---------- Equipo: la gente por área en filas; la ficha del elegido al costado ---------- */
 html .app .eqm.eq2 { display: flex; flex-direction: column; gap: var(--e4); width: 100%; max-width: 1180px; margin: 0 auto; padding: 18px 24px 32px; }
@@ -321,6 +318,36 @@ html .app .piloto-caja .piloto-ops > * * { color: inherit; }
   html .app .set, html .app .spanel { display: block; min-width: 0; max-width: 100%; }
   html .app .set .keys, html .app .set .cgrid, html .app .conn .keys { grid-template-columns: minmax(0, 1fr); }
   html .app .set .spanel > * { min-width: 0; max-width: 100%; }
+  /* como bloque se pierde el espacio de la grilla: sin esto el título de la sección queda pegado a la tira */
+  html .app .set > .smenu { margin-bottom: var(--e5); }
+}
+
+/* ---------- Configuración: controles de cada fila y la tira de secciones ---------- */
+/* los controles de una fila (campo + botón, botón + botón) con separación, nunca pegados */
+html .app .set .sctl { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--e2); min-width: 0; }
+/* un campo suelto en una fila (el código TEST) con el mismo aspecto que los del formulario y el alto del botón */
+html .app .set .sctl > input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) {
+  align-self: stretch; min-height: 36px; box-sizing: border-box; padding: 0 12px;
+  font: inherit; color: var(--fg); background: var(--sheet); border: 1px solid var(--line2); border-radius: 12px; box-shadow: none;
+}
+html .app .set #px-codigo { width: 200px; min-width: 0; }
+@media (max-width: 760px) {
+  /* en el celular, una fila con un campo para escribir pone los controles abajo, a todo el ancho */
+  html .app .set .srow:has(> .sctl input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])) { flex-wrap: wrap; row-gap: var(--e2); }
+  html .app .set .srow:has(> .sctl input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])) > .sctl { flex: 1 1 100%; justify-content: stretch; flex-wrap: nowrap; }
+  html .app .set .sctl > input:not([type="checkbox"]):not([type="radio"]) { flex: 1 1 auto; width: auto; min-width: 0; }
+  html .app .set .sctl > .b { flex: none; }
+}
+@media (max-width: 900px) {
+  /* la tira que se desliza: separadores finos entre secciones y toques de 44 px */
+  html .app .set .smenu { gap: 9px; }
+  html .app .set .smenu .mi { position: relative; height: 44px; }
+  html .app .set .smenu .mi + .mi::before {
+    content: ""; position: absolute; top: 50%; left: -5px; width: 1px; height: 18px; transform: translateY(-50%);
+    background: color-mix(in srgb, var(--fg) 16%, transparent); pointer-events: none;
+  }
+  /* junto a la elegida no hace falta: ya se distingue por el fondo */
+  html .app .set .smenu .mi.on::before, html .app .set .smenu .mi.on + .mi::before { opacity: 0; }
 }
 @media (max-width: 380px) {
   html .app .tb2-para__btn b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -423,7 +450,6 @@ html .app .hs2-caja ul li { flex-wrap: wrap; gap: 6px 10px; }
 html .app .hs2-caja ul li > span { flex: 1 1 100%; min-width: 0; }
 @media (min-width: 1024px) { html .app .hs2-cuerpo { grid-template-columns: minmax(0, 1fr) 320px; } }
 /* Roadmap: los hitos con ancho para su título */
-html .app .rm2-riel .rm2-hito { min-width: 232px; }
 /* Classroom: la cabecera del cliente se acomoda en renglones enteros */
 html .app .cls-chat-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; height: auto; }
 html .app .cls-chat-top :is(b, small, .linkb, .lnk, button) { white-space: nowrap; }
@@ -442,7 +468,10 @@ html .app .ctn-ven > span { flex-basis: 128px; }
   /* Objetivo: un campo por renglón */
   html .app .onb .ogrid { grid-template-columns: minmax(0, 1fr); }
 }
-html .app .rm2-riel .rm2-hito { min-width: 268px; }
+/* Roadmap: el ancho mínimo va en la columna de la tira, no en el hito; si no, en pantallas angostas el hito se sale
+   de su columna y se monta sobre el siguiente (29/11: 48 px encimados en 320) */
+html .app .rm2-riel ol { grid-auto-columns: minmax(268px, 1fr); }
+html .app .rm2-riel .rm2-hito { min-width: 0; }
 @media (max-width: 760px) {
   /* Actividad: la frase usa el renglón entero; el estado y la hora van abajo */
   html .app .eventos .evento { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 2px 10px; align-items: center; }
@@ -459,7 +488,8 @@ html .app .tickets .trow .tt { overflow: hidden; text-overflow: ellipsis; white-
 @media (max-width: 760px) {
   html .app .tickets .tnew { flex-wrap: wrap; }
   html .app .tickets .tnew input { flex: 1 1 100%; }
-  html .app .rm2-riel .rm2-hito { flex: 0 0 256px; min-width: 256px; }
+  html .app .rm2-riel ol { grid-auto-columns: max(74%, 256px); }
+  html .app .rm2-riel .rm2-hito { min-width: 0; }
   html .app .rm2-riel .rm2-hito b { white-space: normal; }
 }
 @media (max-width: 480px) {

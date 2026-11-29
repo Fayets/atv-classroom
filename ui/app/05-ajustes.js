@@ -750,7 +750,7 @@ function pixelHtml() {
 	const elegir = `<div class="sform"><label>1. El píxel<select id="px-pixel"><option value="">Elegí uno</option>${opciones}</select></label><label>2. El token de la API de conversiones<input id="px-token" type="password" autocomplete="off" placeholder="${e?.token_cargado ? "••••" + esc(e.termina) : "Pegá el token"}"><small>${token}</small></label><div><button class="b p" data-px-guardar>Guardar</button></div></div>`;
 	if (!e) return `${err}${elegir}`;
 	const probado = e.probado ? `Llegó a Meta el ${esc(new Date(e.probado).toLocaleString("es-AR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}.` : "Las campañas de conversión no se pueden armar hasta que pase.";
-	const probar = `<h3 class="clabel">3. La prueba</h3>${row(e.probado ? "Probado" : "Sin probar", probado, `<input id="px-codigo" placeholder="Código TEST (opcional)" autocomplete="off" style="width:170px"><button class="b go" data-px-probar ${e.token_cargado ? "" : "disabled"}>Probar</button>`)}<small class="muted">Con el código de Probar eventos de Meta, el evento de prueba se ve ahí y no cuenta para nada.</small>`;
+	const probar = `<h3 class="clabel">3. La prueba</h3>${row(e.probado ? "Probado" : "Sin probar", probado, `<input id="px-codigo" placeholder="Código TEST (opcional)" autocomplete="off"><button class="b go" data-px-probar ${e.token_cargado ? "" : "disabled"}>Probar</button>`)}<small class="muted">Con el código de Probar eventos de Meta, el evento de prueba se ve ahí y no cuenta para nada.</small>`;
 	const linea = `<h3 class="clabel">Landings que no publica Leverage</h3>${row("La línea del píxel", "Pegala en el encabezado de tu página (GHL, WordPress, Webflow, Shopify). Las que publica Leverage ya la llevan.", copyButton("px-linea", p.linea))}`;
 	const avisos = `<h3 class="clabel">Agenda y pagos</h3>${PASO_AVISO.map(([k, t, s]) => row(t, s, copyButton(`px-${k}`, e.avisos?.[k] ?? ""))).join("")}`;
 	return `${err}${elegir}${probar}${linea}${avisos}`;
@@ -770,7 +770,19 @@ function ajustesHtml() {
 	const secciones = (carpeta ? SECTIONS.filter(s => s[0] !== "clientes") : SECTIONS);
 	const current = secciones.some(s => s[0] === view.section) ? view.section : "general";
 	const [, , title] = secciones.find(x => x[0] === current);
-	return `<div class="set"><nav class="smenu" aria-label="Configuración"><div class="slabel">Elegí una sección</div><button class="mi" data-view="carpeta">${ic("folder-open")}<span>${carpeta ? "Negocio" : "Embudos"}</span></button>${secciones.map(([id, icon, label]) => `<button class="mi ${id === current ? "on" : ""}" data-section="${id}">${ic(icon)}<span>${label}</span>${id === current ? ic("chevron-right") : ""}</button>`).join("")}</nav><section class="spanel"><h2>${title}</h2><p class="sdesc">${SECTION_DESC[current]}</p>${SECTION_HTML[current]()}</section></div>`;
+	return `<div class="set">${menuAjustesHtml(secciones, current)}<section class="spanel"><h2>${title}</h2><p class="sdesc">${SECTION_DESC[current]}</p>${SECTION_HTML[current]()}</section></div>`;
+}
+
+/** El menú de Configuración. "Negocio" (o "Embudos") abre su propia pantalla, pero con este mismo menú al lado. */
+function menuAjustesHtml(secciones, current) {
+	const negocio = current === "negocio";
+	return `<nav class="smenu" aria-label="Configuración"><div class="slabel">Elegí una sección</div><button class="mi ${negocio ? "on" : ""}" data-view="carpeta"${negocio ? ' aria-current="page"' : ""}>${ic("folder-open")}<span>${carpeta ? "Negocio" : "Embudos"}</span>${negocio ? ic("chevron-right") : ""}</button>${secciones.map(([id, icon, label]) => `<button class="mi ${id === current ? "on" : ""}" data-section="${id}"${id === current ? ' aria-current="page"' : ""}>${ic(icon)}<span>${label}</span>${id === current ? ic("chevron-right") : ""}</button>`).join("")}</nav>`;
+}
+
+/** Negocio / Embudos dentro de Configuración: el menú sigue a la vista, como en cualquier otra sección (29/11). */
+function negocioAjustesHtml() {
+	const secciones = carpeta ? SECTIONS.filter(s => s[0] !== "clientes") : SECTIONS;
+	return `<div class="set set-negocio">${menuAjustesHtml(secciones, "negocio")}<section class="spanel"><h2>${carpeta ? "Negocio" : "Embudos"}</h2><p class="sdesc">${carpeta ? "Lo que sabe el equipo de este cliente, sus embudos, lo publicado y lo que corre solo." : "Tus embudos, lo publicado y lo que corre solo."}</p>${carpetaHtml()}</section></div>`;
 }
 
 const num = n => (n ?? 0).toLocaleString("es-AR");

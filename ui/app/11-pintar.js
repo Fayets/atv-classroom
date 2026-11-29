@@ -49,6 +49,7 @@ function renderBody() {
 	const hiloViejo = el.querySelector(".bwhilo");
 	const hiloAntes = hiloViejo && { chat: hiloViejo.dataset.chat, top: hiloViejo.scrollTop, alFinal: hiloViejo.scrollHeight - hiloViejo.scrollTop - hiloViejo.clientHeight < 40 };
 	const filasViejas = el.querySelector(".bwfilas")?.scrollTop ?? 0;
+	const menuAjustes = el.querySelector(".smenu")?.scrollLeft ?? 0;
 	const leyendo = lectura && { clave: lectura.dataset.charla, top: lectura.scrollTop };
 	const mismaVista = tabKey(view) === bodyVista;
 	const scrolls = mismaVista ? anotarScrolls(el) : new Map();
@@ -124,6 +125,17 @@ function renderBody() {
 	if (mismaVista) {
 		dejarEn(el, arriba);
 		devolverScrolls(el, scrolls);
+	}
+	// Configuración en celular y tablet: las secciones son una tira que se desliza de costado. Queda donde estaba y,
+	// si la sección elegida quedó afuera, se corre solo la tira (nunca la página) hasta que se vea entera.
+	const tira = el.querySelector(".smenu");
+	if (tira && tira.scrollWidth > tira.clientWidth) {
+		tira.scrollLeft = menuAjustes;
+		const on = tira.querySelector(".mi.on");
+		if (on) {
+			const t = tira.getBoundingClientRect(), r = on.getBoundingClientRect(), aire = 24;
+			if (r.left < t.left + aire || r.right > t.right - aire) tira.scrollLeft += r.left - t.left - (t.width - r.width) / 2;
+		}
 	}
 	// Un chat de Instagram recién abierto arranca abajo, en lo último, como en Instagram.
 	const dmMsgs = el.querySelector("#dm-msgs");

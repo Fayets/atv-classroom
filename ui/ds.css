@@ -187,6 +187,19 @@ html .app.pagina:not(:has(.aeditor)) { height: auto; min-height: calc(100dvh / v
 html .app.pagina:not(:has(.aeditor)) > .main { height: auto; min-height: 0; overflow: visible; }
 html .app.pagina:not(:has(.aeditor)) #body { flex: 1 0 auto; height: auto; max-height: none; overflow: visible; }
 @media (max-width: 760px) { html .app.pagina:not(:has(.aeditor)) { grid-template-rows: auto auto; align-content: start; } }
+
+/* ---------- celular, pantallas fijas (Bandeja, charlas, Configuración…): la app mide lo que se ve ----------
+   La página no se desliza (lo hacen la lista y la charla por dentro): sin esto, Safari deja correr el documento y
+   arrastra la barra de arriba. La app ocupa el área visible (visualViewport, ver 09-classroom.js): con el teclado
+   abierto se achica a lo que queda y la caja de escribir no queda tapada ni cortada. */
+@media (max-width: 760px) {
+  html:has(> body > .app:not(.pagina)), html:has(> body > .app:not(.pagina)) > body { overflow: hidden; overscroll-behavior: none; }
+  html body > .app:not(.pagina) {
+    position: fixed; left: 0; right: 0;
+    top: calc(var(--vv-arriba, 0px) / var(--zoom, 1));
+    height: calc(var(--vv-alto, 100dvh) / var(--zoom, 1));
+  }
+}
 /* adentro, nada más tiene su propio scroll */
 html .app.pagina:not(:has(.aeditor)) #body :is(.tablero, .jv, .jhome, .jlista, .ctn, .ctn-todo, .dmsrep, .rep, .cto-tabla, .alista, .op, .op-cuerpo, .eqm, .rm2, .lib, .cls, .cls-resp-grid, .cls-consultas, .cls-q-lista, .cls-lista, .cls-chat, .cls-msgs) { height: auto; min-height: 0; max-height: none; overflow-y: visible; }
 html .app.pagina:not(:has(.aeditor)) #body .ctn { overflow: visible; }

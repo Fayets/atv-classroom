@@ -5,7 +5,7 @@ function webHtml() {
 }
 
 // Cada pantalla se busca al abrirla: si a una le falta su archivo, las demás andan igual.
-const VIEWS = { tablero: () => tableroHtml(), historial: () => historialHtml(), roadmap: () => roadmapHtml(), juan: () => juanHtml(), tickets: () => ticketsHtml(), onboarding: () => onboardingHtml(), ceo: () => ceoHtml(), bandeja: () => bandejaChatsHtml(), equipo: () => equipoHtml(), ajustes: () => ajustesHtml(), biblioteca: () => bibliotecaConDecisiones(), carpeta: () => carpetaHtml(), rutinas: () => rutinasHtml(), uso: () => usoHtml(), decisiones: () => decisionesHtml(), actividad: () => actividadHtml(), classroom: () => classroomHtml(), dms: () => dmsHtml(), auto: () => autoHtml(), contenido: () => contenidoHtml() };
+const VIEWS = { tablero: () => tableroHtml(), historial: () => historialHtml(), roadmap: () => roadmapHtml(), juan: () => juanHtml(), tickets: () => ticketsHtml(), onboarding: () => onboardingHtml(), ceo: () => ceoHtml(), bandeja: () => bandejaChatsHtml(), equipo: () => equipoHtml(), ajustes: () => ajustesHtml(), biblioteca: () => bibliotecaConDecisiones(), carpeta: () => negocioAjustesHtml(), rutinas: () => rutinasHtml(), uso: () => usoHtml(), decisiones: () => decisionesHtml(), actividad: () => actividadHtml(), classroom: () => classroomHtml(), dms: () => dmsHtml(), auto: () => autoHtml(), contenido: () => contenidoHtml() };
 
 async function loadExtra() {
 	if (view.type === "dms") return void abrirDms();

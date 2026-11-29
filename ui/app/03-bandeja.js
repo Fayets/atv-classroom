@@ -8,6 +8,11 @@ let bwFoco = null;
 let bwHilo = { id: "", mensajes: [] };
 /** Hasta cuándo la charla baja sola al final: un rato después de mandar, así se ve lo tuyo y lo que contesta. */
 let bwBajarHasta = 0;
+// Si en ese rato subís a leer algo anterior, manda lo tuyo: la charla deja de bajarte sola.
+document.addEventListener("scroll", e => {
+	const h = e.target;
+	if (bwBajarHasta && h instanceof Element && h.classList.contains("bwhilo") && h.scrollHeight - h.scrollTop - h.clientHeight > 120) bwBajarHasta = 0;
+}, true);
 const bwEnviando = [];
 
 async function cargarHiloBandeja() {
