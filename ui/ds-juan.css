@@ -1,0 +1,195 @@
+/* ======================================================================
+   Juan IA: el asesor. Se distingue del resto por la composición y la letra, no por efectos:
+   una columna central con aire, un titular grande, la caja como protagonista y una sola lista de lecturas.
+   Clases propias (jx-*) para no heredar los estilos del chat anterior.
+   ====================================================================== */
+html .app .jx { --jx-borde: var(--borde); display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100%; background: var(--sheet); color: var(--fg); border-radius: inherit; }
+html .app .jx.con-riel { grid-template-columns: minmax(0, 1fr) 288px; }
+html .app .jx-main { display: flex; flex-direction: column; min-width: 0; }
+html .app .jx :is(button, select, input, textarea) { font-family: inherit; }
+
+/* piezas comunes */
+html .app .jx-marca { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--fg); color: var(--sheet); font-size: 13px; font-weight: 700; box-shadow: inset 0 -3px 0 var(--rojo); }
+html .app .jx-boton { display: inline-flex; align-items: center; gap: 8px; min-height: var(--alto); padding: 0 12px; border-radius: 999px; color: var(--fg2); font-size: var(--t-meta); font-weight: 500; white-space: nowrap; }
+html .app .jx-boton:hover { background: var(--suave); color: var(--fg); }
+html .app .jx-boton .i { width: 16px; height: 16px; }
+html .app .jx-icono { width: var(--alto); height: var(--alto); min-width: var(--alto); flex: none; display: grid; place-items: center; border-radius: 999px; color: var(--fg2); }
+html .app .jx-icono:hover { background: var(--suave); color: var(--fg); }
+html .app .jx-icono .i { width: 17px; height: 17px; }
+
+/* ---------- el inicio ---------- */
+html .app .jx-arriba { display: flex; justify-content: flex-end; padding: 10px 14px 0; }
+html .app .jx.con-riel .jx-arriba .jx-boton { color: var(--mut); }
+html .app .jx-centro { width: 100%; max-width: 784px; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px; padding: clamp(12px, 5vh, 56px) 24px 48px; }
+html .app .jx-saludo { display: flex; flex-direction: column; gap: 12px; }
+html .app .jx-quien { display: flex; align-items: center; gap: 10px; margin: 0; font: 600 var(--t-rot)/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg2); }
+html .app .jx-quien i { font-style: normal; color: var(--rojo); padding: 0 2px; }
+html .app .jx-saludo h1 { margin: 4px 0 0; font-size: clamp(26px, 3.2vw, 40px); line-height: 1.1; font-weight: 700; letter-spacing: -0.04em; text-wrap: balance; }
+html .app .jx-bajada { margin: 0; font-size: var(--t-sub); line-height: 1.5; color: var(--fg2); }
+html .app .jx-bajada b { color: var(--fg); font-weight: 600; }
+
+/* ---------- la caja: el centro de todo ---------- */
+html .app .jx-caja { position: relative; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 14px 14px 12px; border-radius: 22px; background: var(--sheet); box-shadow: 0 0 0 1px var(--line2), 0 24px 48px -32px rgba(40, 30, 20, 0.45); transition: box-shadow 160ms ease; }
+html[data-theme="dark"] .app .jx-caja { background: color-mix(in srgb, #fff 4%, var(--sheet)); }
+html .app .jx-caja:focus-within { box-shadow: 0 0 0 1px var(--fg), 0 24px 48px -30px rgba(40, 30, 20, 0.55); }
+/* los adjuntos: una regla general les daba "el 100%" y en columna eso era el alto de la caja */
+html .app .jx-caja #thumbs { flex: none; padding: 0 2px; }
+html .app .jx-caja #thumbs:empty { display: none; }
+/* el campo no dibuja su propio marco: la caja ya es el campo (antes se veían dos bordes rojos) */
+html .app .jx-caja textarea, html .app .jx-caja textarea:focus, html .app .jx-caja textarea:focus-visible { width: 100%; box-sizing: border-box; min-height: 56px; max-height: 220px; margin: 0; padding: 4px 6px; border: 0; outline: 0; box-shadow: none; background: transparent; color: var(--fg); resize: none; font-size: 16px; line-height: 1.55; }
+html .app .jx-caja.cerca textarea { min-height: 28px; }
+html .app .jx-caja textarea::placeholder { color: var(--mut); }
+html .app .jx-pie { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+html .app .jx-esp { flex: 1; }
+html .app .jx-pie .ds-menu__btn { border-radius: 999px; padding: 0 10px 0 12px; font-size: var(--t-meta); color: var(--fg); box-shadow: inset 0 0 0 1px var(--jx-borde); white-space: nowrap; }
+html .app .jx-pie .ds-menu__btn .i { width: 13px; height: 13px; margin-left: 2px; color: var(--fg2); vertical-align: -2px; }
+html .app .jx-mirada__rot { color: var(--fg2); }
+html .app .jx-pie .ds-menu__caja { top: auto; bottom: calc(100% + 8px); }
+html .app .jx-pastilla { display: inline-flex; align-items: center; gap: 6px; min-height: var(--alto); max-width: 220px; padding: 0 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--jx-borde); font-size: var(--t-meta); white-space: nowrap; }
+html .app .jx-pastilla .i { width: 14px; height: 14px; flex: none; color: var(--fg2); }
+html .app .jx-pastilla select, html .app .jx-pastilla select:focus-visible { min-width: 0; max-width: 150px; min-height: 0; height: auto; margin: 0; padding: 0 2px; border: 0; outline: 0; background: transparent; box-shadow: none; color: var(--fg); font-size: var(--t-meta); text-overflow: ellipsis; cursor: pointer; }
+html .app .jx-pastilla select option { background: var(--sheet); color: var(--fg); }
+html .app .jx-pastilla.is-elige:focus-within { box-shadow: inset 0 0 0 1px var(--fg); }
+html .app .jx-pie .mic, html .app .jx-pie button[data-voz] { width: var(--alto); height: var(--alto); border-radius: 999px; }
+html .app .jx-enviar { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 999px; background: var(--rojo); color: #fff; transition: transform 140ms ease, opacity 140ms ease; }
+html .app .jx-enviar:hover { transform: translateY(-1px); }
+html .app .jx-enviar .i { width: 18px; height: 18px; }
+html .app .jx-caja textarea:placeholder-shown ~ .jx-pie .jx-enviar[type="submit"] { background: var(--suave); color: var(--fg2); }
+html .app .jx-freno { width: 12px; height: 12px; border-radius: 3px; background: #fff; }
+html .app .jx-error { margin: 8px 6px 0; font-size: var(--t-meta); color: var(--rojo-texto); }
+@media (pointer: coarse) { html .app .jx-enviar { width: 44px; height: 44px; } }
+
+/* ---------- una sola lista: el dato leído, la pregunta y la flecha ---------- */
+html .app .jx-lecturas h2 { margin: 0 0 4px; font: 600 var(--t-rot)/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg2); }
+html .app .jx-lecturas ul { margin: 0; padding: 0; list-style: none; }
+html .app .jx-lecturas li + li { border-top: 1px solid var(--line); }
+html .app .jx-lecturas button { display: grid; grid-template-columns: 112px minmax(0, 1fr) 20px; align-items: center; gap: 16px; width: 100%; min-height: 64px; padding: 10px 12px; border-radius: var(--r2); text-align: left; color: var(--fg); transition: background-color 140ms ease; }
+html .app .jx-lecturas button:hover, html .app .jx-lecturas button:focus-visible { background: var(--suave); }
+html .app .jx-dato { display: flex; flex-direction: column; min-width: 0; }
+html .app .jx-dato b { font-size: 22px; line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+html .app .jx-dato small { font-size: var(--t-rot); color: var(--fg2); white-space: nowrap; }
+html .app .jx-lecturas li:first-child .jx-dato b { color: var(--rojo-texto); }
+html .app .jx-preg { font-size: var(--t-cuerpo); line-height: 1.5; }
+html .app .jx-lecturas .i { width: 16px; height: 16px; color: var(--mut); transition: transform 140ms ease, color 140ms ease; }
+html .app .jx-lecturas button:hover .i { color: var(--rojo-texto); transform: translate(2px, -2px); }
+
+/* ---------- el historial ---------- */
+html .app .jx-riel { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 10px 10px 16px; border-left: 1px solid var(--line); }
+html .app .jx-riel > header { display: flex; align-items: center; gap: 4px; padding-left: 8px; }
+html .app .jx-riel > header b { flex: 1; font-size: var(--t-cuerpo); }
+html .app .jx-cerrar { display: none; }
+html .app .jx-busca { display: flex; align-items: center; gap: 8px; min-height: var(--alto); padding: 0 12px; border-radius: 999px; background: var(--suave); }
+html .app .jx-busca .i { width: 15px; height: 15px; flex: none; color: var(--fg2); }
+html .app .jx-busca input, html .app .jx-busca input:focus-visible { flex: 1; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; box-shadow: none; color: var(--fg); font-size: var(--t-meta); }
+html .app .jx-busca:focus-within { box-shadow: inset 0 0 0 1px var(--fg); }
+html .app .jx-lista h3 { margin: 10px 8px 4px; font: 600 var(--t-rot)/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--mut); }
+html .app .jx-lista ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 1px; }
+html .app .jx-lista li { display: flex; align-items: center; gap: 2px; border-radius: var(--r1); }
+html .app .jx-lista li:hover { background: var(--suave); }
+html .app .jx-lista li.on { background: var(--suave); box-shadow: inset 3px 0 0 var(--rojo); }
+html .app .jx-chat { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; text-align: left; color: var(--fg); }
+html .app .jx-chat :is(b, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .app .jx-chat b { font-size: var(--t-cuerpo); font-weight: 500; }
+html .app .jx-chat small { font-size: var(--t-rot); color: var(--fg2); }
+html .app .jx-borrar { width: 32px; height: 32px; flex: none; display: grid; place-items: center; margin-right: 4px; border-radius: var(--r1); color: var(--mut); opacity: 0; }
+html .app .jx-borrar .i { width: 14px; height: 14px; }
+html .app .jx-lista li:hover .jx-borrar, html .app .jx-borrar:focus-visible { opacity: 1; }
+html .app .jx-borrar:hover { color: var(--rojo-texto); }
+html .app .jx-lista p { margin: 16px 8px; font-size: var(--t-meta); color: var(--fg2); }
+@media (hover: none) { html .app .jx-borrar { width: 44px; height: 44px; opacity: 1; } }
+
+/* ---------- la charla ---------- */
+html .app .jx.jx-charla { height: 100%; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+html .app .jx-charla .jx-main { min-height: 0; }
+html .app .jx-barra { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+html .app .jx-titulo { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-size: var(--t-cuerpo); }
+html .app .jmsgs.jx-hilo { flex: 1; min-height: 0; overflow-y: auto; display: block; margin: 0; padding: 24px 24px 8px; background: none; max-width: none; }
+html .app .jx-col { width: 100%; max-width: 736px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+html .app .jx-yo { align-self: flex-end; max-width: min(85%, 560px); padding: 10px 16px; border-radius: 20px 20px 6px 20px; background: var(--suave); font-size: var(--t-sub); line-height: 1.55; }
+html .app .jx-el { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 14px; }
+html .app .jx-el__txt { min-width: 0; font-size: var(--t-sub); line-height: 1.65; overflow-wrap: anywhere; }
+html .app :is(.jx-yo, .jx-el__txt) > :first-child { margin-top: 0; }
+html .app :is(.jx-yo, .jx-el__txt) > :last-child { margin-bottom: 0; }
+html .app .jx-pensando { margin: 2px 0 0; color: var(--fg2); }
+html .app .jx-abajo { width: 100%; max-width: 784px; margin: 0 auto; box-sizing: border-box; padding: 8px 24px 16px; }
+
+/* ---------- tablet y celular: el historial es una hoja que entra de costado ---------- */
+@media (max-width: 1099px) {
+  html .app .jx.con-riel { grid-template-columns: minmax(0, 1fr); }
+  html .app .jx-riel { position: fixed; z-index: 80; top: 0; right: 0; bottom: 0; width: min(340px, 88vw); overflow-y: auto; overscroll-behavior: contain; border: 0; background: var(--sheet); box-shadow: var(--flota), 0 0 0 100vmax rgba(20, 16, 12, 0.4); padding-top: calc(12px + env(safe-area-inset-top, 0px)); padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  html .app .jx-cerrar { display: grid; }
+}
+@media (max-width: 760px) {
+  html .app .jx-arriba { padding: 8px 10px 0; }
+  html .app .jx-centro { gap: 20px; padding: 4px 16px 24px; }
+  html .app .jx-saludo { gap: 8px; }
+  html .app .jx-saludo h1 { font-size: 28px; }
+  html .app .jx-bajada { font-size: var(--t-cuerpo); }
+  html .app .jx-caja { padding: 12px 10px 10px; border-radius: 20px; }
+  html .app .jx-mirada__rot { display: none; }
+  html .app .jx-pastilla { max-width: 150px; padding: 0 10px; }
+  html .app .jx-pastilla select { max-width: 96px; }
+  html .app .jx-lecturas button { grid-template-columns: 68px minmax(0, 1fr) 16px; gap: 10px; padding: 10px 4px; }
+  html .app .jx-dato b { font-size: 18px; }
+  html .app .jx-dato small { font-size: 11px; }
+  html .app .jx-barra .jx-boton span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html .app .jx-barra .jx-boton { width: 44px; justify-content: center; padding: 0; }
+  html .app .jmsgs.jx-hilo { padding: 16px 14px 8px; }
+  html .app .jx-abajo { padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 360px) {
+  html .app .jx-pastilla { max-width: 120px; }
+  html .app .jx-pastilla select { max-width: 70px; }
+}
+
+/* ---------- refinado ---------- */
+/* la firma de la caja: un filo rojo corto, como el de la sección activa de la barra */
+html .app .jx-caja::before { content: ''; position: absolute; top: 0; left: 28px; width: 44px; height: 3px; border-radius: 0 0 3px 3px; background: var(--rojo); }
+/* la barra de la caja va en un solo renglón: lo que cede son las etiquetas */
+html .app .jx-pie { flex-wrap: nowrap; min-width: 0; }
+html .app .jx-pie > .ds-menu { flex: 0 1 auto; min-width: 0; }
+html .app .jx-pie .jx-pastilla { flex: 0 1 auto; min-width: 0; }
+html .app .jx-pie .jx-pastilla select { flex: 1 1 auto; width: 100%; }
+html .app .jx-esp { min-width: 0; }
+/* un solo "Conversaciones": con el historial a la vista, se cierra desde él */
+html .app .jx-cerrar { display: grid; }
+@media (min-width: 1100px) {
+  html .app .jx.con-riel .jx-arriba { visibility: hidden; }
+  html .app .jx.con-riel .jx-barra > [data-jx-historial] { visibility: hidden; }
+}
+@media (max-width: 760px) {
+  html .app .jx-pie { gap: 2px; }
+  html .app .jx-pie .ds-menu__btn { padding: 0 8px 0 10px; }
+  html .app .jx-pie .jx-pastilla > .i { display: none; }
+}
+@media (max-width: 420px) {
+  html .app .jx-quien > span:last-child { font-size: 0; }
+  html .app .jx-quien > span:last-child::before { content: 'Juan IA'; font-size: var(--t-rot); }
+  html .app .jx-pie .jx-icono, html .app .jx-pie .mic, html .app .jx-pie button[data-voz] { width: 40px; min-width: 40px; }
+}
+
+@media (max-width: 760px) {
+  /* el menú de la mirada sube desde abajo, como los demás: la regla de arriba lo mandaba fuera de la pantalla */
+  html .app .jx-pie .ds-menu.is-open .ds-menu__caja { top: auto; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+}
+/* la hoja de Juan llena la pantalla aunque haya poco */
+html .app.pagina #body .jx { min-height: calc(100dvh / var(--zoom, 1) - var(--arriba) - 16px); }
+@media (max-width: 760px) { html .app.pagina #body .jx { min-height: calc(100dvh / var(--zoom, 1) - 60px - var(--abajo)); } }
+@media (max-width: 360px) {
+  /* muy angosto: arriba la mirada y el cliente; abajo adjuntar, voz y enviar */
+  html .app .jx-pie { flex-wrap: wrap; gap: 6px; }
+  html .app .jx-pie > .ds-menu, html .app .jx-pie .jx-pastilla { order: -1; }
+  html .app .jx-pie .jx-pastilla { flex: 1 1 0; max-width: none; }
+  html .app .jx-pie .jx-pastilla select { max-width: none; }
+}
+
+/* sin el relleno de la caja general: la hoja de Juan entra justa, sin un scroll de más */
+html .app #body:has(> .jx) { padding: 0; }
+html .app.pagina #body .jx { min-height: calc(100dvh / var(--zoom, 1) - var(--arriba) - 14px); }
+@media (max-width: 760px) { html .app.pagina #body .jx { min-height: calc(100dvh / var(--zoom, 1) - 54px - var(--abajo)); } }
+@media (min-width: 361px) and (max-width: 440px) { html .app .jx-saludo h1 { font-size: 23px; letter-spacing: -0.035em; } }
+@media (max-width: 360px) {
+  html .app .jx-saludo h1 { font-size: 24px; }
+  /* un corte de renglón de verdad entre las etiquetas y los botones */
+  html .app .jx-pie::after { content: ''; order: -1; flex: 0 0 100%; height: 0; }
+}

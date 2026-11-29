@@ -310,7 +310,18 @@ const JUAN_TEMAS = [
 	["metricas", "Métricas", ["¿Qué número miro primero?", "Haceme la ingeniería inversa de la meta"]],
 ];
 
-const juanCaja = (chat, cerca) => `<form class="jbox2 ${cerca ? "cerca" : ""}" id="juan-form"><div id="thumbs"></div><textarea id="juan-input" rows="${cerca ? 1 : 3}" placeholder="${cerca ? "Seguí la charla con Juan…" : "Contale a Juan con qué necesitás ayuda…"}"></textarea><div class="jpie">${chat ? `<span class="jpill">${ic("folder-open")}${esc(nombreProyecto(chat.proyecto) ?? "General")}</span>` : `<label class="jpill jsel">${ic("folder-open")}<select id="juan-proyecto" aria-label="De qué cliente hablamos"><option value="">General</option>${(state.clientes ?? []).map(c => `<option value="${esc(c.id)}" ${c.id === proyectoElegido() ? "selected" : ""}>${esc(c.nombre)}</option>`).join("")}</select></label>`}<button type="button" class="ic jadj" id="attach" data-tip="Adjuntar" aria-label="Adjuntar archivo">${ic("plus")}</button><input type="file" id="attach-input" multiple hidden><span class="sp"></span>${botonVoz("juan-input")}<span class="jpill">${avatar(state.agents.find(a => a.role === "juan") ?? { id: "juan" })}Juan IA</span>${chat?.esperando ? `<button class="jsend" type="button" data-juan-frenar="${chat.id}" data-tip="Frenar" aria-label="Frenar a Juan"><i class="jfreno"></i></button>` : `<button class="jsend" type="submit" aria-label="Enviar">${ic("arrow-up")}</button>`}</div></form>${juanError ? `<div class="jerr">${esc(juanError)}</div>` : ""}`;
+/* Juan IA (ui/ds-juan.css): un asesor, no un chat más. La caja es el centro; la mirada y el cliente viven adentro. */
+const juanCaja = (chat, cerca) => {
+	const tema = JUAN_TEMAS.find(t => t[0] === juanTema) ?? JUAN_TEMAS[0];
+	const mirada = menuDs("juan-mirada", { icono: "", texto: `<span class="jx-mirada__rot">Mirada:</span> ${tema[1]}${ic("chevron-down")}`, nombre: "Desde dónde mira tu negocio", izq: true, cuerpo: `<span class="ds-menu__etq">Mirar tu negocio desde</span>${JUAN_TEMAS.map(([id, n]) => `<button type="button" class="${id === tema[0] ? "on" : ""}" aria-pressed="${id === tema[0]}" data-juan-tema="${id}">${n}</button>`).join("")}` });
+	const cliente = chat
+		? `<span class="jx-pastilla">${ic("folder-open")}<span>${esc(nombreProyecto(chat.proyecto) ?? "General")}</span></span>`
+		: `<label class="jx-pastilla is-elige">${ic("folder-open")}<select id="juan-proyecto" aria-label="De qué cliente hablamos"><option value="">General</option>${(state.clientes ?? []).map(c => `<option value="${esc(c.id)}" ${c.id === proyectoElegido() ? "selected" : ""}>${esc(c.nombre)}</option>`).join("")}</select></label>`;
+	const enviar = chat?.esperando
+		? `<button class="jx-enviar" type="button" data-juan-frenar="${chat.id}" data-tip="Frenar" aria-label="Frenar a Juan"><i class="jx-freno"></i></button>`
+		: `<button class="jx-enviar" type="submit" aria-label="Enviar a Juan">${ic("arrow-up")}</button>`;
+	return `<form class="jx-caja ${cerca ? "cerca" : ""}" id="juan-form"><div id="thumbs"></div><textarea id="juan-input" rows="${cerca ? 1 : 2}" aria-label="Mensaje para Juan" placeholder="${cerca ? "Seguí la charla con Juan…" : "Contale qué está trabado, o qué querés decidir…"}"></textarea><div class="jx-pie"><button type="button" class="jx-icono" id="attach" data-tip="Adjuntar" aria-label="Adjuntar archivo">${ic("plus")}</button><input type="file" id="attach-input" multiple hidden>${cerca ? "" : mirada}${cliente}<span class="jx-esp"></span>${botonVoz("juan-input")}${enviar}</div></form>${juanError ? `<div class="jx-error" role="alert">${esc(juanError)}</div>` : ""}`;
+};
 
 const juanPlegados = new Set();
 
@@ -339,54 +350,72 @@ function accionesHtml(pasos, clave, vivo) {
 	return `<div class="jacc ${abierto ? "abierta" : ""}"><button data-juan-plegar="${esc(clave)}">${titulo}${ic("chevron-down")}</button>${abierto ? `<div class="jpasos">${filas}</div>` : ""}</div>`;
 }
 
+let juanBusca = "";
+let juanHistorial = false; // en pantallas angostas, el historial abierto como hoja
+let juanSinRiel = stored("juanSinRiel", false);
+const juanAngosto = matchMedia("(max-width:1099px)");
+
+const JUAN_MARCA = '<span class="jx-marca" aria-hidden="true">J</span>';
+const ICONO_HISTORIAL = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 8v4l3 2"/></svg>';
+
+/** El historial: buscar, hoy / antes, y borrar. */
+function juanRiel(chats) {
+	const q = juanBusca.trim().toLowerCase();
+	const lista = q ? chats.filter(c => `${c.titulo} ${nombreProyecto(c.proyecto) ?? ""}`.toLowerCase().includes(q)) : chats;
+	const hoy = new Date().toDateString();
+	const fila = c => `<li class="${c.id === juanAbierto ? "on" : ""}"><button class="jx-chat" data-juan-abrir="${c.id}" ${c.id === juanAbierto ? 'aria-current="true"' : ""}><b>${esc(c.titulo)}</b><small>${c.esperando ? "Pensando…" : `${nombreProyecto(c.proyecto) ? `${esc(nombreProyecto(c.proyecto))} · ` : ""}${ago(c.at)}`}</small></button><button class="jx-borrar" data-juan-borrar="${c.id}" data-tip="Borrar" aria-label="Borrar el chat ${esc(c.titulo)}">${ic("trash-2")}</button></li>`;
+	const grupo = (titulo, l) => (l.length ? `<h3>${titulo}</h3><ul>${l.map(fila).join("")}</ul>` : "");
+	return `<aside class="jx-riel" aria-label="Conversaciones con Juan">
+		<header><b>Conversaciones</b><button class="jx-icono" data-juan-nuevo data-tip="Chat nuevo" aria-label="Chat nuevo">${ic("pencil")}</button><button class="jx-icono jx-cerrar" data-jx-historial aria-label="Cerrar las conversaciones">${ic("x")}</button></header>
+		<label class="jx-busca">${ic("search")}<span class="ds-sr">Buscar una conversación</span><input id="jx-busca" type="search" autocomplete="off" placeholder="Buscar" value="${esc(juanBusca)}"></label>
+		<div class="jx-lista">${grupo("Hoy", lista.filter(c => new Date(c.at).toDateString() === hoy))}${grupo(lista.some(c => new Date(c.at).toDateString() === hoy) ? "Antes" : "Recientes", lista.filter(c => new Date(c.at).toDateString() !== hoy))}${lista.length ? "" : `<p>${q ? "Ninguna conversación con eso." : "Todavía no hablaste con Juan."}</p>`}</div>
+	</aside>`;
+}
+
 function juanHtml() {
 	const chats = state.juanChats ?? [];
 	const hablando = juanEnviando && (juanEnviando.id ?? null) === (juanAbierto ?? null) ? { rol: "yo", texto: juanEnviando.marca } : null;
 	const abierto = chats.find(c => c.id === juanAbierto);
 	const chat = hablando ? { ...(abierto ?? { id: "", titulo: "", proyecto: proyectoElegido() || undefined }), mensajes: [...(abierto?.mensajes ?? []), hablando], esperando: true } : abierto;
-	const lista = `<aside class="jlista"><button class="jnuevo" data-juan-nuevo>${ic("plus")}Chat nuevo</button>${chats.length ? `<small>Recientes</small>` : ""}${chats.map(c => `<div class="jfila"><button class="jitem ${c.id === juanAbierto ? "on" : ""}" data-juan-abrir="${c.id}"><span>${esc(c.titulo)}</span><small>${c.esperando ? "Pensando…" : `${nombreProyecto(c.proyecto) ? `${esc(nombreProyecto(c.proyecto))} · ` : ""}${ago(c.at)}`}</small></button><button class="jborrar" data-juan-borrar="${c.id}" data-tip="Borrar chat" aria-label="Borrar chat">${ic("trash-2")}</button></div>`).join("")}</aside>`;
+	const verRiel = juanAngosto.matches ? juanHistorial : !juanSinRiel;
+	const botonHistorial = `<button class="jx-boton" data-jx-historial aria-expanded="${verRiel}">${ICONO_HISTORIAL}<span>Conversaciones</span></button>`;
+	const marco = (clase, contenido) => `<div class="jx ${clase} ${verRiel ? "con-riel" : ""}"><section class="jx-main">${contenido}</section>${verRiel ? juanRiel(chats) : ""}</div>`;
+
 	if (chat) {
-		const burbujas = chat.mensajes.map((m, i) => (m.rol === "yo" ? `<div class="jyo">${md(m.texto)}</div>` : `${accionesHtml(m.pasos, `${chat.id}-${i}`, false)}${m.frenado ? `<div class="jpensando quieto">${esc(m.texto)}</div>` : `<div class="jel">${md(textoDeJuan(m.texto))}</div>${archivosDe(m.texto).map(r => fileCard(r)).join("")}`}`)).join("");
+		const burbujas = chat.mensajes.map((m, i) => (m.rol === "yo" ? `<div class="jx-yo">${md(m.texto)}</div>` : `<div class="jx-el">${JUAN_MARCA}<div class="jx-el__txt">${accionesHtml(m.pasos, `${chat.id}-${i}`, false)}${m.frenado ? `<p class="jx-pensando">${esc(m.texto)}</p>` : `${md(textoDeJuan(m.texto))}${archivosDe(m.texto).map(r => fileCard(r)).join("")}`}</div></div>`)).join("");
 		const vivos = chat.esperando ? (state.juanPasos?.[chat.id] ?? []) : [];
-		return `<div class="jv">${lista}<section class="jcharla"><div class="jmsgs" data-charla="${chat.id}:${chat.mensajes.length}">${burbujas}${chat.esperando ? accionesHtml(vivos, `${chat.id}-vivo`, true) || `<div class="jpensando">Pensando</div>` : ""}</div>${juanCaja(chat, true)}</section></div>`;
+		const espera = chat.esperando ? `<div class="jx-el">${JUAN_MARCA}<div class="jx-el__txt">${accionesHtml(vivos, `${chat.id}-vivo`, true) || '<p class="jx-pensando">Pensando…</p>'}</div></div>` : "";
+		return marco("jx-charla", `<header class="jx-barra"><button class="jx-boton" data-juan-nuevo>${ic("chevron-left")}<span>Inicio</span></button><b class="jx-titulo">${esc(chat.titulo || "Chat nuevo")}</b>${botonHistorial}</header><div class="jmsgs jx-hilo" data-charla="${chat.id}:${chat.mensajes.length}"><div class="jx-col">${burbujas}${espera}</div></div><div class="jx-abajo">${juanCaja(chat, true)}</div>`);
 	}
+
 	const tema = JUAN_TEMAS.find(t => t[0] === juanTema) ?? JUAN_TEMAS[0];
-	// Juan habla primero: en vez de una caja vacía, las preguntas que él te haría hoy, armadas con lo que pasa en tu negocio.
-	// Tocar una la deja escrita en la caja (data-juan-idea), lista para mandar o para cambiarla.
+	// Juan habla primero: las preguntas salen de lo que está pasando en tu negocio. Tocar una la deja escrita en la caja
+	// (data-juan-idea), lista para mandar o para cambiarla.
 	const preguntas = preguntasDeJuan(tema);
-	const h = new Date().getHours();
-	const saludo = h < 6 || h >= 20 ? "Buenas noches" : h < 13 ? "Buen día" : "Buenas tardes";
-	const nombre = (state.settings?.owner?.name ?? "").split(/\s+/)[0];
+	const primero = (state.settings?.owner?.name ?? "").split(/\s+/)[0];
 	const de = nombreProyecto(proyectoElegido());
-	const juan = state.agents.find(a => a.role === "juan") ?? { id: "juan" };
-	// Cada pregunta se ve como un foco: de qué es, el dato grande y la pregunta. El primero es por donde él arrancaría.
-	const foco = (p, i) => `<button class="jfoco ${i === 0 ? "primero" : ""}" data-juan-idea="${esc(p.texto)}"><span class="jfoco__cab"><span class="jfoco__de">${esc(p.de)}</span>${i === 0 ? `<span class="jfoco__ya">Empezá por acá</span>` : ""}</span><span class="jfoco__dato"><b>${esc(p.cifra)}</b><small>${esc(p.unidad)}</small></span>${p.barra ? `<span class="jfoco__barra" aria-hidden="true">${Array.from({ length: p.barra[1] }, (_, k) => `<i class="${k < p.barra[0] - 1 ? "ok" : k === p.barra[0] - 1 ? "ahora" : ""}"></i>`).join("")}</span>` : ""}<span class="jfoco__preg">${esc(p.texto)}</span><span class="jfoco__ir">Preguntárselo ${ic("arrow-up-right")}</span></button>`;
-	return `<div class="jv">${lista}<section class="jhome">
-		<header class="jcab"><span class="jcara">${avatar(juan, "hd")}</span><div><h1>${saludo}${nombre ? `, ${esc(nombre)}` : ""}.</h1><p>${de ? `Mirando ${esc(de)}, esto es lo que yo miraría hoy.` : "Antes de que me preguntes, esto es lo que yo miraría hoy."}</p></div></header>
-		<div class="jfocos">${preguntas.map(foco).join("")}</div>
-		<section class="jmesa" aria-label="Preguntarle a Juan">
-			<div class="jlente"><small id="jlente-t">Mirarlo desde</small><div role="group" aria-labelledby="jlente-t">${JUAN_TEMAS.map(([id, n]) => `<button class="${id === tema[0] ? "on" : ""}" aria-pressed="${id === tema[0]}" data-juan-tema="${id}">${n}</button>`).join("")}</div></div>
-			${juanCaja(null, false)}
-			<div class="jideas">${tema[2].map(p => `<button data-juan-idea="${esc(p)}">${esc(p)}${ic("arrow-up-right")}</button>`).join("")}</div>
-		</section>
-	</section></div>`;
+	const filas = preguntas.map(p => `<li><button data-juan-idea="${esc(p.texto)}"><span class="jx-dato"><b>${esc(p.dato)}</b><small>${esc(p.de)}</small></span><span class="jx-preg">${esc(p.texto)}</span>${ic("arrow-up-right")}</button></li>`).join("");
+	return marco("jx-inicio", `<div class="jx-arriba">${botonHistorial}</div><div class="jx-centro">
+		<header class="jx-saludo"><p class="jx-quien">${JUAN_MARCA}<span>Juan IA <i>·</i> asesor del método ATV</span></p><h1>¿Qué destrabamos hoy${primero ? `, ${esc(primero)}` : ""}?</h1><p class="jx-bajada">${de ? `Estoy mirando <b>${esc(de)}</b>.` : "Conozco tu roadmap, tus pendientes y tus métricas."}</p></header>
+		${juanCaja(null, false)}
+		${filas ? `<section class="jx-lecturas" aria-labelledby="jx-lec"><h2 id="jx-lec">${tema[0] === "para-vos" ? "Lo que yo miraría" : `Desde ${tema[1].toLowerCase()}`}</h2><ul>${filas}</ul></section>` : ""}
+	</div>`);
 }
 
 /** Las preguntas con las que Juan abre la charla: salen del estado real (roadmap, lo que espera tu OK, KPIs, reportes).
  * Si no hay nada que mirar, quedan las del tema elegido. Siempre tres como mucho: simple. */
 function preguntasDeJuan(tema) {
-	const lista = [];
+	const senales = [];
 	const r = state.roadmap;
 	const paso = r?.pasos?.find(p => p.estado === "en curso");
-	if (paso) lista.push({ de: "Tu roadmap", cifra: `${paso.n} de ${r.pasos.length}`, unidad: "pasos", barra: [paso.n, r.pasos.length], texto: `Estoy en «${paso.titulo}». ¿Qué tendría que estar listo para aprobar este paso?` });
+	if (paso) senales.push({ de: "Roadmap", dato: `${paso.n}/${r.pasos.length}`, texto: `Estoy en «${paso.titulo}». ¿Qué tendría que estar listo para aprobar este paso?` });
 	const piden = pending().length;
-	if (piden) lista.push({ de: "Tus pendientes", cifra: String(piden), unidad: piden === 1 ? "pedido espera tu OK" : "pedidos esperan tu OK", texto: `Tengo ${piden} ${piden === 1 ? "pedido" : "pedidos"} esperando mi OK. ¿Cuál aprobarías primero y por qué?` });
+	if (piden) senales.push({ de: piden === 1 ? "Pendiente" : "Pendientes", dato: String(piden), texto: `Tengo ${piden} ${piden === 1 ? "pedido" : "pedidos"} esperando mi OK. ¿Cuál aprobarías primero y por qué?` });
 	const kpi = proposed()[0];
-	if (kpi) lista.push({ de: `Métrica de ${kpi.proposedBy}`, cifra: String(kpi.target), unidad: "de meta propuesta", texto: `${kpi.proposedBy} propuso medir «${kpi.name}» con meta ${kpi.target}. ¿Es el número correcto para esta etapa?` });
-	const reporte = state.ceo?.filter(p => p.agentId !== "dueno").at(-1);
-	if (reporte) lista.push({ de: "Último reporte", cifra: reporte.author, unidad: "lo escribió", texto: `Leé el último reporte de ${reporte.author}: ¿qué decisión tomarías vos?` });
-	for (const p of tema[2]) lista.push({ de: "Para pensar", cifra: tema[1], unidad: "", texto: p });
-	return lista.slice(0, 3);
+	if (kpi) senales.push({ de: "Meta", dato: String(kpi.target), texto: `${kpi.proposedBy} propuso medir «${kpi.name}» con meta ${kpi.target}. ¿Es el número correcto para esta etapa?` });
+	// En "Para vos" van las señales del negocio y se completa con las del tema; en las otras miradas, las del tema.
+	const delTema = tema[2].map(texto => ({ de: tema[1] === "Para vos" ? "Idea" : tema[1], dato: "→", texto }));
+	return (tema[0] === "para-vos" ? [...senales, ...delTema] : delTema).slice(0, 4);
 }
 
 async function enviarAJuan() {
@@ -645,9 +674,20 @@ document.addEventListener("keydown", e => {
 });
 
 document.addEventListener("click", e => {
+	const hist = e.target.closest("[data-jx-historial]");
+	if (hist || (juanHistorial && view.type === "juan" && e.target.classList?.contains("con-riel"))) {
+		if (juanAngosto.matches) juanHistorial = !juanHistorial;
+		else {
+			juanSinRiel = !juanSinRiel;
+			store("juanSinRiel", juanSinRiel);
+		}
+		lastBody = "";
+		return renderBody();
+	}
 	const t = e.target.closest("[data-juan-nuevo],[data-juan-abrir],[data-juan-borrar],[data-juan-frenar],[data-juan-tema],[data-juan-idea],[data-juan-plegar]");
 	if (!t) return;
 	const d = t.dataset;
+	if (d.juanAbrir || "juanNuevo" in d) juanHistorial = false;
 	if (d.juanBorrar) return void borrarChatDeJuan(d.juanBorrar);
 	if (d.juanFrenar) return void frenarJuan(d.juanFrenar);
 	if (d.juanPlegar) juanPlegados[juanPlegados.has(d.juanPlegar) ? "delete" : "add"](d.juanPlegar);
@@ -1130,3 +1170,23 @@ function payloadHtml(raw) {
 	return `<dl class="pay">${rows.map(([k, v]) => `<dt>${esc(FIELDS[k] ?? nombre(k.replaceAll("_", " ")))}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
 }
 
+
+document.addEventListener("input", e => {
+	if (e.target.id !== "jx-busca") return;
+	juanBusca = e.target.value;
+	lastBody = "";
+	renderBody();
+});
+document.addEventListener("keydown", e => {
+	if (e.key !== "Escape" || view.type !== "juan" || !juanHistorial) return;
+	juanHistorial = false;
+	lastBody = "";
+	renderBody();
+});
+juanAngosto.addEventListener("change", () => {
+	juanHistorial = false;
+	if (view.type === "juan") {
+		lastBody = "";
+		renderBody();
+	}
+});

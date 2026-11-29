@@ -43,3 +43,13 @@ revisaron capturas de Behance, Dribbble o Mobbin: la investigación fue sobre te
 ## Hecho (29/11)
 Marco, Tablero, Programados, Historial, Bandeja, chats, Equipo, Roadmap, Ventas, Contenido, Juan IA, Classroom,
 Biblioteca, Gestión y Configuración. El detalle, lo verificado y lo pendiente están en `../CONTEXTO.md`, sección L.
+
+## Juan IA, rediseño (29/11)
+Idea: un asesor, no un chat más. Se distingue por composición y letra (sin degradados, brillos ni animaciones): titular
+grande, la caja como centro con su filo rojo, una sola lista de lecturas del negocio y un historial que se retira.
+
+Referencias consultadas (resúmenes de búsqueda; son análisis de terceros, no especificaciones oficiales):
+- [Comparación de cajas de ChatGPT, Claude, Perplexity y Gemini](https://aiuxplayground.com/teardowns/compare/design-the-composer): etiquetas a la vista cuando el modo es el producto; menú cuando la mayoría solo escribe. De ahí la "mirada" en un menú.
+- [Nielsen Norman Group: prompt suggestions](https://www.nngroup.com/articles/prompt-suggestions/): las sugerencias se ignoran si están mal ubicadas o no sirven; lista simple junto a la caja.
+- [Cloudscape: support prompts](https://cloudscape.design/gen-ai/patterns/support-prompts/): la pregunta insertada queda editable.
+- [RD Station: inteligencia artificial](https://www.rdstation.com/inteligencia-artificial/): el copiloto parte de los datos de la empresa (negocios trabados, plan de seguimiento).
