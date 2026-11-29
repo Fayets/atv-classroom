@@ -39,3 +39,7 @@ Viven en `ui/ds.css` (se carga después de `atv.css`) y `ui/app/00-z-ds.js` (men
 
 **No se consiguió** documentación útil de interfaz de Omie, Conta Azul, Asaas, PipeRun, Pluga, Nibo ni Hotmart, y no se
 revisaron capturas de Behance, Dribbble o Mobbin: la investigación fue sobre texto (documentación y artículos).
+
+## Hecho (29/11)
+Marco, Tablero, Programados, Historial, Bandeja, chats, Equipo, Roadmap, Ventas, Contenido, Juan IA, Classroom,
+Biblioteca, Gestión y Configuración. El detalle, lo verificado y lo pendiente están en `../CONTEXTO.md`, sección L.
