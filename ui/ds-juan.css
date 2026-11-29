@@ -195,3 +195,25 @@ html .app.pagina #body .jx { min-height: calc(100dvh / var(--zoom, 1) - var(--ar
 }
 /* la "mirada" también hacia abajo en el inicio; dentro de una charla la caja está al pie y no tiene este menú */
 @media (min-width: 761px) { html .app .jx-pie .ds-menu__caja { top: calc(100% + 8px); bottom: auto; } }
+
+/* ---------- celular: la mirada y el cliente, como íconos ---------- */
+html .app .jx-mirada__ico { display: none; }
+html .app .jx-mirada__txt { display: inline-flex; align-items: center; gap: 4px; }
+@media (max-width: 760px) {
+  html .app .jx-pie, html .app .jx-pie::after { flex-wrap: nowrap; content: none; }
+  html .app .jx-pie { flex-wrap: nowrap; gap: 4px; }
+  html .app .jx-pie > .ds-menu, html .app .jx-pie .jx-pastilla { order: 0; flex: none; }
+  html .app .jx-mirada__txt { display: none; }
+  html .app .jx-mirada__ico { position: relative; display: grid; place-items: center; }
+  html .app .jx-pie .jx-mirada__ico .i { width: 18px; height: 18px; margin: 0; color: var(--fg); }
+  html .app .jx-pie .ds-menu__btn { width: 44px; height: 44px; min-width: 44px; padding: 0; justify-content: center; box-shadow: none; }
+  html .app .jx-pie .jx-pastilla { position: relative; width: 44px; height: 44px; max-width: 44px; padding: 0; justify-content: center; box-shadow: none; }
+  html .app .jx-pie .jx-pastilla > .i { display: block; width: 18px; height: 18px; color: var(--fg); }
+  html .app .jx-pie .jx-pastilla > span { display: none; }
+  /* el selector del teléfono, invisible encima del ícono */
+  html .app .jx-pie .jx-pastilla select { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; opacity: 0; font-size: 16px; }
+  /* un punto rojo cuando hay algo elegido distinto de lo de siempre */
+  html .app .jx-mirada__ico.elegida::after, html .app .jx-pie .jx-pastilla.elegida::after { content: ''; position: absolute; top: -2px; right: -2px; width: 7px; height: 7px; border-radius: 50%; background: var(--rojo); }
+  html .app .jx-pie .jx-pastilla.elegida::after { top: 9px; right: 8px; }
+  html .app .jx-caja textarea { font-size: 16px; min-height: 48px; }
+}

@@ -39,6 +39,21 @@ let clsFiltro = stored("clsFiltro", "sin");
 let clsConsulta = null;
 let clsResultados = null;
 let clsSel = null;
+// En el celular el chat abierto ocupa la pantalla (como Mensajes en el Classroom); con la flecha, o con "atrás" del
+// teléfono, se vuelve a la lista.
+let clsAbierta = false;
+function abrirPantallaCls() {
+	if (!clsAbierta && matchMedia("(max-width:760px)").matches) history.pushState({ cls: true }, "");
+	clsAbierta = true;
+}
+function cerrarPantallaCls() {
+	if (!clsAbierta) return;
+	clsAbierta = false;
+	clearTimeout(clsSondeo);
+	lastBody = "";
+	if (view.type === "classroom") renderBody();
+}
+addEventListener("popstate", cerrarPantallaCls);
 let clsChat = null;
 let clsError = "";
 let clsBuscarEn = 0;
@@ -71,6 +86,7 @@ async function abrirClienteCls(id, nombre) {
 	clsSel = { id: Number(id), nombre };
 	clsChat = null;
 	clsError = "";
+	abrirPantallaCls();
 	renderBody();
 	await cargarChatCls();
 }
@@ -136,7 +152,7 @@ function respuestaClsHtml() {
 function responderHtml() {
 	const izq = `<section class="cls-buscar"><label class="cls-lbl">Buscar un cliente<input id="cls-buscar" placeholder="Nombre del cliente" autocomplete="off" value="${esc(stored("clsBuscar", ""))}"></label><div id="cls-resultados" class="cls-lista">${resultadosClsHtml()}</div></section>`;
 	if (!clsSel) return `<div class="cls-resp-grid">${izq}<section class="cls-chat vacio"><div class="empty"><b>Elegí un cliente</b>Vas a ver su chat y, con un botón, Juan IA te arma la respuesta correcta para que la mandes vos.</div></section></div>`;
-	return `<div class="cls-resp-grid">${izq}${chatPaneHtml()}</div>`;
+	return `<div class="cls-resp-grid ${clsAbierta ? "abierta" : ""}">${izq}${chatPaneHtml()}</div>`;
 }
 
 function chatPaneHtml() {
@@ -146,7 +162,10 @@ function chatPaneHtml() {
 	const m = clsConsulta?.marca;
 	const deOtro = m && clsConsultasYo && m.quien !== clsConsultasYo;
 	const tomada = m ? `<small class="cls-tomada ${deOtro ? "otro" : ""}">${deOtro ? `La está respondiendo ${esc(m.quien)}` : "Tomada por vos · el equipo lo ve"}</small>${deOtro ? "" : `<button class="linkb" data-cls-soltar>Soltar</button>`}` : "";
-	const cab = `<div class="cls-chat-top"><b>${esc(clsSel.nombre)}</b><small>${esc([c.plan, c.vence ? `vence ${c.vence}` : ""].filter(Boolean).join(" · "))}</small><span class="sp"></span>${tomada}${d?.chat?.canal_id ? `<button class="linkb" data-cls-canal="${d.chat.canal_id}">Abrir en el classroom</button>` : ""}</div>`;
+	const canal = d?.chat?.canal_id;
+	const soltar = m && !deOtro;
+	const acciones = `${soltar ? `<button data-cls-soltar>${ic("x")}<span>Soltar la consulta</span></button>` : ""}${canal ? `<button data-cls-canal="${canal}">${ic("arrow-up-right")}<span>Abrir en el classroom</span></button>` : ""}`;
+	const cab = `<div class="cls-chat-top"><button class="ic cls-volver" data-cls-volver aria-label="Volver a la lista">${ic("chevron-left")}</button><span class="cls-quien"><b>${esc(clsSel.nombre)}</b><small>${esc([c.plan, c.vence ? `vence ${c.vence}` : ""].filter(Boolean).join(" · "))}</small></span><span class="sp"></span><span class="ds-solo-grande">${tomada}${canal ? `<button class="linkb" data-cls-canal="${canal}">Abrir en el classroom</button>` : ""}</span>${acciones ? `<span class="ds-solo-chico">${menuDs("cls-mas", { nombre: "Acciones de la consulta", cuerpo: acciones })}</span>` : ""}</div>${m ? `<div class="cls-estado ds-solo-chico"><small class="cls-tomada ${deOtro ? "otro" : ""}">${deOtro ? `La está respondiendo ${esc(m.quien)}` : "Tomada por vos · el equipo lo ve"}</small></div>` : ""}`;
 	const cuerpo = clsError ? `<div class="soft-note">${esc(clsError)}</div>` : !d ? `<p class="muted">Abriendo el chat…</p>` : (d.chat?.mensajes ?? []).slice(-12).map(mensajeClsHtml).join("");
 	const armando = d?.estado === "armando" || Boolean(deOtro);
 	const pie = `<div class="cls-pie"><span class="muted">Juan IA lee todo, también los Looms y los adjuntos, y la escribe en tu voz.</span><span class="sp"></span><button class="b go" data-cls-armar ${armando || !d ? "disabled" : ""}>${armando ? "Armando…" : "Armar respuesta"}</button></div>`;
@@ -184,6 +203,7 @@ async function abrirConsulta(clave) {
 	const c = ((await r.json().catch(() => ({}))).clientes ?? [])[0];
 	if (c) return abrirClienteCls(c.cliente_id, c.nombre);
 	clsError = `No encontré a ${q.cliente} en el classroom.`;
+	abrirPantallaCls();
 	renderBody();
 }
 
@@ -203,7 +223,7 @@ function consultasHtml() {
 	};
 	const items = !d ? `<p class="muted spad">Trayendo las consultas…</p>` : d.error ? `<div class="soft-note">${esc(d.error)}</div>` : !lista.length ? `<p class="muted spad">${clsFiltro === "mias" ? "No tenés consultas tomadas." : "No hay consultas pendientes."}</p>` : lista.map(q => `<button class="cls-q ${clsConsulta?.clave === q.clave ? "on" : ""}" data-cls-consulta="${esc(q.clave)}"><span class="cls-q-top"><b>${esc(q.cliente)}</b>${espera(q.espera_horas)}<span class="sp"></span>${estado(q)}</span><span class="cls-q-que">${esc(q.tipo)} · ${esc(q.que)}</span><small class="cls-q-de">${q.origen === "update" ? `del update de Mauri${q.para ? ` · para ${esc(q.para)}` : ""}` : "chat que dejó el piloto"}</small></button>`).join("");
 	const aviso = d && !d.en_la_nube && !d.error ? `<div class="soft-note">Sin conexión con la base del equipo: la lista se ve, pero no se puede tomar ni ver quién la está respondiendo.</div>` : "";
-	return `<div class="cls-resp-grid"><section class="cls-consultas"><div class="seg cls-filtros">${filtro("sin", "Sin tomar", sin.length)}${filtro("mias", "Mías", mias.length)}${filtro("todas", "Todas", todas.length)}</div>${aviso}<div class="cls-q-lista">${items}</div></section>${chatPaneHtml()}</div>`;
+	return `<div class="cls-resp-grid ${clsAbierta && clsSel ? "abierta" : ""}"><section class="cls-consultas"><div class="seg cls-filtros">${filtro("sin", "Sin tomar", sin.length)}${filtro("mias", "Mías", mias.length)}${filtro("todas", "Todas", todas.length)}</div>${aviso}<div class="cls-q-lista">${items}</div></section>${chatPaneHtml()}</div>`;
 }
 
 function classroomHtml() {
@@ -258,6 +278,15 @@ document.addEventListener("click", async e => {
 	}
 	await cargarClassroom();
 });
+
+document.addEventListener("click", e => {
+	if (e.target.closest("[data-cls-volver]")) {
+		if (history.state?.cls) history.back();
+		else cerrarPantallaCls();
+		return;
+	}
+	if (e.target.closest('[data-view="classroom"], [data-cls-tab]')) clsAbierta = false;
+}, true);
 
 document.addEventListener("input", e => {
 	if (e.target.id !== "cls-buscar") return;

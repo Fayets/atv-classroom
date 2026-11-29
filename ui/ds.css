@@ -116,11 +116,10 @@ body.sb-riel { --sb-w: 62px; }
   .sb .sb-nav { gap: 4px; margin-top: 6px; }
 }
 
-/* celular: barra arriba corta y navegación abajo, al alcance del pulgar */
-.sb-abajo { display: none; }
+/* celular: una barra arriba y la lateral como cajón (como en el Classroom) */
 @media (max-width: 760px) {
-  :root, body.sb-riel { --sb-w: 0px; --abajo: calc(58px + env(safe-area-inset-bottom, 0px)); --arriba: 0px; }
-  .app { padding-bottom: var(--abajo); }
+  :root, body.sb-riel { --sb-w: 0px; --arriba: 0px; }
+  .app { padding-bottom: env(safe-area-inset-bottom, 0px); }
   .app .main { margin: 0; border-radius: 0; box-shadow: none; }
   .app.chat .convs { margin: 0; }
   .sb { padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
@@ -128,18 +127,6 @@ body.sb-riel { --sb-w: 62px; }
   .sb-movil { min-height: 52px; background: var(--sheet); }
   .sb-movil__menu, .sb-movil__cuenta { min-width: 44px; min-height: 44px; justify-content: center; }
   .sb-movil .lv-der.is-movil .lv-ava { width: 44px; height: 44px; }
-  .sb-abajo {
-    position: fixed; z-index: 55; left: 0; right: 0; bottom: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
-    height: var(--abajo); padding: 0 4px env(safe-area-inset-bottom, 0px); background: var(--sheet); border-top: 1px solid var(--line);
-  }
-  .sb-abajo button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 48px; color: var(--fg2); font-size: 11px; font-weight: 500; }
-  .sb-abajo button .i { width: 21px; height: 21px; }
-  .sb-abajo button[aria-current] { color: var(--fg); font-weight: 700; }
-  .sb-abajo button[aria-current]::before { content: ''; position: absolute; top: 0; width: 22px; height: 3px; border-radius: 0 0 3px 3px; background: var(--rojo); }
-  .sb-abajo .sb-cuenta { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px; font-size: 10.5px; }
-  /* dentro de una conversación o escribiendo, la barra de abajo no estorba */
-  .app.conversando, .app:has(textarea:focus, input:not([type=checkbox]):not([type=radio]):focus) { padding-bottom: 0; }
-  .app.conversando .sb-abajo, .app:has(textarea:focus, input:not([type=checkbox]):not([type=radio]):focus) .sb-abajo { display: none; }
 }
 
 /* ---------- 4. cabecera de pantalla y piezas comunes ---------- */

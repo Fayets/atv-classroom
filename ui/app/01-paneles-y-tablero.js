@@ -53,7 +53,6 @@ function renderSide() {
 	document.body.classList.toggle("sb-riel", riel);
 	moverPildora();
 	renderBarraMovil(count);
-	renderBarraAbajo(count);
 	renderArriba();
 	document.querySelector(".app")?.classList.toggle("chat", esVistaDeChat());
 	document.querySelector(".app")?.classList.toggle("conversando", esVistaDeChat() || (view.type === "bandeja" && Boolean(bwAbierto && bandejaChat)));
@@ -105,15 +104,6 @@ addEventListener("resize", () => {
 /** En el celular: la barra de arriba con el menú (abre el cajón), el logo, lo que espera tu OK y tu perfil. */
 function renderBarraMovil(count) {
 	setHtml("sb-movil", `<button class="sb-movil__menu" data-sb-cajon aria-label="Abrir el menú"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><button class="sb-movil__logo" data-view="tablero" aria-label="Ir al tablero">${document.getElementById("logo").innerHTML}<span>Leverage</span></button><span class="sp"></span>${count ? `<button class="sb-movil__cuenta" data-view="bandeja" aria-label="Bandeja: ${count} sin ver">${ic("inbox")}<span>${count}</span></button>` : ""}${sbCelular.matches ? perfilHtml(true) : ""}`);
-}
-
-/** En el celular, abajo y al alcance del pulgar: las cuatro secciones de todos los días y "Más" (el cajón). */
-function renderBarraAbajo(count) {
-	const items = SB_SECCIONES().flatMap(([, lista]) => lista);
-	const fijas = ["tablero", "bandeja", "equipo", state.instagram?.connected ? "dms" : "juan"].map(id => items.find(i => i[0] === id)).filter(Boolean);
-	const boton = ([id, icono, texto, activas = [id]]) => `<button data-view="${id}" ${activas.includes(view.type) ? 'aria-current="page"' : ""}>${ic(icono)}<span>${texto}</span>${id === "bandeja" && count ? `<span class="sb-cuenta">${count}</span>` : ""}</button>`;
-	const enMas = !fijas.some(([id, , , activas = [id]]) => activas.includes(view.type));
-	setHtml("sb-abajo", `${fijas.map(boton).join("")}<button data-sb-cajon aria-label="Más secciones" ${enMas ? 'aria-current="page"' : ""}>${ic("layout-grid")}<span>Más</span></button>`);
 }
 
 /** Arriba de todo, como en el Classroom: a la izquierda dónde estás (migas) y a la derecha el piloto automático,

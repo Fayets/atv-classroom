@@ -514,3 +514,63 @@ html .app .tb-info3 .tb2-agenda *::before, html .app .tb-info3 .tb2-agenda *::af
   html .app .tb2-curso__cab b { overflow: visible; white-space: normal; }
 }
 html .app .tb-info3 .tb2-sec__cab { min-height: 36px; }
+
+/* ======================================================================
+   Celular (29/11): sin menú abajo, con aire a los costados
+   ====================================================================== */
+html .app .cls-volver, html .app .cls-estado { display: none; }
+html .app .cls-quien { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; min-width: 0; }
+@media (max-width: 760px) {
+  /* una sola vez el margen: la caja general ya no suma el suyo */
+  html .app #body.thread { padding: 0; }
+
+  /* Tablero: el pedido usa todo el ancho; abajo del texto, a quién, el micrófono y enviar */
+  html .app .tb2 .tablero-pedir { padding: 0; margin: 4px 0; background: none; gap: 10px; }
+  html .app .tb2 .tablero-pedir .tbpedido { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-radius: var(--r3); }
+  html .app .tb2 .tablero-pedir .tbpedido > .tbcampo { order: -1; flex: 1 0 100%; }
+  html .app .tb2 .tablero-pedir .tbpedido textarea { width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 4px; overflow-x: hidden; scrollbar-width: none; }
+  html .app .tb2 .tablero-pedir .tb2-para { flex: 1; min-width: 0; }
+  html .app .tb2 .tablero-pedir .tb2-para__btn b { position: static; width: auto; height: auto; clip-path: none; }
+  html .app .tb2 .tablero-pedir .tb2-sep { display: none; }
+  html .app .tb2 .tablero-pedir .send { width: 44px; height: 44px; }
+  html .app .tb2 .tb2-para__lista { left: 0; }
+
+  /* Classroom: primero la lista; el chat, en su propia pantalla */
+  html .app .cls-resp-grid { display: flex; flex-direction: column; flex-wrap: nowrap; padding-inline: 16px; }
+  html .app .cls-resp-grid > .cls-chat { display: none; }
+  html .app .cls-resp-grid > :is(.cls-consultas, .cls-buscar) { width: 100%; max-width: none; flex: none; }
+  html .app .cls-resp-grid.abierta > :is(.cls-consultas, .cls-buscar) { visibility: hidden; }
+  html .app.pagina #body .cls-resp-grid.abierta > .cls-chat { display: flex; flex-direction: column; position: fixed; z-index: 70; inset: 0; width: 100%; height: calc(100dvh / var(--zoom, 1)); max-height: none; margin: 0; border: 0; border-radius: 0; background: var(--sheet); box-shadow: none; }
+  html .app .cls-volver { display: grid; place-items: center; width: 44px; height: 44px; flex: none; margin-left: -8px; }
+  html .app .cls-chat .cls-chat-top { flex: none; flex-wrap: nowrap; gap: 8px; padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 8px 12px; border-bottom: 1px solid var(--line); background: var(--sheet); }
+  html .app .cls-quien { flex: 1 1 0; flex-direction: column; gap: 0; overflow: hidden; }
+  html .app .cls-quien :is(b, small) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html .app .cls-chat .cls-chat-top > .sp { display: none; }
+  html .app .cls-estado { display: flex; justify-content: center; flex: none; padding: 8px 12px 0; }
+  html .app .cls-estado .cls-tomada { white-space: nowrap; }
+  html .app.pagina #body .cls-resp-grid.abierta .cls-msgs { flex: 1; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; padding: 14px 12px; }
+  html .app .cls-chat .cls-msg { max-width: 92%; }
+  html .app .cls-chat .cls-pie { flex: none; flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--sheet); }
+  html .app .cls-chat .cls-pie > .sp { display: none; }
+  html .app .cls-chat .cls-pie .muted { font-size: var(--t-meta); text-align: center; }
+  html .app .cls-chat .cls-pie .b { width: 100%; }
+  html .app .cls-chat .cls-resp-acc { gap: 6px; }
+  html .app .cls-chat .cls-resp-acc .sp { display: none; }
+  html .app .cls-chat .cls-resp-acc .b.go { flex: 1 0 100%; order: -1; }
+  html .app .cls-chat .cls-resp-acc .b.ghost { flex: 1; }
+  html:has(.cls-resp-grid.abierta), html:has(.cls-resp-grid.abierta) body { overflow: hidden; }
+}
+@media (max-width: 760px) {
+  /* lo que dependía del margen de la caja general lleva el suyo */
+  html .app #body > :is(.lib, .libdos, .set, .uso, .reqs, .eventos, .tickets, .dmsrep, .reps, .rep, .alista, .eqm, .rm2), html .app #body .carpv { box-sizing: border-box; padding-left: 16px; padding-right: 16px; }
+  html .app #body > .empty { padding-inline: 16px; }
+  html .app .cls-estado { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 380px) {
+  html .app .op-resumen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html .app .op-kpi { min-width: 0; padding-inline: 4px; }
+  html .app .op-kpi small { white-space: normal; text-align: left; line-height: 1.25; }
+}
+/* el nombre del cliente se lee entero: lo que baja de renglón es el estado */
+html .app .cls-q .cls-q-top { flex-wrap: wrap; }
+html .app .cls-q .cls-q-top b { flex: none; max-width: 100%; overflow: visible; white-space: nowrap; text-overflow: clip; }
