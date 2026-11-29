@@ -217,3 +217,26 @@ html .app .jx-mirada__txt { display: inline-flex; align-items: center; gap: 4px;
   html .app .jx-pie .jx-pastilla.elegida::after { top: 9px; right: 8px; }
   html .app .jx-caja textarea { font-size: 16px; min-height: 48px; }
 }
+
+/* ---------- celular (29/11, noche): el ícono de las conversaciones arriba a la derecha, a la altura de "Juan IA" ---------- */
+@media (max-width: 760px) {
+  html .app .jx-inicio .jx-main { position: relative; }
+  html .app .jx-inicio .jx-arriba { position: absolute; z-index: 2; top: 17px; right: 16px; padding: 0; }
+  html .app .jx-inicio .jx-centro { padding-top: 12px; }
+  html .app .jx-inicio .jx-quien { min-height: 44px; margin: 0; padding-right: 56px; }
+  /* el saludo entra en un renglón (si el nombre es muy largo, baja; nunca se corta) */
+  html .app .jx-saludo h1 { font-size: clamp(19px, 6vw, 28px); letter-spacing: -0.035em; }
+  /* dentro de una charla, el mismo ícono también queda a la derecha */
+  html .app .jx-barra > [data-jx-historial] { order: 3; }
+  /* las conversaciones entran desde la derecha, con aire a los costados */
+  html .app .jx-riel { left: auto; right: 0; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+  html .app .jx-riel > header { padding-left: 2px; }
+  html .app .jx-riel .jx-borrar { margin-right: 0; }
+  html .app .jx-riel .jx-chat { padding-left: 2px; }
+}
+/* el historial al costado (pantallas grandes) también con aire: nada pegado a sus bordes */
+@media (min-width: 761px) {
+  html .app .jx-riel { padding: 12px 14px 16px; }
+  html .app .jx-riel > header { padding-left: 4px; }
+  html .app .jx-riel .jx-borrar { margin-right: 0; }
+}

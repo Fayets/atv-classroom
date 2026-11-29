@@ -23,9 +23,13 @@ Todo vive en `mock/.guardado.json`. Nada sale de esta computadora. `POST /mock/r
 | Links de agenda y cobro, CRM, workflows | Guarda |
 | Importar el paquete del equipo | No: responde que en la demo no se importa |
 | Pedidos a agentes, aprobaciones, tickets, automatizaciones, Juan IA, ventas | Simula al equipo (`equipo.mjs`, `general.mjs`, `comercial.mjs`) |
+| Classroom: consultas, chats, mandar, Juan IA armando, modos del piloto | Guarda (`st.classroom`, `classroom.mjs`). El cliente contesta solo a los 7 s; si pregunta algo, entra como consulta nueva |
 | Navegador lateral (`#dock`) y botones de ventana en Mac | No probado: necesita Electron |
 
 ## A confirmar con ATV
 - La forma de las respuestas de estas rutas se dedujo de lo que lee `ui/`; el servidor real puede diferir.
+- Classroom: la caja de escribir manda con `POST /classroom/respuesta/:cliente/mandar` aunque no haya respuesta armada.
+  Falta confirmar que el servidor real lo acepte así. `ultimo` y `sin_leer` en `/classroom/clientes` son opcionales: sin
+  ellos, la lista muestra grupo y coach como antes.
 - "Links guardados" y "software conectado" avisan solo con una notificación del sistema cuando la ventana **no**
   está en primer plano: con la app a la vista no se ve ninguna confirmación (así venía la interfaz).

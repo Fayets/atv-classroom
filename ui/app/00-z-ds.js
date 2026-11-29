@@ -10,7 +10,8 @@ const dsZoom = () => Number(document.documentElement.style.getPropertyValue("--z
 function dsModo() {
 	const app = document.querySelector(".app");
 	if (!app) return;
-	const fija = ["bandeja", "agent", "ceo", "ajustes", "onboarding"].includes(view.type) || (view.type === "juan" && Boolean(juanAbierto || juanEnviando));
+	// La mensajería del Classroom (Consultas y Responder) también es fija en pantallas grandes: se deslizan la lista y la charla.
+	const fija = ["bandeja", "agent", "ceo", "ajustes", "onboarding"].includes(view.type) || (view.type === "juan" && Boolean(juanAbierto || juanEnviando)) || (clsMensajeria() && !matchMedia("(max-width:760px)").matches);
 	app.classList.toggle("pagina", !fija);
 }
 /** Secciones plegables (<details data-ds-plegado="id">) que quedaron abiertas: se vuelven a pintar abiertas. */

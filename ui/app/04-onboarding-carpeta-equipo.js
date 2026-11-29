@@ -140,7 +140,8 @@ async function abrirCarpeta(id) {
 	painted.body = null;
 	await loadState();
 	if (id && state.carpeta?.onboarding && !state.carpeta.onboarding.done) return entrarOnbCliente(state.carpeta.onboarding);
-	go(state.agents.some(a => a.role === "juan") ? { type: "juan" } : state.agents.some(a => a.role === "asistente") ? { type: "agent", id: state.agents.find(a => a.role === "asistente").id } : { type: "carpeta" });
+	// Cambiar de cuenta (tu empresa o un cliente) siempre arranca en el Tablero.
+	go({ type: "tablero" });
 }
 
 /** El mismo onboarding, para un cliente: el paso de Claude no va porque la cuenta es la tuya. */
@@ -229,7 +230,8 @@ async function terminarOnbCliente(areas) {
 	await loadState();
 	lastBody = "";
 	renderShell();
-	go({ type: "carpeta" });
+	// Un cliente recién armado se abre como cualquier cuenta: en el Tablero.
+	go({ type: "tablero" });
 }
 
 function carpetaHtml() {

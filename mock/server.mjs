@@ -17,7 +17,7 @@ import { crearGeneral } from './general.mjs'
 import { crearSistema } from './sistema.mjs'
 import * as ventas from './ventas.mjs'
 import * as bib from './biblioteca.mjs'
-import * as cls from './classroom.mjs'
+import { crearClassroom, semillaClassroom } from './classroom.mjs'
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..')
 const UI = join(RAIZ, 'ui')
@@ -26,13 +26,14 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=
 
 // Los datos viven en un solo lugar y se guardan en disco (el server real también guarda su estado).
 const GUARDADO = join(RAIZ, 'mock', '.guardado.json')
-const VERSION_DATOS = 6
+const VERSION_DATOS = 7
 function semilla() {
   const st = estado()
   st.roadmaps = bib.roadmaps()
   delete st.roadmap
   st.corridas = corridas()
   st.ventas = semillaVentas()
+  st.classroom = semillaClassroom()
   return { version: VERSION_DATOS, st, chats: structuredClone(mensajes), rut: structuredClone(rutinas) }
 }
 async function cargar() {
@@ -46,7 +47,7 @@ async function cargar() {
     return semilla()
   }
 }
-let datos, st, chats, rut, equipo, comercial, general, sistema
+let datos, st, chats, rut, equipo, comercial, general, sistema, classroom
 let guardando = null
 const guardar = () => {
   clearTimeout(guardando)
@@ -59,6 +60,7 @@ function usar(d) {
   comercial = crearComercial({ st, equipo })
   general = crearGeneral({ st, equipo })
   sistema = crearSistema({ st, equipo })
+  classroom = crearClassroom({ st, guardar })
 }
 usar(await cargar())
 
@@ -102,10 +104,9 @@ function rutaGet(p, url) {
   const deGeneral = general.get(p)
   if (deGeneral !== undefined) return deGeneral
   // Ventas y Contenido (mock/ventas.mjs)
-  if (p === '/classroom/piloto') return cls.piloto()
-  if (p === '/classroom/consultas') return cls.consultas()
-  if (p === '/classroom/clientes') return cls.clientes(url.searchParams.get('buscar') ?? '')
-  if (p === '/classroom/chat') return cls.chat(url.searchParams.get('cliente_id'))
+  // Classroom: consultas, clientes, chats y piloto (mock/classroom.mjs, guardado en st.classroom).
+  const deClassroom = classroom.get(p, url)
+  if (deClassroom !== undefined) return deClassroom
   if (p === '/library') return bib.biblioteca()
   if (p === '/swipes') return bib.swipes()
   if (p === '/ig/bandeja') return ventas.bandeja()
@@ -125,7 +126,7 @@ function rutaGet(p, url) {
   const deEquipo = equipo.get(p)
   if (deEquipo !== undefined) return deEquipo
   // Varios proyectos en roadmaps; roadmap sigue siendo el que está en marcha (lo leen Juan IA y otras partes).
-  if (p === '/state') return sistema.estado({ ...st, ventas: undefined, biblioteca: undefined, flujos: undefined, gasto: undefined, aprendido: undefined, contenido: undefined, roadmap: st.roadmaps.find((r) => r.pasos.some((x) => x.estado !== 'aprobado')) ?? st.roadmaps[0] ?? null }, url.searchParams.get('cliente'))
+  if (p === '/state') return sistema.estado({ ...st, ventas: undefined, classroom: undefined, biblioteca: undefined, flujos: undefined, gasto: undefined, aprendido: undefined, contenido: undefined, roadmap: st.roadmaps.find((r) => r.pasos.some((x) => x.estado !== 'aprobado')) ?? st.roadmaps[0] ?? null }, url.searchParams.get('cliente'))
   if (p === '/routines') return rut
   const m = /^\/agents\/([^/]+)\/messages$/.exec(p)
   if (m) return chats[m[1]] ?? []
@@ -161,17 +162,8 @@ async function rutaPost(p, cuerpo, metodo, url) {
   const deEquipo = equipo.post(p, cuerpo, metodo)
   if (deEquipo !== undefined) return deEquipo
   // Classroom: tomar/marcar/soltar una consulta, pedirle a Juan IA la respuesta, mandarla o descartarla, y el modo del piloto.
-  const cq = /^\/classroom\/consultas\/(tomar|marcar|soltar)$/.exec(p)
-  if (cq) return cls.marcar(cq[1], cuerpo)
-  if (p === '/classroom/armar') return cls.armar(cuerpo)
-  const cr = /^\/classroom\/respuesta\/([^/]+)\/(mandar|descartar)$/.exec(p)
-  if (cr) return cls.responder(cr[1])
-  const cm = /^\/classroom\/piloto\/([^/]+)$/.exec(p)
-  if (cm) {
-    const m = cls.piloto().modos.find((x) => String(x.admin_id) === cm[1])
-    if (m) m.modo = cuerpo.modo
-    return { ok: true }
-  }
+  const deClassroom = classroom.post(p, cuerpo)
+  if (deClassroom !== undefined) return deClassroom
   // Juan IA: un chat nuevo o uno que sigue; contesta con una respuesta de prueba a los 2,5 s.
   if (p === '/juan/chats' && cuerpo.texto) {
     let chat = st.juanChats.find((c) => c.id === cuerpo.chat)

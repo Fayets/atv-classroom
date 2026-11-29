@@ -628,3 +628,136 @@ html .app .clsdos .cls-vos small.cls-espera, html[data-theme="dark"] .app .clsdo
   html .app :is(#input, #juan-input, #tb-input)::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 @media (max-width: 760px) { html .app .cls-modos .cls-fila { border-radius: 0; } }
+
+/* ---------- Classroom como mensajería (29/11, noche) ---------- */
+/* Pantallas grandes: la página no se desliza. Arriba el título y las pestañas; abajo dos columnas, la lista y la
+   charla, cada una con su propio scroll. La cabecera del chat y la caja de escribir quedan siempre a la vista. */
+@media (min-width: 761px) {
+  html .app:not(.pagina) #body:has(> .cls-resp-grid) { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 16px 20px 16px; box-sizing: border-box; }
+  html .app:not(.pagina) #body:has(> .cls-resp-grid) > .cls-cab { flex: none; margin: 0 0 14px; }
+  html .app:not(.pagina) #body > .cls-resp-grid { flex: 1 1 auto; min-height: 0; height: auto; display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 14px; align-items: stretch; padding: 0; }
+  html .app:not(.pagina) .cls-resp-grid > :is(.cls-consultas, .cls-buscar) { min-height: 0; max-width: none; display: flex; flex-direction: column; overflow: hidden; }
+  html .app:not(.pagina) .cls-resp-grid :is(.cls-q-lista, #cls-resultados) { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; }
+  html .app:not(.pagina) .cls-resp-grid > .cls-chat { min-height: 0; height: auto; display: flex; flex-direction: column; }
+  html .app:not(.pagina) .cls-chat .cls-msgs { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; }
+  html .app:not(.pagina) .cls-chat :is(.cls-chat-top, .cls-pie) { flex: none; }
+}
+@media (min-width: 761px) and (max-width: 1099px) {
+  html .app:not(.pagina) #body > .cls-resp-grid { grid-template-columns: minmax(230px, 280px) minmax(0, 1fr); gap: 10px; }
+}
+html .app .cls-resp-grid { min-height: 0; }
+
+/* La lista de clientes (Responder): buscador, último mensaje, hora y los sin leer. */
+html .app .cls-buscar .cls-lbl { display: block; margin: 0; }
+html .app .cls-lupa { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--borde); }
+html .app .cls-lupa:focus-within { box-shadow: inset 0 0 0 1px var(--fg); }
+html .app .cls-lupa .i { width: 15px; height: 15px; flex: none; color: var(--fg2); }
+html .app .cls-lupa input, html .app .cls-lupa input:focus-visible { flex: 1; min-width: 0; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; box-shadow: none; color: var(--fg); font-size: var(--t-cuerpo); }
+html .app .cls-cli { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border-radius: var(--r2); text-align: left; }
+html .app .cls-cli .cls-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+html .app .cls-cli-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+html .app .cls-cli-top b { flex: 1; min-width: 0; font-size: var(--t-cuerpo); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html .app .cls-cli-top time { flex: none; font-size: 11.5px; color: var(--fg2); }
+html .app .cls-cli .cls-txt > small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; font-size: var(--t-meta); line-height: 1.4; color: var(--fg2); }
+html .app .cls-cli.sin-leer .cls-txt > small { color: var(--fg); }
+html .app .cls-sinleer { flex: none; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; display: grid; place-items: center; border-radius: 999px; background: var(--rojo); color: #fff; font-size: 11px; font-weight: 700; }
+
+/* La cabecera del chat: la cara del cliente, su nombre y plan; las acciones en "⋯". */
+html .app .cls-chat-top .cls-cara { width: 36px; height: 36px; flex: none; font-size: 13px; }
+html .app .cls-chat-top .cls-quien { display: flex; flex-direction: column; min-width: 0; }
+html .app .cls-chat-top .cls-quien small { overflow: hidden; text-overflow: ellipsis; }
+
+/* La charla: mensajes, lo que salió de ella y, al final, la respuesta de Juan IA entera (sin caja con scroll). */
+html .app .cls-msg.saliendo { opacity: 0.6; }
+html .app .cls-resp-txt { font-size: 14.5px; line-height: 1.6; color: var(--fg); overflow-wrap: anywhere; }
+html .app .cls-resp-txt > :first-child { margin-top: 0; }
+html .app .cls-resp-txt > :last-child { margin-bottom: 0; }
+html .app .cls-resp-txt p { margin: 0 0 10px; }
+html .app .cls-resp-txt :is(ol, ul) { margin: 0 0 10px; padding-left: 22px; }
+html .app .cls-resp-txt li + li { margin-top: 4px; }
+html .app .cls-resp .cls-resp-edit, html[data-theme="dark"] .app .cls-resp .cls-resp-edit { min-height: 140px; max-height: none; overflow: hidden; resize: none; field-sizing: content; font-size: 14.5px; line-height: 1.6; }
+
+html .app .cls-evento { align-self: center; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: min(100%, 640px); box-sizing: border-box; padding: 10px 14px; border-radius: var(--r2); background: var(--sheet); box-shadow: inset 0 0 0 1px var(--borde); font-size: var(--t-meta); }
+html .app .cls-evento > .av { width: 28px; height: 28px; flex: none; }
+html .app .cls-evento__ic { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--suave); color: var(--fg2); }
+html .app .cls-evento__ic .i { width: 15px; height: 15px; }
+html .app .cls-evento__txt { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.4; }
+html .app .cls-evento__txt b { font-weight: 600; color: var(--fg); }
+html .app .cls-evento__txt span { color: var(--fg2); overflow-wrap: anywhere; }
+html .app .cls-evento__txt small { font-size: var(--t-rot); color: var(--fg2); }
+html .app .cls-evento__estado { flex: none; padding: 3px 10px; border-radius: 999px; background: var(--suave); color: var(--fg2); font-size: 12px; font-weight: 600; white-space: nowrap; }
+html .app .cls-evento__estado.ok { background: rgba(52, 140, 82, 0.14); color: var(--green); }
+html .app .cls-evento__estado.espera { background: var(--rojo); color: #fff; }
+html .app .cls-evento__estado.vivo { color: var(--fg); }
+html .app .cls-evento__bots { display: flex; gap: 6px; flex: none; }
+html .app .cls-evento .b { height: 32px; padding: 0 12px; }
+
+html .app .cls-sug { align-self: stretch; display: flex; flex-direction: column; gap: 10px; margin-top: 4px; padding: 14px 16px; border-radius: var(--r2); background: var(--suave); box-shadow: inset 3px 0 0 var(--rojo); }
+html .app .cls-sug__marca { font: 600 var(--t-rot)/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--rojo-texto); }
+html[data-theme="dark"] .app .cls-sug__marca { color: var(--rojo); }
+html .app .cls-sug p { margin: 0; font-size: var(--t-cuerpo); line-height: 1.5; }
+html .app .cls-sug__bots { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+html .app .cls-sug__bots .b { height: 36px; }
+
+html .app .cls-panel { align-self: stretch; display: flex; flex-direction: column; gap: 12px; margin-top: 4px; padding: 16px; border-radius: var(--r2); background: var(--sheet); box-shadow: inset 0 0 0 1px var(--fg); }
+html .app .cls-panel__tit { display: flex; align-items: center; gap: 8px; font-size: var(--t-sub); font-weight: 600; }
+html .app .cls-panel__tit .i { width: 17px; height: 17px; }
+html .app .cls-panel__campo { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+html .app .cls-panel__campo > span { font-size: var(--t-meta); font-weight: 600; color: var(--fg2); }
+html .app .cls-panel select { width: 100%; height: 40px; }
+html .app .cls-panel textarea { width: 100%; box-sizing: border-box; min-height: 64px; padding: 10px 12px; border: 0; border-radius: var(--r1); background: var(--suave); box-shadow: none; resize: none; field-sizing: content; overflow: hidden; font: inherit; font-size: var(--t-cuerpo); line-height: 1.5; color: var(--fg); }
+html .app .cls-panel textarea:focus-visible { outline: 0; box-shadow: inset 0 0 0 1px var(--fg); }
+html .app .cls-panel__check { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-size: var(--t-meta); line-height: 1.45; color: var(--fg2); }
+html .app .cls-panel__check input { width: 18px; height: 18px; flex: none; margin: 1px 0 0; accent-color: var(--rojo); }
+html .app .cls-panel__bots { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+html .app .cls-panel__bots .b { height: 38px; }
+
+/* La caja de escribir: el texto arriba y, abajo, Juan IA, el equipo, el Roadmap y mandar. */
+html .app .cls-chat .cls-pie, html .app .cls-pie { position: relative; display: block; padding: 10px 14px 14px; border-top: 1px solid var(--line); background: var(--sheet); }
+html .app .cls-caja { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 10px 8px 8px 14px; border-radius: var(--r3); background: var(--sheet); box-shadow: inset 0 0 0 1px var(--borde); }
+html .app .cls-caja:focus-within { box-shadow: inset 0 0 0 1px var(--fg); }
+html .app .cls-caja textarea, html .app .cls-caja textarea:focus-visible { width: 100%; box-sizing: border-box; min-height: 26px; max-height: 30vh; margin: 0; padding: 3px 6px 3px 0; border: 0; outline: 0; background: transparent; box-shadow: none; resize: none; field-sizing: content; overflow-y: auto; font: inherit; font-size: var(--t-cuerpo); line-height: 1.5; color: var(--fg); }
+html .app .cls-caja textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html .app .cls-caja__pie { display: flex; align-items: center; gap: 4px; min-width: 0; }
+html .app .cls-caja__pie .sp { flex: 1; }
+html .app .cls-accion { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; flex: none; border-radius: 999px; background: transparent; color: var(--fg2); font-size: 13px; font-weight: 600; white-space: nowrap; }
+html .app .cls-accion:hover:not(:disabled) { background: var(--suave); color: var(--fg); }
+html .app .cls-accion .i { width: 16px; height: 16px; }
+html .app .cls-accion--juan { background: var(--suave); color: var(--fg); }
+html .app .cls-accion:disabled { opacity: 0.5; cursor: default; }
+html .app .cls-j { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 5px; background: var(--rojo); color: #fff; font: 700 11px/1 var(--mono); }
+html .app .cls-enviar { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 999px; background: var(--rojo); color: #fff; }
+html .app .cls-enviar:disabled { opacity: 0.45; cursor: default; }
+html .app .cls-enviar .i { width: 18px; height: 18px; }
+html .app .cls-nuevos { position: absolute; z-index: 3; left: 50%; top: -48px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; border-radius: 999px; background: var(--fg); color: var(--sheet); font-size: 13px; font-weight: 600; white-space: nowrap; box-shadow: var(--flota); }
+html .app .cls-nuevos .i { width: 15px; height: 15px; }
+@media (pointer: coarse) { html .app .cls-caja textarea { font-size: 16px; } html .app .cls-accion { height: 44px; } html .app .cls-enviar { width: 44px; height: 44px; } }
+
+@media (max-width: 760px) {
+  /* El chat abierto ocupa lo que se ve, también con el teclado abierto. */
+  html .app.pagina #body .cls-resp-grid.abierta > .cls-chat { top: var(--vv-arriba, 0px); bottom: auto; height: calc(var(--vv-alto, 100dvh) / var(--zoom, 1)); }
+  html .app .cls-chat .cls-pie { display: block; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); }
+  html .app .cls-caja { padding: 8px 6px 6px 12px; }
+  html .app .cls-accion:not(.cls-accion--juan) { width: 44px; padding: 0; justify-content: center; }
+  html .app .cls-accion:not(.cls-accion--juan) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html .app .cls-evento { padding: 10px 12px; }
+  html .app .cls-evento__bots { width: 100%; justify-content: flex-end; }
+  html .app .cls-chat-top .cls-cara { display: none; }
+}
+@media (max-width: 380px) { html .app .cls-largo { display: none; } }
+/* el cliente elegido: la hora y el último mensaje también se leen sobre el fondo oscuro */
+html .app .cls-cli.on .cls-txt > small, html .app .cls-cli.on .cls-cli-top time { color: var(--sheet); opacity: 0.72; }
+/* con un chat del Classroom abierto, los avisos salen arriba: abajo está la caja de escribir */
+html:has(.cls-chat:not(.vacio)) .vozaviso { top: auto; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); z-index: 95; }
+@media (max-width: 760px) {
+  /* el estado y los botones de lo que se pidió van juntos, en un renglón */
+  html .app .cls-evento__bots { width: auto; margin-left: auto; }
+  html .app .cls-evento__estado { order: 2; }
+  html .app .cls-evento__bots { order: 3; }
+}
+/* laptop chica y tablet: la charla es más angosta; Equipo y Roadmap quedan como íconos y la caja entra entera */
+@media (min-width: 761px) and (max-width: 1279px) {
+  html .app .cls-accion:not(.cls-accion--juan) { width: 36px; padding: 0; justify-content: center; }
+  html .app .cls-accion:not(.cls-accion--juan) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (min-width: 761px) and (max-width: 1099px) { html .app .cls-largo { display: none; } }
