@@ -580,6 +580,12 @@ function loadZoom() {
 
 function applyZoom(z) {
 	document.documentElement.style.zoom = `${z}%`;
+	// Las alturas de pantalla completa se dividen por esto (ds.css) y la píldora se vuelve a ubicar.
+	document.documentElement.style.setProperty("--zoom", String(z / 100));
+	if (document.querySelector(".sb-nav")) {
+		sbPildoraAntes = null;
+		requestAnimationFrame(moverPildora);
+	}
 	try {
 		localStorage.setItem("zoom", String(z));
 	} catch {

@@ -1027,10 +1027,13 @@ function showTip(el) {
 	tip.textContent = el.dataset.tip;
 	const r = el.getBoundingClientRect();
 	const w = tip.offsetWidth;
-	const left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8));
+	// r viene en píxeles de pantalla y lo que se escribe se agranda con la letra: se divide.
+	const z = dsZoom();
+	const centro = (r.left + r.width / 2) / z;
+	const left = Math.max(8, Math.min(centro - w / 2, innerWidth / z - w - 8));
 	tip.style.left = `${left}px`;
-	tip.style.top = `${r.bottom + 12}px`;
-	tip.style.setProperty("--arrow", `${r.left + r.width / 2 - left}px`);
+	tip.style.top = `${r.bottom / z + 12}px`;
+	tip.style.setProperty("--arrow", `${centro - left}px`);
 	tip.classList.add("on");
 }
 

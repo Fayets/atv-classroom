@@ -188,3 +188,28 @@ html .app .head.slim > small { font: 400 var(--t-meta)/1.4 var(--sans); letter-s
   html .app :is(.sw, .rmcheck, .rmcitar, .rmborrar, .ix) { position: relative; }
   html .app :is(.sw, .rmcheck, .rmcitar, .rmborrar, .ix)::before { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
 }
+
+/* ---------- letra agrandada (zoom): las alturas de pantalla completa no se agrandan dos veces ---------- */
+html .app { height: calc(100vh / var(--zoom, 1)); height: calc(100dvh / var(--zoom, 1)); }
+@media (max-width: 760px) { html .app .sb { height: calc(100dvh / var(--zoom, 1)); } }
+.lv-top { background: var(--bg); }
+
+/* ---------- un solo scroll: la página entera ---------- */
+html:has(.app.pagina:not(:has(.aeditor))), html:has(.app.pagina:not(:has(.aeditor))) body { height: auto; min-height: 100%; }
+html .app.pagina:not(:has(.aeditor)) { height: auto; min-height: calc(100dvh / var(--zoom, 1)); grid-template-rows: auto; }
+html .app.pagina:not(:has(.aeditor)) > .main { height: auto; min-height: 0; overflow: visible; }
+html .app.pagina:not(:has(.aeditor)) #body { flex: 1 0 auto; height: auto; max-height: none; overflow: visible; }
+@media (max-width: 760px) { html .app.pagina:not(:has(.aeditor)) { grid-template-rows: auto auto; align-content: start; } }
+/* adentro, nada más tiene su propio scroll */
+html .app.pagina:not(:has(.aeditor)) #body :is(.tablero, .jv, .jhome, .jlista, .ctn, .ctn-todo, .dmsrep, .rep, .cto-tabla, .alista, .op, .op-cuerpo, .eqm, .rm2, .lib, .cls, .cls-resp-grid, .cls-consultas, .cls-q-lista, .cls-lista, .cls-chat, .cls-msgs) { height: auto; min-height: 0; max-height: none; overflow-y: visible; }
+html .app.pagina:not(:has(.aeditor)) #body .ctn { overflow: visible; }
+html .app.pagina #body :is(.rm2-lado, .eq2-cred, .op-det) { position: static; max-height: none; overflow: visible; }
+@media (max-width: 1100px) {
+  /* en pantallas angostas la ficha y el detalle son hojas que se abren encima: ahí sí se deslizan */
+  html .app.pagina #body .eqm.con-detalle .eq2-cred { position: fixed; max-height: calc(82dvh / var(--zoom, 1)); overflow-y: auto; }
+  html .app.pagina #body .op-det { position: fixed; max-height: none; height: calc(100dvh / var(--zoom, 1)); overflow-y: auto; }
+}
+/* los paneles que entran de costado quedan a la vista aunque la página esté más abajo */
+html .app.pagina :is(.ctn-drawer, .cto-drawer, .ctn-velo) { position: fixed; }
+html .app.pagina :is(.ctn-drawer, .cto-drawer) { z-index: 90; }
+html .app.pagina .ctn-velo { z-index: 85; }

@@ -72,9 +72,11 @@ function moverPildora() {
 		sbPildoraAntes = null;
 		return;
 	}
-	const caja = nav.getBoundingClientRect();
-	const r = activo.getBoundingClientRect();
-	const destino = { y: r.top - caja.top, x: r.left - caja.left, w: r.width, h: r.height };
+	const destino = { x: 0, y: 0, w: activo.offsetWidth, h: activo.offsetHeight };
+	for (let e = activo; e && e !== nav; e = e.offsetParent) {
+		destino.x += e.offsetLeft;
+		destino.y += e.offsetTop;
+	}
 	const poner = d => {
 		pildora.style.transform = `translate(${d.x}px, ${d.y}px)`;
 		pildora.style.width = `${d.w}px`;
@@ -636,7 +638,7 @@ function tableroHtml() {
 	const pedido = `<form class="tbpedido tb2-pedido" id="tb-form">${tbParaHtml()}<label class="tbcampo"><span class="tbvh">Pedido para ${esc(d?.name ?? "tu equipo")}</span><textarea id="tb-input" rows="1" autocomplete="off" placeholder="${d?.role === "asistente" && !sbCelular.matches ? "Pedí algo: armame el reporte de la semana para mañana…" : "¿Qué necesitás?"}"></textarea></label>${botonVoz("tb-input")}<button class="send" aria-label="Enviar el pedido">${ic("arrow-up")}</button></form>`;
 	return `<div class="tablero tb2">
 	${cabDs("Tablero", `${saludo}${primerNombre ? `, ${esc(primerNombre)}` : ""}. ${fechaLarga(ahora)}${empresa ? ` · ${esc(empresa)}` : ""}`, tbCapsula())}
-	${pedido}
+	<section class="tablero-pedir" aria-labelledby="pedir-t"><h2 id="pedir-t">¿Qué necesitás hoy?</h2>${pedido}</section>
 	<div class="tb2-marcador" role="list">
 		${cifra(okReq.length, okReq.length === 1 ? "espera tu OK" : "esperan tu OK", okReq.length ? "is-pide" : "")}
 		${cifra(enCurso.filter(a => a.busy).length, "trabajando ahora", enCurso.some(a => a.busy) ? "is-vivo" : "")}

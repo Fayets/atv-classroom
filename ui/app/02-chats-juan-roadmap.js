@@ -359,12 +359,16 @@ function juanHtml() {
 	const nombre = (state.settings?.owner?.name ?? "").split(/\s+/)[0];
 	const de = nombreProyecto(proyectoElegido());
 	const juan = state.agents.find(a => a.role === "juan") ?? { id: "juan" };
+	// Cada pregunta se ve como un foco: de qué es, el dato grande y la pregunta. El primero es por donde él arrancaría.
+	const foco = (p, i) => `<button class="jfoco ${i === 0 ? "primero" : ""}" data-juan-idea="${esc(p.texto)}"><span class="jfoco__cab"><span class="jfoco__de">${esc(p.de)}</span>${i === 0 ? `<span class="jfoco__ya">Empezá por acá</span>` : ""}</span><span class="jfoco__dato"><b>${esc(p.cifra)}</b><small>${esc(p.unidad)}</small></span>${p.barra ? `<span class="jfoco__barra" aria-hidden="true">${Array.from({ length: p.barra[1] }, (_, k) => `<i class="${k < p.barra[0] - 1 ? "ok" : k === p.barra[0] - 1 ? "ahora" : ""}"></i>`).join("")}</span>` : ""}<span class="jfoco__preg">${esc(p.texto)}</span><span class="jfoco__ir">Preguntárselo ${ic("arrow-up-right")}</span></button>`;
 	return `<div class="jv">${lista}<section class="jhome">
-		<header class="jcab"><span class="jcara">${avatar(juan, "hd")}</span><div><p class="jojo">Juan IA · tu mentor del método ATV</p><h1>${saludo}${nombre ? `, ${esc(nombre)}` : ""}.<br><em>${de ? `Mirando ${esc(de)}, yo te preguntaría esto:` : "Antes de que me preguntes, yo te preguntaría esto:"}</em></h1></div></header>
-		<div class="jpregs">${preguntas.map((p, i) => `<button class="jpreg" data-juan-idea="${esc(p.texto)}" style="--i:${i}"><small>${esc(p.dato)}</small><b>${esc(p.texto)}</b><span class="jpreg-ir">Preguntárselo ${ic("arrow-up-right")}</span></button>`).join("")}</div>
-		${juanCaja(null, false)}
-		<div class="jchips"><small>O mirá tu negocio desde</small>${JUAN_TEMAS.map(([id, nombre]) => `<button class="${id === tema[0] ? "on" : ""}" data-juan-tema="${id}">${nombre}</button>`).join("")}</div>
-		<div class="jideas">${tema[2].map(p => `<button data-juan-idea="${esc(p)}">${esc(p)}</button>`).join("")}</div>
+		<header class="jcab"><span class="jcara">${avatar(juan, "hd")}</span><div><h1>${saludo}${nombre ? `, ${esc(nombre)}` : ""}.</h1><p>${de ? `Mirando ${esc(de)}, esto es lo que yo miraría hoy.` : "Antes de que me preguntes, esto es lo que yo miraría hoy."}</p></div></header>
+		<div class="jfocos">${preguntas.map(foco).join("")}</div>
+		<section class="jmesa" aria-label="Preguntarle a Juan">
+			<div class="jlente"><small id="jlente-t">Mirarlo desde</small><div role="group" aria-labelledby="jlente-t">${JUAN_TEMAS.map(([id, n]) => `<button class="${id === tema[0] ? "on" : ""}" aria-pressed="${id === tema[0]}" data-juan-tema="${id}">${n}</button>`).join("")}</div></div>
+			${juanCaja(null, false)}
+			<div class="jideas">${tema[2].map(p => `<button data-juan-idea="${esc(p)}">${esc(p)}${ic("arrow-up-right")}</button>`).join("")}</div>
+		</section>
 	</section></div>`;
 }
 
@@ -374,14 +378,14 @@ function preguntasDeJuan(tema) {
 	const lista = [];
 	const r = state.roadmap;
 	const paso = r?.pasos?.find(p => p.estado === "en curso");
-	if (paso) lista.push({ dato: `Roadmap · paso ${paso.n} de ${r.pasos.length}`, texto: `Estoy en «${paso.titulo}». ¿Qué tendría que estar listo para aprobar este paso?` });
+	if (paso) lista.push({ de: "Tu roadmap", cifra: `${paso.n} de ${r.pasos.length}`, unidad: "pasos", barra: [paso.n, r.pasos.length], texto: `Estoy en «${paso.titulo}». ¿Qué tendría que estar listo para aprobar este paso?` });
 	const piden = pending().length;
-	if (piden) lista.push({ dato: `${piden} ${piden === 1 ? "pedido espera" : "pedidos esperan"} tu OK`, texto: `Tengo ${piden} ${piden === 1 ? "pedido" : "pedidos"} esperando mi OK. ¿Cuál aprobarías primero y por qué?` });
+	if (piden) lista.push({ de: "Tus pendientes", cifra: String(piden), unidad: piden === 1 ? "pedido espera tu OK" : "pedidos esperan tu OK", texto: `Tengo ${piden} ${piden === 1 ? "pedido" : "pedidos"} esperando mi OK. ¿Cuál aprobarías primero y por qué?` });
 	const kpi = proposed()[0];
-	if (kpi) lista.push({ dato: `KPI propuesto por ${kpi.proposedBy}`, texto: `${kpi.proposedBy} propuso medir «${kpi.name}» con meta ${kpi.target}. ¿Es el número correcto para esta etapa?` });
+	if (kpi) lista.push({ de: `Métrica de ${kpi.proposedBy}`, cifra: String(kpi.target), unidad: "de meta propuesta", texto: `${kpi.proposedBy} propuso medir «${kpi.name}» con meta ${kpi.target}. ¿Es el número correcto para esta etapa?` });
 	const reporte = state.ceo?.filter(p => p.agentId !== "dueno").at(-1);
-	if (reporte) lista.push({ dato: `Último reporte · ${reporte.author}`, texto: `Leé el último reporte de ${reporte.author}: ¿qué decisión tomarías vos?` });
-	for (const p of tema[2]) lista.push({ dato: tema[1], texto: p });
+	if (reporte) lista.push({ de: "Último reporte", cifra: reporte.author, unidad: "lo escribió", texto: `Leé el último reporte de ${reporte.author}: ¿qué decisión tomarías vos?` });
+	for (const p of tema[2]) lista.push({ de: "Para pensar", cifra: tema[1], unidad: "", texto: p });
 	return lista.slice(0, 3);
 }
 
@@ -906,6 +910,7 @@ document.addEventListener("click", e => {
 		renderArriba();
 		document.getElementById("rm-nuevo-titulo")?.focus();
 		document.getElementById("body")?.scrollTo({ top: 0 });
+		window.scrollTo(0, 0);
 		return;
 	}
 	const t = e.target.closest("[data-rm-proyecto]");
@@ -916,6 +921,7 @@ document.addEventListener("click", e => {
 	renderBody();
 	renderArriba();
 	document.getElementById("body")?.scrollTo({ top: 0 });
+		window.scrollTo(0, 0);
 });
 document.addEventListener("submit", async e => {
 	if (e.target.id !== "rm-nuevo") return;

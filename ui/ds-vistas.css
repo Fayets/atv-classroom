@@ -277,29 +277,6 @@ html .app .ctn-ven > span b { font-size: 18px; line-height: 1.4; }
 html .app .ctn-ven > span em { display: none; }
 html .app .ctn-falta { margin: var(--e2) 0 0; padding: 8px 10px; border-radius: var(--r1); font-size: var(--t-meta); }
 
-/* ---------- Juan IA: primero escribir; las preguntas que propone, como lista ---------- */
-html .app .jhome { display: flex; flex-direction: column; justify-content: flex-start; gap: var(--e3); max-width: 720px; margin: 0 auto; padding: 24px 20px; }
-html .app .jhome .jcara { display: none; }
-html .app .jhome .jojo { display: none; }
-html .app .jhome h1, html .app .jhome h2 { margin: 0; font-size: var(--t-titulo); line-height: 1.3; letter-spacing: -0.02em; }
-html .app .jhome h1 em, html .app .jhome h2 em { display: block; font-size: var(--t-meta); font-weight: 400; font-style: normal; letter-spacing: 0; color: var(--fg2); }
-html .app .jhome h1 br, html .app .jhome h2 br { display: none; }
-html .app .jhome .jbox2 { order: 2; margin: 0; border-radius: var(--r2); box-shadow: inset 0 0 0 1px var(--line2); }
-html .app .jhome .jbox2:focus-within { box-shadow: inset 0 0 0 1px var(--fg), 0 0 0 3px rgba(192, 57, 43, 0.12); }
-html .app .jhome .jpregs { order: 3; display: flex; flex-direction: column; gap: 0; margin: 0; }
-html .app .jhome .jpregs > * { display: flex; flex-direction: row; align-items: center; gap: 12px; min-height: var(--alto); width: 100%; margin: 0; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; text-align: left; }
-html .app .jhome .jpregs > *::before { content: none; }
-html .app .jhome .jpregs > * > small, html .app .jhome .jpregs > * > :first-child { width: 150px; flex: none; margin: 0; }
-html .app .jhome .jpregs > * > b, html .app .jhome .jpregs > * > :nth-child(2) { flex: 1; min-width: 0; font-size: var(--t-cuerpo); font-weight: 500; }
-html .app .jhome .jpregs > * > :nth-child(3) { flex: none; font-size: 0; }
-html .app .jhome .jideas, html .app .jhome .jmer { order: 4; }
-html .app .jnuevo { background: var(--fg); color: var(--sheet); box-shadow: none; border-radius: var(--r1); }
-@media (max-width: 760px) {
-  html .app .jhome { padding: 14px 16px; }
-  html .app .jhome .jpregs > * { flex-wrap: wrap; gap: 2px; }
-  html .app .jhome .jpregs > * > :first-child { width: 100%; }
-}
-
 /* ---------- Classroom y Biblioteca ---------- */
 @media (max-width: 760px) { html .app .cls-chat.vacio { display: none; } }
 html .app .cls-izq { border-radius: var(--r2); }
@@ -359,25 +336,204 @@ html .app .piloto-caja .piloto-ops > * * { color: inherit; }
   html .app .conn .cgrid { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* ---------- mensajes: los grises se funden, sin cortes entre la cabecera, la charla y el campo ---------- */
-html .app { --charla: color-mix(in srgb, var(--suave) 40%, var(--sheet)); }
-html[data-theme="dark"] .app { --charla: color-mix(in srgb, #000 12%, var(--sheet)); }
-html .app .bwhilo, html .app.chat #body.thread { background: var(--charla); }
-html .app.chat .composer { background: var(--charla); }
-html .app .bwhilo-caja { background: var(--charla); }
-html .app :is(.bwhcab, .bwcaja) { background: var(--sheet); }
-html .app .bwhcab, html .app.chat .head { position: relative; z-index: 3; border-bottom: 0; background: var(--sheet); }
-/* el fundido: la hoja se apaga de a poco hacia la charla, arriba y abajo */
-html .app .bwhcab::after, html .app.chat .head::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 36px; background: linear-gradient(var(--sheet), transparent); pointer-events: none; }
-html .app .bwcaja, html .app.chat .composer { position: relative; z-index: 3; }
+/* ---------- mensajes: una sola hoja de arriba abajo; la charla se desvanece al llegar a los bordes ---------- */
+html .app :is(.bwhilo-caja, .bwhcab, .bwhilo), html .app.chat :is(.head, #body.thread, .composer) { background: var(--sheet); }
+html .app .bwhcab, html .app.chat .head { border-bottom: 0; }
 html .app.chat .composer { border-top: 0; }
-html .app .bwcaja::before, html .app.chat .composer::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 36px; background: linear-gradient(transparent, var(--charla)); pointer-events: none; }
-/* las burbujas, apoyadas en un borde apenas marcado en lugar de blanco contra gris */
-html .app .bwm:is(.el, .tarjeta), html .app.chat .thread .msg:not(.user) .bubble { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--borde) 60%, transparent); }
+html .app .bwhilo, html .app.chat #body.thread { -webkit-mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent); padding-top: 28px; padding-bottom: 28px; }
+html .app .bwm:is(.el, .tarjeta), html .app.chat .thread .msg:not(.user) .bubble { box-shadow: inset 0 0 0 1px var(--borde); }
 html .app .convs .grp { background: none; box-shadow: none; }
 html .app .convs .grp::before { content: none; }
 html .app .convs .item.on { background: var(--suave); color: var(--fg); box-shadow: inset 3px 0 0 var(--rojo); }
 html .app .convs .item.on :is(b, small, small.pide) { color: var(--fg); }
 html .app .convs .item.on :is(small, small.pide) { color: var(--fg2); opacity: 1; }
 html .app .convs .item.on .ihash { background: var(--suave); color: var(--fg); }
-@media (max-width: 760px) { html .app.chat .head::after { left: -60px; } }
+
+/* ======================================================================
+   29/11: nada pegado a un borde, nada encimado, el contenido arranca junto a la barra
+   ====================================================================== */
+
+/* el contenido usa el ancho y arranca a la izquierda, como Configuración (antes: columna centrada y lejos) */
+html .app :is(.tablero.tb2, .eqm.eq2, .rm2, .ctn-todo, .tickets, .uso, .reqs, .eventos, .jhome),
+html .app #body > .kt,
+html .app #main[data-vista] .head.slim { width: 100%; max-width: none; margin: 0; }
+html .app :is(.tickets, .uso, .reqs, .eventos), html .app #body > .kt { box-sizing: border-box; padding-left: 24px; padding-right: 24px; }
+html .app :is(.tickets, .reqs, .eventos) { padding-top: 4px; padding-bottom: 32px; }
+html .app #body > .kt { width: calc(100% - 48px); margin: 4px 24px 32px; padding-inline: 0; }
+@media (max-width: 760px) {
+  html .app :is(.tickets, .uso, .reqs, .eventos) { padding-left: 16px; padding-right: 16px; }
+  html .app #body > .kt { width: calc(100% - 32px); margin-inline: 16px; }
+}
+
+/* Equipo: el nombre del área va arriba de su gente, no montado encima */
+html .app .eq2-area { position: static; gap: 2px; margin: 0; padding: 0; background: none; border-radius: 0; }
+html .app .eq2-area > header { position: static; align-items: baseline; pointer-events: auto; padding: 0 8px 6px; }
+html .app .eq2-area > header small { padding: 0; }
+html .app .eq2-area > header .eq2-pestana { padding: 0; }
+html .app .eq2-cima { padding-inline: 0; }
+html .app .eq2-cred .eq2-pide small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html .app .eq2-cred .eq2-pide { flex-wrap: wrap; row-gap: 8px; }
+html .app .eq2-cred .eq2-pide > span { flex: 1 1 100%; min-width: 0; }
+@media (min-width: 1500px) { html .app .eq2-cuerpo { grid-template-columns: minmax(0, 1fr) 380px; } }
+
+/* Tickets: cada ticket es una fila con su borde; la caja que los junta no dibuja otro */
+html .app .tickets { gap: 12px; }
+html .app .tickets .clist { gap: 8px; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+html .app .tickets .tnew { padding: 8px; box-shadow: inset 0 0 0 1px var(--borde); }
+html .app .tickets .trow { border: 0; margin: 0; }
+
+/* Roadmap: el hito elegido tiene su margen por dentro */
+html .app .rm2-principal { box-sizing: border-box; padding: 16px 20px 20px; border-radius: var(--r2); background: var(--sheet); box-shadow: inset 0 0 0 1px var(--borde); }
+html .app .rm2-principal .rm2-paso__cab { padding: 0 0 12px; }
+@media (max-width: 760px) { html .app .rm2-principal { padding: 14px; } }
+html .app .rm2-paso__cab::before, html .app .rm2-principal::before { content: none; }
+
+/* Classroom: la respuesta de Juan sin línea de margen (cruzaba el texto) ni renglones */
+html .app .cls-resp, html[data-theme="dark"] .app .cls-resp { margin-top: 14px; padding: 22px 18px 16px; background: var(--sheet); background-image: none; box-shadow: inset 0 0 0 1px var(--borde); border-radius: var(--r2); color: var(--fg); }
+html .app .cls-resp::before { left: 18px; }
+html .app .cls-resp textarea, html[data-theme="dark"] .app .cls-resp textarea { box-sizing: border-box; padding: 12px 14px; border: 0; border-radius: var(--r1); background: var(--suave); background-image: none; line-height: 1.6; }
+html .app .cls-porque { padding: 12px 14px; }
+
+/* la mención dentro de un mensaje, con aire */
+html .app .at { padding-inline: 6px; }
+
+/* lista de chats: aire contra los bordes y barra de desplazamiento discreta */
+html .app :is(.bwfilas, .convs) { scrollbar-width: thin; scrollbar-color: var(--borde) transparent; }
+html .app .bwfilas { padding: 4px 8px 8px; }
+html .app .bwfila { padding-right: 12px; }
+
+/* Tablero: el pedido al equipo, destacado y separado del resto */
+html .app .tb2 .tablero-pedir { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 8px; padding: 16px; border-radius: var(--r3); background: var(--suave); }
+html .app .tb2 .tablero-pedir > h2 { margin: 0; font-size: var(--t-sub); font-weight: 600; }
+html .app .tb2 .tablero-pedir .tbpedido { min-height: 56px; padding: 8px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--line2), 0 10px 24px -18px rgba(40, 30, 20, 0.45); }
+html .app .tb2 .tablero-pedir .tbpedido:focus-within { box-shadow: inset 0 0 0 1px var(--rojo), 0 0 0 3px rgba(192, 57, 43, 0.14); }
+html .app .tb2 .tablero-pedir .send { width: 40px; height: 40px; background: var(--rojo); }
+@media (max-width: 760px) { html .app .tb2 .tablero-pedir { padding: 12px; } }
+
+/* ---------- Juan IA: lo que él miraría hoy, y la mesa para preguntarle ---------- */
+html .app .jhome { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 20px; box-sizing: border-box; padding: 24px; text-align: left; }
+html .app .jhome > * { width: 100%; max-width: 1120px; margin: 0; box-sizing: border-box; }
+html .app .jhome .jcab { display: flex; align-items: center; gap: 14px; }
+html .app .jhome .jcab .jcara { display: block; flex: none; }
+html .app .jhome .jcab h1 { margin: 0; font-size: 24px; line-height: 1.25; letter-spacing: -0.025em; }
+html .app .jhome .jcab p { margin: 2px 0 0; font-size: var(--t-cuerpo); color: var(--fg2); }
+html .app .jfocos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+html .app .jfoco { display: flex; flex-direction: column; align-items: stretch; gap: 12px; min-width: 0; padding: 18px; border-radius: var(--r3); background: var(--sheet); box-shadow: inset 0 0 0 1px var(--borde); color: var(--fg); text-align: left; transition: box-shadow 160ms ease, transform 160ms ease; }
+html .app .jfoco:hover { box-shadow: inset 0 0 0 1px var(--fg), 0 14px 28px -20px rgba(40, 30, 20, 0.5); transform: translateY(-2px); }
+html .app .jfoco.primero { background: var(--fg); color: var(--sheet); box-shadow: none; }
+html .app .jfoco__cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+html .app .jfoco__de { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 var(--t-rot)/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
+html .app .jfoco__ya { flex: none; padding: 3px 9px; border-radius: 999px; background: var(--rojo); color: #fff; font-size: var(--t-rot); font-weight: 600; white-space: nowrap; }
+html .app .jfoco__dato { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+html .app .jfoco__dato b { font-size: 34px; line-height: 1.05; font-weight: 700; letter-spacing: -0.035em; }
+html .app .jfoco__dato small { font-size: var(--t-meta); opacity: 0.75; white-space: nowrap; }
+html .app .jfoco__barra { display: flex; gap: 4px; }
+html .app .jfoco__barra i { flex: 1; height: 4px; border-radius: 2px; background: currentColor; opacity: 0.18; }
+html .app .jfoco__barra i.ok { opacity: 0.85; }
+html .app .jfoco__barra i.ahora { background: var(--rojo); opacity: 1; }
+html .app .jfoco__preg { font-size: var(--t-cuerpo); line-height: 1.5; font-weight: 500; }
+html .app .jfoco__ir { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 4px; font-size: var(--t-meta); font-weight: 600; white-space: nowrap; }
+html .app .jfoco__ir .i { width: 14px; height: 14px; }
+html .app .jmesa { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--r3); background: var(--suave); }
+html .app .jlente { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+html .app .jlente > small { font-size: var(--t-meta); color: var(--fg2); white-space: nowrap; }
+html .app .jlente > div { display: flex; gap: 4px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+html .app .jlente button { flex: none; min-height: var(--alto); padding: 0 14px; border-radius: 999px; font-size: var(--t-meta); font-weight: 500; color: var(--fg2); white-space: nowrap; }
+html .app .jlente button:hover { color: var(--fg); }
+html .app .jlente button.on { background: var(--fg); color: var(--sheet); font-weight: 600; }
+html .app .jmesa .jbox2 { width: 100%; max-width: none; margin: 0; border-radius: var(--r2); background: var(--sheet); box-shadow: inset 0 0 0 1px var(--line2); }
+html .app .jmesa .jbox2:focus-within { box-shadow: inset 0 0 0 1px var(--rojo), 0 0 0 3px rgba(192, 57, 43, 0.14); }
+html .app .jmesa .jideas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+html .app .jmesa .jideas button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; margin: 0; padding: 10px 14px; border-radius: var(--r1); background: var(--sheet); box-shadow: inset 0 0 0 1px var(--borde); color: var(--fg); font-size: var(--t-meta); text-align: left; }
+html .app .jmesa .jideas button::before { content: none; }
+html .app .jmesa .jideas button:hover { box-shadow: inset 0 0 0 1px var(--fg); }
+html .app .jmesa .jideas .i { flex: none; width: 14px; height: 14px; color: var(--fg2); }
+html .app .jnuevo { background: var(--fg); color: var(--sheet); box-shadow: none; border-radius: var(--r1); }
+@media (max-width: 1100px) { html .app .jfocos { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  html .app .jhome { padding: 14px 16px; gap: 14px; }
+  html .app .jhome .jcab h1 { font-size: 20px; }
+  html .app .jfoco { padding: 14px; gap: 8px; }
+  html .app .jfoco__dato b { font-size: 26px; }
+  html .app .jmesa { padding: 12px; }
+  html .app .jmesa .jideas { grid-template-columns: minmax(0, 1fr); }
+}
+html .app #main[data-vista="juan"]:has(.jhome) #head { display: none; }
+html .app .jhome > * { max-width: 1280px; }
+html .app .jmesa .jideas button { width: 100%; box-sizing: border-box; }
+/* Classroom: el nombre del cliente se lee entero; las etiquetas bajan de renglón si no entran */
+html .app .cls-q-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+html .app .cls-q-top > b { flex: 0 0 auto; max-width: 100%; overflow: visible; }
+html .app .cls-q-top > .cls-q-estado { white-space: nowrap; }
+
+/* ---------- segunda pasada del control de bordes (29/11) ---------- */
+/* Conexiones: el nombre de la app no queda debajo de los botones */
+html .app .conn .cgrid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+html .app .conn .ctile { display: flex; align-items: center; gap: 10px; min-width: 0; }
+html .app .conn .ctile > .ct { flex: 1 1 0; min-width: 0; overflow: hidden; }
+html .app .conn .ctile > .ct :is(b, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .app .conn .ctile > :is(.pillb, .state) { flex: none; }
+/* Programados: en pausa, el botón baja y el nombre se lee en un renglón */
+html .app .hs2-lado { min-width: 0; }
+html .app .hs2-caja ul li { flex-wrap: wrap; gap: 6px 10px; }
+html .app .hs2-caja ul li > span { flex: 1 1 100%; min-width: 0; }
+@media (min-width: 1024px) { html .app .hs2-cuerpo { grid-template-columns: minmax(0, 1fr) 320px; } }
+/* Roadmap: los hitos con ancho para su título */
+html .app .rm2-riel .rm2-hito { min-width: 232px; }
+/* Classroom: la cabecera del cliente se acomoda en renglones enteros */
+html .app .cls-chat-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; height: auto; }
+html .app .cls-chat-top :is(b, small, .linkb, .lnk, button) { white-space: nowrap; }
+html .app .cls-chat-top .cls-tomada { padding: 4px 10px; line-height: 1.4; }
+/* Contenido: cada cifra con lugar para su nombre */
+html .app .ctn-ven > span { flex-basis: 128px; }
+@media (max-width: 760px) {
+  /* las cuatro pestañas de Ventas entran sin cortarse */
+  html .app .dmmodos { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-radius: var(--r3); }
+  html .app .dmmodos button { justify-content: center; }
+  /* Negocio: las fichas de las tablas sin caja que las apriete */
+  html .app .carpv .kt, html .app .carpv > section .kt { border: 0 !important; border-radius: 0; background: transparent !important; box-shadow: none !important; }
+  html .app .carpv table[data-ds-tabla] tr { padding-inline: 2px; }
+  /* Actividad: la hora y el estado bajan, el texto usa el renglón */
+  html .app .eventos > * { flex-wrap: wrap; }
+  /* Objetivo: un campo por renglón */
+  html .app .onb .ogrid { grid-template-columns: minmax(0, 1fr); }
+}
+html .app .rm2-riel .rm2-hito { min-width: 268px; }
+@media (max-width: 760px) {
+  /* Actividad: la frase usa el renglón entero; el estado y la hora van abajo */
+  html .app .eventos .evento { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 2px 10px; align-items: center; }
+  html .app .eventos .evento > :first-child { grid-row: 1 / span 2; align-self: start; }
+  html .app .eventos .evt { grid-column: 2 / -1; }
+  html .app .eventos .evento > :is(.btag, .evx) { grid-column: 2; justify-self: start; }
+  html .app .eventos .evento > time { grid-column: 3; justify-self: end; }
+}
+
+/* ---------- celular: nada se sale ni se corta (29/11) ---------- */
+html .app .tickets { grid-template-columns: minmax(0, 1fr); }
+html .app .tickets > *, html .app .tickets .clist > *, html .app .tickets .trow * { min-width: 0; }
+html .app .tickets .trow .tt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 760px) {
+  html .app .tickets .tnew { flex-wrap: wrap; }
+  html .app .tickets .tnew input { flex: 1 1 100%; }
+  html .app .jlente > div { flex-wrap: wrap; overflow: visible; }
+  html .app .rm2-riel .rm2-hito { flex: 0 0 256px; min-width: 256px; }
+  html .app .rm2-riel .rm2-hito b { white-space: normal; }
+}
+@media (max-width: 480px) {
+  html .app .tb2 .tb2-para__btn b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html .app .tb2 .tb2-sep { display: none; }
+}
+/* cada ticket en columnas fijas: número, título, quién, estado */
+html .app .tickets .trow .fold-h { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; text-align: left; }
+html .app .tickets .trow .fold-h > .pill { justify-self: end; max-width: 100%; white-space: nowrap; }
+@media (max-width: 760px) {
+  /* celular: el título arriba; quién y estado abajo */
+  html .app .tickets .trow { padding-inline: 12px; }
+  html .app .tickets .trow .fold-h { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 6px 10px; }
+  html .app .tickets .trow .fold-h > .tt { grid-column: 2 / 4; }
+  html .app .tickets .trow .fold-h > .i { grid-column: 4; grid-row: 1 / span 2; }
+  html .app .tickets .trow .fold-h > .tw { grid-column: 2; grid-row: 2; justify-self: start; }
+  html .app .tickets .trow .fold-h > .pill { grid-column: 3; grid-row: 2; }
+  html .app .alista .afila, html .app button.afila { max-width: 100%; box-sizing: border-box; }
+  html .app button.afila small { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

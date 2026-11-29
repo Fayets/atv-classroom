@@ -73,7 +73,8 @@ function ubicarVoz() {
 	const lugar = [Math.max(8, Math.min(r.left + (r.width - ancho) / 2, innerWidth - ancho - 8)), ancho, Math.max(8, innerHeight - r.bottom + Math.min(8, (r.height - 60) / 2))].map(Math.round);
 	if (String(lugar) === voz?.lugar) return;
 	if (voz) voz.lugar = String(lugar);
-	Object.assign(barra.style, { left: `${lugar[0]}px`, width: `${lugar[1]}px`, bottom: `${lugar[2]}px` });
+	const z = dsZoom();
+	Object.assign(barra.style, { left: `${lugar[0] / z}px`, width: `${lugar[1] / z}px`, bottom: `${lugar[2] / z}px` });
 }
 function seguirVoz() {
 	if (voz?.paso !== "grabando") return;

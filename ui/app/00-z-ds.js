@@ -3,6 +3,16 @@
 // los clics los siguen atendiendo los manejadores de cada pantalla.
 // La app repinta la pantalla seguido: qué menú está abierto se guarda acá y se vuelve a pintar abierto.
 let dsAbierto = "";
+/** Cuánto está agrandada la letra (Configuración): lo que se mide en pantalla se divide por esto. */
+const dsZoom = () => Number(document.documentElement.style.getPropertyValue("--zoom")) || 1;
+/** Un solo scroll: las pantallas de contenido se desplazan enteras. Las de conversación (el campo tiene que quedar
+ * abajo) y Configuración mantienen su caja con scroll. */
+function dsModo() {
+	const app = document.querySelector(".app");
+	if (!app) return;
+	const fija = ["bandeja", "agent", "ceo", "ajustes", "onboarding"].includes(view.type) || (view.type === "juan" && Boolean(juanAbierto));
+	app.classList.toggle("pagina", !fija);
+}
 /** Secciones plegables (<details data-ds-plegado="id">) que quedaron abiertas: se vuelven a pintar abiertas. */
 const dsPlegados = new Set();
 document.addEventListener("toggle", e => {

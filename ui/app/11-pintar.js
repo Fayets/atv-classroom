@@ -30,6 +30,7 @@ function devolverScrolls(el, anotados) {
 	}
 }
 function renderBody() {
+	dsModo();
 	void revisarArchivos();
 	// Mientras el dueño escribe en el roadmap, no se repinta: se le borraría lo que está escribiendo.
 	if (view.type === "roadmap" && document.querySelector(".rmeditor")) return;
@@ -203,7 +204,7 @@ function renderHead() {
 	// La pantalla abierta queda marcada en la hoja: el diseño (atv.css) adapta la cabecera según cuál sea.
 	const hoja = document.getElementById("main");
 	if (hoja) hoja.dataset.vista = view.type;
-	if (["onboarding", "tablero", "historial", "bandeja", "equipo", "roadmap", "dms", "contenido", "auto"].includes(view.type)) {
+	if (["onboarding", "tablero", "historial", "bandeja", "equipo", "roadmap", "dms", "contenido", "auto", "classroom"].includes(view.type)) {
 		setHtml("head", "");
 		return;
 	}
@@ -265,7 +266,7 @@ function vigilarAltoDelChat() {
 
 function renderShell() {
 	const isChat = view.type === "agent" || view.type === "ceo";
-	document.getElementById("main").innerHTML = `<button class="mback" data-mback aria-label="Volver">${ic("chevron-left")}</button><div id="head"></div><div class="thread solo" id="body" style="overflow:auto"></div>
+	document.getElementById("main").innerHTML = `<button class="mback" data-mback aria-label="Volver">${ic("chevron-left")}</button><div id="head"></div><div class="thread solo" id="body"></div>
 	${isChat ? `<div class="composer"><form class="box" id="composer"><div id="thumbs"></div><button type="button" class="ic" id="attach" data-tip="Adjuntar" aria-label="Adjuntar archivo">${ic("plus")}</button><input type="file" id="attach-input" multiple hidden><div class="campo"><div class="espejo" id="espejo" aria-hidden="true"></div><textarea id="input" rows="1" placeholder="${view.type === "ceo" ? "Escribí en #ceo" : "Escribile a tu equipo"}"></textarea></div>${botonVoz("input")}<button class="send" id="send" aria-label="Enviar">${ic("arrow-up")}</button></form></div>` : "<div></div>"}
 	<div id="file"></div>`;
 	lastBody = "";
@@ -310,6 +311,7 @@ function go(next) {
 	sending = [];
 	renderShell();
 	renderSide();
+	window.scrollTo(0, 0);
 	void loadMessages();
 	void loadExtra();
 }
