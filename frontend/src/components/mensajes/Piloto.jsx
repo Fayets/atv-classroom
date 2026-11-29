@@ -129,7 +129,7 @@ export function SelectorPiloto({ modo, onCambio }) {
 }
 
 /** El borrador pendiente, arriba de donde se escribe. Lo que se cambie antes de mandarlo enseña la voz. */
-export function TarjetaBorrador({ borrador, onListo }) {
+export function TarjetaBorrador({ borrador, onListo, como = null }) {
   const [editando, setEditando] = useState(false)
   const [texto, setTexto] = useState(borrador.texto)
   const [ocupado, setOcupado] = useState(false)
@@ -145,7 +145,7 @@ export function TarjetaBorrador({ borrador, onListo }) {
     setOcupado(true)
     setError('')
     try {
-      if (accion === 'enviar') await enviarBorrador(borrador.id, editando ? texto : null)
+      if (accion === 'enviar') await enviarBorrador(borrador.id, editando ? texto : null, como)
       else await descartarBorrador(borrador.id)
       onListo?.()
     } catch (e) {

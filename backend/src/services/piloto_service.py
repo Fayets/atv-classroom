@@ -411,7 +411,7 @@ class PilotoServices:
         _canal_visible(sesion, b.canal_id)
         return b
 
-    def enviar(self, sesion: dict, borrador_id: int, texto: str | None) -> tuple[dict, dict]:
+    def enviar(self, sesion: dict, borrador_id: int, texto: str | None, como: int | None = None) -> tuple[dict, dict]:
         """Lo manda quien lo aprueba, con lo que haya editado. La diferencia con lo propuesto enseña la voz."""
         self._solo_equipo(sesion)
         with db_session:
@@ -422,13 +422,16 @@ class PilotoServices:
             raise HTTPException(status_code=422, detail="El mensaje está vacío.")
         from src.services.mensajeria_service import MensajeriaServices
 
-        mensaje, canal = MensajeriaServices().enviar(sesion, canal_id, final, None)
+        mensajeria = MensajeriaServices()
+        # Si quien aprueba es del área VA y eligió "Enviar como", sale a nombre de esa cuenta (como el resto del chat).
+        quien = mensajeria.sesion_como(sesion, como, canal_id)
+        mensaje, canal = mensajeria.enviar(quien, canal_id, final, None)
         cambio = ap.cambio_pct(propuesto, final)
         with db_session:
             b = PilotoBorrador[borrador_id]
             b.estado = "enviado" if cambio == 0 else "editado"
             b.mensaje_id, b.texto_final, b.cambio_pct, b.resuelto_en = mensaje["id"], final[:4000], cambio, datetime.utcnow()
-            if b.admin_id == sesion["usuario_id"]:
+            if b.admin_id == sesion["usuario_id"] and not quien.get("enviado_por"):
                 # Como una sugerencia del Tab usada: la corrección alimenta la voz de quien escribe.
                 SugerenciaIA(admin_id=b.admin_id, canal_id=canal_id, sugerencia=propuesto[:2000], usada=True, modelo=f"piloto:{MODELO}",
                              voz_id=b.voz_id or b.admin_id, enviado=final[:4000], mensaje_id=mensaje["id"], cambio_pct=cambio)

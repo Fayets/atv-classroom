@@ -1507,7 +1507,7 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
         {solo1a1 ? <p className="msj-aviso-1a1">Este chat es para pedir tus sesiones 1 a 1. Las consultas las trabajamos en la sesión.</p> : null}
         {iaActiva && piloto.datos?.borrador ? (
           <div className="msj-redactar msj-redactar--borrador">
-            <TarjetaBorrador borrador={piloto.datos.borrador} onListo={piloto.recargar} />
+            <TarjetaBorrador borrador={piloto.datos.borrador} onListo={piloto.recargar} como={comoId} />
           </div>
         ) : null}
         <form className="msj-redactar" onSubmit={mandar}>

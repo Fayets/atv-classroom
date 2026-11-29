@@ -35,11 +35,12 @@ def del_canal(canal_id: int, sesion: dict = Depends(sesion_mensajes)):
 
 class Envio(BaseModel):
     texto: str | None = Field(default=None, max_length=4000)
+    como: int | None = None  # área VA: sale a nombre de la cuenta elegida en "Enviar como"
 
 
 @router.post("/borradores/{borrador_id}/enviar")
 async def enviar(borrador_id: int, body: Envio, sesion: dict = Depends(sesion_mensajes)):
-    mensaje, canal = await run_in_threadpool(service.enviar, sesion, borrador_id, body.texto)
+    mensaje, canal = await run_in_threadpool(service.enviar, sesion, borrador_id, body.texto, body.como)
     await hub.emitir({"tipo": "mensaje", "mensaje": mensaje}, canal)
     await hub.emitir_equipo_del_canal({"tipo": "piloto", "canal_id": canal["id"]}, canal)
     return mensaje
