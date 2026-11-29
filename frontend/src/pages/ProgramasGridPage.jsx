@@ -194,18 +194,13 @@ function VistaSops({ programas }) {
 
       {filtrados.length ? (
         filtrados.map((m) => (
-          <section key={m.programa_id} className="cr-mesa__grupo" aria-label={m.modulo}>
-            <h2>
-              {m.modulo} <span className="num">{m.sops.length}</span>
-            </h2>
-            <ul className="cr-hojas">
-              {m.sops.map((s, i) => (
-                <li key={s.clase_id} style={{ '--i': i }}>
-                  <Hoja sop={s} portada={getModuloCoverUrl(programas?.find((p) => p.id === m.programa_id))} activa={abierta?.sop.clase_id === s.clase_id} onAbrir={() => setAbierta({ sop: s, modulo: m })} />
-                </li>
-              ))}
-            </ul>
-          </section>
+          <CarruselSops key={m.programa_id} titulo={m.modulo} cantidad={m.sops.length}>
+            {m.sops.map((s, i) => (
+              <li key={s.clase_id} style={{ '--i': i }}>
+                <Hoja sop={s} portada={getModuloCoverUrl(programas?.find((p) => p.id === m.programa_id))} activa={abierta?.sop.clase_id === s.clase_id} onAbrir={() => setAbierta({ sop: s, modulo: m })} />
+              </li>
+            ))}
+          </CarruselSops>
         ))
       ) : (
         <p className="mt-sops__vacio">
@@ -217,6 +212,201 @@ function VistaSops({ programas }) {
       {abierta ? <LectorSop sop={abierta.sop} modulo={abierta.modulo} onCerrar={() => setAbierta(null)} /> : null}
     </div>
   )
+}
+
+// Una categoría de SOPs como carrusel: una sola fila que se desliza con el dedo, el trackpad, las flechas o
+// arrastrando con el mouse. Las flechas van a los costados de las hojas, solo si los SOPs no entran a lo ancho,
+// y cada una se va cuando llegás a su punta. En tablet y celular los bordes se funden del lado donde hay más.
+function CarruselSops({ titulo, cantidad, children }) {
+  const fila = useRef(null)
+  const [puntas, setPuntas] = useState({ desborda: false, inicio: true, fin: true })
+
+  useEffect(() => {
+    const el = fila.current
+    if (!el) return undefined
+    const medir = () => {
+      const max = el.scrollWidth - el.clientWidth
+      const x = Math.abs(el.scrollLeft)
+      const nuevo = { desborda: max > 2, inicio: x <= 2, fin: x >= max - 2 }
+      setPuntas((p) => (p.desborda === nuevo.desborda && p.inicio === nuevo.inicio && p.fin === nuevo.fin ? p : nuevo))
+      // Celular: la hoja del centro queda un poco más grande que las de los costados (CSS .is-centro).
+      const hojas = [...el.querySelectorAll(':scope > li')]
+      const medio = el.getBoundingClientRect().left + el.clientWidth / 2
+      let centro = null
+      if (window.matchMedia('(max-width: 720px)').matches) {
+        let cerca = Infinity
+        for (const li of hojas) {
+          const r = li.getBoundingClientRect()
+          const d = Math.abs(r.left + r.width / 2 - medio)
+          if (d < cerca) [cerca, centro] = [d, li]
+        }
+      }
+      for (const li of hojas) li.classList.toggle('is-centro', li === centro)
+    }
+    // Las flechas van a la altura del centro de la hoja; como quedan sobre lo fundido, no tapan SOPs enteros.
+    const ubicarFlechas = () => {
+      const mini = el.querySelector('.cr-hoja__papel') // al centro de la hoja (el SOP), a lo alto
+      if (!mini || !el.parentElement) return
+      const r = mini.getBoundingClientRect()
+      const caja = el.parentElement.getBoundingClientRect()
+      const lift = mini.closest('.cr-hoja')?.matches(':hover') ? 6 : 0
+      const estilo = el.parentElement.style
+      estilo.setProperty('--flecha-y', `${Math.round(r.top + lift + r.height / 2 - caja.top)}px`)
+      // En PC la fila sale por los costados hasta 10 px del borde de la página (como mucho 150 px): ahí asoma el
+      // SOP de al lado, fundiéndose en el fondo, y las flechas van en la punta de afuera. Si al costado hay poco
+      // lugar (laptops), parte de lo que asoma entra dentro del ancho del contenido, para que siempre se vea un poco
+      // (FUNDIDO px en total) y la flecha no tape hojas enteras. En tablet y celular lo arma el CSS.
+      const zona = el.closest('.app-shell')?.getBoundingClientRect()
+      const propias = ['--canal', '--asoma', '--fundido-izq', '--fundido-der', '--lado-izq', '--lado-der']
+      if (zona && window.matchMedia('(min-width: 1025px)').matches) {
+        const FUNDIDO = 120
+        // .app-shell ya deja afuera la barra de scroll; a la derecha la fila tiene 14 px de más para la pila de hojas
+        const lugar = Math.min(caja.left - zona.left - 4, zona.right - caja.right - 14)
+        const canal = Math.max(0, Math.min(150, Math.round(lugar - 10)))
+        const g = parseFloat(getComputedStyle(el).columnGap) || 26
+        const asoma = canal >= FUNDIDO ? 0 : FUNDIDO - canal
+        el.dataset.asoma = asoma ? asoma + g : 0
+        estilo.setProperty('--canal', `${canal}px`)
+        estilo.setProperty('--asoma', `${asoma ? asoma + g : 0}px`)
+        estilo.setProperty('--fundido-izq', `${4 + canal + asoma}px`)
+        estilo.setProperty('--fundido-der', `${14 + canal + asoma}px`)
+        estilo.setProperty('--lado-izq', `${-canal}px`)
+        estilo.setProperty('--lado-der', `${-canal}px`)
+      } else {
+        propias.forEach((p) => estilo.removeProperty(p))
+        // tablet: lo que asoma a la izquierda sale del CSS (imán corrido respecto del borde); celular: centrado
+        const cs = getComputedStyle(el)
+        const centrado = getComputedStyle(el.querySelector(':scope > li') ?? el).scrollSnapAlign.includes('center')
+        el.dataset.asoma = centrado ? 0 : Math.max(0, Math.round(parseFloat(cs.scrollPaddingLeft) - parseFloat(cs.paddingLeft)))
+      }
+    }
+    medir()
+    ubicarFlechas()
+    el.addEventListener('scroll', medir, { passive: true })
+    el.addEventListener('animationend', ubicarFlechas) // las hojas entran subiendo: medir cuando ya llegaron
+    window.addEventListener('resize', ubicarFlechas) // el lugar al costado cambia aunque la fila no
+    const obs = new ResizeObserver(() => {
+      medir()
+      ubicarFlechas()
+    })
+    obs.observe(el)
+
+    // Arrastrar con el mouse (con el dedo ya se desliza solo). Al soltar, la fila se acomoda en la hoja más cercana,
+    // empujada hacia donde venías moviendo. Si hubo arrastre, el clic de al soltar no abre el SOP.
+    let arrastre = null
+    let soltando = 0
+    const abajo = (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || el.scrollWidth - el.clientWidth <= 2) return
+      arrastre = { id: e.pointerId, x: e.clientX, inicio: el.scrollLeft, movio: false, ultX: e.clientX, ultT: performance.now(), vx: 0 }
+    }
+    const mueve = (e) => {
+      if (!arrastre || e.pointerId !== arrastre.id) return
+      const dx = e.clientX - arrastre.x
+      if (!arrastre.movio) {
+        if (Math.abs(dx) < 6) return
+        arrastre.movio = true
+        clearTimeout(soltando)
+        el.classList.add('is-arrastrando')
+        el.setPointerCapture?.(e.pointerId)
+      }
+      const ahora = performance.now()
+      if (ahora > arrastre.ultT) arrastre.vx = (e.clientX - arrastre.ultX) / (ahora - arrastre.ultT)
+      arrastre.ultX = e.clientX
+      arrastre.ultT = ahora
+      el.scrollLeft = arrastre.inicio - dx
+    }
+    const suelta = () => {
+      if (!arrastre) return
+      const { movio, vx } = arrastre
+      arrastre = null
+      if (!movio) return
+      const tragar = (ev) => {
+        ev.preventDefault()
+        ev.stopPropagation()
+      }
+      el.addEventListener('click', tragar, { capture: true, once: true })
+      setTimeout(() => el.removeEventListener('click', tragar, { capture: true }), 0)
+      // como en el celular: un tirón rápido lleva más lejos (hasta dos hojas de más)
+      const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const paso = pasoDe(el)
+      const empuje = Math.max(-2 * paso, Math.min(2 * paso, vx * 220))
+      el.scrollTo({ left: posicionDe(el, indiceDe(el, el.scrollLeft - empuje)), behavior: quieto ? 'auto' : 'smooth' })
+      soltando = setTimeout(() => el.classList.remove('is-arrastrando'), quieto ? 0 : 450)
+    }
+    const sinArrastrarImagen = (e) => e.preventDefault()
+    el.addEventListener('pointerdown', abajo)
+    el.addEventListener('pointermove', mueve)
+    el.addEventListener('pointerup', suelta)
+    el.addEventListener('pointercancel', suelta)
+    el.addEventListener('dragstart', sinArrastrarImagen)
+    return () => {
+      clearTimeout(soltando)
+      el.removeEventListener('scroll', medir)
+      el.removeEventListener('animationend', ubicarFlechas)
+      window.removeEventListener('resize', ubicarFlechas)
+      el.removeEventListener('pointerdown', abajo)
+      el.removeEventListener('pointermove', mueve)
+      el.removeEventListener('pointerup', suelta)
+      el.removeEventListener('pointercancel', suelta)
+      el.removeEventListener('dragstart', sinArrastrarImagen)
+      obs.disconnect()
+    }
+  }, [cantidad])
+
+  // Avanza de a una "página": los SOPs que se ven enteros, menos uno para no perder de vista dónde estabas.
+  const mover = (dir) => {
+    const el = fila.current
+    if (!el) return
+    const paso = pasoDe(el)
+    const entran = Math.max(1, Math.floor((el.clientWidth + 1) / paso))
+    const salto = Math.max(1, entran - (entran > 2 ? 1 : 0))
+    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollTo({ left: posicionDe(el, indiceDe(el, el.scrollLeft) + dir * salto), behavior: quieto ? 'auto' : 'smooth' })
+  }
+
+  return (
+    <section className="cr-mesa__grupo" aria-label={titulo}>
+      <div className="cr-mesa__grupo-cab">
+        <h2>
+          {titulo} <span className="num">{cantidad}</span>
+        </h2>
+      </div>
+      <div className={`cr-carrusel${puntas.desborda && !puntas.inicio ? ' hay-antes' : ''}${puntas.desborda && !puntas.fin ? ' hay-despues' : ''}`}>
+        <ul className="cr-hojas cr-hojas--fila" ref={fila}>
+          {children}
+        </ul>
+        {puntas.desborda ? (
+          <>
+            <button type="button" className="cr-carrusel__flecha is-antes" onClick={() => mover(-1)} disabled={puntas.inicio} aria-label={`SOPs anteriores de ${titulo}`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+            </button>
+            <button type="button" className="cr-carrusel__flecha is-despues" onClick={() => mover(1)} disabled={puntas.fin} aria-label={`Más SOPs de ${titulo}`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+            </button>
+          </>
+        ) : null}
+      </div>
+    </section>
+  )
+}
+
+// Dónde queda acomodada la hoja k (lo mismo que hace el imán): en PC, con lo que asoma a la izquierda adentro del
+// contenido (data-asoma); en celular y tablet, cada hoja a un paso de la anterior. La primera, siempre al principio.
+function posicionDe(fila, k) {
+  const max = fila.scrollWidth - fila.clientWidth
+  if (k <= 0) return 0
+  return Math.min(max, Math.max(0, k * pasoDe(fila) - (Number(fila.dataset.asoma) || 0)))
+}
+function indiceDe(fila, x) {
+  if (x <= 1) return 0
+  const n = fila.querySelectorAll(':scope > li').length
+  return Math.min(n - 1, Math.max(0, Math.round((x + (Number(fila.dataset.asoma) || 0)) / pasoDe(fila))))
+}
+
+// Lo que ocupa una hoja del carrusel, con su separación.
+function pasoDe(fila) {
+  const hoja = fila.querySelector(':scope > li')
+  return hoja ? hoja.getBoundingClientRect().width + (parseFloat(getComputedStyle(fila).columnGap) || 0) : fila.clientWidth
 }
 
 // A SOP card: the class thumbnail, its title and the platforms of its documents. With more than one

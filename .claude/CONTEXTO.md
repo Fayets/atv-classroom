@@ -412,3 +412,28 @@ Pedido del cliente: que ningún cliente quede con la inicial en lugar de foto. R
 ### 2.13 Barra plegada: los dos botones de crear ya no son iguales (28/11/2026; subido a `prueba-v1` el 29/11)
 En `components/Sidebar.jsx`: "Nuevo onboarding" usa persona con + (`alta`) y "Nueva clase" pantalla de video con +
 (`claseNueva`); antes los dos eran un "+" y con la barra plegada no se distinguían.
+
+### 2.14 Material → SOPs: cada categoría es un carrusel (29/11/2026; subido a `prueba-v1`)
+- `pages/ProgramasGridPage.jsx`: nuevo `CarruselSops` (una fila por módulo). Flechas a los **costados** de las hojas
+  (pedido del 29/11: antes iban al lado del título y se perdían): botones llenos con el color del texto y sombra, a la
+  altura del centro de la miniatura (para no tapar títulos). Aparecen solo si los SOPs no entran a lo ancho y cada una
+  se va al llegar a su punta; avanzan de a una "página" (las que se ven, menos una). En PC salen afuera de las hojas si
+  al costado hay lugar (pantallas anchas); si no, quedan apoyadas en el borde a 8 px de la orilla (lo calcula
+  `ubicarFlechas` con el ancho de `.app-shell`). Se desliza con el dedo, el trackpad, Shift + rueda o **arrastrando con
+  el mouse** (al soltar se acomoda en la hoja más cercana; si hubo arrastre, el clic no abre el SOP). Buscar y filtrar
+  siguen igual.
+- `styles/classroom-rediseno.css` (bloque "SOPs: cada categoría es un carrusel"). Tercera vuelta (29/11, pedido
+  con capturas): **asoma el SOP de al lado y se funde en el fondo** (máscara con curva suave, solo del lado donde hay
+  más), y las flechas van en la punta de afuera, sobre lo fundido, a la altura del centro de la hoja.
+  - PC: la fila sale por los costados hasta 10 px del borde de la columna (máx. 150 px, `--canal`). Si al costado hay
+    poco lugar (laptops), parte de lo que asoma entra en el ancho del contenido (`--asoma`, para llegar a 120 px de
+    fundido) y el imán deja ese lugar a la izquierda. Todo lo calcula `ubicarFlechas`; 3/4/5 hojas enteras por fila.
+  - Tablet (≤1024): la fila llega al borde de la pantalla, 2,2 / 3,3 / 4,3 hojas, fundido de `--canal` + 7cqi.
+  - Celular (≤720): **uno al centro** (62cqi) y el anterior y el siguiente asomando a cada lado; imán centrado. El del
+    centro (`.is-centro`, lo marca `medir` al deslizar) queda apenas más grande: los de los costados con `scale: 0.92`.
+  - Arrastre con el mouse sobre las hojas como en el celular: sigue al mouse, al soltar se acomoda en una hoja y un
+    tirón rápido avanza hasta dos de más. `posicionDe`/`indiceDe` replican las posiciones del imán (flechas y arrastre).
+- Probado en mock: 1920, 1366×768, 1280×720, 1024, 768, 390/360/320, claro y oscuro; una fila por categoría, flechas
+  solo donde desborda, a los costados sin tapar títulos, ida y vuelta hasta las puntas, arrastre con el mouse real,
+  abrir un SOP, buscar, nada cortado ni deslizando la página,
+  0 errores de consola. `vite build` pasa. Sin probar en un teléfono físico.

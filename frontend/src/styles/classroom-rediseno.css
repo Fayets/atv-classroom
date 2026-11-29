@@ -673,3 +673,98 @@ html .cr-root .ms-seg.is-now { animation: ms-late 1.8s ease-in-out infinite; }
 @keyframes ms-empuja { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
 @media (max-width: 720px) { .ms-pasos__n { padding: 0 4px; } }
 @media (prefers-reduced-motion: reduce) { html .cr-root .ms-seg.is-now, .ms-avance.is-lista, .ms-avance__ir { animation: none; } }
+
+/* ---------- SOPs: cada categoría es un carrusel ----------
+   Una sola fila por categoría. Se desliza con el dedo, el trackpad, arrastrando con el mouse o con las flechas de
+   los costados (aparecen solo si los SOPs no entran a lo ancho, y cada una se va al llegar a su punta). En PC las
+   hojas calzan justo en el ancho; en tablet y celular la fila sale hasta el borde de la pantalla y deja asomar la
+   siguiente, con el borde fundido. */
+.cr-mesa__grupo-cab { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.cr-mesa__grupo-cab h2 { margin: 0; min-width: 0; }
+.cr-carrusel { position: relative; }
+
+/* flechas: botones llenos con el color del texto (como el filtro elegido), con sombra para separarse de las hojas */
+.cr-carrusel__flecha {
+  --lado: -18px;
+  position: absolute; z-index: 3; top: var(--flecha-y, 50%);
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--pc-t1); color: var(--pc-bg); cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14) inset, 0 12px 26px -10px rgba(25, 18, 12, 0.55), 0 2px 6px rgba(25, 18, 12, 0.18);
+  transform: translateY(-50%);
+  transition: opacity 200ms ease, transform 200ms var(--pc-ease), visibility 0s linear 0s;
+}
+/* PC: afuera de las hojas si hay lugar al costado; si no, apenas apoyadas en el borde (lo calcula el carrusel) */
+.cr-carrusel__flecha.is-antes { left: var(--lado-izq, var(--lado)); }
+.cr-carrusel__flecha.is-despues { right: var(--lado-der, calc(var(--lado) + 10px)); }
+.cr-carrusel__flecha svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cr-carrusel__flecha:active:not(:disabled) { transform: translateY(-50%) scale(0.92); }
+.cr-carrusel__flecha:focus-visible { outline: 2px solid rgba(192, 57, 43, 0.7); outline-offset: 3px; }
+/* en la punta, la flecha de ese lado se va (no queda apagada encima de las hojas) */
+.cr-carrusel__flecha:disabled { opacity: 0; visibility: hidden; transform: translateY(-50%) scale(0.8); pointer-events: none; transition: opacity 200ms ease, transform 200ms var(--pc-ease), visibility 0s linear 200ms; }
+html[data-modo="azul"] .cr-carrusel__flecha { box-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.8), 0 2px 6px rgba(0, 0, 0, 0.4); }
+@media (hover: hover) and (pointer: fine) {
+  .cr-carrusel__flecha:hover:not(:disabled) { transform: translateY(-50%) scale(1.07); }
+}
+
+/* arrastrando con el mouse: sin imán mientras se mueve, y sin seleccionar texto */
+.cr-hojas.cr-hojas--fila.is-arrastrando { scroll-snap-type: none; cursor: grabbing; -webkit-user-select: none; user-select: none; }
+.cr-hojas--fila.is-arrastrando .cr-hoja { cursor: grabbing; }
+
+.cr-carrusel {
+  container-type: inline-size; --n: 3; --g: 26px; --canal: 0px; --asoma: 0px;
+  /* lo que se funde en cada costado (solo del lado donde hay más): PC lo calcula el carrusel; tablet y celular, abajo */
+  --fundido-izq: 0px; --fundido-der: 0px; --fi: 0px; --fd: 0px;
+}
+.cr-carrusel.hay-antes { --fi: var(--fundido-izq); }
+.cr-carrusel.hay-despues { --fd: var(--fundido-der); }
+@container (min-width: 820px) { .cr-hojas--fila { --n: 4; } }
+@container (min-width: 1060px) { .cr-hojas--fila { --n: 5; } }
+
+/* la fila: lugar arriba para las pestañas y el hover, abajo para la sombra y a la derecha para la pila.
+   Sale por los costados lo que diga --canal: ahí asoma el SOP de al lado y se pierde en el fondo. */
+.cr-hojas.cr-hojas--fila {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - var(--asoma) - var(--g) * (var(--n) - 1)) / var(--n));
+  gap: 0 var(--g);
+  margin: -8px calc(-14px - var(--canal)) -22px calc(-4px - var(--canal));
+  padding: 8px calc(14px + var(--canal)) 30px calc(4px + var(--canal));
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: calc(4px + var(--canal) + var(--asoma)) calc(14px + var(--canal));
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  /* el fundido: de transparente en la punta a sólido, con curva suave (como una sombra que se vuelve fondo) */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, 0.18) calc(var(--fi) * 0.35), rgba(0, 0, 0, 0.6) calc(var(--fi) * 0.7), #000 var(--fi), #000 calc(100% - var(--fd)), rgba(0, 0, 0, 0.6) calc(100% - var(--fd) * 0.7), rgba(0, 0, 0, 0.18) calc(100% - var(--fd) * 0.35), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, 0.18) calc(var(--fi) * 0.35), rgba(0, 0, 0, 0.6) calc(var(--fi) * 0.7), #000 var(--fi), #000 calc(100% - var(--fd)), rgba(0, 0, 0, 0.6) calc(100% - var(--fd) * 0.7), rgba(0, 0, 0, 0.18) calc(100% - var(--fd) * 0.35), transparent 100%);
+}
+.cr-hojas--fila::-webkit-scrollbar { display: none; }
+.cr-hojas--fila > li { scroll-snap-align: start; }
+
+/* tablet: la fila llega al borde de la pantalla y asoma la que sigue */
+@media (max-width: 1024px) {
+  .cr-carrusel { --canal: 32px; --asoma: 0px; --fundido-izq: calc(var(--canal) + 7cqi); --fundido-der: calc(var(--canal) + 7cqi); }
+  .cr-carrusel__flecha { --lado: calc(10px - var(--canal)); width: 42px; height: 42px; }
+  .cr-carrusel__flecha.is-antes { left: var(--lado); }
+  .cr-carrusel__flecha.is-despues { right: var(--lado); }
+  .cr-hojas--fila { --n: 2.2; }
+  /* hasta el borde de la pantalla y no más: sin la holgura extra de PC, que haría deslizar toda la página */
+  .cr-hojas.cr-hojas--fila { margin-inline: calc(-1 * var(--canal)); padding-inline: var(--canal); scroll-padding-inline: calc(var(--canal) + 7cqi + var(--g)) var(--canal); }
+  @container (min-width: 600px) { .cr-hojas--fila { --n: 3.3; } }
+  @container (min-width: 820px) { .cr-hojas--fila { --n: 4.3; } }
+}
+/* celular: un SOP en el centro y, a cada lado, el anterior y el siguiente asomando y fundiéndose en el fondo */
+@media (max-width: 720px) {
+  .cr-carrusel { --canal: 16px; --g: 14px; --fundido-izq: calc(var(--canal) + 19cqi - 4px); --fundido-der: calc(var(--canal) + 19cqi - 4px); }
+  .cr-hojas.cr-hojas--fila { grid-auto-columns: 62cqi; padding-inline: calc(var(--canal) + 19cqi); scroll-padding-inline: 0; }
+  .cr-hojas--fila > li { scroll-snap-align: center; padding-inline: 5px; }
+  /* la del centro se destaca apenas: las de los costados quedan un poco más chicas (propiedad scale, aparte del
+     transform de la animación de entrada, para que la transición se vea) */
+  .cr-hojas--fila > li { scale: 0.92; transition: scale 260ms var(--pc-ease); }
+  .cr-hojas--fila > li.is-centro { scale: 1; }
+  .cr-carrusel__flecha { --lado: calc(8px - var(--canal)); width: 40px; height: 40px; }
+  .cr-carrusel__flecha svg { width: 18px; height: 18px; }
+}
+
