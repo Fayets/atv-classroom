@@ -358,3 +358,25 @@ html .app .piloto-caja .piloto-ops > * * { color: inherit; }
   html .app .conn, html .app .conn > * { min-width: 0; max-width: 100%; }
   html .app .conn .cgrid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- mensajes: los grises se funden, sin cortes entre la cabecera, la charla y el campo ---------- */
+html .app { --charla: color-mix(in srgb, var(--suave) 40%, var(--sheet)); }
+html[data-theme="dark"] .app { --charla: color-mix(in srgb, #000 12%, var(--sheet)); }
+html .app .bwhilo, html .app.chat #body.thread { background: var(--charla); }
+html .app.chat .composer { background: var(--charla); }
+html .app .bwhilo-caja { background: var(--charla); }
+html .app :is(.bwhcab, .bwcaja) { background: var(--sheet); }
+html .app .bwhcab, html .app.chat .head { position: relative; z-index: 3; border-bottom: 0; background: var(--sheet); }
+/* el fundido: la hoja se apaga de a poco hacia la charla, arriba y abajo */
+html .app .bwhcab::after, html .app.chat .head::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 36px; background: linear-gradient(var(--sheet), transparent); pointer-events: none; }
+html .app .bwcaja, html .app.chat .composer { position: relative; z-index: 3; }
+html .app.chat .composer { border-top: 0; }
+html .app .bwcaja::before, html .app.chat .composer::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 36px; background: linear-gradient(transparent, var(--charla)); pointer-events: none; }
+/* las burbujas, apoyadas en un borde apenas marcado en lugar de blanco contra gris */
+html .app .bwm:is(.el, .tarjeta), html .app.chat .thread .msg:not(.user) .bubble { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--borde) 60%, transparent); }
+html .app .convs .grp { background: none; box-shadow: none; }
+html .app .convs .grp::before { content: none; }
+html .app .convs .item.on { background: var(--suave); color: var(--fg); box-shadow: inset 3px 0 0 var(--rojo); }
+html .app .convs .item.on :is(b, small, small.pide) { color: var(--fg); }
+html .app .convs .item.on :is(small, small.pide) { color: var(--fg2); opacity: 1; }
+html .app .convs .item.on .ihash { background: var(--suave); color: var(--fg); }
