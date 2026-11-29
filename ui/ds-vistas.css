@@ -480,3 +480,13 @@ html .app .tickets .trow .fold-h > .pill { justify-self: end; max-width: 100%; w
   html .app .alista .afila, html .app button.afila { max-width: 100%; box-sizing: border-box; }
   html .app button.afila small { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* "a quién le escribís": se abre hacia abajo (el pedido está arriba de la pantalla y hacia arriba se cortaba) */
+html .app .tb2 .tb2-para__lista { top: calc(100% + 8px); bottom: auto; z-index: 60; max-height: min(320px, calc(60dvh / var(--zoom, 1))); overscroll-behavior: contain; }
+/* en dos columnas entran todos enteros, sin scroll ni nombres cortados a la mitad */
+html .app .tb2 .tb2-para__lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; align-content: start; width: min(440px, calc(100vw / var(--zoom, 1) - 32px)); max-height: calc(70dvh / var(--zoom, 1)); padding: 6px; }
+html .app .tb2 .tb2-para__lista > button { width: 100%; min-width: 0; min-height: 40px; padding-block: 4px; }
+html .app .tb2 .tb2-para__lista > button > span { min-width: 0; overflow: hidden; }
+html .app .tb2 .tb2-para__lista > button :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (pointer: coarse) { html .app .tb2 .tb2-para__lista > button { min-height: 44px; } }
+@media (min-width: 1100px) { html .app .tb2 .tb2-para__lista { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(600px, calc(100vw / var(--zoom, 1) - 280px)); } }
