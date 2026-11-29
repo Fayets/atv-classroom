@@ -380,3 +380,4 @@ html .app .convs .item.on { background: var(--suave); color: var(--fg); box-shad
 html .app .convs .item.on :is(b, small, small.pide) { color: var(--fg); }
 html .app .convs .item.on :is(small, small.pide) { color: var(--fg2); opacity: 1; }
 html .app .convs .item.on .ihash { background: var(--suave); color: var(--fg); }
+@media (max-width: 760px) { html .app.chat .head::after { left: -60px; } }
