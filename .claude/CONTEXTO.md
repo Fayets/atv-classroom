@@ -394,3 +394,21 @@ Solo cambia la vista del **cliente**; la del equipo queda igual (revisada en adm
 - Verificación hecha en cada cambio: `npx oxlint` sobre los archivos tocados y `npx vite build` (pasan).
 - La vista previa del navegador de Claude, si el panel está oculto, corre a ~1 cuadro por segundo: las
   animaciones (como la entrada del haz) tardan mucho ahí; no es un bug de la app.
+
+---
+
+### 2.12 Foto de perfil obligatoria para clientes (28/11/2026; subido a `prueba-v1` el 29/11)
+Pedido del cliente: que ningún cliente quede con la inicial en lugar de foto. Resuelto **solo en el frontend**.
+- `frontend/src/components/FotoObligatoria.jsx` + `styles/foto-obligatoria.css`, montado en `App.jsx`.
+- Se le pide al **cliente titular y a la gente de su equipo**; no a coaches ni admins. Tapa la app (con `inert`) hasta
+  subir la foto; la única salida es "Cerrar sesión". Usa `POST /api/cuenta/foto` y `prepararFoto`, que ya existían.
+- Si falta o no se pregunta a `/api/auth/me` (la sesión recién iniciada puede traer `foto_url` vacío). Sin red no bloquea.
+- **Clientes en pausa: no se les pide** (el backend rechaza su subida con 423 y quedarían trabados).
+- Límites: es salteable por alguien con conocimientos técnicos y no valida que la imagen sea una cara; eso es backend.
+- Mock: `/api/auth/me` ahora devuelve la foto subida. Al recargar se pierde, así que la pantalla vuelve a aparecer.
+- Probado en mock (PC, tablet, celular; claro y oscuro, no todas las combinaciones): cliente, coach y admin, archivo
+  inválido, subir y cerrar sesión; `vite build` pasa. **Sin probar con el backend real ni en un iPhone** (fotos HEIC).
+
+### 2.13 Barra plegada: los dos botones de crear ya no son iguales (28/11/2026; subido a `prueba-v1` el 29/11)
+En `components/Sidebar.jsx`: "Nuevo onboarding" usa persona con + (`alta`) y "Nueva clase" pantalla de video con +
+(`claseNueva`); antes los dos eran un "+" y con la barra plegada no se distinguían.

@@ -171,7 +171,7 @@ const RUTAS = [
   ['GET', /^\/api\/auth\/config$/, () => json({ google_client_id: null, mensajes_clientes: true })],
   ['POST', /^\/api\/auth\/(login|google)$/, (_, opciones) => json(login(opciones))],
   ['POST', /^\/api\/auth\/logout$/, () => sinContenido()],
-  ['GET', /^\/api\/auth\/me$/, (_, opciones) => json(perfil(opciones))],
+  ['GET', /^\/api\/auth\/me$/, (_, opciones) => json({ ...perfil(opciones), ...(cambiosCuenta[quien(opciones)].foto_url ? { foto_url: cambiosCuenta[quien(opciones)].foto_url } : {}) })],
 
   // Classroom
   ['GET', /^\/api\/programas$/, () => json(listaProgramas())],

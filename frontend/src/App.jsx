@@ -16,6 +16,7 @@ import ConsultasPage from './pages/ConsultasPage'
 import ProtectedRoute from './components/ProtectedRoute'
 import Sidebar from './components/Sidebar'
 import { PausaSync } from './components/Pausa'
+import FotoObligatoria from './components/FotoObligatoria'
 import { CierreSync } from './components/CierreMes'
 import AlertasSync from './components/AlertasSync'
 import { OnboardingEquipoSync } from './components/OnboardingEquipo'
@@ -95,6 +96,7 @@ function AppRoutes() {
       <UnauthorizedSync />
       <BarraLateral />
       <PausaSync />
+      <FotoObligatoria />
       <CierreSync />
       <AlertasSync />
       <OnboardingEquipoSync />

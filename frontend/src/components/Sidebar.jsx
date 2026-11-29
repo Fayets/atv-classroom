@@ -45,7 +45,9 @@ const I = {
   chevron: <path d="M9 6l6 6-6 6" />,
   carpeta: <path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" />,
   libro: <><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z" /><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z" /></>,
-  mas: <path d="M12 5v14M5 12h14" />,
+  // Los dos botones de crear: cada uno dice qué suma (una persona / una clase), también con la barra plegada.
+  alta: <><circle cx="10" cy="8" r="3.5" /><path d="M3.5 19.5c.7-3.6 3.3-5.5 6.5-5.5 1 0 1.9.2 2.7.5" /><path d="M18 13.5v7M14.5 17h7" /></>,
+  claseNueva: <><path d="M11.5 18H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3.5" /><path d="M9 8.8v5.4l4.2-2.7z" /><path d="M18 13.5v7M14.5 17h7" /></>,
   sop: <><path d="M6 3.5h8l4 4v13H6z" /><path d="M14 3.5v4h4M9 12h6M9 15.5h6" /></>,
 }
 const Icono = ({ n }) => <svg viewBox="0 0 24 24" aria-hidden="true">{I[n]}</svg>
@@ -122,8 +124,8 @@ const CARPETAS = [
   ['cuellos', 'Cuellos de botella', 'carpeta'],
   ['sops', 'SOPs solicitados', 'carpeta'],
   ['biblioteca', 'Biblioteca', 'libro'],
-  ['alta', 'Nuevo onboarding', 'mas'],
-  ['clase', 'Nueva clase', 'mas', true],
+  ['alta', 'Nuevo onboarding', 'alta'],
+  ['clase', 'Nueva clase', 'claseNueva', true],
 ]
 
 // Un anillo chico con el avance del módulo (o un candado si está cerrado).
@@ -369,7 +371,7 @@ export default function Sidebar() {
           <div className="sb-grupo sb-grupo--carpetas">
             <p className="sb-etq">Carpetas</p>
             {CARPETAS.filter((c) => isAdmin || !c[3]).map(([id, label, icono = 'carpeta']) => (
-              <button key={id} type="button" className={`sb-item sb-item--carpeta${icono === 'mas' ? ' is-crear' : ''}`} onClick={() => { abrirCarpeta(id); setCajon(false) }} title={riel ? label : undefined}>
+              <button key={id} type="button" className={`sb-item sb-item--carpeta${id === 'alta' || id === 'clase' ? ' is-crear' : ''}`} onClick={() => { abrirCarpeta(id); setCajon(false) }} title={riel ? label : undefined}>
                 <span className="sb-carpeta"><Icono n={icono} /></span>
                 <span className="sb-item__txt">{label}</span>
               </button>
