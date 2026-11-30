@@ -99,7 +99,7 @@ html .app .bwbarra { display: flex; align-items: center; gap: 6px; }
 html .app .bwbarra .bwbusca { flex: 1; min-width: 0; margin: 0; }
 html .app .ds-activos { justify-content: space-between; }
 /* la elegida: fondo suave y filo rojo, no un bloque negro que grita */
-html .app :is(.bwfila.on, .convs .row.on, .convs [aria-current]) { background: var(--suave); color: var(--fg); box-shadow: inset 3px 0 0 var(--rojo); }
+html .app :is(.bwfila.on, .convs .row.on, .convs [aria-current]) { background: var(--suave); color: var(--fg); box-shadow: inset 0 0 0 1px var(--borde); }
 html .app :is(.bwfila.on, .convs .row.on, .convs [aria-current]) :is(b, small, .bwprev, span:not(.bwn):not(.badge):not(.bwcara)) { color: inherit; }
 html .app .bwfila.pide::before { content: none; }
 /* Celular: la barra de arriba (menú, logo, avisos, perfil) queda siempre, también dentro de una conversación
@@ -121,7 +121,7 @@ html .app .eq2-gente { display: flex; flex-direction: column; gap: 0; margin: 0;
 html .app .eq2-gente::before, html .app .eq2-gente > *::before { content: none; }
 html .app .eq2-ag, html .app .eq2-ag.is-capitan { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin: 0; padding: 6px 8px; border: 0; border-radius: var(--r1); background: none; box-shadow: none; color: var(--fg); text-align: left; }
 html .app .eq2-ag:hover { background: var(--suave); }
-html .app .eq2-ag.on { background: var(--suave); color: var(--fg); box-shadow: inset 3px 0 0 var(--rojo); }
+html .app .eq2-ag.on { background: var(--suave); color: var(--fg); box-shadow: inset 0 0 0 1px var(--borde); }
 html .app .eq2-ag.on :is(b, small, span) { color: inherit; }
 html .app .eq2-ag__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 html .app .eq2-ag__txt :is(b, small, .eq2-tarea) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -227,7 +227,7 @@ html .app .op-col__lista { padding: 8px 0 0; gap: 6px; }
 html .app .op-tarj { border-radius: var(--r2); box-shadow: inset 0 0 0 1px var(--borde); background: var(--sheet); gap: 6px; padding: 10px; }
 html .app .op-tarj:hover { box-shadow: inset 0 0 0 1px var(--line2); }
 html .app .op-tarj.atencion::before { content: none; }
-html .app .op-tarj.on { box-shadow: inset 0 0 0 1px var(--fg), inset 3px 0 0 var(--rojo); }
+html .app .op-tarj.on { box-shadow: inset 0 0 0 1.5px var(--fg); }
 html .app .op-tarj__q small > * { background: none; box-shadow: none; padding: 0; color: var(--fg2); }
 html .app .op-tarj__q small > * + *::before { content: " · "; }
 html .app .op-tarj__acc { font-size: var(--t-meta); }
@@ -371,7 +371,7 @@ html .app .bwhilo, html .app.chat #body.thread { -webkit-mask-image: linear-grad
 html .app .bwm:is(.el, .tarjeta), html .app.chat .thread .msg:not(.user) .bubble { box-shadow: inset 0 0 0 1px var(--borde); }
 html .app .convs .grp { background: none; box-shadow: none; }
 html .app .convs .grp::before { content: none; }
-html .app .convs .item.on { background: var(--suave); color: var(--fg); box-shadow: inset 3px 0 0 var(--rojo); }
+html .app .convs .item.on { background: var(--suave); color: var(--fg); box-shadow: inset 0 0 0 1px var(--borde); }
 html .app .convs .item.on :is(b, small, small.pide) { color: var(--fg); }
 html .app .convs .item.on :is(small, small.pide) { color: var(--fg2); opacity: 1; }
 html .app .convs .item.on .ihash { background: var(--suave); color: var(--fg); }
@@ -722,7 +722,7 @@ html .app .cls-evento__estado.vivo { color: var(--fg); }
 html .app .cls-evento__bots { display: flex; gap: 6px; flex: none; }
 html .app .cls-evento .b { height: 32px; padding: 0 12px; }
 
-html .app .cls-sug { align-self: stretch; display: flex; flex-direction: column; gap: 10px; margin-top: 4px; padding: 14px 16px; border-radius: var(--r2); background: var(--suave); box-shadow: inset 3px 0 0 var(--rojo); }
+html .app .cls-sug { align-self: stretch; display: flex; flex-direction: column; gap: 10px; margin-top: 4px; padding: 14px 16px; border-radius: var(--r2); background: var(--suave); box-shadow: inset 0 0 0 1px var(--borde); }
 html .app .cls-sug__marca { font: 600 var(--t-rot)/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--rojo-texto); }
 html[data-theme="dark"] .app .cls-sug__marca { color: var(--rojo); }
 html .app .cls-sug p { margin: 0; font-size: var(--t-cuerpo); line-height: 1.5; }

@@ -213,3 +213,57 @@ html .app.pagina #body :is(.rm2-lado, .eq2-cred, .op-det) { position: static; ma
 html .app.pagina :is(.ctn-drawer, .cto-drawer, .ctn-velo) { position: fixed; }
 html .app.pagina :is(.ctn-drawer, .cto-drawer) { z-index: 90; }
 html .app.pagina .ctn-velo { z-index: 85; }
+
+/* ---------- Desplegables (app/00-z-ds-desplegable.js) ----------
+   El selector: sin la flecha del sistema, con la nuestra; la lista: una caja de la app, con el detalle en gris y un
+   tilde en la elegida. En el celular, hoja desde abajo. */
+:root { --dsl-flecha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236f6a62' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E"); }
+html[data-theme="dark"] { --dsl-flecha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3ada4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E"); }
+select:not([multiple]):not([data-nativo]) { -webkit-appearance: none; appearance: none; cursor: pointer; padding-right: 32px !important; background-image: var(--dsl-flecha) !important; background-repeat: no-repeat !important; background-position: right 10px center !important; background-size: 16px 16px !important; text-overflow: ellipsis; }
+select:not([multiple]):not([data-nativo]):hover { border-color: var(--line2); }
+select[data-dsl-abierto] { box-shadow: inset 0 0 0 1.5px var(--fg) !important; border-color: transparent !important; }
+/* los que van dentro de una frase o de una pastilla: flecha chica y pegada */
+html .app :is(.jsel, .crmc, .jx-pastilla) select:not([multiple]) { padding-right: 18px !important; background-position: right 0 center !important; background-size: 13px 13px !important; }
+html .app :is(.jsel, .crmc, .jx-pastilla) select[data-dsl-abierto] { box-shadow: none !important; }
+
+.dsl { position: fixed; z-index: 400; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r2); background: var(--sheet); box-shadow: var(--flota); color: var(--fg); font-size: var(--t-cuerpo); opacity: 0; transform: translateY(-4px); transition: opacity 120ms ease, transform 160ms cubic-bezier(.2, 0, 0, 1); }
+.dsl.arriba { transform: translateY(4px); }
+.dsl.is-on { opacity: 1; transform: none; }
+.dsl-lista { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 5px; outline: 0; }
+.dsl-lista::-webkit-scrollbar { width: 12px; }
+.dsl-lista::-webkit-scrollbar-button { display: none; }
+.dsl-lista::-webkit-scrollbar-thumb { border: 4px solid transparent; border-radius: 12px; background: var(--line2) padding-box; }
+.dsl-lista::-webkit-scrollbar-track { background: transparent; }
+.dsl-grupo { padding: 10px 10px 4px; font-size: var(--t-rot); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg2); }
+.dsl-op { display: flex; align-items: center; gap: 10px; min-height: var(--alto); padding: 6px 10px; border-radius: var(--r1); cursor: pointer; user-select: none; }
+.dsl-op__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.dsl-op__txt > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsl-op__txt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-meta); color: var(--fg2); }
+.dsl-op__ok { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--rojo); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+.dsl-op.on .dsl-op__ok { visibility: visible; }
+.dsl-op.on { font-weight: 600; }
+.dsl-op.activa { background: var(--suave); }
+.dsl-op.vacia { color: var(--fg2); }
+.dsl-op.off { opacity: 0.45; cursor: default; }
+.dsl-op + .dsl-grupo { margin-top: 4px; border-top: 1px solid var(--line); }
+
+.dsl-fondo { position: fixed; inset: 0; z-index: 399; background: rgba(20, 16, 12, 0.38); animation: dsl-fondo 160ms ease; }
+@keyframes dsl-fondo { from { opacity: 0; } }
+.dsl--hoja { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); max-height: 72dvh; border-radius: var(--r3); transform: translateY(16px); }
+.dsl-cab { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 6px 4px 18px; border-bottom: 1px solid var(--line); }
+.dsl-cab b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-sub); font-weight: 600; }
+.dsl-cerrar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r1); color: var(--fg2); }
+.dsl-cerrar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.dsl--hoja .dsl-lista { padding: 8px; }
+.dsl--hoja .dsl-op { min-height: 48px; padding: 8px 12px; font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .dsl, .dsl-fondo { transition: none; animation: none; } }
+html .app .jx-pastilla:has(select[data-dsl-abierto]) { box-shadow: inset 0 0 0 1.5px var(--fg); }
+
+/* Secciones plegables (<details>): sin el triángulo del sistema; una flecha de la app que gira al abrir. Las que ya
+   tienen su propio "+ / −" o su diseño (rm2-caja, op-blq, onb-paq, rmvers, hsesp) quedan como están. */
+html .app details > summary { list-style: none; }
+html .app details > summary::-webkit-details-marker { display: none; }
+html .app details:not(.rm2-caja, .op-blq, .onb-paq, .rmvers, .hsesp) > summary::before { content: ""; flex: none; display: inline-block; width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; background: var(--dsl-flecha) center / 16px 16px no-repeat; transform: rotate(-90deg); transition: transform 160ms cubic-bezier(.2, 0, 0, 1); }
+html .app details[open]:not(.rm2-caja, .op-blq, .onb-paq, .rmvers, .hsesp) > summary::before { transform: none; }
+html .app :is(.eq2-feed, .ctn-ve) > summary::before { align-self: center; margin-right: 0; }
+@media (prefers-reduced-motion: reduce) { html .app details > summary::before { transition: none; } }
