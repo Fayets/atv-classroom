@@ -1,0 +1,12 @@
+# Dependencias y builds
+node_modules/
+web/.next/
+web/out/
+*.tsbuildinfo
+web/next-env.d.ts
+
+# Configuración local
+.claude/settings.local.json
+.env*
+.DS_Store
+Thumbs.db

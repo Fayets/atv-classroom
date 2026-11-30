@@ -1,0 +1,150 @@
+/* =====================================================================
+   Aviso, navegación y hero
+   ===================================================================== */
+/* (aviso: estilos en aviso.css) */
+
+.nav { position: sticky; top: 0; z-index: 60; transition: background 0.4s var(--curva), box-shadow 0.4s var(--curva); }
+.nav .env { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 76px; transition: height 0.4s var(--curva); }
+.nav.bajo { background: rgba(243, 240, 233, 0.84); backdrop-filter: saturate(1.3) blur(14px); -webkit-backdrop-filter: saturate(1.3) blur(14px); box-shadow: 0 1px 0 var(--linea-2); }
+.nav.bajo .env { height: 64px; }
+.marca { display: flex; align-items: center; gap: 14px; flex: none; }
+.marca img { height: 30px; width: auto; }
+.marca .sep { width: 1px; height: 18px; background: var(--linea); }
+.marca span:last-child { font-weight: 500; font-size: 16px; letter-spacing: -0.01em; }
+.nav-links { display: flex; gap: 4px; font-size: 14.5px; }
+.nav-links a { position: relative; padding: 8px 12px; border-radius: 999px; color: var(--carbon-2); transition: color 0.2s, background 0.3s var(--curva); }
+.nav-links a:hover { color: var(--carbon); background: rgba(36, 35, 33, 0.05); }
+.nav-links a[aria-current] { color: var(--carbon); }
+.nav-links a[aria-current]::after { content: ""; position: absolute; left: 50%; bottom: 2px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--rojo); }
+@media (max-width: 1100px) { .nav-links { display: none; } }
+@media (max-width: 520px) { .nav .env { height: 64px; gap: 10px; } .marca { gap: 10px; } .marca img { height: 24px; } .marca span:last-child { font-size: 15px; } .nav .boton.chico { padding-left: 14px; font-size: 14px; } }
+@media (max-width: 360px) { .marca .sep, .marca span:last-child { display: none; } }
+
+/* ---------- Hero ---------- */
+.hero { position: relative; padding: clamp(16px, 2.4vw, 28px) 0 0; overflow: hidden; }
+.hero-meta { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 18px; border-bottom: 1px solid var(--linea); margin-bottom: clamp(28px, 3.4vw, 44px); }
+.hero-meta .vivo { margin-right: 6px; vertical-align: 1px; }
+
+.hero-grilla {
+  display: grid;
+  grid-template-columns: minmax(0, 7.4fr) minmax(0, 4.6fr);
+  grid-template-areas: "texto foto" "boleto foto";
+  gap: clamp(28px, 4vw, 64px) clamp(32px, 5vw, 88px);
+  align-items: start;
+  position: relative;
+  z-index: 2;
+}
+.hero-texto { grid-area: texto; display: grid; gap: clamp(20px, 2.6vh, 30px); }
+.hero h1 { font-size: clamp(44px, min(6.3vw, 11vh), 116px); }
+@media (min-width: 861px) { .hero h1 > span > span { white-space: nowrap; } }
+@media (max-width: 380px) { .hero h1 { font-size: 40px; } }
+.hero-tuyo { position: relative; display: inline-block; padding-bottom: 0.08em; }
+.hero-tuyo svg { position: absolute; left: 0; bottom: -0.12em; width: 100%; height: 0.26em; overflow: visible; color: var(--rojo); }
+.hero-lead { max-width: 50ch; }
+.hero-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+
+.hero-foto { grid-area: foto; position: relative; padding-bottom: 80px; }
+.hero-foto .marco { position: relative; aspect-ratio: 4 / 5.3; border-radius: 999px 999px 28px 28px; overflow: hidden; background: var(--hueso-2); box-shadow: var(--sombra); }
+.hero-foto .marco img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; transform-origin: 50% 70%; }
+.hero-toasts { left: 14px; bottom: 14px; }
+.hero .sello { position: absolute; left: -56px; top: 34%; z-index: 4; transform: rotate(-12deg); filter: drop-shadow(0 10px 18px rgba(255, 37, 24, 0.15)); }
+.hero .sello svg circle:first-child { fill: rgba(243, 240, 233, 0.86); }
+.hero-nota { position: absolute; right: 0; bottom: 0; max-width: 300px; text-align: right; font-size: clamp(22px, 1.9vw, 27px); }
+.hero-nota .trazo { left: auto; right: 0; bottom: auto; top: -38px; width: 120px; transform: scaleX(-1) rotate(8deg); }
+
+/* Boleto de la tanda */
+.boleto { grid-area: boleto; display: grid; grid-template-columns: 1fr 108px; max-width: 560px; background: var(--papel); border-radius: 18px; box-shadow: 0 0 0 1px var(--linea-2), 0 30px 60px -44px rgba(36, 35, 33, 0.5); position: relative; }
+.boleto-cuerpo { padding: 18px 22px 20px; display: grid; gap: 10px; }
+.boleto-arriba { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.boleto-arriba .vivo { margin-right: 6px; vertical-align: 1px; }
+.boleto-medio { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.boleto-medio b { font-family: var(--caracter); white-space: nowrap; font-size: clamp(26px, 2.4vw, 34px); font-weight: 400; line-height: 0.9; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.boleto-medio span { font-size: 15px; color: var(--carbon-2); }
+.boleto-abajo { font-size: 14px; color: var(--piedra-2); }
+.boleto-talon { position: relative; display: grid; place-items: center; align-content: center; gap: 2px; border-left: 2px dashed var(--linea); background: var(--hueso-2); border-radius: 0 18px 18px 0; text-align: center; }
+.boleto-talon b { font-family: var(--caracter); font-size: 34px; font-weight: 400; line-height: 1; color: var(--rojo); }
+.boleto-talon::before, .boleto-talon::after { content: ""; position: absolute; left: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--hueso); }
+.boleto-talon::before { top: -8px; }
+.boleto-talon::after { bottom: -8px; }
+
+.hero-fantasma {
+  position: absolute;
+  right: -2vw;
+  bottom: 70px;
+  z-index: 0;
+  font-family: var(--caracter);
+  font-size: clamp(120px, 19vw, 330px);
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(36, 35, 33, 0.12);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* La cinta de pedidos cruza la página, apenas inclinada */
+.cinta { position: relative; z-index: 3; margin-top: clamp(56px, 7vw, 110px); background: var(--carbon); color: var(--hueso); transform: rotate(-1.4deg) scaleX(1.08); transform-origin: 50% 50%; }
+.cinta .pista span { display: inline-flex; align-items: center; gap: 14px; padding: 20px 40px 20px 0; font-size: 16px; white-space: nowrap; }
+.cinta .pista i { font-style: normal; font-family: var(--mano); font-size: 24px; color: var(--rojo); }
+
+/* Estados de partida de la entrada (los pone HeroCoreografia) */
+.mov .hero-foto .marco { clip-path: inset(100% 0% 0% 0% round 999px 999px 28px 28px); }
+.mov .hero .sello, .mov .hero .boleto, .mov .hero-lead, .mov .hero-ctas, .mov .hero-meta { opacity: 0; }
+
+@media (max-width: 1100px) {
+  .hero-grilla { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .hero .sello { width: 108px; height: 108px; left: -40px; }
+}
+@media (max-width: 860px) {
+  .hero-grilla { grid-template-columns: 1fr; grid-template-areas: "texto" "foto" "boleto"; }
+  .hero h1 { max-width: none; }
+  .hero-foto { max-width: 520px; width: 100%; justify-self: center; padding-bottom: 96px; }
+  .hero .sello { left: -14px; top: auto; bottom: 130px; width: 104px; height: 104px; }
+  .hero-nota { left: 0; right: 0; text-align: center; margin: 0 auto; }
+  .hero-nota .trazo { right: 18%; }
+  .boleto { max-width: none; }
+  .hero-fantasma { bottom: auto; top: 46%; }
+}
+@media (max-width: 420px) {
+  .boleto { grid-template-columns: 1fr 78px; }
+  .boleto-cuerpo { padding: 16px 16px 18px; }
+  .boleto-talon b { font-size: 36px; }
+  .cinta .pista span { font-size: 15px; padding: 16px 30px 16px 0; }
+}
+
+/* Tablet: una columna, pero con el titular a la altura del ancho */
+@media (min-width: 521px) and (max-width: 860px) { .hero h1 { font-size: clamp(52px, 9vw, 76px); } }
+/* Celular: el estado de la tanda ya está en la barra de aviso; acá solo la firma */
+@media (max-width: 520px) { .hero-meta { margin-bottom: 22px; } }
+
+/* ---- Hero, segunda vuelta: el boleto enganchado a la foto y la nota debajo ---- */
+.hero-grilla { grid-template-areas: "texto foto"; align-items: start; }
+.hero-foto { padding-bottom: 0; display: grid; }
+.hero-foto .boleto { position: relative; z-index: 5; grid-area: auto; width: calc(100% + 16%); max-width: none; margin: -78px 0 0 -16%; box-shadow: 0 0 0 1px var(--linea-2), 0 34px 60px -34px rgba(36, 35, 33, 0.6); }
+.hero-toasts { bottom: 96px; }
+.hero-nota { position: relative; right: auto; bottom: auto; justify-self: end; margin-top: 22px; max-width: 320px; text-align: right; }
+.hero-nota .trazo { left: auto; right: 0; top: auto; bottom: -2px; width: 62%; transform: none; }
+@media (max-width: 1100px) { .hero-foto .boleto { width: calc(100% + 10%); margin-left: -10%; } }
+@media (max-width: 860px) {
+  .hero-grilla { grid-template-areas: "texto" "foto"; }
+  .hero-foto { padding-bottom: 0; }
+  .hero-foto .boleto { width: 100%; margin: -56px 0 0; }
+  .hero-toasts { bottom: 72px; }
+  .hero .sello { bottom: auto; top: 30%; }
+  .hero-nota { justify-self: center; text-align: center; }
+  .hero-nota .trazo { right: 19%; width: 62%; }
+}
+
+/* ---- Hero, tercera vuelta: sin el boleto, la columna de la foto despejada ---- */
+.hero-foto { padding-bottom: 0; }
+.hero-toasts { bottom: 16px; left: 16px; }
+.hero .sello { width: 104px; height: 104px; left: -46px; top: 22%; }
+.hero-nota { margin-top: 26px; max-width: 300px; font-size: clamp(22px, 1.7vw, 26px); color: var(--carbon-2); }
+.hero-fantasma { -webkit-text-stroke-color: rgba(36, 35, 33, 0.06); }
+@media (max-width: 860px) { .hero .sello { width: 88px; height: 88px; left: -10px; top: 18%; } .hero-toasts { bottom: 14px; } }
+.hero-nota { text-wrap: balance; }
+@media (max-width: 860px) { .hero-nota { max-width: 340px; } }
+
+/* La cinta inclinada sigue entera por encima de la sección de abajo: el hero recorta solo a los costados */
+.hero { overflow-x: clip; overflow-y: visible; }
+.cinta { z-index: 6; }

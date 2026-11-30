@@ -1,0 +1,231 @@
+/* =====================================================================
+   ATV Landing · base del sistema
+   Identidad sacada de ATV Classroom (frontend/src/styles/fuentes.css, classroom-rediseno.css, marca.css)
+   y del sistema ATV 2026 de la landing anterior (sitio/index.html :root):
+   - Helvetica Now Display (Regular y Medium): todo el texto.
+   - Hoosegow JNL: la de carácter, para numerales grandes (capítulos y cifras).
+   - Biro Script Plus: la manuscrita, para las notas "a mano" del equipo.
+   - Monoespaciada del sistema para rótulos técnicos (el Classroom usa Space Mono / ui-monospace).
+   Colores: hueso #F3F0E9, carbón #242321, rojo #FF2518 (marca) y #C0392B (rojo de texto del Classroom,
+   para letra chica sobre papel con contraste suficiente). Noche #141312 / #1B1A19 (modo oscuro del Classroom).
+   ===================================================================== */
+
+@font-face { font-family: "Helvetica Now Display"; src: url("/fonts/HelveticaNowDisplay-Regular.woff2") format("woff2"); font-weight: 100 499; font-display: swap; }
+@font-face { font-family: "Helvetica Now Display"; src: url("/fonts/HelveticaNowDisplay-Medium.woff2") format("woff2"); font-weight: 500 900; font-display: swap; }
+@font-face { font-family: "Hoosegow JNL"; src: url("/fonts/HoosegowJNL.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Biro Script Plus"; src: url("/fonts/biro-script-plus.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --hueso: #f3f0e9;
+  --hueso-2: #ebe7de;
+  --hueso-3: #e2ddd2;
+  --papel: #faf8f4;
+  --carbon: #242321;
+  --carbon-2: #3b3936;
+  --piedra: #b6b0a7;
+  --piedra-2: #6f6a62;
+  --rojo: #ff2518;
+  --rojo-texto: #c0392b;
+  --rojo-suave: rgba(255, 37, 24, 0.09);
+  --noche: #141312;
+  --noche-2: #1d1b1a;
+  --noche-3: #2a2826;
+  --tiza: #efeae1;
+  --linea: rgba(36, 35, 33, 0.14);
+  --linea-2: rgba(36, 35, 33, 0.08);
+  --linea-noche: rgba(239, 234, 225, 0.14);
+
+  --sans: "Helvetica Now Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --caracter: "Hoosegow JNL", Rockwell, Georgia, serif;
+  --mano: "Biro Script Plus", "Bradley Hand", cursive;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+
+  --ancho: 1360px;
+  --gut: clamp(20px, 4.4vw, 64px);
+  --sec: clamp(88px, 11vw, 168px);
+  --curva: cubic-bezier(0.22, 0.8, 0.2, 1);
+  --curva-sale: cubic-bezier(0.6, 0, 0.3, 1);
+  --sombra: 0 40px 80px -48px rgba(36, 35, 33, 0.5), 0 14px 30px -22px rgba(36, 35, 33, 0.28);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 84px; overflow-x: clip; }
+body {
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--carbon);
+  background: var(--hueso);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+/* Papel: la textura del brandbook, casi imperceptible, detrás de todo (como en el Classroom). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("/marca/papel.webp") center / cover;
+  mix-blend-mode: multiply;
+  opacity: 0.05;
+}
+img, video, svg { display: block; max-width: 100%; }
+img, video { height: auto; }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+::selection { background: var(--rojo); color: #fff; }
+:focus-visible { outline: 2px solid var(--rojo); outline-offset: 3px; border-radius: 4px; }
+
+.env { width: 100%; max-width: var(--ancho); margin: 0 auto; padding: 0 var(--gut); }
+.saltar { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 10px 16px; border-radius: 999px; background: var(--carbon); color: var(--hueso); }
+.saltar:focus { top: 12px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Tipografía ---------- */
+h1, h2, h3, h4 { font-weight: 500; letter-spacing: -0.035em; line-height: 0.98; text-wrap: balance; }
+.d1 { font-size: clamp(46px, 7.6vw, 128px); letter-spacing: -0.05em; line-height: 0.9; }
+.d2 { font-size: clamp(38px, 5.4vw, 88px); letter-spacing: -0.045em; line-height: 0.94; }
+.d3 { font-size: clamp(26px, 2.7vw, 40px); letter-spacing: -0.03em; line-height: 1.04; }
+.d4 { font-size: clamp(20px, 1.7vw, 24px); letter-spacing: -0.02em; line-height: 1.15; }
+em { font-style: normal; color: var(--rojo); }
+.rojo { color: var(--rojo); }
+.lead { font-size: clamp(18px, 1.45vw, 21px); line-height: 1.48; color: var(--carbon-2); max-width: 54ch; }
+.texto { font-size: 17px; line-height: 1.58; color: var(--carbon-2); max-width: 58ch; }
+.rotulo {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--piedra-2);
+}
+.rotulo b { color: var(--carbon); font-weight: 600; }
+.mano { font-family: var(--mano); font-size: clamp(24px, 2.1vw, 30px); line-height: 1.12; letter-spacing: 0; color: var(--carbon-2); }
+.mano .rojo, .mano.rojo { color: var(--rojo); }
+
+/* ---------- Botones ---------- */
+.boton {
+  --b-fondo: var(--carbon);
+  --b-tinta: var(--hueso);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 0 10px 0 26px;
+  border-radius: 999px;
+  background: var(--b-fondo);
+  color: var(--b-tinta);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.3s var(--curva), color 0.3s var(--curva);
+}
+.boton::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--rojo);
+  transform: translateY(102%);
+  transition: transform 0.45s var(--curva);
+}
+.boton .flecha {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--rojo);
+  color: #fff;
+  flex: none;
+  transition: background 0.3s var(--curva), color 0.3s var(--curva), transform 0.45s var(--curva);
+}
+.boton .flecha svg { width: 16px; height: 16px; }
+@media (hover: hover) {
+  .boton:hover { color: #fff; }
+  .boton:hover::before { transform: none; }
+  .boton:hover .flecha { background: #fff; color: var(--rojo); transform: rotate(-45deg); }
+}
+.boton:active { transform: scale(0.98); }
+.boton.claro { --b-fondo: var(--hueso); --b-tinta: var(--carbon); }
+.boton.rojo { --b-fondo: var(--rojo); --b-tinta: #fff; }
+.boton.rojo::before { background: var(--carbon); }
+.boton.rojo .flecha { background: #fff; color: var(--rojo); }
+.boton.chico { min-height: 44px; padding: 0 6px 0 18px; font-size: 15px; gap: 10px; }
+.boton.chico .flecha { width: 32px; height: 32px; }
+.boton[disabled] { opacity: 0.6; pointer-events: none; }
+.enlace { display: inline-flex; gap: 8px; align-items: center; font-weight: 500; padding: 6px 0; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; transition: background-size 0.4s var(--curva), color 0.2s; }
+@media (hover: hover) { .enlace:hover { color: var(--rojo); background-size: 30% 1px; } }
+
+/* ---------- Puntos en vivo ---------- */
+.vivo { position: relative; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--rojo); flex: none; }
+.vivo::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: ping 1.9s cubic-bezier(0, 0, 0.2, 1) infinite; }
+@keyframes ping { 0% { transform: scale(1); opacity: 0.6; } 80%, 100% { transform: scale(2.8); opacity: 0; } }
+
+/* ---------- Secciones y capítulos ---------- */
+.seccion { position: relative; padding: var(--sec) 0; }
+.oscura { background: var(--noche); color: var(--tiza); }
+.oscura .linea-sep { border-color: var(--linea-noche); }
+.oscura .lead, .oscura .texto { color: rgba(239, 234, 225, 0.72); }
+.oscura .rotulo { color: rgba(239, 234, 225, 0.55); }
+.oscura .rotulo b { color: var(--tiza); }
+.oscura .mano { color: rgba(239, 234, 225, 0.8); }
+.oscura :focus-visible { outline-color: #fff; }
+
+/* El capítulo: numeral enorme a la izquierda, tema y titular. Cada capítulo del producto arranca igual
+   (orientación), pero la composición de adentro cambia en cada uno. */
+.capitulo { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(20px, 4vw, 64px); align-items: end; padding-bottom: clamp(48px, 6vw, 96px); }
+.capitulo .num {
+  font-family: var(--caracter);
+  font-size: clamp(64px, 8.4vw, 136px);
+  line-height: 0.8;
+  white-space: nowrap;
+  max-width: 100%;
+  letter-spacing: -0.02em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--carbon);
+  user-select: none;
+}
+.oscura .capitulo .num { -webkit-text-stroke-color: rgba(239, 234, 225, 0.5); }
+.capitulo .cab { display: grid; gap: 22px; }
+.capitulo .cab .rotulo { display: flex; justify-content: space-between; gap: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--linea); }
+.oscura .capitulo .cab .rotulo { border-color: var(--linea-noche); }
+.capitulo h2 em { display: block; }
+@media (max-width: 860px) {
+  .capitulo { grid-template-columns: 1fr; gap: 8px; }
+  .capitulo .num { font-size: clamp(80px, 24vw, 130px); }
+}
+
+/* Una función: rótulo, titular, texto. */
+.fx-tx { display: grid; gap: 18px; align-content: start; }
+.fx-tx .rotulo { display: flex; gap: 10px; align-items: center; }
+.fx-tx .rotulo::before { content: ""; width: 22px; height: 1px; background: currentColor; }
+.fx + .fx, .fx-sep { margin-top: clamp(96px, 12vw, 180px); }
+
+/* ---------- Marquesina ---------- */
+.marquesina { overflow: hidden; display: flex; user-select: none; }
+.marquesina .pista { display: flex; flex: none; min-width: 100%; gap: 0; animation: correr var(--dur, 48s) linear infinite; }
+.marquesina:hover .pista { animation-play-state: paused; }
+@keyframes correr { to { transform: translateX(-100%); } }
+
+/* ---------- Estados iniciales del movimiento ----------
+   Solo si el script de arranque puso html.mov (hay JS y no se pidió menos movimiento). Si GSAP no llega a correr,
+   el mismo script la saca a los 4 s y todo queda visible. */
+.mov [data-r="sube"], .mov [data-r="aparece"] { opacity: 0; }
+.mov [data-r="linea"] > span > span { transform: translateY(105%); }
+.mov [data-r="mascara"] { clip-path: inset(100% 0 0 0); }
+.linea-mask > span { display: block; overflow: hidden; padding-bottom: 0.16em; margin-bottom: -0.16em; }
+.linea-mask > span > span { display: block; will-change: transform; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  .marquesina .pista { animation: none; }
+}
