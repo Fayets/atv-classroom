@@ -770,19 +770,43 @@ function ajustesHtml() {
 	const secciones = (carpeta ? SECTIONS.filter(s => s[0] !== "clientes") : SECTIONS);
 	const current = secciones.some(s => s[0] === view.section) ? view.section : "general";
 	const [, , title] = secciones.find(x => x[0] === current);
-	return `<div class="set">${menuAjustesHtml(secciones, current)}<section class="spanel"><h2>${title}</h2><p class="sdesc">${SECTION_DESC[current]}</p>${SECTION_HTML[current]()}</section></div>`;
+	return `<div class="set">${menuAjustesHtml(secciones, current)}<section class="spanel"><p class="sgrupo">${grupoAjustes(current)}</p><h2>${title}</h2><p class="sdesc">${SECTION_DESC[current]}</p>${SECTION_HTML[current]()}</section></div>`;
 }
+
+/** Las secciones de Configuración, agrupadas por tema (30/11: "ordenar un poco mejor la info"). "negocio" es el
+ * botón de Embudos (o Negocio, adentro de un cliente), que abre su propia pantalla. */
+const GRUPOS_AJUSTES = [
+	["Tu negocio", ["general", "objetivo", "negocio", "clientes"]],
+	["Cómo trabajan tus agentes", ["horario", "gasto", "aprendido", "no-contactar"]],
+	["Cuentas y conexiones", ["conexiones", "cuentas", "claves", "pixel", "importar"]],
+	["En esta compu", ["navegador", "computer", "telefono"]],
+	["Ayuda", ["soporte"]],
+];
+const grupoAjustes = id => GRUPOS_AJUSTES.find(g => g[1].includes(id))?.[0] ?? "";
 
 /** El menú de Configuración. "Negocio" (o "Embudos") abre su propia pantalla, pero con este mismo menú al lado. */
 function menuAjustesHtml(secciones, current) {
-	const negocio = current === "negocio";
-	return `<nav class="smenu" aria-label="Configuración"><div class="slabel">Elegí una sección</div><button class="mi ${negocio ? "on" : ""}" data-view="carpeta"${negocio ? ' aria-current="page"' : ""}>${ic("folder-open")}<span>${carpeta ? "Negocio" : "Embudos"}</span>${negocio ? ic("chevron-right") : ""}</button>${secciones.map(([id, icon, label]) => `<button class="mi ${id === current ? "on" : ""}" data-section="${id}"${id === current ? ' aria-current="page"' : ""}>${ic(icon)}<span>${label}</span>${id === current ? ic("chevron-right") : ""}</button>`).join("")}</nav>`;
+	const boton = id => {
+		const on = id === current;
+		const actual = on ? ' aria-current="page"' : "";
+		const flecha = on ? ic("chevron-right") : "";
+		if (id === "negocio") return `<button class="mi ${on ? "on" : ""}" data-view="carpeta"${actual}>${ic("folder-open")}<span>${carpeta ? "Negocio" : "Embudos"}</span>${flecha}</button>`;
+		const s = secciones.find(x => x[0] === id);
+		return s ? `<button class="mi ${on ? "on" : ""}" data-section="${id}"${actual}>${ic(s[1])}<span>${s[2]}</span>${flecha}</button>` : "";
+	};
+	const grupos = GRUPOS_AJUSTES.map(([titulo, ids]) => {
+		const botones = ids.map(boton).join("");
+		return botones ? `<div class="slabel">${titulo}</div>${botones}` : "";
+	}).join("");
+	// Una sección nueva que todavía no está en ningún grupo va al final, para que no se pierda.
+	const sueltas = secciones.filter(s => !grupoAjustes(s[0])).map(s => boton(s[0])).join("");
+	return `<nav class="smenu" aria-label="Configuración">${grupos}${sueltas}</nav>`;
 }
 
 /** Negocio / Embudos dentro de Configuración: el menú sigue a la vista, como en cualquier otra sección (29/11). */
 function negocioAjustesHtml() {
 	const secciones = carpeta ? SECTIONS.filter(s => s[0] !== "clientes") : SECTIONS;
-	return `<div class="set set-negocio">${menuAjustesHtml(secciones, "negocio")}<section class="spanel"><h2>${carpeta ? "Negocio" : "Embudos"}</h2><p class="sdesc">${carpeta ? "Lo que sabe el equipo de este cliente, sus embudos, lo publicado y lo que corre solo." : "Tus embudos, lo publicado y lo que corre solo."}</p>${carpetaHtml()}</section></div>`;
+	return `<div class="set set-negocio">${menuAjustesHtml(secciones, "negocio")}<section class="spanel"><p class="sgrupo">${grupoAjustes("negocio")}</p><h2>${carpeta ? "Negocio" : "Embudos"}</h2><p class="sdesc">${carpeta ? "Lo que sabe el equipo de este cliente, sus embudos, lo publicado y lo que corre solo." : "Tus embudos, lo publicado y lo que corre solo."}</p>${carpetaHtml()}</section></div>`;
 }
 
 const num = n => (n ?? 0).toLocaleString("es-AR");
