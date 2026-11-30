@@ -6,6 +6,7 @@ import { Video } from "@/components/demos/Video";
 import { Abanico } from "@/components/demos/Abanico";
 import { MesaEdicion } from "@/components/demos/MesaEdicion";
 import { Transcribe } from "@/components/demos/Transcribe";
+import { Foto } from "@/components/ui/Foto";
 
 const MIDE = [["Rótulos", "tipografía, tamaño y posición"], ["Tarjetas", "color, bordes y entrada"], ["Subtítulos", "palabras por línea y resaltado"], ["Movimientos", "zooms, cortes y ritmo"]];
 const MEDIOS = [
@@ -52,7 +53,7 @@ export function Produccion() {
               <div className="kit-refs">
                 <span className="rotulo">Tus referencias</span>
                 <div className="refs">
-                  {["/img/juan-edicion-poster.jpg", "/img/juan-trabajando.jpg", "/img/equipo-atv.jpg"].map((s) => <i key={s}><img src={s} alt="" loading="lazy" /></i>)}
+                  {["/img/juan-edicion-poster.jpg", "/img/juan-trabajando.jpg", "/img/equipo-atv.jpg"].map((s) => <i key={s}><Foto src={s} alt="" sizes="64px" /></i>)}
                   <i className="mas">+2</i>
                 </div>
                 <small>De 3 a 5 videos tuyos o que te gusten</small>
@@ -151,11 +152,11 @@ export function Produccion() {
             </div>
             <div className="capturas" data-r="sube">
               <Ventana url={<>atvos.io/<b>diagnostico</b></>} className="captura-compu">
-                <img src="/img/landing-diagnostico.jpg" alt="Landing de diagnóstico de ATV armada por Leverage, vista en computadora" loading="lazy" width="1400" height="868" />
+                <Foto src="/img/landing-diagnostico.jpg" alt="Landing de diagnóstico de ATV armada por Leverage, vista en computadora" width={1400} height={868} sizes="(max-width: 960px) 92vw, 56vw" />
               </Ventana>
               <div className="captura-cel" data-paralaje="-10">
                 <Telefono ancho={230}>
-                  <div className="desliza"><img src="/img/landing-celular.jpg" alt="La misma landing vista en celular" loading="lazy" width="520" height="1066" /></div>
+                  <div className="desliza"><Foto src="/img/landing-celular.jpg" alt="La misma landing vista en celular" width={520} height={1066} sizes="(max-width: 600px) 42vw, 220px" /></div>
                 </Telefono>
               </div>
               <Mano trazo="nada" className="capturas-mano">↑ la ves en compu y en celular antes de publicar</Mano>

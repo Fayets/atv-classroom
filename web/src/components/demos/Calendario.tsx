@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Flecha } from "@/components/ui/piezas";
 import { useReducido } from "@/components/movimiento/useCliente";
+import { Foto } from "@/components/ui/Foto";
 
 type Pieza = { tipo: string; tx: string; clase?: string; img?: string; pos?: string; anillos?: number; extra?: string };
 const SEMANA: { d: string; n: string; hoy?: boolean; p: Pieza[] }[] = [
@@ -57,7 +58,7 @@ export function Calendario() {
               const visible = idx++ < n;
               return (
                 <div className={`pieza ${p.clase ?? ""} ${visible ? "on" : ""}`} key={p.tx} role="cell">
-                  {p.img && <img src={p.img} alt="" loading="lazy" style={{ objectPosition: p.pos }} />}
+                  {p.img && <Foto src={p.img} alt="" sizes="(max-width: 700px) 60vw, 180px" style={{ objectPosition: p.pos }} />}
                   <div>
                     <small>{p.clase === "vivo-it" && <span className="vivo" />}{p.tipo}{p.clase === "reel" && p.extra ? <> · <span className="sube">{p.extra}</span></> : null}</small>
                     {p.tx}

@@ -37,8 +37,8 @@
 .ads-fila .ti b { display: block; font-weight: 500; }
 .ads-fila .ti span { font-size: 13px; color: var(--piedra-2); }
 .ads-fila .num { display: grid; gap: 6px; font-variant-numeric: tabular-nums; font-weight: 500; }
-.ads-fila .num svg { width: 84px; height: 22px; }
-.fbarra { display: block; width: 84px; height: 5px; border-radius: 5px; background: var(--hueso-2); overflow: hidden; }
+.ads-fila .num svg { width: min(84px, 100%); height: 22px; }
+.fbarra { display: block; width: min(84px, 100%); height: 5px; border-radius: 5px; background: var(--hueso-2); overflow: hidden; }
 .fbarra i { display: block; height: 100%; background: var(--carbon); transform-origin: 0 50%; transition: transform 1.2s var(--curva); }
 .fbarra.r i { background: var(--rojo); }
 .ads-fila.quemado { background: linear-gradient(90deg, rgba(255, 37, 24, 0.06), transparent 70%); }
@@ -115,3 +115,22 @@
 @media (max-width: 900px) { .fatiga-abajo { grid-template-columns: minmax(0, 1fr); } }
 /* Tablet vertical: el feed al lado del registro de lo que hicieron los agentes */
 @media (min-width: 700px) and (max-width: 900px) { .fatiga-abajo { grid-template-columns: minmax(0, 1fr) minmax(0, 260px); } }
+
+/* Fatiga en PC: el teléfono del feed acompaña a TODA la lectura (tabla + registro de los agentes) en una columna propia
+   a la derecha, en vez de quedar al lado del registro solo, que es mucho más bajo. Así las dos columnas tienen el mismo
+   alto y no queda un hueco debajo del registro. */
+@media (min-width: 1200px) {
+  .fatiga { grid-template-columns: minmax(0, 1fr) minmax(0, 290px); grid-template-areas: "arriba tel" "ads tel" "log tel"; column-gap: clamp(48px, 5vw, 96px); row-gap: 18px; align-items: start; }
+  .fatiga > .ads-arriba { grid-area: arriba; }
+  .fatiga > .ads { grid-area: ads; }
+  .fatiga-abajo { display: contents; }
+  .fatiga-abajo > :first-child { grid-area: log; margin-top: clamp(24px, 2.6vw, 40px); }
+  .fatiga .feed-col { grid-area: tel; align-self: center; }
+  .fatiga .feed-mano { font-size: 22px; }
+}
+/* Laptop chica y tablet horizontal: registro y teléfono lado a lado, centrados entre sí y con el teléfono más chico */
+@media (min-width: 901px) and (max-width: 1199px) {
+  .fatiga-abajo { grid-template-columns: minmax(0, 1fr) minmax(0, 270px); align-items: center; }
+}
+/* El costo por lead nunca se parte en dos renglones */
+.ads-fila .num.cpl { white-space: nowrap; }

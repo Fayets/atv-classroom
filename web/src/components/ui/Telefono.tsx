@@ -11,9 +11,12 @@ export function Telefono({ ancho = 330, etiqueta, inclinar, children, className 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const medir = () => el.style.setProperty("--k", Math.min(1, el.clientWidth / ancho).toFixed(4));
-    medir();
-    const ro = new ResizeObserver(medir);
+    // El ancho lo da el ResizeObserver cuando el teléfono ya tiene tamaño (no se lo pide en el momento: eso obligaba
+    // al navegador a armar en plena carga la sección entera, que estaba diferida). Sin tamaño todavía, no se toca.
+    const ro = new ResizeObserver(([e]) => {
+      const ancho0 = e.borderBoxSize?.[0]?.inlineSize ?? el.clientWidth;
+      if (ancho0 > 0) el.style.setProperty("--k", Math.min(1, ancho0 / ancho).toFixed(4));
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, [ancho]);

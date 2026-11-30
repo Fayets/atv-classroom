@@ -1,6 +1,9 @@
 import { Titular, Mano, Sello } from "@/components/ui/piezas";
 import { Toasts } from "@/components/demos/Toasts";
 import { HeroMeta, HeroCta, HeroCoreografia } from "./HeroVivo";
+import { Foto } from "@/components/ui/Foto";
+import { preload } from "react-dom";
+import { VARIANTES } from "@/contenido/imagenes";
 
 const PEDIDOS = [
   "Buscame qué videos de mi nicho la rompieron este mes",
@@ -17,6 +20,9 @@ const PEDIDOS = [
    derecha (en el celular, arriba de todo), con el sello de aprobación estampado encima y la nota a mano del equipo.
    Atrás, "24/7" gigante y calado se corre con el scroll. Abajo, la cinta de pedidos cruza la página. */
 export function Hero() {
+  // La foto del hero es lo más grande de la primera pantalla (LCP): se pide en AVIF y del ancho justo, con prioridad
+  // alta, apenas llega el HTML (sin esperar a que el navegador lea el <picture>).
+  preload("/img/v/equipo-atv-940.avif", { as: "image", type: "image/avif", fetchPriority: "high", imageSrcSet: VARIANTES["equipo-atv"].map((a) => `/img/v/equipo-atv-${a}.avif ${a}w`).join(", "), imageSizes: "(max-width: 860px) 100vw, 46vw" });
   return (
     <section className="hero" aria-labelledby="hero-titulo">
       <HeroCoreografia />
@@ -44,7 +50,7 @@ export function Hero() {
 
           <div className="hero-foto">
             <div className="marco">
-              <img src="/img/equipo-atv.jpg" alt="Franco, Lucas y Juan, el equipo de ATV, frente al ventanal de la oficina" width="940" height="1253" fetchPriority="high" />
+              <Foto src="/img/equipo-atv.jpg" alt="Franco, Lucas y Juan, el equipo de ATV, frente al ventanal de la oficina" width={940} height={1253} sizes="(max-width: 860px) 100vw, 46vw" prioridad />
             </div>
             <Toasts className="hero-toasts" inicio={0} cada={3400} max={1} />
             <Sello uid="sello-hero" />

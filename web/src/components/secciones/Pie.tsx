@@ -16,8 +16,9 @@ export function Pie() {
 
 /* Contador de funciones vistas (el de la landing anterior), con la forma de Leverage: un botón redondo con el ícono de
    la app, un anillo rojo que se llena con las funciones que ya pasaste y el globito con el número, como el de la
-   Bandeja. Al tocarlo (o al pasar el mouse) se abre la tarjeta con el detalle y el botón para reservar. Aparece al
-   llegar a la primera función y se esconde en el formulario final. */
+   Bandeja. Al hacer clic (o tocarlo) se abre la tarjeta con el detalle y el botón para reservar, y queda abierta hasta
+   que lo volvés a tocar, hacés clic afuera, apretás Escape o vas a reservar (no depende de dónde esté el mouse).
+   Aparece al llegar a la primera función y se esconde en el formulario final. */
 export function Visto() {
   const [vistas, setVistas] = useState<string[]>([]);
   const total = 24; // las funciones con data-fx (01 a 24)
@@ -49,7 +50,7 @@ export function Visto() {
   const sub = k >= total ? "Y abajo hay +40 más" : k > total * 0.5 ? "Hay +60 adentro. Todavía falta" : "Hay +60 adentro. Seguí bajando";
   const nombre = k === 1 ? "función vista" : "funciones vistas";
   return (
-    <div ref={caja} className={`visto ${visible ? "on" : ""} ${abierto ? "abierto" : ""}`} inert={!visible || undefined} onMouseLeave={() => setAbierto(false)}>
+    <div ref={caja} className={`visto ${visible ? "on" : ""} ${abierto ? "abierto" : ""}`} inert={!visible || undefined}>
       <div className="visto-tarjeta" id="visto-tarjeta" role="dialog" aria-label="Funciones vistas">
         <div className="visto-cab"><b>{k}<span> / {total}</span></b><span>{nombre}</span></div>
         <div className="visto-barra" aria-hidden="true"><i style={{ transform: `scaleX(${k / total})` }} /></div>
@@ -62,8 +63,7 @@ export function Visto() {
         aria-expanded={abierto}
         aria-controls="visto-tarjeta"
         aria-label={`${k} ${nombre} de ${total}. ${sub}`}
-        onClick={() => setAbierto((v) => (matchMedia("(hover: hover)").matches ? true : !v))}
-        onMouseEnter={() => { if (matchMedia("(hover: hover)").matches) setAbierto(true); }}
+        onClick={() => setAbierto((v) => !v)}
       >
         <svg className="visto-anillo" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="25" /><circle cx="28" cy="28" r="25" className="arco" style={{ strokeDasharray: L, strokeDashoffset: L * (1 - k / total) }} /></svg>
         <img src="/icono.svg" alt="" width="20" height="20" />

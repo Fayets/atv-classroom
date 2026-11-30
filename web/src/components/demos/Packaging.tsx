@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useReducido } from "@/components/movimiento/useCliente";
+import { Foto } from "@/components/ui/Foto";
 
 const THS = [
   { img: "/img/juan-trabajando.jpg", tx: ["3 REELS", "1 VIDEO"], c: "", pos: undefined },
@@ -41,7 +42,7 @@ export function Packaging() {
         {THS.map((t, i) => (
           <div key={i} className={`th ${foco === i ? "on" : ""} ${gana && i === 1 ? "gana" : ""} ${gana && i !== 1 ? "pierde" : ""}`}>
             <div className="im">
-              <img src={t.img} alt="" loading="lazy" style={{ objectPosition: t.pos }} />
+              <Foto src={t.img} alt="" sizes="(max-width: 700px) 45vw, 280px" style={{ objectPosition: t.pos }} />
               <span className={`tx ${t.c}`}>{t.tx[0]}<br />{t.tx[1]}</span>
             </div>
             <span className="ab">{"ABC"[i]}</span>

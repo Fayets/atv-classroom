@@ -4,7 +4,7 @@
    ===================================================================== */
 .tablero-escena { perspective: 1600px; perspective-origin: 50% 0%; }
 .tablero-3d { transform-origin: 50% 100%; will-change: transform; }
-.tablero-marco { position: relative; overflow: hidden; border-radius: clamp(10px, 1.4vw, 18px); box-shadow: 0 0 0 1px var(--linea-2), 0 60px 110px -60px rgba(36, 35, 33, 0.6), 0 20px 40px -30px rgba(36, 35, 33, 0.3); background: #f6f4f0; }
+.tablero-marco { position: relative; overflow: hidden; contain: layout style; border-radius: clamp(10px, 1.4vw, 18px); box-shadow: 0 0 0 1px var(--linea-2), 0 60px 110px -60px rgba(36, 35, 33, 0.6), 0 20px 40px -30px rgba(36, 35, 33, 0.3); background: #f6f4f0; }
 
 .lv { transform-origin: 0 0; display: grid; grid-template-columns: 236px 1fr; background: #f6f4f0; color: #1d1d1f; font-size: 14px; line-height: 1.35; }
 .lv-lado { padding: 18px 14px 22px; display: grid; align-content: start; gap: 4px; border-right: 1px solid rgba(29, 29, 31, 0.07); }
@@ -80,11 +80,19 @@
 .lv-curso b, .lv-linea b { display: block; font-weight: 500; }
 .lv-curso small, .lv-linea small { font-size: 12.5px; color: #6b6863; }
 .barra-curso { display: block; height: 3px; border-radius: 3px; background: #efece6; margin-top: 8px; overflow: hidden; }
-.barra-curso i { display: block; height: 100%; width: 40%; background: #242321; border-radius: inherit; animation: avanza 2.6s ease-in-out infinite alternate; }
+.barra-curso i { display: block; height: 100%; width: 86%; background: #242321; border-radius: inherit; transform-origin: 0 50%; animation: avanza 2.6s ease-in-out infinite alternate; }
 .lv-curso:nth-child(3) .barra-curso i { animation-delay: -1s; }
 .lv-curso:nth-child(4) .barra-curso i { animation-delay: -1.8s; }
-@keyframes avanza { from { width: 18%; } to { width: 86%; } }
+/* Con transform (no width): misma barra, sin recalcular el layout en cada cuadro */
+@keyframes avanza { from { transform: scaleX(0.21); } to { transform: scaleX(1); } }
 .lv-linea { padding: 11px 0; border-bottom: 1px solid rgba(29, 29, 31, 0.07); }
 .lv-linea.hecho b::before { content: "✓ "; color: #1f8a4c; }
 .cursor { display: inline-block; width: 1.5px; height: 1.05em; margin-left: 2px; vertical-align: -2px; background: var(--rojo); animation: titila 1s steps(1) infinite; }
 @keyframes titila { 50% { opacity: 0; } }
+
+/* En el celular, en vez de achicar la ventana de PC, se muestra el Tablero como se ve en la app del celular */
+.tablero-movil { display: none; }
+@media (max-width: 700px) {
+  .tablero-escena { display: none; }
+  .tablero-movil { display: grid; justify-items: center; margin-top: 8px; }
+}

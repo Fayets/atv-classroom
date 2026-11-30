@@ -15,7 +15,8 @@ export function Capitulo({ num, izq, der, lineas, lead, id }: { num: string; izq
   );
 }
 
-/* Rótulo de una función: "Equipo · Tu equipo a medida". */
+/* Rótulo de una función: "Equipo · Tu equipo a medida". Abre cada subsección con una línea arriba y su número dentro
+   del capítulo (01.1, 01.2…), que pone el CSS con contadores: así se entiende dónde termina una y empieza la otra. */
 export function FxRotulo({ area, nombre }: { area: string; nombre: string }) {
-  return <span className="rotulo"><b>{area}</b> · {nombre}</span>;
+  return <span className="rotulo fx-rotulo"><b>{area}</b> · {nombre}</span>;
 }

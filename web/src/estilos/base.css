@@ -68,7 +68,9 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background: url("/marca/papel.webp") center / cover;
-  mix-blend-mode: multiply;
+  /* Sin mix-blend-mode: la capa está detrás de todo y solo se mezcla con el fondo hueso del body; ahí "multiplicar" y
+     "normal" al 5 % dan el mismo color (diferencia < 1 nivel), y así el navegador no recalcula una mezcla de pantalla
+     completa en cada cuadro del scroll. */
   opacity: 0.05;
 }
 img, video, svg { display: block; max-width: 100%; }
@@ -220,10 +222,30 @@ em { font-style: normal; color: var(--rojo); }
    Solo si el script de arranque puso html.mov (hay JS y no se pidió menos movimiento). Si GSAP no llega a correr,
    el mismo script la saca a los 4 s y todo queda visible. */
 .mov [data-r="sube"], .mov [data-r="aparece"] { opacity: 0; }
+.mov [data-r="sube"] { translate: 0 42px; }
 .mov [data-r="linea"] > span > span { transform: translateY(105%); }
 .mov [data-r="mascara"] { clip-path: inset(100% 0 0 0); }
+.mov [data-r="mascara"] :is(img, video) { scale: 1.18; }
 .linea-mask > span { display: block; overflow: hidden; padding-bottom: 0.16em; margin-bottom: -0.16em; }
-.linea-mask > span > span { display: block; will-change: transform; }
+.linea-mask > span > span { display: block; }
+
+/* La revelación: Coreografia.tsx pone .r-in cuando el elemento entra en pantalla (y --rd, su demora dentro de la
+   tanda). Mismas curvas que GSAP: expo.out, power3.out, power2.out, expo.inOut. Al terminar, .r-fin suelta la
+   transición para no pisar las propias del elemento. Se anima con translate/scale sueltos: no pisan su transform. */
+.mov [data-r="sube"].r-in { opacity: 1; translate: 0 0; }
+.mov [data-r="sube"].r-in:not(.r-fin) { transition: opacity 1s cubic-bezier(0.215, 0.61, 0.355, 1) var(--rd, 0s), translate 1s cubic-bezier(0.215, 0.61, 0.355, 1) var(--rd, 0s); }
+.mov [data-r="aparece"].r-in { opacity: 1; }
+.mov [data-r="aparece"].r-in:not(.r-fin) { transition: opacity 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--rd, 0s); }
+.mov [data-r="linea"].r-in > span > span { transform: translateY(0); transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0s); }
+.mov [data-r="linea"].r-in > span:nth-child(2) > span { transition-delay: calc(var(--rd, 0s) + 0.085s); }
+.mov [data-r="linea"].r-in > span:nth-child(3) > span { transition-delay: calc(var(--rd, 0s) + 0.17s); }
+.mov [data-r="linea"].r-in > span:nth-child(4) > span { transition-delay: calc(var(--rd, 0s) + 0.255s); }
+.mov [data-r="linea"].r-in > span:nth-child(5) > span { transition-delay: calc(var(--rd, 0s) + 0.34s); }
+.mov [data-r="linea"].r-in > span:nth-child(6) > span { transition-delay: calc(var(--rd, 0s) + 0.425s); }
+.mov [data-r="mascara"].r-in { clip-path: inset(0); }
+.mov [data-r="mascara"].r-in:not(.r-fin) { transition: clip-path 1.35s cubic-bezier(0.87, 0, 0.13, 1) var(--rd, 0s); }
+.mov [data-r="mascara"].r-in :is(img, video) { scale: 1; transition: scale 1.8s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--rd, 0s) + 0.1s); }
+.mov [data-dibujar] path { transition: stroke-dashoffset 1.1s cubic-bezier(0.45, 0, 0.55, 1) var(--rd, 0.2s); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
@@ -243,3 +265,34 @@ em { font-style: normal; color: var(--rojo); }
   :root { --sec: 76px; }
   .fx + .fx, .fx-sep { margin-top: 80px; }
 }
+/* <picture> de las imágenes livianas (Foto.tsx): no arma caja propia, el <img> se comporta igual que antes */
+picture { display: contents; }
+
+/* ---------- Render diferido de lo que está lejos de la pantalla ----------
+   content-visibility: auto hace que el navegador no arme (layout) ni pinte las secciones que todavía no se ven: en un
+   celular de gama media el primer armado de toda la página tardaba segundos y frenaba el primer pintado. Cada sección
+   reserva su alto real aproximado (medido por ancho de pantalla) y, una vez que se vio, recuerda el suyo ("auto").
+   Quedan afuera el hero (primera pantalla) y Equipo, que tiene una escena fijada (pin) que no se lleva con la
+   contención. */
+main > :is(.numeros, #tablero, #contenido, #produccion, #anuncios, #ventas, #todo, #comparar, #mientras, #instalacion, #preguntas, #final), body > .pie {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--alto, 1200px);
+}
+main > .numeros { --alto: 336px; } #tablero { --alto: 1750px; } #contenido { --alto: 3150px; } #produccion { --alto: 4220px; }
+#anuncios { --alto: 3300px; } #ventas { --alto: 3760px; } #todo { --alto: 1000px; } #comparar { --alto: 1200px; }
+#mientras { --alto: 1480px; } #instalacion { --alto: 1690px; } #preguntas { --alto: 870px; } #final { --alto: 1210px; } body > .pie { --alto: 116px; }
+@media (max-width: 1100px) {
+  main > .numeros { --alto: 621px; } #tablero { --alto: 1014px; } #contenido { --alto: 4121px; } #produccion { --alto: 5523px; }
+  #anuncios { --alto: 3690px; } #ventas { --alto: 4729px; } #todo { --alto: 1318px; } #comparar { --alto: 1087px; }
+  #mientras { --alto: 1148px; } #instalacion { --alto: 1787px; } #preguntas { --alto: 908px; } #final { --alto: 1174px; }
+}
+@media (max-width: 600px) {
+  main > .numeros { --alto: 663px; } #tablero { --alto: 1165px; } #contenido { --alto: 4516px; } #produccion { --alto: 5920px; }
+  #anuncios { --alto: 5268px; } #ventas { --alto: 5831px; } #todo { --alto: 1594px; } #comparar { --alto: 1142px; }
+  #mientras { --alto: 1454px; } #instalacion { --alto: 2066px; } #preguntas { --alto: 919px; } #final { --alto: 1439px; } body > .pie { --alto: 190px; }
+}
+/* Equipo no se difiere entero porque tiene la escena fijada (pin), pero sí cada uno de sus otros bloques */
+#equipo > :not(.fx-cadena) { content-visibility: auto; contain-intrinsic-size: auto var(--alto, 900px); }
+#equipo > .env:first-child { --alto: 926px; } #equipo > .banda { --alto: 913px; } #equipo > .env:last-child { --alto: 551px; }
+@media (max-width: 1100px) { #equipo > .env:first-child { --alto: 1164px; } #equipo > .banda { --alto: 1195px; } #equipo > .env:last-child { --alto: 1117px; } }
+@media (max-width: 600px) { #equipo > .env:first-child { --alto: 1632px; } #equipo > .banda { --alto: 1300px; } #equipo > .env:last-child { --alto: 1287px; } }

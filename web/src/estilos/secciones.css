@@ -14,7 +14,8 @@
   .libro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .asiento { border-left: 0; border-top: 1px solid var(--linea); padding: 20px 14px 22px 0; }
   .asiento.grande { grid-column: 1 / -1; border-top: 0; }
-  .asiento:last-child { grid-column: 1 / -1; }
+  /* +225 | 17 / +100 | 24/7: dos filas parejas, sin un hueco al lado del +100 */
+  .asiento:nth-child(odd):not(.grande) { padding-left: 16px; border-left: 1px solid var(--linea); }
 }
 
 .tablero-sec { padding-top: clamp(96px, 12vw, 180px); }

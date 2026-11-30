@@ -69,3 +69,25 @@
 .marca-estado { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; background: var(--hueso-2); color: var(--carbon-2); white-space: nowrap; }
 .marca-estado.rojo { background: var(--rojo-suave); color: var(--rojo-texto); }
 .marca-estado.ok { background: var(--carbon); color: var(--hueso); }
+
+/* Captura larga de la app dentro del teléfono: baja y sube sola, despacio. --visible es el alto que se ve de la
+   pantalla (en medidas de diseño del teléfono, que después se escala entero). */
+.desliza.largo { display: block; height: 100%; overflow: hidden; }
+.desliza.largo img { width: 100%; animation: desliza-largo var(--dur, 28s) ease-in-out infinite alternate; }
+@keyframes desliza-largo { 0%, 10% { transform: translateY(0); } 90%, 100% { transform: translateY(calc(-100% + var(--visible, 640px))); } }
+@media (prefers-reduced-motion: reduce) { .desliza img { animation: none; } }
+
+/* Ventanas de la app en el celular: sin la barra de navegador de PC (tres puntos y dirección). Arriba queda la barra de
+   la app del celular: menú, y el nombre de la pantalla. La ventana de la landing (que sí es una página web) no cambia. */
+@media (max-width: 700px) {
+  .ventana:not(.captura-compu) { border-radius: 20px; }
+  .ventana:not(.captura-compu) .ventana-barra { grid-template-columns: auto minmax(0, 1fr); gap: 12px; height: 46px; padding: 0 14px; background: #fbfaf7; }
+  .ventana:not(.captura-compu) .ventana-barra .puntos { flex-direction: column; gap: 3.5px; }
+  .ventana:not(.captura-compu) .ventana-barra .puntos i { width: 15px; height: 1.8px; border-radius: 2px; background: var(--carbon); }
+  .ventana:not(.captura-compu) .ventana-barra .url { justify-self: start; max-width: none; height: auto; padding: 0; background: none; box-shadow: none; text-align: left; font-size: 13.5px; color: var(--carbon-2); }
+}
+/* El teléfono no depende de su contenido para su tamaño (ancho + proporción): se lo aísla, así lo que se mueve
+   adentro (listas que bajan, mensajes que entran, pestañas) no obliga a recalcular el resto de la página */
+.tel { contain: inline-size layout style; }
+/* Red de seguridad: si el JavaScript no llega a escalar la pantalla, igual queda adentro del marco */
+.tel { overflow: hidden; }

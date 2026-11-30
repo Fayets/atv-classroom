@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 const PUESTOS = ["Diseñador", "Community manager", "Copywriter de emails", "Productor de podcast", "Asistente de lanzamientos", "Investigador de mercado", "Editor para el cliente B", "Analista de retención"];
 
@@ -11,10 +11,24 @@ const AREAS = [
   { n: "Sistemas", c: "3 agentes", p: [["Director de Sistemas", 1], ["Q/A Tester"], ["Programador"]] },
 ] as const;
 
-/* El organigrama con el que arrancás. "Crear un puesto" suma puestos a medida (como en la landing anterior). */
+/* El organigrama con el que arrancás. "Crear un puesto" suma puestos a medida (como en la landing anterior).
+   En el celular las áreas son tarjetas que se deslizan de costado, con puntos abajo que marcan cuál estás viendo (y
+   se pueden tocar para ir a esa tarjeta). */
 export function Organigrama() {
   const [nuevos, setNuevos] = useState<string[]>([]);
   const crear = () => setNuevos((l) => (l.length >= PUESTOS.length ? l : [...l, PUESTOS[l.length]]));
+  const carril = useRef<HTMLDivElement>(null);
+  const [activa, setActiva] = useState(0);
+  const total = AREAS.length + 1;
+  const alDeslizar = () => {
+    const c = carril.current, t = c?.firstElementChild as HTMLElement | null;
+    if (!c || !t) return;
+    setActiva(Math.min(total - 1, Math.round(c.scrollLeft / (t.offsetWidth + 12))));
+  };
+  const irA = (i: number) => {
+    const c = carril.current, t = c?.children[i] as HTMLElement | undefined;
+    if (c && t) c.scrollTo({ left: t.offsetLeft - c.offsetLeft - parseFloat(getComputedStyle(c).paddingLeft), behavior: "smooth" });
+  };
   return (
     <div className="org" data-r="sube">
       <div className="org-arriba">
@@ -24,7 +38,7 @@ export function Organigrama() {
         <span className="org-hilo" aria-hidden="true" />
         <span className="nodo juan">Juan IA<small>el método de ATV</small></span>
       </div>
-      <div className="org-areas">
+      <div className="org-areas" ref={carril} onScroll={alDeslizar}>
         {AREAS.map((a) => (
           <div className="area" key={a.n}>
             <div className="area-cab"><b>{a.n}</b><span>{a.c}</span></div>
@@ -42,6 +56,11 @@ export function Organigrama() {
           </ul>
           <button type="button" onClick={crear} disabled={nuevos.length >= PUESTOS.length}>+ Crear un puesto</button>
         </div>
+      </div>
+      <div className="org-puntos">
+        {Array.from({ length: total }, (_, i) => (
+          <button key={i} type="button" className={i === activa ? "on" : ""} onClick={() => irA(i)} aria-label={`Ver ${i < AREAS.length ? AREAS[i].n : "tus puestos"}`} aria-current={i === activa ? "true" : undefined} />
+        ))}
       </div>
       <p className="org-pie"><span className="rotulo">El equipo con el que arrancás · probá crear un puesto</span><span className="mano">y si mañana necesitás otro, lo creás.</span></p>
     </div>

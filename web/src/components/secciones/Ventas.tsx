@@ -5,6 +5,7 @@ import { Toasts } from "@/components/demos/Toasts";
 import { Bandeja } from "@/components/demos/Bandeja";
 import { Puntaje } from "@/components/demos/Puntaje";
 import { Automatizacion } from "@/components/demos/Automatizacion";
+import { Foto } from "@/components/ui/Foto";
 
 const CONV = [
   { n: 34, suf: " %", t: "de los chats se vuelven conversación", p: 0.34, s: "277 de 826" },
@@ -55,7 +56,7 @@ export function Ventas() {
             <div className="dms-rep" data-r="sube">
               <div className="rep">
                 <Ventana url={<><b>Leverage</b> · Ventas · Reporte</>}>
-                  <img src="/img/leverage-ventas-reporte.jpg" alt="Reporte de Ventas en Leverage con datos de ejemplo: embudo de chats a cierres, con tasa de conversación, pitch rate, links enviados, show rate y close rate" loading="lazy" width="1800" height="1125" />
+                  <Foto sizes="(max-width: 960px) 92vw, 60vw" src="/img/leverage-ventas-reporte.jpg" alt="Reporte de Ventas en Leverage con datos de ejemplo: embudo de chats a cierres, con tasa de conversación, pitch rate, links enviados, show rate y close rate" width={1800} height={1125} />
                 </Ventana>
                 <Toasts className="rep-toasts" inicio={1} cada={3000} max={2} />
               </div>

@@ -53,3 +53,15 @@
 
 /* El logo de ATV como foto de perfil en los teléfonos (charla de la automatización y feed de anuncios) */
 .dm-cab .av, .post-cab .a { background: #111 url("/logo/atv-blanco.svg") center / 64% no-repeat; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08); }
+
+/* Pestañas Oportunidades / Reporte: el Reporte (captura real de la app en el celular) entra desde la derecha */
+.op { position: relative; overflow: hidden; }
+.op-tabs button { text-align: center; padding: 7px 4px; border-radius: 999px; font: inherit; font-size: 11.5px; color: #3a3a3c; cursor: pointer; transition: background 0.3s, color 0.3s; }
+.op-tabs button.on { background: #242321; color: #fff; }
+.op-reporte { position: absolute; left: 0; right: 0; bottom: 0; top: 33px; display: block; padding: 0; border: 0; background: #fbfaf7; cursor: pointer; text-align: left; transform: translateX(102%); transition: transform 0.6s var(--curva); --visible: 606px; --dur: 24s; }
+.op.en-reporte .op-reporte { transform: none; }
+@media (prefers-reduced-motion: reduce) { .op-reporte { transition: none; } }
+/* En el celular la ventana del reporte no entra bien: el reporte vive adentro del teléfono (pestaña Reporte) */
+@media (max-width: 700px) { .dms-rep .rep { display: none; } }
+/* El reporte arranca a bajar desde arriba cada vez que entra (no a mitad de camino) */
+.op:not(.en-reporte) .op-reporte img { animation: none; }

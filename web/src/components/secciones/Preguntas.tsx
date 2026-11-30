@@ -10,7 +10,8 @@ const FAQ = [
   ["¿Qué pasa si no entro en esta tanda?", "Pasás a la lista de espera de la tanda siguiente, en el orden en que te anotaste. Lo instalamos con cada persona, por eso entran pocos por vez."],
 ];
 
-/* PREGUNTAS. El titular queda fijo; las siete respuestas cortas, a la derecha, como renglones que se abren. */
+/* PREGUNTAS. El titular queda fijo; las siete respuestas cortas, a la derecha, como renglones que se abren. Se abre
+   una por vez: todas comparten el mismo `name`, y el navegador cierra la abierta al abrir otra (acordeón nativo). */
 export function Preguntas() {
   return (
     <section className="seccion preguntas" id="preguntas" aria-labelledby="faq-titulo">
@@ -21,7 +22,7 @@ export function Preguntas() {
         </div>
         <div className="faq" data-r="aparece">
           {FAQ.map(([q, a], i) => (
-            <details key={q}>
+            <details key={q} name="faq">
               <summary><span className="faq-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span><span className="faq-q">{q}</span><span className="faq-mas" aria-hidden="true" /></summary>
               <p>{a}</p>
             </details>

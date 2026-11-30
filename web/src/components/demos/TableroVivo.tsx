@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useCliente, useReducido } from "@/components/movimiento/useCliente";
+import { cuandoSeAcerque } from "@/components/movimiento/cerca";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -101,10 +102,13 @@ export function TableroVivo() {
   // Se endereza con el scroll (en todas las pantallas)
   useEffect(() => {
     if (reducido || !escena.current) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(".tablero-3d", { rotateX: 34, yPercent: 4, scale: 0.92 }, { rotateX: 0, yPercent: 0, scale: 1, ease: "none", scrollTrigger: { trigger: ".tablero-escena", start: "top 95%", end: "top 18%", scrub: 0.6 } });
-    }, escena);
-    return () => ctx.revert();
+    // Se arma recién cuando la sección está por llegar a la pantalla (ver movimiento/cerca.ts)
+    return cuandoSeAcerque(escena.current, () => {
+      const ctx = gsap.context(() => {
+        gsap.fromTo(".tablero-3d", { rotateX: 34, yPercent: 4, scale: 0.92 }, { rotateX: 0, yPercent: 0, scale: 1, ease: "none", scrollTrigger: { trigger: escena.current, start: "top 95%", end: "top 18%", scrub: 0.6 } });
+      }, escena);
+      return () => ctx.revert();
+    });
   }, [reducido]);
 
   const okN = aprobado === "fuera" ? 4 : 5;

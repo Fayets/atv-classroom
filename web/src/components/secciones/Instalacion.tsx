@@ -6,6 +6,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Titular, Flecha } from "@/components/ui/piezas";
 import { useLanzamiento } from "@/components/movimiento/Lanzamiento";
 import { LANZ } from "@/contenido/lanzamiento";
+import { Foto } from "@/components/ui/Foto";
+import { cuandoSeAcerque } from "@/components/movimiento/cerca";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,13 +26,16 @@ export function Instalacion() {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !ref.current) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(".inst-pasos .hilo i", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".inst-pasos", start: "top 75%", end: "bottom 55%", scrub: true } });
-      gsap.utils.toArray<HTMLElement>(".inst-pasos li").forEach((li) => {
-        ScrollTrigger.create({ trigger: li, start: "top 62%", onEnter: () => li.classList.add("hecho"), onLeaveBack: () => li.classList.remove("hecho") });
-      });
-    }, ref);
-    return () => ctx.revert();
+    // Se arma recién cuando la sección está por llegar a la pantalla (ver movimiento/cerca.ts)
+    return cuandoSeAcerque(ref.current, () => {
+      const ctx = gsap.context(() => {
+        gsap.fromTo(".inst-pasos .hilo i", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".inst-pasos", start: "top 75%", end: "bottom 55%", scrub: true } });
+        gsap.utils.toArray<HTMLElement>(".inst-pasos li").forEach((li) => {
+          ScrollTrigger.create({ trigger: li, start: "top 62%", onEnter: () => li.classList.add("hecho"), onLeaveBack: () => li.classList.remove("hecho") });
+        });
+      }, ref);
+      return () => ctx.revert();
+    });
   }, []);
   return (
     <section className="seccion instalacion" id="instalacion" aria-labelledby="inst-titulo" ref={ref}>
@@ -72,7 +77,7 @@ export function Instalacion() {
             <span className="vh">Primera tanda: {LANZ.CUPOS.total} lugares.</span>
           </div>
           <figure className="inst-foto">
-            <div className="marco" data-r="aparece"><img src="/img/juan-trabajando.jpg" alt="Juan trabajando de noche en la computadora, con la ciudad de fondo" loading="lazy" width="940" height="1253" /></div>
+            <div className="marco" data-r="aparece"><Foto src="/img/juan-trabajando.jpg" alt="Juan trabajando de noche en la computadora, con la ciudad de fondo" width={940} height={1253} sizes="(max-width: 960px) 100vw, 46vw" /></div>
             <figcaption className="rotulo"><span>Juan · ATV</span><span>Lo que conectás, lo autorizás vos.</span></figcaption>
           </figure>
         </div>

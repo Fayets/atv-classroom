@@ -160,3 +160,52 @@
 .duo { align-items: center; }
 .duo > :nth-child(2) { margin-top: 0; }
 @media (max-width: 600px) { .duo { margin-top: 80px; } .duo, .duo.al-reves { gap: 64px; } }
+
+/* ---- Subsecciones: dónde empieza cada una ----
+   Cada capítulo (01 Equipo … 05 Ventas) numera sus subsecciones: 01.1, 01.2… El rótulo de cada una lleva una línea
+   arriba a todo el ancho de su bloque y el número en rojo, en lugar del guioncito. Entre subsecciones hay menos aire
+   que antes (el aire grande queda para el cambio de capítulo), así la jerarquía se lee sola. */
+main { counter-reset: cap; }
+#equipo, #contenido, #produccion, #anuncios, #ventas { counter-increment: cap; counter-reset: sub; }
+.fx-rotulo { counter-increment: sub; }
+.fx-tx .rotulo.fx-rotulo { padding-top: 16px; border-top: 1px solid var(--linea); }
+.oscura .fx-tx .rotulo.fx-rotulo, .banda.noche .fx-tx .rotulo.fx-rotulo { border-top-color: var(--linea-noche); }
+.fx-tx .rotulo.fx-rotulo::before { content: counter(cap, decimal-leading-zero) "." counter(sub); width: auto; height: auto; background: none; color: var(--rojo-texto); font-weight: 600; }
+.oscura .fx-tx .rotulo.fx-rotulo::before, .banda.noche .fx-tx .rotulo.fx-rotulo::before { color: var(--rojo); background: none; }
+.fx + .fx, .fx-sep, .fx-cadena, .duo { margin-top: clamp(64px, 8vw, 128px); }
+.banda { margin: clamp(64px, 8vw, 128px) 0; }
+
+/* El método adentro: la escena fijada ya no ocupa toda la pantalla de alto; el listado de Juan, Lucas y Nick sube */
+@media (min-width: 900px) and (min-height: 620px) { .cadena-escena { min-height: min(calc(100svh - 140px), 520px); align-content: start; } }
+.mentores { margin-top: clamp(40px, 4vw, 64px); }
+
+/* Piloto automático: el "03:14" de fondo pasa abajo a la izquierda, donde ningún panel lo tapa */
+.noche-hora { right: auto; left: max(0px, calc(var(--gut) - 1vw)); top: auto; bottom: -0.62em; font-size: clamp(90px, 10vw, 170px); }
+/* Tablet y celular: el reloj de fondo baja entero al aire de abajo del panel, y la cabecera del panel se reparte en dos
+   renglones enteros (el rótulo y la hora) en vez de partir cada uno */
+@media (max-width: 900px) { .noche-hora { font-size: min(16vw, 104px); bottom: -0.86em; } }
+.piloto-arriba { flex-wrap: wrap; row-gap: 6px; }
+.piloto-arriba > * { white-space: nowrap; }
+
+/* Organigrama en el celular: los tres de arriba en una fila pareja, y las áreas como tarjetas que se deslizan de
+   costado (asoma la siguiente), con puntos abajo. Marketing va en dos columnas para no quedar tan alta. */
+.org-puntos { display: none; }
+@media (max-width: 760px) {
+  .org-arriba { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .nodo { border-radius: 16px; padding: 11px 12px; font-size: 14.5px; align-content: start; }
+  .nodo small { font-size: 11.5px; line-height: 1.25; }
+  .org-areas { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-top: 0; margin: 0 calc(-1 * var(--gut)); padding: 2px var(--gut) 4px; scroll-padding-inline: var(--gut); overscroll-behavior-x: contain; }
+  .org-areas::-webkit-scrollbar { display: none; }
+  .org-areas .area, .org-areas .area:first-child, .org-areas .area.nueva { flex: 0 0 84%; scroll-snap-align: start; margin: 0; padding: 20px 20px 22px; border: 0; border-radius: 22px; background: var(--hueso-2); align-content: start; gap: 14px; }
+  .org-areas .area:nth-child(-n + 2) { border-top: 0; }
+  .org-areas .area:first-child ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+  .area-cab { grid-template-columns: auto auto; justify-content: space-between; align-items: baseline; }
+  .org-areas .area.nueva { background: var(--papel); box-shadow: inset 0 0 0 1px var(--linea); }
+  .org-puntos { display: flex; justify-content: center; gap: 10px; margin-top: -4px; }
+  .org-puntos button { width: 10px; height: 10px; padding: 0; border-radius: 50%; background: var(--hueso-3); transition: background 0.3s, transform 0.3s; }
+  .org-puntos button.on { background: var(--piedra-2); transform: scale(1.15); }
+}
+@media (max-width: 760px) {
+  .org-areas .area:first-child li.dir { grid-column: 1 / -1; }
+  .nodo small { text-wrap: balance; }
+}

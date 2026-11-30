@@ -3,6 +3,8 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Foto } from "@/components/ui/Foto";
+import { cuandoSeAcerque } from "@/components/movimiento/cerca";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -17,17 +19,20 @@ export function Abanico() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !ref.current) return;
-    const ctx = gsap.context(() => {
-      const figs = gsap.utils.toArray<HTMLElement>("figure");
-      gsap.fromTo(figs, { xPercent: (i) => (1 - i) * 100, rotate: (i) => (i - 1) * 2, y: (i) => i * 8 }, { xPercent: 0, rotate: (i) => (i - 1) * 4, y: 0, ease: "power2.out", scrollTrigger: { trigger: ref.current, start: "top 85%", end: "center 55%", scrub: 0.6 } });
-    }, ref);
-    return () => ctx.revert();
+    // Se arma recién cuando la sección está por llegar a la pantalla (ver movimiento/cerca.ts)
+    return cuandoSeAcerque(ref.current, () => {
+      const ctx = gsap.context(() => {
+        const figs = gsap.utils.toArray<HTMLElement>("figure");
+        gsap.fromTo(figs, { xPercent: (i) => (1 - i) * 100, rotate: (i) => (i - 1) * 2, y: (i) => i * 8 }, { xPercent: 0, rotate: (i) => (i - 1) * 4, y: 0, ease: "power2.out", scrollTrigger: { trigger: ref.current, start: "top 85%", end: "center 55%", scrub: 0.6 } });
+      }, ref);
+      return () => ctx.revert();
+    });
   }, []);
   return (
     <div className="abanico" ref={ref}>
       {PIEZAS.map(([src, alt]) => (
         <figure key={src}>
-          <img src={src} alt={alt} loading="lazy" width="700" height="700" />
+          <Foto src={src} alt={alt} width={700} height={700} sizes="(max-width: 900px) 40vw, 176px" />
           <figcaption><i aria-hidden="true">✓</i>Revisada</figcaption>
         </figure>
       ))}

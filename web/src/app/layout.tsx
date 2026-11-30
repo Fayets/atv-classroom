@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { preload } from "react-dom";
 import "@/estilos/base.css";
 import "@/estilos/piezas.css";
 import "@/estilos/hero.css";
@@ -27,12 +28,14 @@ export const viewport: Viewport = { themeColor: "#F3F0E9", width: "device-width"
 const ARRANQUE = `(function(){var h=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;h.classList.add('mov');setTimeout(function(){if(!window.__movOk)h.classList.remove('mov')},4000)})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // Las dos fuentes del texto (ya recortadas a los caracteres que se usan): se piden primero, una sola vez cada una.
+  // La manuscrita y la de los numerales no se precargan: no compiten con lo que se ve primero.
+  preload("/fonts/HelveticaNowDisplay-Medium.woff2", { as: "font", type: "font/woff2", crossOrigin: "" });
+  preload("/fonts/HelveticaNowDisplay-Regular.woff2", { as: "font", type: "font/woff2", crossOrigin: "" });
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: ARRANQUE }} />
-        <link rel="preload" href="/fonts/HelveticaNowDisplay-Medium.woff2" as="font" type="font/woff2" crossOrigin="" />
-        <link rel="preload" href="/fonts/HelveticaNowDisplay-Regular.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>
       <body>{children}</body>
     </html>

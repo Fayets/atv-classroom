@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Ventana, Telefono } from "@/components/ui/piezas";
+import { Foto } from "@/components/ui/Foto";
+import { cuandoSeAcerque } from "@/components/movimiento/cerca";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -32,10 +34,13 @@ export function Automatizacion() {
       setActiva(p > 0.85);
     };
     const charla = (p: number) => setDm(Math.floor(lim(p / 0.9) * 13.99));
-    const ventana = caja.current.querySelector(".ventana"), tel = caja.current.querySelector(".auto-tel");
-    const st = ScrollTrigger.create({ trigger: ventana, start: "top 85%", end: "bottom 75%", onUpdate: (self) => armar(self.progress), onRefresh: (self) => armar(self.progress) });
-    const st2 = ScrollTrigger.create({ trigger: tel, start: "top 85%", end: "bottom 80%", onUpdate: (self) => charla(self.progress), onRefresh: (self) => charla(self.progress) });
-    return () => { st.kill(); st2.kill(); };
+    // Se arma recién cuando la sección está por llegar a la pantalla (ver movimiento/cerca.ts)
+    return cuandoSeAcerque(caja.current, () => {
+      const c = caja.current!, ventana = c.querySelector(".ventana"), tel = c.querySelector(".auto-tel");
+      const st = ScrollTrigger.create({ trigger: ventana, start: "top 85%", end: "bottom 75%", onUpdate: (self) => armar(self.progress), onRefresh: (self) => armar(self.progress) });
+      const st2 = ScrollTrigger.create({ trigger: tel, start: "top 85%", end: "bottom 80%", onUpdate: (self) => charla(self.progress), onRefresh: (self) => charla(self.progress) });
+      return () => { st.kill(); st2.kill(); };
+    });
   }, []);
   const paso = dm >= 9 ? 4 : dm >= 7 ? 3 : dm >= 4 ? 2 : dm >= 1 ? 1 : 0;
   const v = (n: number) => (dm >= n ? "ve" : "");
@@ -64,7 +69,7 @@ export function Automatizacion() {
             <div className="dm-cab"><span className="bk">‹</span><span className="av" /><div><b>juanxcarrizo</b><small>Activo ahora</small></div></div>
             <div className="dm-hilo">
               <div className={`m sys ${v(1)}`}>Hoy 19:02</div>
-              <div className={`m historia yo ${v(1)}`}><small>Respondiste a su historia</small><img src="/img/estatico-2-historia.jpg" alt="" /></div>
+              <div className={`m historia yo ${v(1)}`}><small>Respondiste a su historia</small><Foto src="/img/estatico-2-historia.jpg" alt="" sizes="72px" /></div>
               <div className={`m yo ${v(2)}`}><div className="b">MARKETING</div></div>
               <div className={`m ${v(4)}`}><div className="b">¡Hola! Te paso la clase. Antes, ¿a qué te dedicás?</div></div>
               <div className={`opciones ${v(5)}`}><span className={dm >= 6 ? "elegida" : ""}>Tengo un programa</span><span>Estoy arrancando</span></div>

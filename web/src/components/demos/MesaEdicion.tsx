@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Foto } from "@/components/ui/Foto";
+import { cuandoSeAcerque } from "@/components/movimiento/cerca";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,17 +26,20 @@ export function MesaEdicion() {
   useEffect(() => {
     const el = ref.current;
     if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const st = ScrollTrigger.create({
-      trigger: el,
-      start: "top 75%",
-      end: "bottom 45%",
-      onUpdate: (s) => {
-        el.style.setProperty("--p", s.progress.toFixed(4));
-        setPaso(s.progress <= 0 ? -1 : Math.min(EDITA.length - 1, Math.floor(s.progress * EDITA.length)));
-      },
+    // Se arma recién cuando la sección está por llegar a la pantalla (ver movimiento/cerca.ts)
+    return cuandoSeAcerque(el, () => {
+      const st = ScrollTrigger.create({
+        trigger: el,
+        start: "top 75%",
+        end: "bottom 45%",
+        onUpdate: (s) => {
+          el.style.setProperty("--p", s.progress.toFixed(4));
+          setPaso(s.progress <= 0 ? -1 : Math.min(EDITA.length - 1, Math.floor(s.progress * EDITA.length)));
+        },
+      });
+      el.classList.add("viva");
+      return () => { st.kill(); el.classList.remove("viva"); };
     });
-    el.classList.add("viva");
-    return () => { st.kill(); el.classList.remove("viva"); };
   }, []);
   return (
     <div className="mesa" ref={ref} data-r="sube">
@@ -44,7 +49,7 @@ export function MesaEdicion() {
       </div>
       <figure className="mesa-tira">
         <div className="mesa-tira-in">
-          <img src="/img/edicion-comparacion.jpg" alt="Tres fotogramas del mismo plano: en bruto, con nuestra edición de color y la versión publicada" loading="lazy" width="1600" height="989" />
+          <Foto sizes="(max-width: 600px) 290vw, (max-width: 1000px) 150vw, 1100px" src="/img/edicion-comparacion.jpg" alt="Tres fotogramas del mismo plano: en bruto, con nuestra edición de color y la versión publicada" width={1600} height={989} />
           {TOMAS.map((t, i) => <span key={t} className="mesa-toma" style={{ left: `calc(${(i * 100) / 3}% + 10px)` }}>{t}</span>)}
         </div>
       </figure>
