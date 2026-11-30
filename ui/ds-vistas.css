@@ -796,3 +796,11 @@ html:has(.cls-chat:not(.vacio)) .vozaviso { top: auto; bottom: calc(150px + env(
 html .app .smenu .slabel ~ .slabel { margin-top: 10px; }
 html .app .spanel > .sgrupo { margin: 0 0 6px; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg2); }
 html .app .spanel > .sgrupo:empty { display: none; }
+/* El menú de Configuración con scroll propio, aparte del de la sección (PC y tablet ancha; hasta 900 px el menú ya
+   es una fila de pastillas que se desliza de costado). */
+@media (min-width: 901px) {
+  html .app #body:has(> .set) { display: flex; flex-direction: column; overflow: hidden; }
+  html .app #body > .set { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: start; }
+  html .app #body > .set > .smenu { position: static; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+  html .app #body > .set > .spanel { align-self: stretch; align-content: start; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 24px 4px; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+}

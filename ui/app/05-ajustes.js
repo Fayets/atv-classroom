@@ -770,7 +770,9 @@ function ajustesHtml() {
 	const secciones = (carpeta ? SECTIONS.filter(s => s[0] !== "clientes") : SECTIONS);
 	const current = secciones.some(s => s[0] === view.section) ? view.section : "general";
 	const [, , title] = secciones.find(x => x[0] === current);
-	return `<div class="set">${menuAjustesHtml(secciones, current)}<section class="spanel"><p class="sgrupo">${grupoAjustes(current)}</p><h2>${title}</h2><p class="sdesc">${SECTION_DESC[current]}</p>${SECTION_HTML[current]()}</section></div>`;
+	// La primera clase cambia con la sección: así el scroll propio del panel (ds-vistas.css) vuelve arriba al cambiar de
+	// sección y solo se conserva al repintar la misma (anotarScrolls usa la primera clase).
+	return `<div class="set">${menuAjustesHtml(secciones, current)}<section class="sp-${current} spanel"><p class="sgrupo">${grupoAjustes(current)}</p><h2>${title}</h2><p class="sdesc">${SECTION_DESC[current]}</p>${SECTION_HTML[current]()}</section></div>`;
 }
 
 /** Las secciones de Configuración, agrupadas por tema (30/11: "ordenar un poco mejor la info"). "negocio" es el
@@ -806,7 +808,7 @@ function menuAjustesHtml(secciones, current) {
 /** Negocio / Embudos dentro de Configuración: el menú sigue a la vista, como en cualquier otra sección (29/11). */
 function negocioAjustesHtml() {
 	const secciones = carpeta ? SECTIONS.filter(s => s[0] !== "clientes") : SECTIONS;
-	return `<div class="set set-negocio">${menuAjustesHtml(secciones, "negocio")}<section class="spanel"><p class="sgrupo">${grupoAjustes("negocio")}</p><h2>${carpeta ? "Negocio" : "Embudos"}</h2><p class="sdesc">${carpeta ? "Lo que sabe el equipo de este cliente, sus embudos, lo publicado y lo que corre solo." : "Tus embudos, lo publicado y lo que corre solo."}</p>${carpetaHtml()}</section></div>`;
+	return `<div class="set set-negocio">${menuAjustesHtml(secciones, "negocio")}<section class="sp-negocio spanel"><p class="sgrupo">${grupoAjustes("negocio")}</p><h2>${carpeta ? "Negocio" : "Embudos"}</h2><p class="sdesc">${carpeta ? "Lo que sabe el equipo de este cliente, sus embudos, lo publicado y lo que corre solo." : "Tus embudos, lo publicado y lo que corre solo."}</p>${carpetaHtml()}</section></div>`;
 }
 
 const num = n => (n ?? 0).toLocaleString("es-AR");
@@ -842,3 +844,21 @@ function formHtml() {
 
 let libCarpeta = "";
 
+
+// El menú de Configuración tiene scroll propio (ds-vistas.css): al elegir otra sección se repinta y volvería arriba.
+// Se recuerda dónde estaba y el menú nuevo arranca ahí.
+let ajMenuScroll = 0;
+document.addEventListener("scroll", e => {
+	if (e.target instanceof Element && e.target.matches(".set > .smenu")) ajMenuScroll = e.target.scrollTop;
+}, true);
+// Al tocar una sección se anota en el momento (el evento de scroll puede llegar tarde).
+document.addEventListener("click", e => {
+	const menu = e.target.closest?.(".set > .smenu");
+	if (menu) ajMenuScroll = menu.scrollTop;
+}, true);
+new MutationObserver(() => {
+	const menu = document.querySelector(".set > .smenu:not([data-aj-scroll])");
+	if (!menu) return;
+	menu.dataset.ajScroll = "";
+	if (ajMenuScroll) menu.scrollTop = ajMenuScroll;
+}).observe(document.documentElement, { childList: true, subtree: true });
