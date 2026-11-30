@@ -22,6 +22,6 @@
 .tablero-cab .rotulo { grid-column: 1 / -1; padding-bottom: 14px; border-bottom: 1px solid var(--linea); }
 .tablero-cab h2 em { display: block; }
 .tablero-pie { display: block; margin-top: 18px; text-align: right; }
-@media (max-width: 900px) { .tablero-cab { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .tablero-cab { grid-template-columns: minmax(0, 1fr); } }
 
 @media (max-width: 520px) { .asiento.grande .cifra { font-size: clamp(40px, 12.5vw, 56px); } .asiento .cifra { font-size: clamp(24px, 7vw, 30px); } }

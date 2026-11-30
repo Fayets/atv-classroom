@@ -82,19 +82,5 @@ export function Ventana({ url, vivo, nota, children, className = "" }: { url: Re
   );
 }
 
-/* Marco de teléfono para las demos de Instagram. */
-export function Telefono({ ancho = 330, etiqueta, children, className = "" }: { ancho?: number; etiqueta?: string; children: ReactNode; className?: string }) {
-  return (
-    <div className={`tel ${className}`} style={{ "--w": `${ancho}px` } as CSSProperties} role={etiqueta ? "img" : undefined} aria-label={etiqueta}>
-      <div className="tel-pantalla">
-        <div className="tel-barra" aria-hidden="true">
-          <span>9:41</span>
-          <span className="tel-isla" />
-          <span className="tel-iconos"><i /><i /><i /></span>
-        </div>
-        <div className="tel-cuerpo">{children}</div>
-        <span className="tel-home" aria-hidden="true" />
-      </div>
-    </div>
-  );
-}
+/* Marco de teléfono para las demos de Instagram (vive en su propio archivo porque mide su ancho en el cliente). */
+export { Telefono } from "./Telefono";

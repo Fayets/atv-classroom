@@ -42,7 +42,7 @@ export function Bandeja() {
     </div>
   );
   return (
-    <Telefono ancho={330} etiqueta="Ventas en Leverage: las conversaciones de Instagram ordenadas por etapa del embudo, cada una con su próxima acción">
+    <Telefono ancho={330} inclinar="izq" etiqueta="Ventas en Leverage: las conversaciones de Instagram ordenadas por etapa del embudo, cada una con su próxima acción">
       <div className="op">
         <div className="op-barra"><span className="op-menu"><i /><i /><i /></span><span className="op-logo"><img src="/icono.svg" alt="" width="14" height="14" />Leverage</span><span className="op-bandeja">11</span></div>
         <div className="op-scroll">

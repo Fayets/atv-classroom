@@ -30,8 +30,9 @@ export function HeroCoreografia() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: "expo.out" }, delay: 0.15 });
-      tl.fromTo(".hero-foto .marco", { clipPath: "inset(100% 0% 0% 0% round 999px 999px 28px 28px)" }, { clipPath: "inset(0% 0% 0% 0% round 999px 999px 28px 28px)", duration: 1.6, ease: "expo.inOut" }, 0.1)
-        .fromTo(".hero-foto .marco img", { scale: 1.25 }, { scale: 1, duration: 2.2 }, 0.2)
+      // La foto ya no tiene marco: aparece fundiéndose con el papel mientras se acomoda (sin recorte de forma).
+      tl.fromTo(".hero-foto .marco", { opacity: 0 }, { opacity: 1, duration: 1.6, ease: "power2.out" }, 0.05)
+        .fromTo(".hero-foto .marco img", { scale: 1.16 }, { scale: 1, duration: 2.4 }, 0.05)
         .fromTo(".hero .sello", { scale: 2.2, rotate: -40, opacity: 0 }, { scale: 1, rotate: -12, opacity: 1, duration: 0.9, ease: "back.out(1.6)" }, 1.15)
         .fromTo([".hero-lead", ".hero-ctas"], { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, stagger: 0.08 }, 0.55)
         .fromTo(".hero-meta", { opacity: 0 }, { opacity: 1, duration: 1 }, 0.2);

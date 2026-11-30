@@ -19,10 +19,11 @@
 .camp-pie { display: flex; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--linea); }
 .camp-pie b { font-variant-numeric: tabular-nums; }
 .campana-escena.on .camp-pie b { color: var(--rojo-texto); }
-.camp-sello { position: absolute; right: -28px; top: -34px; width: 118px; height: 118px; opacity: 0; transform: scale(2.2) rotate(-50deg); transition: opacity 0.25s, transform 0.55s cubic-bezier(0.3, 1.5, 0.5, 1); pointer-events: none; }
+.camp-sello { position: absolute; right: -14px; top: -34px; width: 118px; height: 118px; opacity: 0; transform: scale(1.1) rotate(-30deg); transform-origin: 50% 50%; transition: opacity 0.25s, transform 0.55s cubic-bezier(0.3, 1.5, 0.5, 1); pointer-events: none; }
 .campana-escena.on .camp-sello { opacity: 1; transform: scale(1) rotate(-14deg); }
 .camp-sello svg circle:first-child { fill: rgba(250, 248, 244, 0.9); }
-@media (max-width: 600px) { .camp-sello { right: -6px; top: -44px; width: 96px; height: 96px; } }
+@media (max-width: 1100px) { .camp-sello { right: 0; } }
+@media (max-width: 600px) { .camp-sello { right: 10px; top: -42px; width: 92px; height: 92px; } }
 
 /* Fatiga */
 .fatiga { display: grid; gap: 18px; }
@@ -46,7 +47,7 @@
 .estampa.rojo { border-color: var(--rojo); color: var(--rojo); }
 .mov .estampa:not(.cae) { opacity: 0; transform: scale(1.9) rotate(-18deg); }
 @media (max-width: 860px) {
-  .ads-fila { grid-template-columns: 56px 1fr auto; gap: 8px 14px; align-items: start; }
+  .ads-fila { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 8px 14px; align-items: start; }
   .ads-fila.cab { display: none; }
   .ads-fila img { width: 56px; height: 56px; grid-row: 1 / 3; }
   .ads-fila .num { display: none; }
@@ -111,4 +112,6 @@
 .formatos span.total { background: var(--rojo); color: #fff; box-shadow: none; font-weight: 500; }
 .formatos.por-entrar:not(.in) span { opacity: 0; transform: translateY(12px) scale(0.94); }
 
-@media (max-width: 900px) { .fatiga-abajo { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .fatiga-abajo { grid-template-columns: minmax(0, 1fr); } }
+/* Tablet vertical: el feed al lado del registro de lo que hicieron los agentes */
+@media (min-width: 700px) and (max-width: 900px) { .fatiga-abajo { grid-template-columns: minmax(0, 1fr) minmax(0, 260px); } }

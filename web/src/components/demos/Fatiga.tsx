@@ -95,7 +95,7 @@ export function Fatiga() {
           </ul>
         </div>
         <div className="feed-col">
-          <Telefono ancho={290} etiqueta="Los tres anuncios de la campaña en el feed de Instagram con sus números">
+          <Telefono ancho={290} inclinar="der" etiqueta="Los tres anuncios de la campaña en el feed de Instagram con sus números">
             <div className="feed">
               <div className="ig">Instagram<span>♡ ✈︎</span></div>
               <div className="posts" style={{ transform: `translateX(${-post * 100}%)` }}>

@@ -72,7 +72,7 @@ export function Instalacion() {
             <span className="vh">Primera tanda: {LANZ.CUPOS.total} lugares.</span>
           </div>
           <figure className="inst-foto">
-            <div className="marco" data-r="mascara"><img src="/img/juan-trabajando.jpg" alt="Juan trabajando de noche en la computadora, con la ciudad de fondo" loading="lazy" width="940" height="1253" /></div>
+            <div className="marco" data-r="aparece"><img src="/img/juan-trabajando.jpg" alt="Juan trabajando de noche en la computadora, con la ciudad de fondo" loading="lazy" width="940" height="1253" /></div>
             <figcaption className="rotulo"><span>Juan · ATV</span><span>Lo que conectás, lo autorizás vos.</span></figcaption>
           </figure>
         </div>

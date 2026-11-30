@@ -5,15 +5,15 @@
 .duo { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 4vw, 64px); align-items: start; margin-top: clamp(96px, 12vw, 180px); }
 .duo > :nth-child(2) { margin-top: clamp(0px, 9vw, 140px); }
 .duo.al-reves { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-.fx-panel { display: grid; gap: 28px; align-content: start; }
+.fx-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-content: start; }
 @media (max-width: 900px) {
-  .duo, .duo.al-reves { grid-template-columns: 1fr; gap: clamp(72px, 14vw, 110px); }
+  .duo, .duo.al-reves { grid-template-columns: minmax(0, 1fr); gap: clamp(72px, 14vw, 110px); }
   .duo > :nth-child(2) { margin-top: 0; }
 }
 .dos { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
 .dos.al-reves { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .dos.al-reves > :first-child { order: 2; }
-@media (max-width: 900px) { .dos, .dos.al-reves { grid-template-columns: 1fr; } .dos.al-reves > :first-child { order: 0; } }
+@media (max-width: 900px) { .dos, .dos.al-reves { grid-template-columns: minmax(0, 1fr); } .dos.al-reves > :first-child { order: 0; } }
 
 /* Hoja blanca de demo (sin ser una "tarjeta" genérica: papel apoyado sobre el papel) */
 .hoja { background: var(--papel); border-radius: 18px; box-shadow: 0 0 0 1px var(--linea-2), 0 30px 60px -46px rgba(36, 35, 33, 0.55); padding: clamp(18px, 2vw, 26px); }
@@ -30,7 +30,7 @@
    01 · Equipo
    ===================================================================== */
 .fx-org { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
-@media (max-width: 1000px) { .fx-org { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) { .fx-org { grid-template-columns: minmax(0, 1fr); } }
 
 .org { display: grid; gap: 22px; }
 .org-arriba { display: flex; align-items: center; gap: 0; flex-wrap: wrap; }
@@ -67,7 +67,7 @@
 
 /* La cadena, fijada */
 .fx-cadena { margin-top: clamp(96px, 12vw, 180px); }
-.cadena-escena { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 88px); align-items: center; min-height: min(78vh, 720px); }
+.cadena-escena { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 88px); align-items: center; min-height: min(78svh, 720px); }
 .cadena { position: relative; }
 .cadena ol { list-style: none; display: grid; gap: clamp(28px, 4vh, 46px); position: relative; }
 .cadena-hilo { position: absolute; left: 11px; top: 14px; bottom: 14px; width: 2px; background: var(--linea); }
@@ -79,7 +79,7 @@
 .eslabon p { font-size: 16px; color: var(--carbon-2); max-width: 44ch; }
 /* en pantallas grandes la cadena va de izquierda a derecha: el hilo es horizontal */
 @media (min-width: 900px) and (min-height: 620px) {
-  .cadena-escena { grid-template-columns: 1fr; gap: clamp(40px, 6vh, 72px); align-content: center; min-height: calc(100vh - 140px); }
+  .cadena-escena { grid-template-columns: minmax(0, 1fr); gap: clamp(40px, 6vh, 72px); align-content: center; min-height: calc(100svh - 140px); }
   .cadena-tx { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(32px, 5vw, 80px); align-items: end; }
   .cadena-tx .rotulo { grid-column: 1 / -1; }
   .cadena ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); }
@@ -87,14 +87,14 @@
   .cadena-hilo i { background: linear-gradient(90deg, var(--carbon), var(--rojo)); transform-origin: 0 50%; }
   .eslabon { padding-left: 0; padding-top: 48px; }
 }
-@media (max-width: 899px) { .cadena-escena { grid-template-columns: 1fr; min-height: 0; } }
+@media (max-width: 899px) { .cadena-escena { grid-template-columns: minmax(0, 1fr); min-height: 0; } }
 
 .mentores { list-style: none; margin-top: clamp(64px, 8vw, 120px); border-top: 1.5px solid var(--carbon); }
 .mentores li { display: grid; grid-template-columns: 160px minmax(0, 4fr) minmax(0, 7fr); gap: 18px clamp(20px, 3vw, 48px); align-items: baseline; padding: 22px 0; border-bottom: 1px solid var(--linea); transition: padding 0.4s var(--curva); }
 .mentores b { font-weight: 500; font-size: clamp(28px, 3vw, 46px); line-height: 0.98; letter-spacing: -0.04em; }
 .mentores p { font-size: 16px; color: var(--carbon-2); max-width: 52ch; }
 @media (hover: hover) { .mentores li:hover { padding-left: 14px; } .mentores li:hover b { color: var(--rojo); } }
-@media (max-width: 760px) { .mentores li { grid-template-columns: 1fr; gap: 6px; } }
+@media (max-width: 760px) { .mentores li { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
 
 /* La noche del piloto */
 .fx-piloto { position: relative; }
@@ -102,7 +102,7 @@
 .piloto-grilla { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(36px, 6vw, 110px); align-items: center; }
 .piloto-grilla h3 { max-width: 12ch; }
 .piloto-mano { margin-top: 10px; }
-@media (max-width: 900px) { .piloto-grilla { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .piloto-grilla { grid-template-columns: minmax(0, 1fr); } }
 .piloto { padding: clamp(18px, 2.4vw, 28px); border-radius: 22px; background: var(--noche-2); box-shadow: 0 0 0 1px var(--linea-noche), 0 40px 80px -40px rgba(0, 0, 0, 0.8); color: var(--tiza); display: grid; gap: 18px; }
 .piloto-arriba { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
 .piloto-arriba .vivo { margin-right: 6px; vertical-align: 1px; }
@@ -159,3 +159,4 @@
 /* Pares de funciones: alineados y centrados entre sí (sin el escalonado, que se leía como descuadre) */
 .duo { align-items: center; }
 .duo > :nth-child(2) { margin-top: 0; }
+@media (max-width: 600px) { .duo { margin-top: 80px; } .duo, .duo.al-reves { gap: 64px; } }

@@ -59,7 +59,7 @@ export function Automatizacion() {
         </div>
       </Ventana>
       <div className="auto-tel">
-        <Telefono ancho={320} etiqueta="Conversación de ejemplo en Instagram: responde a la historia con MARKETING, contesta dos preguntas, la IA califica y agenda">
+        <Telefono ancho={320} inclinar="der" etiqueta="Conversación de ejemplo en Instagram: responde a la historia con MARKETING, contesta dos preguntas, la IA califica y agenda">
           <div className="dm">
             <div className="dm-cab"><span className="bk">‹</span><span className="av" /><div><b>juanxcarrizo</b><small>Activo ahora</small></div></div>
             <div className="dm-hilo">

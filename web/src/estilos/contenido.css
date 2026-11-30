@@ -3,7 +3,7 @@
    ===================================================================== */
 .fx-ancho { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: clamp(32px, 5vw, 88px); align-items: end; margin-bottom: clamp(36px, 4vw, 56px); }
 .fx-ancho .rotulo { grid-column: 1 / -1; }
-@media (max-width: 900px) { .fx-ancho { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .fx-ancho { grid-template-columns: minmax(0, 1fr); } }
 
 /* Radar */
 .radar { padding: 6px 18px 16px; font-size: 14px; }
@@ -41,7 +41,7 @@
 .letras p { font-size: 14.5px; color: var(--carbon-2); }
 @media (hover: hover) { .letras li:hover .letra { color: var(--rojo); -webkit-text-stroke-color: var(--rojo); } }
 @media (max-width: 900px) {
-  .letras { grid-template-columns: 1fr; }
+  .letras { grid-template-columns: minmax(0, 1fr); }
   .letras li { grid-template-columns: 64px 1fr; grid-template-rows: auto auto; column-gap: 16px; border-left: 0; border-bottom: 1px solid var(--linea); padding: 16px 0; }
   .letras li:first-child { padding-left: 0; }
   .letras .letra { grid-row: 1 / 3; font-size: 54px; }
@@ -87,7 +87,7 @@
 .cal-ley span.v::before { background: var(--carbon); box-shadow: none; }
 @media (max-width: 1100px) { .cal { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
-  .cal-cab { grid-template-columns: 1fr; }
+  .cal-cab { grid-template-columns: minmax(0, 1fr); }
   .cal-cab .boton { justify-self: start; }
   .cal { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 74%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; margin: 0 calc(var(--gut) * -1); padding-left: var(--gut); padding-right: var(--gut); scroll-padding: 0 var(--gut); scrollbar-width: none; }
   .cal::-webkit-scrollbar { display: none; }
@@ -98,7 +98,7 @@
 .guion-doc { display: grid; border-top: 1.5px solid var(--carbon); }
 .guion-doc p { display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--linea); font-size: 15.5px; line-height: 1.45; }
 .guion-doc span { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rojo-texto); padding-top: 3px; }
-@media (max-width: 520px) { .guion-doc p { grid-template-columns: 1fr; gap: 4px; } }
+@media (max-width: 520px) { .guion-doc p { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
 
 /* Packaging */
 .pack { display: grid; gap: 16px; }

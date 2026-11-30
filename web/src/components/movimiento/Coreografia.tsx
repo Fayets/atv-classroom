@@ -120,6 +120,18 @@ export function Coreografia() {
           gsap.fromTo(num, { y: () => -(cap.querySelector<HTMLElement>(".cab")!.offsetHeight - num.offsetHeight) }, { y: 0, ease: "none", immediateRender: true, scrollTrigger: { trigger: cap, start: "top 80%", end: "bottom 55%", scrub: 0.6, invalidateOnRefresh: true } });
         });
       });
+      // Teléfonos inclinados: entran con una perspectiva sutil (mirando hacia el contenido de al lado) y se van
+      // enderezando con el scroll, sin quedar del todo planos. Menos ángulo en tablet y casi nada en el celular, para
+      // que la pantalla se lea y el giro no lo saque de su columna.
+      const inclinar = (f: number) => gsap.utils.toArray<HTMLElement>("[data-inclinar]").forEach((t) => {
+        const s = t.dataset.inclinar === "izq" ? 1 : -1;
+        gsap.fromTo(t,
+          { rotateY: s * 16 * f, rotateX: 7 * f, rotateZ: -s * 3 * f, transformPerspective: 1600 },
+          { rotateY: s * 5 * f, rotateX: 2 * f, rotateZ: -s * 1.2 * f, ease: "none", scrollTrigger: { trigger: t, start: "top bottom", end: "center 45%", scrub: 0.8 } });
+      });
+      mm.add("(min-width: 1000px)", () => inclinar(1));
+      mm.add("(min-width: 761px) and (max-width: 999px)", () => inclinar(0.6));
+      mm.add("(max-width: 760px)", () => inclinar(0.3));
       mm.add("(pointer: fine) and (min-width: 900px)", () => {
         gsap.utils.toArray<HTMLElement>("[data-paralaje]").forEach((el) => {
           gsap.fromTo(el, { yPercent: -Number(el.dataset.paralaje) }, { yPercent: Number(el.dataset.paralaje), ease: "none", scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: true } });

@@ -13,8 +13,8 @@ const PEDIDOS = [
   "Cuando comenten CLASE, mandales el link",
 ];
 
-/* HERO. Composición editorial: el titular enorme a la izquierda, la foto del equipo en un marco con la forma de la
-   pastilla de ATV (arco arriba), el sello de aprobación estampado sobre la foto. Debajo, la nota a mano del equipo.
+/* HERO. Composición editorial: el titular enorme a la izquierda y la foto del equipo fundida con el fondo a la
+   derecha (en el celular, arriba de todo), con el sello de aprobación estampado encima y la nota a mano del equipo.
    Atrás, "24/7" gigante y calado se corre con el scroll. Abajo, la cinta de pedidos cruza la página. */
 export function Hero() {
   return (
@@ -45,8 +45,8 @@ export function Hero() {
           <div className="hero-foto">
             <div className="marco">
               <img src="/img/equipo-atv.jpg" alt="Franco, Lucas y Juan, el equipo de ATV, frente al ventanal de la oficina" width="940" height="1253" fetchPriority="high" />
-              <Toasts className="hero-toasts" inicio={0} cada={3400} max={1} />
             </div>
+            <Toasts className="hero-toasts" inicio={0} cada={3400} max={1} />
             <Sello uid="sello-hero" />
             <Mano trazo="subraya" className="hero-nota" d={1.6}>los agentes aprendieron de nosotros. ahora trabajan para vos.</Mano>
           </div>

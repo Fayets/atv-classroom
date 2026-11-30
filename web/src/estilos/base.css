@@ -79,7 +79,7 @@ button { cursor: pointer; background: none; border: 0; }
 ::selection { background: var(--rojo); color: #fff; }
 :focus-visible { outline: 2px solid var(--rojo); outline-offset: 3px; border-radius: 4px; }
 
-.env { width: 100%; max-width: var(--ancho); margin: 0 auto; padding: 0 var(--gut); }
+.env { width: 100%; max-width: var(--ancho); margin: 0 auto; padding: 0 max(var(--gut), env(safe-area-inset-right, 0px)) 0 max(var(--gut), env(safe-area-inset-left, 0px)); }
 .saltar { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 10px 16px; border-radius: 999px; background: var(--carbon); color: var(--hueso); }
 .saltar:focus { top: 12px; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -200,7 +200,7 @@ em { font-style: normal; color: var(--rojo); }
 .oscura .capitulo .cab .rotulo { border-color: var(--linea-noche); }
 .capitulo h2 em { display: block; }
 @media (max-width: 860px) {
-  .capitulo { grid-template-columns: 1fr; gap: 8px; }
+  .capitulo { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .capitulo .num { font-size: clamp(80px, 24vw, 130px); }
 }
 
@@ -228,4 +228,18 @@ em { font-style: normal; color: var(--rojo); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
   .marquesina .pista { animation: none; }
+}
+
+/* Monitores grandes y ultra anchos: la columna crece un poco (sin estirar los textos, que tienen su medida máxima en
+   ch) y los cuerpos de texto suben un punto, para que la página no quede como una tira angosta en el medio. */
+@media (min-width: 1800px) { :root { --ancho: 1480px; } }
+@media (min-width: 2300px) {
+  :root { --ancho: 1640px; }
+  body, .texto { font-size: 18px; }
+  .lead { font-size: 23px; }
+}
+/* Celular: el ritmo vertical se ajusta un poco (en el teléfono cada sección ya es varias pantallas de alto) */
+@media (max-width: 600px) {
+  :root { --sec: 76px; }
+  .fx + .fx, .fx-sep { margin-top: 80px; }
 }
