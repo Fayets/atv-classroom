@@ -462,7 +462,7 @@ function setHtml(id, html) {
 const depDe = a => (a?.role === "asistente" ? "asistente" : a?.department ?? "");
 /** Ícono "vivo": se dibuja en línea (no con <use>) para que cada trazo se anime al pasar el mouse por su botón.
  *  data-fx elige la micro-animación (ds-vivo.css → "íconos vivos"); si no hay una propia, el ícono se vuelve a trazar. */
-const IV_FX = { bell: "suena", settings: "gira", zap: "chispa", sparkles: "brilla", megaphone: "grita", hand: "saluda", hourglass: "voltea", moon: "mece", eye: "parpadea", flame: "late", brain: "late", "trending-up": "sube", "arrow-right": "sube", send: "sube", "message-circle": "salta", users: "salta", inbox: "salta", clock: "gira", gauge: "mece" };
+const IV_FX = { plane: "despega", bell: "suena", settings: "gira", zap: "chispa", sparkles: "brilla", megaphone: "grita", hand: "saluda", hourglass: "voltea", moon: "mece", eye: "parpadea", flame: "late", brain: "late", "trending-up": "sube", "arrow-right": "sube", send: "sube", "message-circle": "salta", users: "salta", inbox: "salta", clock: "gira", gauge: "mece" };
 const icv = (name, cls = "") => {
 	const cuerpo = IV_SVG[name] ?? document.getElementById(`i-${name}`)?.innerHTML.replace(/<(path|circle|rect|line|polyline|polygon|ellipse)\b/g, '<$1 pathLength="1"');
 	if (!cuerpo) return ic(name);

@@ -138,7 +138,7 @@ function perfilHtml(movil = false) {
 		${conectado ? `<button role="menuitem" class="lv-menu__salir" data-lv-salir>${SALIR}<span>Cerrar sesión de Claude</span></button>` : `<button role="menuitem" class="lv-menu__entrar" data-section="cuentas">${SALIR}<span>Iniciar sesión con Claude</span></button>`}
 	</div>` : "";
 	const tema = `<div class="lv-tema" role="group" aria-label="Modo de color"><button data-lev-tema="light" aria-pressed="${!temaOscuro()}" aria-label="Modo claro" title="Modo claro">${SOL}</button><button data-lev-tema="dark" aria-pressed="${temaOscuro()}" aria-label="Modo oscuro" title="Modo oscuro">${ic("moon")}</button></div>`;
-	const pilotoBtn = `<button class="lv-piloto ${modo === "apagado" ? "" : "is-on"}" data-section="general" title="Piloto automático: ${piloto}" aria-label="Piloto automático: ${piloto}">${ic("plane")}<span>${modo === "apagado" ? "Piloto apagado" : `Piloto · ${piloto.toLowerCase()}`}</span></button>`;
+	const pilotoBtn = `<button class="lv-piloto ${modo === "apagado" ? "" : "is-on"}" data-modo="${esc(modo)}" data-section="general" title="Piloto automático: ${piloto}" aria-label="Piloto automático: ${piloto}">${icv("plane")}<span>${modo === "apagado" ? "Piloto apagado" : `Piloto · ${piloto.toLowerCase()}`}</span></button>`;
 	return `<div class="lv-der ${movil ? "is-movil" : ""}">${movil ? "" : pilotoBtn + tema}<div class="lv-perfil"><button class="lv-ava" data-lv-perfil aria-haspopup="menu" aria-expanded="${perfilAbierto}" aria-label="Tu perfil">${esc(initials(name || "Vos"))}</button>${menu}</div></div>`;
 }
 function renderArriba() {
