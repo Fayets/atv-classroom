@@ -187,6 +187,10 @@ class ClienteSena(BaseModel):
     sena: bool
 
 
+class ClienteGracia(BaseModel):
+    permitir: bool
+
+
 class CanalPausa(BaseModel):
     pausa: bool
 
@@ -207,6 +211,15 @@ async def ordenar_canales(body: OrdenCanales, sesion: dict = Depends(sesion_mens
 async def enviar_como(sesion: dict = Depends(sesion_mensajes)):
     """Las cuentas a nombre de las que puede escribir quien es del área VA (vacío para el resto)."""
     return await run_in_threadpool(service.cuentas_enviar_como, sesion)
+
+
+@router.put("/clientes/{cliente_id}/gracia")
+async def marcar_gracia(cliente_id: int, body: ClienteGracia, sesion: dict = Depends(sesion_mensajes)):
+    """Dejar entrar (o no) a un cliente con el acceso vencido. Si está adentro, se le levanta o pone el cartel al instante."""
+    info = await run_in_threadpool(service.marcar_gracia, sesion, cliente_id, body.permitir)
+    await hub.emitir({"tipo": "canal", "canal_id": info["id"]}, info)
+    await hub.emitir({"tipo": "pausa", "canal_id": info["id"], "pausa": not body.permitir}, info)
+    return {"ok": True, "permitir": body.permitir}
 
 
 @router.put("/clientes/{cliente_id}/sena")

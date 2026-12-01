@@ -237,6 +237,8 @@ class Canal(db.Entity):
     # Señas a mano (pedido de Mauri, 17-11-2026): None = lo decide solo (ficha sin onboarding ni mensajes);
     # True = el equipo lo puso en Señas; False = lo sacó de Señas y va a su grupo aunque no tenga mensajes.
     sena = Optional(bool, nullable=True)
+    # Vencido pero lo dejamos entrar igual (casilla del panel derecho, Franco 01-12-2026): para no cortarle de golpe.
+    gracia = Required(bool, default=False)
     # tipo "archivo": un chat viejo de cliente traído de Discord (las categorías "Canales inactivos N").
     # Acá va el N; lo ve solo el equipo, dentro de Inactivos, y nadie escribe (scripts/migrar_inactivos.py).
     archivo = Optional(str, nullable=True)

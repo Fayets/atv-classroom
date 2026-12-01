@@ -6,7 +6,7 @@ import { pedirCartelPausa } from '../components/Pausa'
 import { NotificacionesCartel } from '../components/Notificaciones'
 import Seguimiento from '../components/mensajes/Seguimiento'
 import { fetchAccesoSeguimiento } from '../api/seguimiento'
-import { abrirDirecto, abrirDm, abrirPrivado, buscarClientes, cambiarPlan, fetchCanales, fetchEquipoChat, marcarInactivo, marcarPausa, marcarSena, marcarVencido, ordenarCanales } from '../api/mensajes'
+import { abrirDirecto, abrirDm, abrirPrivado, buscarClientes, cambiarPlan, fetchCanales, fetchEquipoChat, marcarGracia, marcarInactivo, marcarPausa, marcarSena, marcarVencido, ordenarCanales } from '../api/mensajes'
 import NuevoCanal from '../components/mensajes/NuevoCanal'
 import AppHeader from '../components/AppHeader'
 import Alerta from '../components/mensajes/Alerta'
@@ -330,7 +330,7 @@ function PanelSena({ sena, alHacerOnboarding }) {
   )
 }
 
-function PanelCliente({ item, alVerFicha, llamadaId = null, onLlamadaUsada, pensamiento = null }) {
+function PanelCliente({ item, alVerFicha, llamadaId = null, onLlamadaUsada, pensamiento = null, onGracia }) {
   const [pedidoRoadmap, setPedidoRoadmap] = useState(0)
   const [contexto, setContexto] = useState(false)
   const cerrarContexto = useCallback(() => setContexto(false), [])
@@ -346,10 +346,19 @@ function PanelCliente({ item, alVerFicha, llamadaId = null, onLlamadaUsada, pens
     <aside className="msj-panel" aria-label="Datos del cliente">
       <p className="msj-seccion">Cliente</p>
       {vencido ? (
-        <p className="msj-panel__vencido" role="status">
+        <div className={`msj-panel__vencido${cliente.gracia ? ' is-gracia' : ''}`} role="status">
           <b>Acceso vencido</b>
-          <span>Desde el {vence}. No puede entrar al classroom hasta que se le extienda la fecha en su ficha.</span>
-        </p>
+          <span>
+            Desde el {vence}.{' '}
+            {cliente.gracia ? 'Igual lo dejamos entrar al classroom.' : 'No puede escribir hasta que se le extienda la fecha o lo dejes entrar.'}
+          </span>
+          {onGracia ? (
+            <label className="msj-panel__gracia">
+              <input type="checkbox" checked={Boolean(cliente.gracia)} onChange={(e) => onGracia(cliente.id, e.target.checked)} />
+              Dejarlo entrar igual
+            </label>
+          ) : null}
+        </div>
       ) : null}
       {alVerFicha ? (
         <button type="button" className="msj-panel__quien is-link" onClick={() => alVerFicha(cliente.id)} title="Ver su ficha en la carpeta Clientes">
@@ -680,6 +689,18 @@ export default function MensajesPage() {
     }
   }, [frenarDesplazamiento])
   const [cambioPlan, setCambioPlan] = useState(null) // { canal, grupo }: se confirma antes de tocar la ficha
+  // Casilla del panel derecho: el cliente vencido entra igual (se ve al instante, si falla vuelve atrás).
+  async function cambiarGracia(clienteId, permitir) {
+    const tocar = (valor) => setCanales((l) => l.map((c) => (c.cliente?.id === clienteId ? { ...c, cliente: { ...c.cliente, gracia: valor } } : c)))
+    tocar(permitir)
+    try {
+      await marcarGracia(clienteId, permitir)
+    } catch (err) {
+      tocar(!permitir)
+      setError(err.message || 'No se pudo cambiar el acceso.')
+    }
+  }
+
   async function soltar(e, grupoId) {
     e.preventDefault()
     setSoltandoEn(null)
@@ -1211,6 +1232,7 @@ export default function MensajesPage() {
             llamadaId={enMensajes ? Number(params.get('roadmap')) || null : null}
             onLlamadaUsada={() => setParams({ c: String(item.id) }, { replace: true })}
             pensamiento={pensamiento}
+            onGracia={isAdmin ? cambiarGracia : null}
           /> : null}
         {onboardingDe ? (
           <NuevoCliente

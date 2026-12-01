@@ -1430,3 +1430,6 @@ html .app-header__menu-logout:hover { background: rgba(215, 0, 21, 0.06); color:
 .msj-panel__vencido b { font-size: 13px; }
 .msj-panel__vencido span { color: var(--m-t2, #3a3a3c); }
 .msj-panel__datos dd.is-vencido { color: var(--m-acento, #c0392b); font-weight: 600; }
+.msj-panel__vencido.is-gracia { background: rgba(176, 99, 46, .12); color: #b0632e; }
+.msj-panel__gracia { display: flex; align-items: center; gap: 7px; margin-top: 4px; color: var(--m-t1, #1d1d1f); font-weight: 600; cursor: pointer; }
+.msj-panel__gracia input { margin: 0; accent-color: var(--m-acento, #c0392b); }

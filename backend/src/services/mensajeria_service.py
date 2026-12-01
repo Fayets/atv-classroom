@@ -600,6 +600,7 @@ class MensajeriaServices:
                             "plan": cliente.plan_actual,
                             "responsable": cliente.responsable,
                             "vence": cliente.fecha_vencimiento.isoformat() if cliente.fecha_vencimiento else None,
+                            "gracia": bool(canal.gracia) if equipo else False,
                             # El nombre del canal de Discord: así lo nombra el equipo en los updates.
                             "slug": (cliente.canal_discord or "").strip().lstrip("#").lower() or None if equipo else None,
                         }
@@ -1244,6 +1245,21 @@ class MensajeriaServices:
             # Ve lo mismo que quien escribe (VA es admin): un coach elegido no ve todos los canales y fallaba.
             return {"rol": "admin", "usuario_id": otra.id, "nombre": otra.nombre, "email": otra.email,
                     "enviado_por": sesion["usuario_id"]}
+
+    def marcar_gracia(self, sesion: dict, cliente_id: int, permitir: bool) -> dict:
+        """Casilla del panel derecho: el cliente vencido entra igual al classroom (o deja de entrar)."""
+        if not ve_plata(sesion):
+            raise HTTPException(status_code=403, detail="Solo admins, Ventas o Sistemas cambian el acceso de un cliente.")
+        from src.services.auth_service import olvidar_gracia
+
+        with db_session:
+            if ClienteExterno.get(id=cliente_id) is None:
+                raise HTTPException(status_code=404, detail="No existe ese cliente.")
+            canal = _canal_del_cliente(cliente_id)
+            canal.gracia = bool(permitir)
+            info = _info(canal)
+        olvidar_gracia()
+        return info
 
     def marcar_sena(self, sesion: dict, cliente_id: int, sena: bool) -> dict:
         """Mueve a mano un cliente al grupo Señas (sena=True) o lo saca (False): Señas se arma solo, pero

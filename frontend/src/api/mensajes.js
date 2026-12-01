@@ -246,3 +246,8 @@ export function borrarReglaVoz(id) {
 export function marcarSena(clienteId, sena) {
   return request(`/api/mensajes/clientes/${clienteId}/sena`, { method: 'PUT', body: JSON.stringify({ sena }) })
 }
+
+// Cliente con el acceso vencido: dejarlo entrar igual al classroom (o dejar de hacerlo).
+export function marcarGracia(clienteId, permitir) {
+  return request(`/api/mensajes/clientes/${clienteId}/gracia`, { method: 'PUT', body: JSON.stringify({ permitir }) })
+}

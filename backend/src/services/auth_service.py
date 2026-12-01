@@ -125,11 +125,32 @@ def _clave_correcta(cliente: ClienteExterno, contrasena: str) -> bool:
     return bool(cliente.password_hash) and _verify_password(contrasena, cliente.password_hash)
 
 
+_gracia = {"hasta": 0.0, "ids": frozenset()}
+
+
+def con_gracia() -> frozenset:
+    """Clientes vencidos a los que el equipo deja entrar igual (canales.gracia). Una consulta cada 30 s."""
+    if time.monotonic() < _gracia["hasta"]:
+        return _gracia["ids"]
+    from src.db import DB_SCHEMA
+
+    with db_session:
+        ids = frozenset(int(i) for i in db.select(f'SELECT cliente_id FROM "{DB_SCHEMA}"."canales" WHERE tipo = \'cliente\' AND gracia AND cliente_id IS NOT NULL'))
+    _gracia.update(hasta=time.monotonic() + 30, ids=ids)
+    return ids
+
+
+def olvidar_gracia() -> None:
+    _gracia["hasta"] = 0.0
+
+
 def _tiene_acceso(cliente: ClienteExterno) -> bool:
-    """El acceso dura lo que dice fecha_vencimiento en atv-clients."""
+    """El acceso dura lo que dice fecha_vencimiento en atv-clients, salvo que el equipo lo deje entrar igual."""
     if cliente.estado_cliente == "inactivo":
         return False
-    return cliente.fecha_vencimiento is None or cliente.fecha_vencimiento >= date.today()
+    if cliente.fecha_vencimiento is None or cliente.fecha_vencimiento >= date.today():
+        return True
+    return cliente.id in con_gracia()
 
 
 def _vencido_por_fecha(cliente: ClienteExterno) -> bool:
