@@ -129,12 +129,29 @@ function carpetaSelector() {
 	const actual = state.carpeta?.nombre ?? "Principal";
 	const opcion = (id, nombre, n) => `<button class="carpo ${carpeta === id ? "on" : ""}" data-carp="${esc(id)}"><span class="cini">${esc(initials(nombre))}</span><b>${esc(nombre)}</b>${avisosCarpeta(n)}</button>`;
 	const otros = clientes.filter(c => c.id !== carpeta).reduce((t, c) => t + c.pendientes, 0) + (carpeta ? (state.pendientesPrincipal ?? 0) : 0);
-	return `<div class="carps"><button class="carp" data-carp-open aria-expanded="${carpetasOpen}"><span class="cini">${esc(initials(actual))}</span><span class="ct"><b>${esc(actual)}</b><small>${carpeta ? "Cliente" : "Tu empresa"}</small></span>${avisosCarpeta(otros, true)}${ic(carpetasOpen ? "chevron-up" : "chevron-down")}</button>
+	// Las cuentas con avisos, para el panel de la campanita: la principal (si estás en un cliente) y los otros clientes.
+	const conAvisos = [...(carpeta && state.pendientesPrincipal ? [["", state.settings?.owner?.company || "Tu empresa", state.pendientesPrincipal]] : []), ...clientes.filter(c => c.id !== carpeta && c.pendientes).map(c => [c.id, c.nombre, c.pendientes])];
+	const campana = otros
+		? `<button class="carp-avisos carp-campana${carpAvisosOpen ? " on" : ""}" data-carp-avisos aria-expanded="${carpAvisosOpen}" aria-label="${otros} ${otros === 1 ? "aviso" : "avisos"} en tus otras cuentas" data-tip="Avisos en tus otras cuentas">${icv("bell")}<b aria-hidden="true">${otros > 9 ? "9+" : otros}</b></button>`
+		: "";
+	const panelAvisos = carpAvisosOpen && otros
+		? `<div class="carpm carp-pop" role="dialog" aria-label="Avisos en tus otras cuentas"><p class="carp-pop__cab">${icv("bell")}<b>Avisos en tus otras cuentas</b></p>${conAvisos.map(([id, nombre, n]) => `<button class="carpo carp-pop__fila" data-carp="${esc(id)}"><span class="cini">${esc(initials(nombre))}</span><span class="carp-pop__t"><b>${esc(nombre)}</b><small>${n} ${n === 1 ? "aviso importante" : "avisos importantes"}</small></span><span class="carp-pop__ir">Ver${ic("chevron-right")}</span></button>`).join("")}</div>`
+		: "";
+	return `<div class="carps${otros ? " con-avisos" : ""}"><button class="carp" data-carp-open aria-expanded="${carpetasOpen}"><span class="cini">${esc(initials(actual))}</span><span class="ct"><b>${esc(actual)}</b><small>${carpeta ? "Cliente" : "Tu empresa"}</small></span>${ic(carpetasOpen ? "chevron-up" : "chevron-down")}</button>${campana}${panelAvisos}
 	${carpetasOpen ? `<div class="carpm">${opcion("", state.settings?.owner?.company || "Tu empresa", state.pendientesPrincipal)}${clientes.map(c => opcion(c.id, c.nombre, c.pendientes)).join("")}<button class="carpo" data-cli-new><span class="cini">${ic("plus")}</span><b>Nuevo cliente</b></button></div>` : ""}</div>`;
 }
 
+// Tocar afuera cierra la lista de cuentas o el panel de avisos.
+document.addEventListener("pointerdown", e => {
+	if ((carpetasOpen || carpAvisosOpen) && !e.target.closest(".carps")) {
+		carpetasOpen = carpAvisosOpen = false;
+		renderSide();
+	}
+});
+
 async function abrirCarpeta(id) {
 	carpeta = id;
+	carpAvisosOpen = false;
 	store("carpeta", id);
 	carpetasOpen = false;
 	// Nada de lo que estaba abierto sigue en pantalla: cada carpeta arranca limpia.
@@ -456,7 +473,7 @@ function equipoHtml() {
 		const ids = new Set(gente.map(a => a.id));
 		const adentro = (state.comms ?? []).filter(c => ids.has(c.from) && ids.has(c.to) && c.from !== c.to).at(-1);
 		const trabajando = gente.filter(a => a.busy).length;
-		return `<section class="eq2-area" aria-label="${esc(nombre(d))}"><header><span class="eq2-pestana">${esc(nombre(d))}</span><small>${gente.length} ${gente.length === 1 ? "persona" : "personas"}${trabajando ? ` · <b>${trabajando} trabajando</b>` : ""}</small></header>${fila(capitan, true)}${resto.length ? `<div class="eq2-gente">${resto.map(a => fila(a)).join("")}</div>` : ""}${adentro ? `<button class="eq2-hilo" data-eq-sel="${esc(adentro.to)}" title="${esc(textoEq(adentro.text))}"><span><b>${esc(who(adentro.from))}</b> le pidió a <b>${esc(who(adentro.to))}</b> · ${ago(adentro.at).toLowerCase()}</span><em>“${esc(textoEq(adentro.text))}”</em></button>` : ""}</section>`;
+		return `<section class="eq2-area" data-dep="${esc(d)}" aria-label="${esc(nombre(d))}"><header><span class="eq2-pestana"><i class="vv-emo">${icv(VV_IC[d] ?? "users")}</i>${esc(nombre(d))}</span><small>${gente.length} ${gente.length === 1 ? "persona" : "personas"}${trabajando ? ` · <b>${trabajando} trabajando</b>` : ""}</small></header>${fila(capitan, true)}${resto.length ? `<div class="eq2-gente">${resto.map(a => fila(a)).join("")}</div>` : ""}${adentro ? `<button class="eq2-hilo" data-eq-sel="${esc(adentro.to)}" title="${esc(textoEq(adentro.text))}"><span><b>${esc(who(adentro.from))}</b> le pidió a <b>${esc(who(adentro.to))}</b> · ${ago(adentro.at).toLowerCase()}</span><em>“${esc(textoEq(adentro.text))}”</em></button>` : ""}</section>`;
 	};
 
 	const cuentas = Object.keys(EQ_ESTADO).map(k => [k, state.agents.filter(a => estado(a) === k).length]).filter(([k, n]) => n || k === "trabaja");

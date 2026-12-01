@@ -85,6 +85,7 @@ function resumenOp(todas) {
 	const n = f => todas.filter(f).length;
 	const ventasN = n(o => o.etapa === "cliente");
 	const conv = todas.length ? Math.round((ventasN / todas.length) * 100) : 0;
+	const OP_KPI_IC = { activas: "flame", seguir: "eye", agendadas: "calendar-check", asistieron: "handshake", ventas: "banknote" };
 	const kpis = [
 		["activas", n(o => !["cliente", "perdido"].includes(o.etapa)), "Oportunidades activas"],
 		["seguir", n(o => o.atencion), "Para seguir hoy", "rojo"],
@@ -92,7 +93,7 @@ function resumenOp(todas) {
 		["asistieron", n(o => ["vino", "cerro"].includes(o.llamada)), "Asistieron"],
 		["ventas", ventasN, "Ventas"],
 	];
-	return `<div class="op-resumen" role="group" aria-label="Resumen comercial">${kpis.map(([id, v, t, cls = ""]) => `<button class="op-kpi ${cls} ${op.kpi === id ? "on" : ""}" data-op-kpi="${id}" aria-pressed="${op.kpi === id}"><b>${v}</b><small>${t}</small></button>`).join("")}<div class="op-kpi conv" title="Ventas sobre todas las oportunidades"><b>${conv}<i>%</i></b><small>Conversión</small></div></div>`;
+	return `<div class="op-resumen" role="group" aria-label="Resumen comercial">${kpis.map(([id, v, t, cls = ""]) => `<button class="op-kpi ${cls} ${op.kpi === id ? "on" : ""}" data-op-kpi="${id}" aria-pressed="${op.kpi === id}"><b>${v}</b><small>${icv(OP_KPI_IC[id])}${t}</small></button>`).join("")}<div class="op-kpi conv" title="Ventas sobre todas las oportunidades"><b>${conv}<i>%</i></b><small>${icv("trending-up")}Conversión</small></div></div>`;
 }
 
 function filtrosOp() {

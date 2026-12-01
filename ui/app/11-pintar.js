@@ -92,7 +92,7 @@ function renderBody() {
 		if (filas) filas.scrollTop = filasViejas;
 	}
 	// El chat se repinta mientras el agente trabaja: atados al reloj de la página, los puntos no vuelven a arrancar.
-	for (const punto of el.querySelectorAll(".typing i, .pase-anim")) for (const anim of punto.getAnimations()) anim.startTime = 0;
+	for (const punto of el.querySelectorAll(".typing i, .pase-anim, .vv-anim, .vv-anim i, .av.vivo, .mv-centro__orbita i")) for (const anim of punto.getAnimations()) anim.startTime = 0;
 	if (modalOpen) el.querySelector(".omodal")?.classList.add("still");
 	if (view.type === "equipo") drawOrg();
 	for (const [id, value] of typed) {

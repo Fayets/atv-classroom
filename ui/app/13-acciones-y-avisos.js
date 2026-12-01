@@ -556,7 +556,7 @@ document.addEventListener("click", e => {
 });
 
 document.addEventListener("click", async e => {
-	const t = e.target.closest("[data-bw-chat],[data-bw-filtro],[data-bw-volver],[data-vc-save],[data-ver-pedido],[data-ceo-leido],[data-onb-mas],[data-onb-releer],[data-onb-volver-ig],[data-onb-add-ig],[data-perf-ok],[data-perf-corregir],[data-perf-guardar],[data-perf-cancelar],[data-perf-releer],[data-redes-mas],[data-hist-filtro],[data-hist-periodo],[data-hist-mas],[data-agent],[data-view],[data-approve],[data-changes],[data-send-changes],[data-cancel],[data-file],[data-close-file],[data-kpi-ok],[data-kpi-no],[data-ig-save],[data-ig-sync],[data-ig-off],[data-menu],[data-section],[data-zoom],[data-off-toggle],[data-off-save],[data-block-add],[data-block-del],[data-lib-tab],[data-lib-form],[data-lib-add],[data-lib-del],[data-acct-off],[data-cp-save],[data-key-add],[data-key-del],[data-mcp-add],[data-mcp-del],[data-key-edit],[data-side-toggle],[data-mcp-open],[data-own-open],[data-item],[data-inbox],[data-read-all],[data-tab],[data-tab-close],[data-claude-add],[data-claude-cancel],[data-agents-restart],[data-owner-save],[data-onb-next],[data-onb-back],[data-onb-skip],[data-onb-face],[data-onb-team],[data-onb-add],[data-onb-save-go],[data-onb-redo],[data-onb-cat],[data-modal-stay],[data-modal-close],[data-edit-agent],[data-agent-save],[data-agent-remove],[data-prov-save],[data-cupo-save],[data-dec-del],[data-swipe-f],[data-carp-open],[data-carp],[data-cli-new],[data-onb-cancel],[data-cli-team],[data-neg-save],[data-wf-toggle],[data-wf-del],[data-skill-base],[data-skill-del],[data-redes-save]");
+	const t = e.target.closest("[data-bw-chat],[data-bw-filtro],[data-bw-volver],[data-vc-save],[data-ver-pedido],[data-ceo-leido],[data-onb-mas],[data-onb-releer],[data-onb-volver-ig],[data-onb-add-ig],[data-perf-ok],[data-perf-corregir],[data-perf-guardar],[data-perf-cancelar],[data-perf-releer],[data-redes-mas],[data-hist-filtro],[data-hist-periodo],[data-hist-mas],[data-agent],[data-view],[data-approve],[data-changes],[data-send-changes],[data-cancel],[data-file],[data-close-file],[data-kpi-ok],[data-kpi-no],[data-ig-save],[data-ig-sync],[data-ig-off],[data-menu],[data-section],[data-zoom],[data-off-toggle],[data-off-save],[data-block-add],[data-block-del],[data-lib-tab],[data-lib-form],[data-lib-add],[data-lib-del],[data-acct-off],[data-cp-save],[data-key-add],[data-key-del],[data-mcp-add],[data-mcp-del],[data-key-edit],[data-side-toggle],[data-mcp-open],[data-own-open],[data-item],[data-inbox],[data-read-all],[data-tab],[data-tab-close],[data-claude-add],[data-claude-cancel],[data-agents-restart],[data-owner-save],[data-onb-next],[data-onb-back],[data-onb-skip],[data-onb-face],[data-onb-team],[data-onb-add],[data-onb-save-go],[data-onb-redo],[data-onb-cat],[data-modal-stay],[data-modal-close],[data-edit-agent],[data-agent-save],[data-agent-remove],[data-prov-save],[data-cupo-save],[data-dec-del],[data-swipe-f],[data-carp-open],[data-carp-avisos],[data-carp],[data-cli-new],[data-onb-cancel],[data-cli-team],[data-neg-save],[data-wf-toggle],[data-wf-del],[data-skill-base],[data-skill-del],[data-redes-save]");
 	if (menuOpen && !t?.hasAttribute("data-menu")) {
 		menuOpen = false;
 		renderSide();
@@ -812,6 +812,11 @@ document.addEventListener("click", async e => {
 		await loadExtra();
 	} else if ("carpOpen" in d) {
 		carpetasOpen = !carpetasOpen;
+		carpAvisosOpen = false;
+		renderSide();
+	} else if ("carpAvisos" in d) {
+		carpAvisosOpen = !carpAvisosOpen;
+		carpetasOpen = false;
 		renderSide();
 	} else if ("carp" in d) {
 		await abrirCarpeta(d.carp);

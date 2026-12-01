@@ -412,7 +412,7 @@ function classroomHtml() {
 	// Arriba: el classroom al que está conectado y las pestañas en la cápsula (atv.css). Las consultas sin tomar llevan su número.
 	const sinTomar = (clsConsultas?.consultas ?? []).filter(q => !q.marca).length;
 	const host = (c?.url ?? CLS_DEFECTO).replace(/^https?:\/\//, "");
-	const tabs = `<div class="vt-cab cls-cab"><span class="vt-tit"><b>Classroom</b><small>${c?.conectado ? `<i class="cls-ok"></i>${esc(host)} · conectado` : esc(host)}</small></span>${c?.conectado && !c.error ? `<div class="seg cls-tabs" role="tablist" aria-label="Classroom">${tab("consultas", `Consultas${sinTomar ? ` <span class="cls-n">${sinTomar}</span>` : ""}`)}${tab("responder", "Responder")}${tab("piloto", "Piloto")}</div>` : ""}</div>`;
+	const tabs = `<div class="vt-cab cls-cab"><span class="vt-tit"><b>${cabIc()}Classroom</b><small>${c?.conectado ? `<i class="cls-ok"></i>${esc(host)} · conectado` : esc(host)}</small></span>${c?.conectado && !c.error ? `<div class="seg cls-tabs" role="tablist" aria-label="Classroom">${tab("consultas", `Consultas${sinTomar ? ` <span class="cls-n">${sinTomar}</span>` : ""}`)}${tab("responder", "Responder")}${tab("piloto", "Piloto")}</div>` : ""}</div>`;
 	if (c?.conectado && !c.error && clsTab === "consultas") return `${tabs}${consultasHtml()}`;
 	if (c?.conectado && !c.error && clsTab === "responder") return `${tabs}${responderHtml()}`;
 	return `${tabs}${pilotoClsHtml()}`;

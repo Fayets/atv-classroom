@@ -17,7 +17,7 @@ sbCelular.addEventListener("change", () => renderSide());
 const SB_SECCIONES = () => [
 	["Tu equipo", [["tablero", "layout-grid", "Tablero", ["tablero", "historial"]], ["bandeja", "inbox", "Bandeja", ["bandeja", "ceo", "agent"]], ["equipo", "users", "Equipo"], ["roadmap", "route", "Roadmap"]]],
 	...(state.instagram?.connected ? [["Ventas", [["dms", "instagram", "Ventas", ["dms", "auto"]], ["contenido", "video", "Contenido"]]]] : []),
-	["Herramientas", [["juan", "user-round", "Juan IA"], ...(sinClassroom() ? [] : [["classroom", "graduation-cap", "Classroom"]]), ["biblioteca", "book-open", "Biblioteca"]]],
+	["Herramientas", [["juan", "brain", "Juan IA"], ...(sinClassroom() ? [] : [["classroom", "graduation-cap", "Classroom"]]), ["biblioteca", "book-open", "Biblioteca"]]],
 	["Gestión", [["tickets", "ticket", "Tickets"], ["rutinas", "clock", "Rutinas"], ["uso", "gauge", "Uso"], ["decisiones", "scale", "Decisiones"], ["actividad", "activity", "Actividad"], ["ajustes", "settings", "Configuración"]]],
 ];
 const SOL = '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>';
@@ -33,7 +33,7 @@ function renderSide() {
 	const item = ([id, icono, texto, activas = [id]]) => {
 		const on = activas.includes(view.type);
 		const cuenta = id === "bandeja" && count ? `<span class="sb-cuenta">${count}</span>` : "";
-		return `<button class="sb-item ${on ? "is-on" : ""}" data-view="${id}" ${on ? 'aria-current="page"' : ""} title="${texto}">${ic(icono)}<span class="sb-item__txt">${texto}</span>${cuenta}</button>`;
+		return `<button class="sb-item ${on ? "is-on" : ""}" data-view="${id}" ${on ? 'aria-current="page"' : ""} title="${texto}"><span class="sb-tile">${icv(icono)}</span><span class="sb-item__txt">${texto}</span>${cuenta}</button>`;
 	};
 	const empresa = state.settings?.owner?.company || "Tu empresa";
 	setHtml("side", `
@@ -637,9 +637,21 @@ function tableroHtml(info = false) {
 </div>`;
 	const activos = enCurso.filter(a => a.busy).length;
 	const resumen = `${entregas.length} ${entregas.length === 1 ? "entrega" : "entregas"} hoy, ${activos} trabajando`;
+	// "En vivo": el equipo trabajando de un vistazo. Es lo primero que se ve y lo que Juan muestra en una historia:
+	// quién está haciendo qué ahora, cuántos te esperan y el resto del equipo con su estado.
+	const trabajan = state.agents.filter(a => a.busy);
+	const cifraV = (emo, n, texto, cls = "", destino = "") => `<${destino ? "button" : "div"} class="vv-cifra ${cls}" ${destino}><span class="vv-cifra__ic">${icv(emo)}</span><span><b>${n}</b><small>${texto}</small></span></${destino ? "button" : "div"}>`;
+	const vivo = state.agents.length
+		? `<section class="vv-vivo" aria-label="Tu equipo en vivo">
+		<header class="vv-vivo__cab"><h2><span class="vv-envivo"><i class="vv-anim" aria-hidden="true"></i>En vivo</span>Tu equipo ahora</h2><small>${trabajan.length ? `${trabajan.length} de ${state.agents.length} agentes trabajando` : `${state.agents.length} agentes listos para lo que pidas`}</small></header>
+		<div class="vv-cifras">${cifraV("zap", trabajan.length, trabajan.length === 1 ? "trabajando" : "trabajando")}${cifraV("hand", okReq.length, "esperan tu OK", okReq.length ? "is-rojo" : "", 'data-view="bandeja"')}${cifraV("circle-check", entregas.length, entregas.length === 1 ? "entrega hoy" : "entregas hoy", "", 'data-view="historial" data-hist-tab="info"')}${cifraV("calendar-clock", agenda.length, "programadas", "", 'data-view="historial" data-hist-tab="prog"')}</div>
+		${mapaVivo(okReq)}
+	</section>`
+		: "";
 	const botonInfo = `<button class="tb-info" data-view="historial" data-hist-tab="info" aria-label="Info sobre entregas: ${resumen}" data-tip="Info sobre entregas">${ic("activity")}${activos ? '<i aria-hidden="true"></i>' : ""}</button>`;
 	return `<div class="tablero tb2">
 	${cabDs("Tablero", `<span class="tb-hola">${saludo}${primerNombre ? `, ${esc(primerNombre)}` : ""}.</span> <span class="tb-fecha">${fechaLarga(ahora)}${empresa ? ` · ${esc(empresa)}` : ""}</span>`, botonInfo + tbCapsula())}
+	${vivo}
 	<section class="tablero-pedir" aria-labelledby="pedir-t"><h2 id="pedir-t">¿Qué necesitás hoy?</h2>${pedido}</section>
 	<div class="tb2-grilla ${okKpi.length ? "" : "una"}">
 		<div class="tb2-col">
@@ -650,8 +662,13 @@ function tableroHtml(info = false) {
 }
 
 /** La cabecera de una pantalla: qué es, en una línea, y a la derecha lo que se puede hacer. */
+/** El ícono de la sección en la que estás (el mismo de la barra), en su azulejo de color. */
+const cabIc = () => {
+	for (const [, items] of SB_SECCIONES()) for (const [id, icono, , activas = [id]] of items) if (activas.includes(view.type)) return `<span class="cab-ic">${icv(icono)}</span>`;
+	return `<span class="cab-ic">${icv(view.type === "carpeta" ? "folder-open" : "settings")}</span>`;
+};
 function cabDs(titulo, linea = "", acciones = "") {
-	return `<header class="ds-cab"><div class="ds-cab__t"><h1>${titulo}</h1>${linea ? `<p>${linea}</p>` : ""}</div>${acciones ? `<div class="ds-cab__acc">${acciones}</div>` : ""}</header>`;
+	return `<header class="ds-cab"><div class="ds-cab__t"><h1>${cabIc()}${titulo}</h1>${linea ? `<p>${linea}</p>` : ""}</div>${acciones ? `<div class="ds-cab__acc">${acciones}</div>` : ""}</header>`;
 }
 
 function headerFor(a) {

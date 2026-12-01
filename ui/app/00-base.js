@@ -458,7 +458,48 @@ function setHtml(id, html) {
 	}
 }
 
-const avatar = (a, size = "sm") => `<img class="av ${size}" src="/avatar/${a.id}.svg?v=2" alt="">`;
+/** El área de un agente (el Asistente es la suya): da el color del anillo y la etiqueta en toda la app. */
+const depDe = a => (a?.role === "asistente" ? "asistente" : a?.department ?? "");
+/** Ícono "vivo": se dibuja en línea (no con <use>) para que cada trazo se anime al pasar el mouse por su botón.
+ *  data-fx elige la micro-animación (ds-vivo.css → "íconos vivos"); si no hay una propia, el ícono se vuelve a trazar. */
+const IV_FX = { bell: "suena", settings: "gira", zap: "chispa", sparkles: "brilla", megaphone: "grita", hand: "saluda", hourglass: "voltea", moon: "mece", eye: "parpadea", flame: "late", brain: "late", "trending-up": "sube", "arrow-right": "sube", send: "sube", "message-circle": "salta", users: "salta", inbox: "salta", clock: "gira", gauge: "mece" };
+const icv = (name, cls = "") => {
+	const cuerpo = IV_SVG[name] ?? document.getElementById(`i-${name}`)?.innerHTML.replace(/<(path|circle|rect|line|polyline|polygon|ellipse)\b/g, '<$1 pathLength="1"');
+	if (!cuerpo) return ic(name);
+	return `<svg class="i iv${cls ? ` ${cls}` : ""}" viewBox="0 0 24 24" data-fx="${IV_FX[name] ?? "traza"}" aria-hidden="true">${cuerpo}</svg>`;
+};
+const VV_IC = { asistente: "sparkles", marketing: "megaphone", ventas: "message-circle", contenido: "clapperboard", sistemas: "cpu" };
+/** La etiqueta del área con su ícono y su color (ds-vivo.css). */
+const areaChip = a => {
+	const d = depDe(a);
+	return d ? `<span class="vv-area" data-dep="${d}">${icv(VV_IC[d] ?? "users")}${d === "asistente" ? "Mano derecha" : esc(nombre(d))}</span>` : "";
+};
+/** El avatar con iniciales, dibujado acá (antes venía plano de /avatar/<id>.svg): mismo color y mismas iniciales
+ *  que el servidor, pero con degradé claro arriba / oscuro abajo y un brillo de vidrio, como los íconos. */
+const AV_COLORES = ["#242321", "#c0392b", "#8a7a64", "#3a3835", "#b5562e", "#5c5953"];
+const avCache = new Map();
+const avMezcla = (hex, con, t) => {
+	const a = hex.match(/\w\w/g).map(h => parseInt(h, 16));
+	const b = con.match(/\w\w/g).map(h => parseInt(h, 16));
+	return `#${a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, "0")).join("")}`;
+};
+function avatarSrc(id, nombreAg) {
+	const clave = `${id}|${nombreAg ?? ""}`;
+	if (avCache.has(clave)) return avCache.get(clave);
+	const nom = nombreAg ?? state?.agents?.find(x => x.id === id)?.name ?? id;
+	const ini = String(nom).split(/\s+/).map(w => w[0] ?? "").join("").slice(0, 2).toUpperCase();
+	const base = AV_COLORES[[...id].reduce((n, c) => n + c.charCodeAt(0), 0) % AV_COLORES.length];
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${avMezcla(base, "#ffffff", 0.28)}"/><stop offset="0.5" stop-color="${base}"/><stop offset="1" stop-color="${avMezcla(base, "#000000", 0.42)}"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#g)"/><ellipse cx="32" cy="17" rx="23" ry="13" fill="url(#b)"/><circle cx="32" cy="32" r="31.25" fill="none" stroke="#000" stroke-opacity="0.18" stroke-width="1.5"/><text x="32" y="41.5" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="23" font-weight="700" fill="#fff" fill-opacity="0.96" style="paint-order:stroke" stroke="#000" stroke-opacity="0.12" stroke-width="1.5">${esc(ini)}</text></svg>`;
+	const src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+	avCache.set(clave, src);
+	return src;
+}
+// El anillo del avatar es el color de su área y late mientras trabaja. A veces llega solo el id: se busca el resto.
+const avatar = (a, size = "sm") => {
+	const ag = (a && !a.role && !a.department && state?.agents?.find(x => x.id === a.id)) || a;
+	const d = depDe(ag);
+	return `<img class="av ${size}${ag?.busy ? " vivo" : ""}"${d ? ` data-dep="${d}"` : ""} src="${avatarSrc(a.id, ag?.name)}" alt="">`;
+};
 const hora = iso => new Date(iso).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
 const nombre = d => (d === "sistemas" ? "Ops y Sistemas" : d ? d[0].toUpperCase() + d.slice(1) : "");
 
@@ -522,6 +563,8 @@ const closedItems = new Set();
 const isOpen = id => openItem === id || (autoOpen === id && !closedItems.has(id));
 let carpeta = stored("carpeta", "");
 let carpetasOpen = false;
+// La campanita del selector abre su propio panel (qué cuentas tienen avisos), no la lista de cuentas.
+let carpAvisosOpen = false;
 let tabs = stored("tabs", []);
 
 // Lo que escribís vos en #ceo no es nuevo para vos.

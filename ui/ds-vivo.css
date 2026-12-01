@@ -1,0 +1,409 @@
+/* ======================================================================
+   ATV Leverage · capa "vivo" (2026-11-30). Se carga última.
+   Feedback de Juan: Leverage se veía igual al Classroom, corporativo y monótono ("como Slack"); tiene que ser
+   intuitivo, con secciones que se distingan de un vistazo y que mostrado en una historia se entienda qué pasa.
+   1) íconos en un solo rojo y color por área · 2) barra con azulejos rojos con volumen · 3) cabecera con su ícono
+   4) agentes con anillo de su área (late si trabaja) · 5) Tablero "En vivo" · 6) Equipo y Ventas con color
+   El rojo sigue siendo "te necesita" o la acción principal; los colores nuevos dicen dónde estás y de quién es.
+   ====================================================================== */
+
+/* ---------- 1. un solo rojo para los íconos (pedido del dueño, 2026-11-30) y color por área para los agentes ---------- */
+:root {
+  /* el rojo de los íconos: claro arriba, oscuro abajo = azulejo con volumen */
+  --ic-rojo: #e2412f; --ic-rojo-claro: #ff6b55; --ic-rojo-osc: #a01c12;
+  --ic-azulejo: linear-gradient(165deg, var(--ic-rojo-claro) 0%, var(--ic-rojo) 46%, var(--ic-rojo-osc) 100%);
+  --ic-volumen: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(90, 10, 4, 0.35), 0 1px 1px rgba(110, 14, 6, 0.35), 0 4px 10px -4px rgba(190, 40, 24, 0.65);
+  --v-tablero: #ff7a1a;
+  --d-asistente: #ff7a1a; --d-marketing: #7c5cff; --d-ventas: #16a34a; --d-contenido: #ec4899; --d-sistemas: #2f7bea;
+  --acc: var(--ic-rojo);
+}
+
+/* ---------- 2. barra lateral: azulejo rojo con volumen; al pasar el mouse se mueve el ícono, no el azulejo ---------- */
+/* 22 px dentro de una fila de 31: queda aire arriba y abajo dentro de la píldora negra de la sección activa */
+.sb-tile {
+  position: relative; flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; overflow: hidden;
+  background: var(--ic-azulejo); color: #fff; box-shadow: var(--ic-volumen);
+}
+/* brillo de vidrio en la mitad de arriba: es lo que da el efecto 3D */
+.sb-tile::before { content: ""; position: absolute; inset: 1px 1px 50% 1px; border-radius: 6px 6px 9px 9px / 6px 6px 4px 4px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.04)); pointer-events: none; }
+.sb-tile > svg.i { position: relative; width: 13px; height: 13px; stroke-width: 2.3; filter: drop-shadow(0 1px 0.5px rgba(80, 8, 2, 0.45)); }
+@media (max-width: 760px) { .sb-tile { width: 28px; height: 28px; border-radius: 9px; } .sb-tile > svg.i { width: 16px; height: 16px; } }
+.sb .sb-item.is-on .sb-tile { box-shadow: var(--ic-volumen), 0 0 0 2px rgba(255, 255, 255, 0.16); }
+
+/* ---------- 3. cabecera de cada pantalla: el mismo azulejo rojo, más grande, y una luz roja de fondo ---------- */
+html .app .main { isolation: isolate; }
+html .app .main::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 auto 0; height: 260px; pointer-events: none;
+  background: radial-gradient(70% 100% at 0% 0%, color-mix(in srgb, var(--ic-rojo) 9%, transparent), transparent 72%);
+}
+html .app :is(.ds-cab h1, .vt-tit > b, .bwtit h1) { display: inline-flex; align-items: center; gap: 12px; font-family: var(--logo); font-weight: 700; letter-spacing: -0.025em; }
+html .app .ds-cab h1 { font-size: 24px; }
+html .app .cab-ic {
+  position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; overflow: hidden; color: #fff;
+  background: var(--ic-azulejo); box-shadow: var(--ic-volumen), 0 10px 22px -12px rgba(190, 40, 24, 0.8);
+}
+html .app .cab-ic::before { content: ""; position: absolute; inset: 1px 1px 50% 1px; border-radius: 11px 11px 16px 16px / 11px 11px 7px 7px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.03)); pointer-events: none; }
+html .app .cab-ic > svg.i { position: relative; width: 21px; height: 21px; stroke-width: 2.1; filter: drop-shadow(0 1px 0.5px rgba(80, 8, 2, 0.45)); }
+html .app :is(.vt-tit > b, .bwtit h1) .cab-ic { width: 34px; height: 34px; border-radius: 10px; }
+html .app :is(.vt-tit > b, .bwtit h1) .cab-ic > svg.i { width: 18px; height: 18px; }
+html .app .ds-cab p { margin-top: 4px; }
+
+/* ---------- 4. agentes: el anillo es el color de su área; si trabaja, late ---------- */
+html .app .av[data-dep] { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3.5px var(--dep, var(--borde)); }
+.av[data-dep="asistente"] { --dep: var(--d-asistente); }
+.av[data-dep="marketing"] { --dep: var(--d-marketing); }
+.av[data-dep="ventas"] { --dep: var(--d-ventas); }
+.av[data-dep="contenido"] { --dep: var(--d-contenido); }
+.av[data-dep="sistemas"] { --dep: var(--d-sistemas); }
+html .app .av.vivo { animation: vv-late 1.8s ease-out infinite; }
+@keyframes vv-late {
+  0% { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3.5px var(--dep), 0 0 0 3.5px color-mix(in srgb, var(--dep) 55%, transparent); }
+  100% { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3.5px var(--dep), 0 0 0 11px transparent; }
+}
+/* el área como etiqueta: ícono + color */
+.vv-area > svg.i { width: 12px; height: 12px; stroke-width: 2.2; }
+.vv-area { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 6px; border-radius: 999px; font-size: 11.5px; font-weight: 600; line-height: 1.5; white-space: nowrap;
+  color: color-mix(in srgb, var(--dep) 78%, var(--fg)); background: color-mix(in srgb, var(--dep) 13%, transparent); }
+.vv-area[data-dep="asistente"] { --dep: var(--d-asistente); }
+.vv-area[data-dep="marketing"] { --dep: var(--d-marketing); }
+.vv-area[data-dep="ventas"] { --dep: var(--d-ventas); }
+.vv-area[data-dep="contenido"] { --dep: var(--d-contenido); }
+.vv-area[data-dep="sistemas"] { --dep: var(--d-sistemas); }
+
+/* ---------- 5. Tablero: "En vivo", tu equipo trabajando de un vistazo ---------- */
+html .app .vv-vivo { position: relative; display: grid; gap: 14px; margin: 0 0 var(--e5); padding: 18px; border-radius: 20px; overflow: hidden;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--v-tablero) 9%, var(--sheet)), color-mix(in srgb, var(--d-marketing) 8%, var(--sheet)) 55%, color-mix(in srgb, var(--d-ventas) 7%, var(--sheet)));
+  box-shadow: inset 0 0 0 1px var(--borde); }
+.vv-vivo__cab { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
+.vv-vivo__cab h2 { margin: 0; display: inline-flex; align-items: center; gap: 8px; font: 700 17px/1.2 var(--logo); letter-spacing: -0.02em; }
+.vv-vivo__cab small { color: var(--fg2); font-size: 12.5px; }
+.vv-envivo { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 7px; border-radius: 999px; background: #e5342a; color: #fff; font: 700 10.5px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.vv-envivo i { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: vv-titila 1.2s ease-in-out infinite; }
+@keyframes vv-titila { 50% { opacity: 0.25; transform: scale(0.7); } }
+
+.vv-cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.vv-cifra { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--sheet) 78%, transparent); box-shadow: inset 0 0 0 1px var(--borde); text-align: left; color: var(--fg); }
+button.vv-cifra:hover { background: var(--sheet); }
+.vv-cifra__ic { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; overflow: hidden; color: #fff; background: var(--ic-azulejo); box-shadow: var(--ic-volumen); }
+.vv-cifra__ic::before { content: ""; position: absolute; inset: 1px 1px 50% 1px; border-radius: 10px 10px 14px 14px / 10px 10px 6px 6px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.03)); pointer-events: none; }
+.vv-cifra__ic > svg.i { position: relative; width: 18px; height: 18px; stroke-width: 2.1; filter: drop-shadow(0 1px 0.5px rgba(80, 8, 2, 0.45)); }
+.vv-cifra b { display: block; font: 700 22px/1 var(--logo); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.vv-cifra small { display: block; margin-top: 3px; font-size: 12px; color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vv-cifra.is-rojo b { color: var(--rojo); }
+
+.vv-puntos { display: inline-flex; gap: 3px; margin-left: 4px; vertical-align: middle; }
+.vv-puntos i { width: 4px; height: 4px; border-radius: 50%; background: var(--dep); animation: vv-punto 1.2s ease-in-out infinite; }
+.vv-puntos i:nth-child(2) { animation-delay: 0.15s; }
+.vv-puntos i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes vv-punto { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+
+@media (max-width: 900px) { .vv-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  html .app .vv-vivo { gap: 12px; padding: 14px; border-radius: 16px; }
+  .vv-vivo__cab small { flex-basis: 100%; }
+  /* las cuatro cifras en una fila: ícono, número y texto apilados */
+  .vv-cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .vv-cifra { flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; text-align: center; }
+  .vv-cifra__ic { width: 28px; height: 28px; border-radius: 9px; }
+  .vv-cifra__ic > svg.i { width: 15px; height: 15px; }
+  .vv-cifra b { font-size: 18px; }
+  .vv-cifra small { margin-top: 2px; font-size: 10.5px; line-height: 1.2; white-space: normal; }
+  html .app .ds-cab h1 { font-size: 21px; }
+  html .app .ds-cab .cab-ic { width: 34px; height: 34px; border-radius: 10px; }
+  html .app .ds-cab .cab-ic > svg.i { width: 18px; height: 18px; }
+}
+
+/* ---------- 5b. mapa en vivo (app/01-b-mapa-vivo.js): la Mano derecha al centro reparte; cada área es una isla ----------
+   Cuando un área trabaja, su vía se enciende y viajan chispas del centro a la isla. Cada agente muestra su estado
+   (trabaja / te necesita / en fila / disponible) y, si trabaja, con qué herramienta está. */
+.mv-pizarra { display: grid; gap: 10px; min-width: 0; }
+/* la pizarra: la vista recorta; adentro, el "mundo" se mueve y se agranda entero (transform), como en Miro */
+.mv-mapa { position: relative; width: 100%; aspect-ratio: var(--mv-asp); overflow: hidden; border-radius: 16px; margin-top: 2px;
+  background: color-mix(in srgb, var(--sheet) 55%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--borde) 80%, transparent); }
+.mv-mapa.is-pizarra { cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+.mv-mapa.is-moviendo { cursor: grabbing; }
+.mv-mundo { position: absolute; left: 0; top: 0; width: 100%; transform-origin: 0 0; will-change: transform; }
+/* la grilla de puntos es parte del mundo: se corre y crece con el zoom; se extiende más allá para que nunca se acabe */
+.mv-mundo::before { content: ""; position: absolute; inset: -150%; z-index: 0; pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--fg) 15%, transparent) 1.1px, transparent 1.4px); background-size: 20px 20px; background-position: 0 0; }
+.mv-lineas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.mv-mapa.is-pizarra .mv-isla__cab { cursor: move; }
+.mv-isla__cab b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mv-isla__asa { display: none; place-items: center; width: 20px; height: 20px; margin-left: 2px; border-radius: 6px; color: var(--fg2); opacity: 0; transition: opacity 160ms ease; }
+.mv-isla__asa > svg.i { width: 13px; height: 13px; }
+.mv-mapa.is-pizarra .mv-isla__asa { display: grid; }
+.mv-mapa.is-pizarra .mv-isla:hover .mv-isla__asa, .mv-isla.is-tomada .mv-isla__asa { opacity: 1; }
+/* la isla que estás moviendo: seleccionada, como un objeto en la pizarra */
+html .app .mv-isla.is-tomada { z-index: 6; transform: scale(1.025) rotate(-0.6deg); transition: transform 160ms ease;
+  box-shadow: 0 0 0 2px var(--ic-rojo), 0 0 0 6px color-mix(in srgb, var(--ic-rojo) 16%, transparent), 0 28px 50px -24px rgba(0, 0, 0, 0.5); }
+.mv-mapa.is-moviendo .mv-isla:not(.is-tomada), .mv-mapa.is-moviendo .mv-nodo { pointer-events: none; }
+
+/* el pie: leyenda, pista y la barra de la pizarra */
+.mv-pie { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; min-width: 0; }
+.mv-pie .mv-leyenda { justify-content: flex-start; }
+.mv-pista { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 0 auto; font-size: 11.5px; color: var(--fg2); }
+.mv-pista > svg.i { width: 13px; height: 13px; color: var(--ic-rojo); }
+.mv-herramientas { display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 14px;
+  background: color-mix(in srgb, var(--sheet) 85%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px var(--borde), inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 10px 24px -16px rgba(0, 0, 0, 0.45); }
+.mv-bot { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--fg); cursor: pointer; transition: background-color 140ms ease, transform 140ms ease; }
+.mv-bot:hover { background: color-mix(in srgb, var(--fg) 7%, transparent); }
+.mv-bot:active { transform: scale(0.92); }
+.mv-bot > svg.i { width: 16px; height: 16px; stroke-width: 2; }
+.mv-bot[aria-pressed="true"] { color: #fff; background: var(--ic-azulejo); box-shadow: var(--ic-volumen); }
+.mv-zoom { min-width: 46px; text-align: center; font: 600 12px/1 var(--mono); color: var(--fg2); font-variant-numeric: tabular-nums; }
+.mv-sep { width: 1px; height: 18px; margin: 0 4px; background: var(--borde); }
+
+/* pantalla completa: la pizarra flota sobre todo, con su título y el pie abajo */
+.mv-velo { position: fixed; inset: 0; z-index: 89; background: rgba(20, 18, 16, 0.42); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: mv-aparece 220ms ease both; }
+html .app .mv-pizarra.is-full { position: fixed; inset: 16px; z-index: 90; grid-template-rows: auto minmax(0, 1fr) auto; padding: 14px; border-radius: 22px;
+  background: var(--sheet); box-shadow: 0 0 0 1px var(--borde), 0 40px 90px -30px rgba(0, 0, 0, 0.6); animation: mv-aparece 260ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+html .app .mv-pizarra.is-full .mv-mapa { aspect-ratio: auto; height: 100%; margin: 0; }
+@keyframes mv-aparece { from { opacity: 0; transform: scale(0.97); } }
+.mv-full-cab { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 2px; }
+.mv-full-cab b { font: 700 17px/1.2 var(--logo); letter-spacing: -0.02em; }
+.mv-full-cab small { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--fg2); }
+html:has(.mv-pizarra.is-full) { overflow: hidden; }
+/* la capa de pantalla completa cuelga de <body> con la clase app (para que valgan los estilos), pero sin caja propia */
+html body #mv-capa { display: contents !important; }
+/* lo que queda en el Tablero mientras el mapa está en pantalla completa */
+.mv-mapa--vacio { display: grid; place-items: center; }
+.mv-mapa--vacio p { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: var(--fg2); }
+.mv-mapa--vacio svg.i { width: 16px; height: 16px; color: var(--ic-rojo); }
+.mv-via { --dep: var(--fg2); }
+.mv-via[data-dep="marketing"], .mv-isla[data-dep="marketing"] { --dep: var(--d-marketing); }
+.mv-via[data-dep="ventas"], .mv-isla[data-dep="ventas"] { --dep: var(--d-ventas); }
+.mv-via[data-dep="contenido"], .mv-isla[data-dep="contenido"] { --dep: var(--d-contenido); }
+.mv-via[data-dep="sistemas"], .mv-isla[data-dep="sistemas"] { --dep: var(--d-sistemas); }
+.mv-via__base { fill: none; stroke: color-mix(in srgb, var(--fg) 18%, transparent); stroke-width: 1.4; stroke-dasharray: 2 6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.mv-via.is-activa .mv-via__base { stroke: color-mix(in srgb, var(--dep) 30%, transparent); stroke-width: 2.4; stroke-dasharray: none; }
+.mv-via__flujo { fill: none; stroke: var(--dep); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 16 84; vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 3px var(--dep)); animation: mv-flujo 1.9s linear infinite; }
+@keyframes mv-flujo { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.mv-chispa { fill: #fff; stroke: var(--dep); stroke-width: 2; vector-effect: non-scaling-stroke; offset-rotate: 0deg; filter: drop-shadow(0 0 4px var(--dep));
+  animation: mv-viaja 1.86s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@keyframes mv-viaja { 0% { offset-distance: 0%; opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+.mv-via__punta { fill: var(--sheet); stroke: color-mix(in srgb, var(--fg) 25%, transparent); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.mv-via.is-activa .mv-via__punta { fill: var(--dep); stroke: #fff; }
+
+/* las islas */
+.mv-isla { position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; padding: 10px 12px; border-radius: 18px; overflow: hidden;
+  background: color-mix(in srgb, var(--sheet) 88%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px var(--borde), 0 14px 30px -24px rgba(0, 0, 0, 0.45);
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 320ms ease; }
+.mv-isla:hover { transform: translateY(-3px); }
+.mv-isla.is-activa { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--dep) 55%, transparent), 0 0 0 4px color-mix(in srgb, var(--dep) 9%, transparent), 0 18px 36px -22px color-mix(in srgb, var(--dep) 75%, transparent); }
+/* un brillo que cruza la isla que está trabajando, cada tanto */
+.mv-isla.is-activa::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--dep) 12%, transparent) 50%, transparent 65%); background-size: 260% 100%; animation: mv-barrido 4.5s ease-in-out infinite; }
+@keyframes mv-barrido { 0%, 30% { background-position: 130% 0; } 70%, 100% { background-position: -30% 0; } }
+.mv-isla__cab { display: flex; align-items: center; gap: 8px; min-width: 0; font: 700 13.5px/1.2 var(--logo); letter-spacing: -0.01em; }
+.mv-isla__cab .vv-emo { width: 22px; height: 22px; border-radius: 7px; }
+.mv-isla__cab .vv-emo > svg.i { width: 12px; height: 12px; }
+.mv-isla__vivo { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--dep) 14%, transparent); color: color-mix(in srgb, var(--dep) 80%, var(--fg)); font: 700 11px/1.4 var(--mono); }
+.mv-isla__vivo i { width: 6px; height: 6px; border-radius: 50%; background: var(--dep); animation: vv-titila 1.2s ease-in-out infinite; }
+.mv-isla__gente { flex: 1; display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 0; }
+
+/* cada agente */
+.mv-nodo { display: grid; justify-items: center; gap: 5px; min-width: 0; padding: 0; border: 0; background: none; color: var(--fg); cursor: pointer; }
+.mv-cara { position: relative; display: grid; transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.mv-nodo:hover .mv-cara { transform: translateY(-3px) scale(1.07); }
+.mv-nodo:active .mv-cara { transform: scale(0.96); }
+html .app .mv-cara .av { width: 44px; height: 44px; }
+.mv-nodo[data-estado="libre"] .av { filter: saturate(0.6); opacity: 0.88; }
+html .app .mv-nodo[data-estado="pide"] .av { animation: mv-pide 1.6s ease-out infinite; }
+@keyframes mv-pide { 0% { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3.5px var(--ic-rojo), 0 0 0 3.5px color-mix(in srgb, var(--ic-rojo) 55%, transparent); } 100% { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 3.5px var(--ic-rojo), 0 0 0 12px transparent; } }
+.mv-nombre { max-width: 76px; overflow: hidden; font-size: 11.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; text-overflow: ellipsis; color: var(--fg2); }
+.mv-nodo[data-estado="trabaja"] .mv-nombre { color: var(--fg); }
+/* la insignia de estado, abajo a la derecha */
+.mv-insignia { position: absolute; right: -5px; bottom: -5px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--fg2); background: var(--sheet); box-shadow: 0 0 0 1px var(--borde), 0 2px 5px rgba(0, 0, 0, 0.14); }
+.mv-insignia > svg.i { width: 11px; height: 11px; stroke-width: 2.4; }
+.mv-insignia[data-estado="trabaja"], .mv-insignia[data-estado="pide"] { color: #fff; background: var(--ic-azulejo); box-shadow: var(--ic-volumen); }
+.mv-insignia[data-estado="fila"] { color: var(--ic-rojo); }
+.mv-insignia[data-estado="fila"] > svg.i { animation: mv-arena 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+@keyframes mv-arena { 0%, 40% { transform: rotate(0); } 60%, 100% { transform: rotate(180deg); } }
+.mv-insignia[data-estado="pide"] { animation: mv-salta 1.4s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+@keyframes mv-salta { 0%, 55%, 100% { transform: translateY(0); } 25% { transform: translateY(-5px) rotate(-12deg); } 40% { transform: translateY(0) rotate(8deg); } }
+/* la herramienta con la que está trabajando, flotando arriba a la izquierda */
+.mv-herr { position: absolute; left: -9px; top: -7px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--ic-rojo); background: var(--sheet);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ic-rojo) 30%, var(--borde)), 0 4px 10px -4px rgba(190, 40, 24, 0.55); animation: mv-flota 2.2s ease-in-out infinite; }
+.mv-herr > svg.i { width: 12px; height: 12px; stroke-width: 2.3; }
+@keyframes mv-flota { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-4px) rotate(6deg); } }
+
+/* lo que pasa en la isla, en una línea */
+.mv-ticker { display: flex; align-items: center; gap: 2px; min-width: 0; margin: 0; padding: 6px 10px; border-radius: 10px; background: color-mix(in srgb, var(--dep, var(--fg2)) 8%, transparent); font-size: 12px; line-height: 1.3; color: var(--fg2); }
+.mv-ticker__que { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mv-ticker__que b { color: var(--fg); font-weight: 600; }
+.mv-ticker__que.is-pide { color: var(--ic-rojo); font-weight: 600; }
+.mv-ticker__que.is-calma { color: color-mix(in srgb, var(--fg2) 75%, transparent); }
+.mv-ticker small { flex: none; margin-left: 4px; font: 700 10.5px/1 var(--mono); color: var(--fg2); }
+.mv-ticker .vv-puntos { flex: none; }
+
+/* el centro: la Mano derecha, con su órbita y ondas cuando reparte */
+.mv-centro { position: absolute; z-index: 3; display: grid; justify-items: center; gap: 8px; padding: 0; border: 0; background: none; color: var(--fg); cursor: pointer; transform: translate(-50%, -32px); }
+html .app .mv-centro .av { position: relative; z-index: 1; width: 64px; height: 64px; transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.mv-centro:hover .av { transform: scale(1.06); }
+.mv-centro__orbita { position: absolute; top: -16px; left: 50%; width: 96px; height: 96px; margin-left: -48px; border-radius: 50%; border: 1.5px dashed color-mix(in srgb, var(--ic-rojo) 40%, transparent); animation: mv-gira 16s linear infinite; }
+.mv-centro__orbita i { position: absolute; top: -4.5px; left: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--ic-rojo); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ic-rojo) 22%, transparent), 0 0 10px var(--ic-rojo); }
+@keyframes mv-gira { to { transform: rotate(360deg); } }
+.mv-centro.is-activo .mv-centro__orbita { animation-duration: 6s; border-color: color-mix(in srgb, var(--ic-rojo) 60%, transparent); }
+.mv-centro__ondas { position: absolute; top: 0; left: 50%; width: 64px; height: 64px; margin-left: -32px; pointer-events: none; }
+.mv-centro__ondas i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--ic-rojo); opacity: 0; }
+.mv-centro.is-activo .mv-centro__ondas i { animation: mv-onda 2.6s ease-out infinite; }
+.mv-centro.is-activo .mv-centro__ondas i:nth-child(2) { animation-delay: 1.3s; }
+@keyframes mv-onda { 0% { transform: scale(1); opacity: 0.5; } 100% { transform: scale(2.5); opacity: 0; } }
+.mv-centro__txt { display: grid; justify-items: center; padding: 5px 12px; border-radius: 12px; background: color-mix(in srgb, var(--sheet) 92%, transparent); box-shadow: inset 0 0 0 1px var(--borde), 0 8px 18px -14px rgba(0, 0, 0, 0.4); white-space: nowrap; }
+.mv-centro__txt b { font: 700 13px/1.25 var(--logo); }
+.mv-centro__txt small { font-size: 11.5px; color: var(--fg2); }
+.mv-centro.is-activo .mv-centro__txt small { color: var(--ic-rojo); font-weight: 600; }
+
+.mv-leyenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-size: 11.5px; color: var(--fg2); }
+.mv-leyenda span { display: inline-flex; align-items: center; gap: 5px; }
+.mv-leyenda svg.i { width: 12px; height: 12px; stroke-width: 2.3; color: var(--ic-rojo); }
+
+@media (max-width: 760px) {
+  .mv-isla { gap: 4px; padding: 8px; border-radius: 14px; }
+  .mv-isla__cab { gap: 6px; font-size: 12px; }
+  .mv-isla__vivo { padding: 1px 6px; font-size: 10px; }
+  .mv-isla__gente { flex-wrap: wrap; gap: 6px 8px; align-content: center; }
+  html .app .mv-cara .av { width: 34px; height: 34px; }
+  .mv-nombre { max-width: 46px; font-size: 10px; }
+  .mv-insignia { width: 16px; height: 16px; right: -4px; bottom: -4px; }
+  .mv-insignia > svg.i { width: 9px; height: 9px; }
+  .mv-herr { width: 18px; height: 18px; left: -7px; top: -6px; }
+  .mv-herr > svg.i { width: 10px; height: 10px; }
+  .mv-ticker { padding: 4px 7px; font-size: 10.5px; }
+  html .app .mv-centro .av { width: 54px; height: 54px; }
+  .mv-centro { transform: translate(-50%, -27px); }
+  .mv-centro__orbita { top: -14px; width: 82px; height: 82px; margin-left: -41px; }
+  .mv-centro__ondas { width: 54px; height: 54px; margin-left: -27px; }
+  .mv-leyenda { gap: 4px 12px; font-size: 10.5px; }
+  .mv-pie { gap: 8px; }
+  .mv-pie .mv-leyenda { flex-basis: 100%; justify-content: center; }
+  .mv-pista { margin: 0; flex: 1; font-size: 11px; }
+  .mv-mapa { border-radius: 14px; }
+  /* en el celular la pantalla completa es toda la pantalla */
+  html .app .mv-pizarra.is-full { inset: 0; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); border-radius: 0; }
+  html .app .mv-pizarra.is-full .mv-pista { display: none; }
+  html .app .mv-pizarra.is-full .mv-herramientas { margin-left: auto; }
+  .mv-bot { width: 36px; height: 36px; }
+}
+
+/* ---------- 6. Equipo y Ventas con color ---------- */
+html .app .eq2-area[data-dep] > header { border-bottom: 2px solid color-mix(in srgb, var(--dep) 55%, transparent); }
+.eq2-area[data-dep="marketing"] { --dep: var(--d-marketing); }
+.eq2-area[data-dep="ventas"] { --dep: var(--d-ventas); }
+.eq2-area[data-dep="contenido"] { --dep: var(--d-contenido); }
+.eq2-area[data-dep="sistemas"] { --dep: var(--d-sistemas); }
+html .app .eq2-area[data-dep] .eq2-pestana { display: inline-flex; align-items: center; gap: 8px; }
+.vv-emo { position: relative; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; overflow: hidden; color: #fff; background: var(--ic-azulejo); box-shadow: var(--ic-volumen); font-style: normal; }
+.vv-emo::before { content: ""; position: absolute; inset: 1px 1px 50% 1px; border-radius: 7px 7px 10px 10px / 7px 7px 5px 5px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.04)); pointer-events: none; }
+.vv-emo > svg.i { position: relative; width: 14px; height: 14px; stroke-width: 2.2; }
+html .app .eq2-area[data-dep] .eq2-area > header small b, html .app .eq2-area[data-dep] > header small b { color: color-mix(in srgb, var(--dep) 80%, var(--fg)); }
+
+/* Ventas: cada número con su ícono de color */
+html .app .op-kpi small { display: inline-flex; align-items: center; gap: 5px; }
+html .app .op-kpi small > svg.i { width: 13px; height: 13px; stroke-width: 2.2; color: var(--ic-rojo); }
+
+/* ---------- 7. íconos vivos: micro-animación al pasar el mouse (estilo Lordicon, hecha a mano) ----------
+   icv() pinta el ícono en línea y con pathLength="1" en cada trazo: así "traza" lo vuelve a dibujar.
+   Se dispara al pasar por el botón, la tarjeta o el título que lo contiene; una sola vez, sin repetir. */
+svg.iv { overflow: visible; transform-box: fill-box; transform-origin: center; }
+svg.iv > * { transform-box: fill-box; transform-origin: center; }
+:is(button, a, label, h1, .vt-tit, .cab-ic, .vv-cifra, .op-kpi):hover svg.iv[data-fx="traza"] > *,
+:is(button, a, label, h1, .vt-tit, .cab-ic, .vv-cifra, .op-kpi):hover svg.iv[data-fx="brilla"] > :not(:first-child) { animation: iv-traza 620ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+:is(button, a, label, h1, .vt-tit, .cab-ic, .vv-cifra, .op-kpi):hover svg.iv[data-fx="traza"] > :nth-child(2) { animation-delay: 70ms; }
+:is(button, a, label, h1, .vt-tit, .cab-ic, .vv-cifra, .op-kpi):hover svg.iv[data-fx="traza"] > :nth-child(3) { animation-delay: 140ms; }
+:is(button, a, label, h1, .vt-tit, .cab-ic, .vv-cifra, .op-kpi):hover svg.iv[data-fx="traza"] > :nth-child(n+4) { animation-delay: 210ms; }
+@keyframes iv-traza { 0% { stroke-dasharray: 1; stroke-dashoffset: 1; } 100% { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+
+:is(button, a, label, h1, .vt-tit, .cab-ic, .vv-cifra, .op-kpi):hover svg.iv[data-fx="suena"] { transform-origin: 50% 8%; animation: iv-suena 700ms ease-out; }
+@keyframes iv-suena { 15% { transform: rotate(16deg); } 35% { transform: rotate(-13deg); } 55% { transform: rotate(8deg); } 75% { transform: rotate(-4deg); } }
+:is(button, a, label, h1, .vt-tit, .cab-ic, .vv-cifra, .op-kpi):hover svg.iv[data-fx="gira"] { animation: iv-gira 760ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes iv-gira { to { transform: rotate(120deg); } }
+:is(button, a, label, h1, .vt-tit, .cab-ic, .vv-cifra, .op-kpi):hover svg.iv[data-fx="chispa"] { animation: iv-chispa 560ms ease-out; }
+@keyframes iv-chispa { 20% { transform: scale(1.28) rotate(-8deg); filter: drop-shadow(0 0 4px currentColor); } 45% { transform: scale(0.92) rotate(4deg); } 70% { transform: scale(1.06); } }
+:is(button, a, label, h1, .vt-tit, .cab-ic, .vv-cifra, .op-kpi):hover svg.iv[data-fx="brilla"] > :first-child { animation: iv-brilla 700ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes iv-brilla { 40% { transform: scale(0.7) rotate(45deg); } 100% { transform: scale(1) rotate(90deg); } }
+:is(button, a, label, h1, .vt-tit, .cab-ic, .vv-cifra, .op-kpi):hover svg.iv[data-fx="grita"] { animation: iv-grita 600ms ease-out; }
+@keyframes iv-grita { 15%, 45%, 75% { transform: rotate(-10deg) scale(1.1); } 30%, 60% { transform: rotate(6deg) scale(1.1); } }
+:is(button, a, label, h1, .vt-tit, .cab-ic, .vv-cifra, .op-kpi):hover svg.iv[data-fx="saluda"] { transform-origin: 60% 95%; animation: iv-saluda 800ms ease-in-out; }
+@keyframes iv-saluda { 20%, 60% { transform: rotate(16deg); } 40%, 80% { transform: rotate(-10deg); } }
+:is(button, a, label, h1, .vt-tit, .cab-ic, .vv-cifra, .op-kpi):hover svg.iv[data-fx="voltea"] { animation: iv-voltea 800ms cubic-bezier(0.65, 0, 0.35, 1); }
+@keyframes iv-voltea { to { transform: rotate(180deg); } }
+:is(button, a, label, h1, .vt-tit, .cab-ic, .vv-cifra, .op-kpi):hover svg.iv[data-fx="mece"] { animation: iv-mece 800ms ease-in-out; }
+@keyframes iv-mece { 30% { transform: rotate(-22deg); } 65% { transform: rotate(10deg); } }
+:is(button, a, label, h1, .vt-tit, .cab-ic, .vv-cifra, .op-kpi):hover svg.iv[data-fx="parpadea"] { animation: iv-parpadea 500ms ease-in-out; }
+@keyframes iv-parpadea { 35%, 50% { transform: scaleY(0.1); } }
+:is(button, a, label, h1, .vt-tit, .cab-ic, .vv-cifra, .op-kpi):hover svg.iv[data-fx="late"] { animation: iv-late 700ms ease-out; }
+@keyframes iv-late { 18% { transform: scale(1.22); } 36% { transform: scale(0.96); } 54% { transform: scale(1.12); } }
+:is(button, a, label, h1, .vt-tit, .cab-ic, .vv-cifra, .op-kpi):hover svg.iv[data-fx="sube"] { animation: iv-sube 620ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes iv-sube { 40% { transform: translate(3px, -3px); opacity: 0; } 41% { transform: translate(-4px, 4px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+:is(button, a, label, h1, .vt-tit, .cab-ic, .vv-cifra, .op-kpi):hover svg.iv[data-fx="salta"] { animation: iv-salta 600ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes iv-salta { 30% { transform: translateY(-4px) scale(1.06, 0.94); } 55% { transform: translateY(0) scale(0.96, 1.05); } 75% { transform: translateY(-1px); } }
+
+/* ---------- 8. tinta y rojo con volumen (pedido del dueño, 2026-12-01): el mismo degradé de los íconos, en gris ----------
+   Todo lo que era negro plano (botón principal, pestaña activa, píldora de la barra) pasa a un degradé claro arriba /
+   oscuro abajo con un filo de luz: se lee como una pieza, no como un rectángulo. En modo oscuro esas piezas son claras:
+   el degradé va de blanco a gris. Lo rojo (enviar, nueva tarea, contadores) hace lo mismo en rojo. */
+:root {
+  --tinta-azulejo: linear-gradient(180deg, #4b4844 0%, #2b2927 46%, #151413 100%);
+  --tinta-volumen: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.22), 0 8px 16px -10px rgba(0, 0, 0, 0.6);
+}
+html[data-theme="dark"] {
+  --tinta-azulejo: linear-gradient(180deg, #ffffff 0%, #eeeae4 48%, #cfc9c0 100%);
+  --tinta-volumen: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 16px -10px rgba(0, 0, 0, 0.7);
+}
+html body .b.go, html body .b.p,
+html body .tb2-bots .b.go, html body .tb2-kpi__bots .b.go, html body .bwm .card .ca .b.p, html body .bwm .card .ca .b.go,
+html body .eq-cred__bots .b.go, html body .eq2-pide .b.go, html body .ag-pide .b.go, html body .ag-form .b.go, html body .hs2-acc .b.go,
+html body .ctn-paso__acc .b.go, html body .op-menu__pie .b.go, html body .op-nota .b.go, html body .pnpide .b.p,
+html body .rm3-fin .b.go, html body .rm3-nuevo__bots .b.go, html body .rm3-crear, html body .spanel .b.p, html body .spanel .b.go,
+html body .tb2 .tbseg button.on, html body .dmmodos button.on, html body .lhead .seg button.on, html body .spanel .seg button.on,
+html body .op-vista button.on, html body .op-etapas button.on, html body .op-llamadas button.on, html body .op-kpi.on,
+html body .hs2-filtros button.on, html body .eq2-filtros .eq2-est.on, html body .ag-info__tabs button.on, html body .ctn-et2.on,
+html body .tb2-para__lista button[aria-selected="true"], html body .lv-tema button[aria-pressed="true"], html body .rm2-hito.on > button,
+html body .bw .bwchip.on, html body .sb-pildora {
+  background: var(--tinta-azulejo); border-color: transparent; box-shadow: var(--tinta-volumen);
+}
+html body .b.go:hover, html body .b.p:hover, html body .tb2-bots .b.go:hover { background: var(--tinta-azulejo); filter: brightness(1.12); opacity: 1; }
+html body .sb-pildora { box-shadow: var(--tinta-volumen), 0 6px 16px -8px rgba(29, 29, 31, 0.55); }
+html body .app.chat .me .bub { background: var(--tinta-azulejo); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 14px -10px rgba(0, 0, 0, 0.5); }
+
+/* lo rojo, con el mismo volumen */
+html body .tb2 .tbpedido .send, html body .bwcaja .send, html body .app.chat .send, html body .tnew .b.go, html body .cls-resp-acc .b.go,
+html body .sb-cuenta, html body .vv-envivo, html body .sb-espacio .carp .cini {
+  background: var(--ic-azulejo); border-color: transparent; box-shadow: var(--ic-volumen);
+}
+html body .app.chat .box:has(textarea:placeholder-shown) .send { background: var(--suave); box-shadow: none; }
+html body :is(.tb2 .tbpedido .send, .bwcaja .send, .app.chat .send, .tnew .b.go, .cls-resp-acc .b.go):hover { filter: brightness(1.08); }
+html body .b.go:active, html body .b.p:active { transform: translateY(0.5px) scale(0.985); filter: brightness(0.96); }
+
+/* ---------- 9. la campanita del selector de cuentas: botón propio, abre sus avisos (no la lista de cuentas) ---------- */
+/* la campanita va entre el nombre y la flechita: el nombre le deja lugar */
+.sb-espacio .carps.con-avisos .carp .ct { margin-right: 34px; }
+html .sb-espacio .carps > .carp-campana { position: absolute; top: 13px; right: 36px; z-index: 3; width: 30px; height: 30px; margin: 0; padding: 0; border: 0; border-radius: 9px;
+  background: none; color: var(--ic-rojo); cursor: pointer; transition: background-color 140ms ease; }
+html .sb-espacio .carps > .carp-campana:hover, html .sb-espacio .carps > .carp-campana.on { background: var(--sb-hover, color-mix(in srgb, var(--fg) 7%, transparent)); }
+html .sb-espacio .carps > .carp-campana > svg.i { width: 17px; height: 17px; stroke-width: 2; }
+html .sb-espacio .carps > .carp-campana > b { background: var(--ic-azulejo); box-shadow: 0 0 0 2px var(--sb-fondo, var(--bg)); }
+.sb.is-riel .sb-espacio .carps.con-avisos .carp .ct { margin-right: 0; }
+html .sb.is-riel .sb-espacio .carps > .carp-campana { top: 2px; right: 2px; width: 20px; height: 20px; }
+html .sb.is-riel .sb-espacio .carps > .carp-campana > svg.i { display: none; }
+html .sb.is-riel .sb-espacio .carps > .carp-campana > b { position: static; }
+/* el panel de avisos */
+.carp-pop { display: grid; gap: 2px; }
+.carp-pop__cab { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 8px 8px; border-bottom: 1px solid var(--borde); font-size: 12.5px; }
+.carp-pop__cab > svg.i { width: 15px; height: 15px; color: var(--ic-rojo); }
+.carp-pop__fila { display: flex; align-items: center; gap: 10px; text-align: left; }
+.carp-pop__t { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
+.carp-pop__t b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.carp-pop__t small { font-size: 11.5px; color: var(--ic-rojo); font-weight: 600; }
+.carp-pop__ir { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 600; color: var(--fg2); }
+.carp-pop__ir > .i { width: 14px; height: 14px; }
+.carp-pop__fila:hover .carp-pop__ir { color: var(--fg); }
+
+/* ---------- movimiento reducido: sin latidos, corridas ni micro-animaciones ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html .app .av.vivo, .vv-envivo i, .vv-puntos i, svg.iv, svg.iv > *, .mv-mapa *, .mv-isla::after { animation: none !important; }
+}
