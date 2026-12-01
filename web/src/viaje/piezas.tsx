@@ -9,8 +9,10 @@ export const Flecha = ({ abajo = false }: { abajo?: boolean }) => (
   </svg>
 );
 
-/* La marca de Juan IA tal como está en la app: la "J" en un cuadrado oscuro con el filo rojo abajo */
-export const MarcaJ = ({ clara = false }: { clara?: boolean }) => <span className={`marca-j ${clara ? "marca-j--clara" : ""}`} aria-hidden="true">J</span>;
+/* La marca de Juan IA: el ícono de la app (public/logo/juan-ia.svg). El tamaño lo da cada lugar con .marca-j */
+export const MarcaJ = ({ clara = false }: { clara?: boolean }) => (
+  <img className={`marca-j${clara ? " marca-j--clara" : ""}`} src="/logo/juan-ia.svg" alt="" aria-hidden="true" width={26} height={26} decoding="async" />
+);
 
 const TRAZOS: Record<IconoCapitulo, React.ReactNode> = {
   // un cerebro esquemático: dos lóbulos

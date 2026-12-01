@@ -10,9 +10,9 @@ import "@/estilos/legal.css";
 
 export const metadata: Metadata = {
   title: "Juan IA — Contame tu negocio. Te devuelvo lo que necesitás para escalarlo.",
-  description: "Juan IA identifica qué está frenando tu crecimiento, desarrolla un plan personalizado y crea los entregables que necesitás para empezar a ejecutarlo. Powered by ATV Leverage.",
+  description: "Juan IA identifica qué está frenando tu crecimiento, desarrolla un plan personalizado y crea los entregables que necesitás para empezar a ejecutarlo. Powered by ATV.",
   icons: { icon: "/logo/icono-negro.svg" },
-  openGraph: { title: "Juan IA · Powered by ATV Leverage", description: "Un plan te dice qué hacer. Juan IA te lo entrega hecho.", locale: "es_AR", type: "website" },
+  openGraph: { title: "Juan IA · Powered by ATV", description: "Un plan te dice qué hacer. Juan IA te lo entrega hecho.", locale: "es_AR", type: "website" },
 };
 
 export const viewport: Viewport = { themeColor: "#0e0d0c", width: "device-width", initialScale: 1, viewportFit: "cover", colorScheme: "dark" };

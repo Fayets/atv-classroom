@@ -44,7 +44,7 @@ export function Paneles() {
       <section className="est est--inicio" data-est="0" id="e-inicio" aria-labelledby="t-inicio">
         <Zona />
         <div className="est-texto">
-          <p className="sello"><MarcaJ /><span className="rotulo"><b>Juan IA</b> · Powered by ATV Leverage</span></p>
+          <p className="sello"><MarcaJ /><span className="rotulo"><b>Juan IA</b> · Powered by ATV</span></p>
           <h1 id="t-inicio" className="t-hero" tabIndex={-1}>
             <span className="hero-l1">Contame tu negocio.</span>
             <span className="hero-l2">Te devuelvo lo que necesitás para escalarlo.</span>
@@ -151,7 +151,7 @@ export function Paneles() {
         </div>
         <ul className="areas">
           {AREAS.map((a, i) => (
-            <li key={a.nombre} className="area ancla" data-ancla={`area${i}`} data-lado={i < 2 ? "arriba" : "abajo"} style={{ ["--i" as string]: i }}>
+            <li key={a.nombre} className="area ancla" data-ancla={`area${i}`} data-lado={i < 2 ? "arriba" : "abajo"} data-sep={i === 0 ? 64 : 34} data-vertical="" style={{ ["--i" as string]: i }}>
               <p className="area-cab"><b>{a.nombre}</b><span>{a.n} {a.n === 1 ? "agente" : "agentes"}</span></p>
               <p className="area-desc">{a.desc}</p>
             </li>

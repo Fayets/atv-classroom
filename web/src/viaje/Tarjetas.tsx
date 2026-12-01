@@ -109,13 +109,12 @@ export function Carrusel() {
           return (
             <article key={e.id} className="tarjeta" data-tarjeta="" aria-roledescription="entregable" aria-label={`${i + 1} de ${ENTREGABLES.length}: ${e.nombre}`} style={{ ["--i" as string]: i }}>
               <div className="tarjeta-vista">
-                <span className="tarjeta-muestra">Muestra</span>
                 <Vista />
               </div>
               <div className="tarjeta-info">
                 <p className="tarjeta-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</p>
                 <div>
-                  <h3 className="tarjeta-nombre">{e.nombre}</h3>
+                  <h3 className="tarjeta-nombre">{e.nombre}<span className="tarjeta-muestra"><span className="vh">, </span>Muestra</span></h3>
                   <p className="tarjeta-desc">{e.descripcion}</p>
                 </div>
                 <button type="button" className="tarjeta-ver" data-accion={`panel:entregables:${e.id}`} data-cta={`tarjeta-${e.id}`}>

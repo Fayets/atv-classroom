@@ -80,6 +80,8 @@ h1:focus-visible, h2:focus-visible { outline: 2px solid var(--rojo-luz); outline
 
 .marca-j { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--carbon); color: var(--hoja); font-weight: 500; font-size: 15px; line-height: 1; box-shadow: inset 0 -2px 0 var(--rojo), 0 0 0 1px rgba(242, 236, 226, 0.16); }
 .marca-j--clara { background: var(--hoja); color: var(--carbon); box-shadow: inset 0 -2px 0 var(--rojo); }
+/* el ícono de la app (img): sin el fondo ni los filos de la marca vieja; la esquina la trae el dibujo */
+img.marca-j { display: inline-block; flex: none; background: none !important; box-shadow: none !important; border-radius: 22.5% !important; object-fit: contain; }
 
 /* ---------- Botones ---------- */
 .boton {

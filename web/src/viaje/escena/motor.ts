@@ -4,7 +4,7 @@ import {
 } from "three";
 import { generarUniverso, HOJAS_ABANICO, FORMAS } from "./formas";
 import { APAISADO, VERTICAL, estadoEn, encajar, type Llave, type Estado } from "./coreografia";
-import { armarAtlas, CELDAS } from "./saber";
+import { armarAtlas, MEZCLA } from "./saber";
 import { aleatorio } from "./ruido";
 
 /* Motor del universo de Juan IA (Three.js, sin postprocesado). No tiene bucle propio: la Experiencia lo llama en cada
@@ -15,19 +15,22 @@ import { aleatorio } from "./ruido";
 
 export type Calidad = "alto" | "medio" | "bajo";
 export type Ancla = { x: number; y: number; visible: boolean };
+export type Rect = { x: number; y: number; w: number; h: number };
 export type Motor = {
   cuadro: (dt: number, p: number) => void;
   anclas: Map<string, Ancla>;
   zonas: (z: Map<number, { x: number; y: number; w: number; h: number }>) => void;
+  // dónde están en pantalla las tarjetas (apaisado) o las filas (vertical) de las tres fuentes de la escena 03
+  fuentesHTML: (r: (Rect | null)[]) => void;
   calidad: () => Calidad;
   retrato: () => boolean;
   destruir: () => void;
 };
 
 const PRESUPUESTO: Record<Calidad, { n: number; lineas: number; flujo: number; polvo: number; dpr: number; fps: number }> = {
-  alto: { n: 24000, lineas: 1500, flujo: 3600, polvo: 5200, dpr: 1.75, fps: 60 },
-  medio: { n: 12500, lineas: 600, flujo: 1900, polvo: 2600, dpr: 1.5, fps: 60 },
-  bajo: { n: 6500, lineas: 0, flujo: 900, polvo: 1300, dpr: 1.15, fps: 30 },
+  alto: { n: 24000, lineas: 1500, flujo: 3600, polvo: 5200, dpr: 2, fps: 60 },
+  medio: { n: 12500, lineas: 600, flujo: 1900, polvo: 2600, dpr: 2, fps: 60 },
+  bajo: { n: 6500, lineas: 0, flujo: 900, polvo: 1300, dpr: 1.5, fps: 30 },
 };
 
 const MARFIL = new Color("#f2ece2"), ROJO = new Color("#e2553f"), KRAFT = new Color("#c9a37a");
@@ -131,10 +134,11 @@ const VERT_POLVO = /* glsl */ `
 const VERT_FLUJO = /* glsl */ `
   attribute float aFlujo; attribute float aFase; attribute float aVel; attribute vec3 aDesvio;
   uniform vec3 uP0[3]; uniform vec3 uP1[3]; uniform vec3 uP2[3]; uniform vec3 uP3[3];
-  uniform float uFlujos, uTiempo, uPx;
+  uniform float uFlujos, uTiempo, uPx; uniform vec3 uAlcance;
   varying vec3 vColor; varying float vAlfa;
   void main() {
     int f = int(aFlujo + 0.5);
+    float alcance = f == 0 ? uAlcance.x : f == 1 ? uAlcance.y : uAlcance.z;
     float t = fract(aFase + uTiempo * 0.06 * aVel);
     float u = 1.0 - t;
     vec3 p0 = uP0[0], p1 = uP1[0], p2 = uP2[0], p3 = uP3[0];
@@ -147,7 +151,7 @@ const VERT_FLUJO = /* glsl */ `
     gl_Position = projectionMatrix * mv;
     gl_PointSize = clamp(0.022 * (0.6 + u * 0.9) * uPx / -mv.z, 0.0, 22.0);
     vColor = col;
-    vAlfa = uFlujos * smoothstep(0.0, 0.1, t) * (1.0 - smoothstep(0.85, 1.0, t)) * 0.8;
+    vAlfa = uFlujos * smoothstep(0.0, 0.1, t) * (1.0 - smoothstep(0.85, 1.0, t)) * 0.8 * (1.0 - smoothstep(alcance - 0.06, alcance, t));
   }`;
 
 // Las tres fuentes: nubes chicas de partículas (la de experiencia propia, además, con la foto de Juan)
@@ -178,7 +182,7 @@ const VERT_RED = /* glsl */ `
     float ap = uRed * smoothstep(aOrden, aOrden + 0.22, uRedT);
     float x = (uRedT - aOrden - 0.14) * 8.0;
     float pop = 1.0 + 0.7 * exp(-x * x); // un destello chico cuando aparece
-    gl_PointSize = clamp((aTipo < 0.5 ? 0.26 : 0.12) * ap * pop * uPx / -mv.z, 0.0, 60.0);
+    gl_PointSize = clamp((aTipo < 0.5 ? 0.26 : 0.12) * ap * pop * uPx / -mv.z, 0.0, 128.0);
     vTipo = aTipo;
     vColor = aTipo < 0.5 ? ${g(MARFIL)} : mix(${g(MARFIL)}, ${g(ROJO)}, 0.35 + 0.35 * sin(uTiempo * 1.3 + aOrden * 9.0));
     vAlfa = ap;
@@ -235,8 +239,8 @@ const VERT_PLANO = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Posi
 const FRAG_NUCLEO = /* glsl */ `
   uniform float uNucleo, uTiempo; varying vec2 vUv;
   void main() {
-    float r = length(vUv - 0.5) * 2.0;
-    float g = exp(-r * r * 3.2) * (0.85 + 0.15 * sin(uTiempo * 0.9));
+    float r = length(vUv - 0.5) * 3.0; // el plano mide 9: r = 1 sigue siendo el radio de antes (3 unidades)
+    float g = exp(-r * r * 3.2) * (0.85 + 0.15 * sin(uTiempo * 0.9)) * (1.0 - smoothstep(1.05, 1.45, r));
     gl_FragColor = vec4(mix(${g(ROJO)}, ${g(MARFIL)}, 0.35), g * uNucleo * 0.3);
   }`;
 const FRAG_FOTO = /* glsl */ `
@@ -260,6 +264,10 @@ const AREAS: { pos: [number, number, number]; agentes: number }[] = [
 ];
 // Fuentes de conocimiento (relativas al cerebro) y la región a la que entra cada una
 const FUENTES: [number, number, number][] = [[-2.35, -0.95, 1.4], [3.0, 1.55, -1.2], [2.9, -1.75, 0.6]];
+// Vertical (s desde que la escena 03 queda activa): la fila f aparece a FLU_INICIO - 0,35 + f × FLU_PASO
+// (escenario.css: 0,3 s + i × 0,9 s); de ella sale su corriente a FLU_INICIO + f × FLU_PASO, tarda FLU_VIAJE en entrar
+// al cerebro y al entrar hay un destello (se cargó información).
+const FLU_INICIO = 0.65, FLU_PASO = 0.9, FLU_VIAJE = 0.7;
 const DESTINOS: [number, number, number][] = [[0, 0.1, 0.95], [0, 0.62, -0.1], [0, -0.35, -0.85]];
 
 export function crearMotor(lienzo: HTMLCanvasElement, calidadInicial: Calidad, avisos: { listo: () => void; fallo: () => void; quieto: boolean }): Motor {
@@ -294,7 +302,7 @@ export function crearMotor(lienzo: HTMLCanvasElement, calidadInicial: Calidad, a
 
   // ---- núcleo ----
   const mNucleo = mat(VERT_PLANO, FRAG_NUCLEO, { uNucleo: { value: 0 }, uTiempo: uComunes.uTiempo });
-  const nucleo = agregar(new Mesh(new PlaneGeometry(6, 6), mNucleo), 1);
+  const nucleo = agregar(new Mesh(new PlaneGeometry(9, 9), mNucleo), 1);
 
   // ---- las partículas protagonistas ----
   const u = generarUniverso(P.n, P.lineas);
@@ -326,22 +334,35 @@ export function crearMotor(lienzo: HTMLCanvasElement, calidadInicial: Calidad, a
   let saber: Mesh | null = null;
   let texSaber: Texture | null = null;
   const armarSaber = async () => {
-    const lienzoAtlas = await armarAtlas();
-    if (!vivo || !lienzoAtlas) return;
+    const atlas = await armarAtlas();
+    if (!vivo || !atlas) return;
+    const lienzoAtlas = atlas.lienzo;
     texSaber = new CanvasTexture(lienzoAtlas);
     texSaber.colorSpace = SRGBColorSpace;
     mSaber.uniforms.uAtlas.value = texSaber;
-    // 34 planos en el plano yz del objeto (de frente a la cámara cuando el cerebro está de perfil), repartidos adentro
-    const az = aleatorio(77), nQ = 34, pos3: number[] = [], celda: number[] = [], local: number[] = [], sem: number[] = [], idx: number[] = [];
+    // ~40 planos en el plano yz del objeto (de frente a la cámara cuando el cerebro está de perfil), repartidos adentro.
+    // Qué muestra cada uno sale de MEZCLA (60 % llamadas, 15 % íconos, 15 % capturas, 10 % hojas), mezclados.
+    const az = aleatorio(77), pos3: number[] = [], celda: number[] = [], local: number[] = [], sem: number[] = [], idx: number[] = [];
+    const orden: number[] = [];
+    (Object.keys(MEZCLA) as (keyof typeof MEZCLA)[]).forEach((tipo) => {
+      const de = atlas.celdas.map((c, i) => (c.tipo === tipo ? i : -1)).filter((i) => i >= 0);
+      for (let k = 0; k < MEZCLA[tipo] && de.length; k++) orden.push(de[k % de.length]);
+    });
+    for (let i = orden.length - 1; i > 0; i--) { const j = Math.floor(az() * (i + 1)); [orden[i], orden[j]] = [orden[j], orden[i]]; }
+    const nQ = orden.length;
     const centros: [number, number, number][] = [];
-    for (let i = 0, intentos = 0; i < nQ && intentos < 3000; intentos++) {
+    // adentro del cerebro: las CUATRO esquinas de cada plano (no solo su centro) caen dentro de un elipsoide un poco más
+    // chico que el cerebro, así ninguna imagen asoma por el borde
+    const adentro = (x: number, y: number, z: number) => (x / 0.56) ** 2 + ((y - 0.12) / 0.64) ** 2 + (z / 1.02) ** 2 <= 1;
+    for (let i = 0, intentos = 0; i < nQ && intentos < 20000; intentos++) {
+      const { u0, u1, v0, v1, aspecto } = atlas.celdas[orden[i]];
+      // las llamadas son apaisadas (16:9); íconos, capturas y hojas, verticales
+      const ancho = aspecto > 1 ? 0.44 + az() * 0.2 : (0.32 + az() * 0.18) * aspecto, alto = ancho / aspecto, giro = (az() - 0.5) * 0.7;
       const c: [number, number, number] = [(az() - 0.5) * 1.0, -0.42 + az() * 1.15, (az() - 0.5) * 2.0];
-      if ((c[0] / 0.62) ** 2 + ((c[1] - 0.12) / 0.72) ** 2 + (c[2] / 1.15) ** 2 > 1) continue;
-      if (centros.some((o) => Math.hypot(o[0] - c[0], (o[1] - c[1]) * 1.4, (o[2] - c[2]) * 0.9) < 0.3)) continue;
+      const esquinas = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([lx, ly]) => { const dz = (0.5 - lx) * ancho, dy = (ly - 0.5) * alto; return [c[0] + Math.sin(giro) * dz, c[1] + dy, c[2] + Math.cos(giro) * dz]; });
+      if (!esquinas.every(([x, y, z]) => adentro(x, y, z))) continue;
+      if (centros.some((o) => Math.hypot(o[0] - c[0], (o[1] - c[1]) * 1.4, (o[2] - c[2]) * 0.9) < 0.25)) continue;
       centros.push(c);
-      const alto = 0.34 + az() * 0.2, ancho = alto * 0.8, giro = (az() - 0.5) * 0.7;
-      const cel = i % CELDAS.n, cx = cel % CELDAS.cols, cy = Math.floor(cel / CELDAS.cols);
-      const u0 = cx / CELDAS.cols, u1 = (cx + 1) / CELDAS.cols, v1 = 1 - cy / CELDAS.filas, v0 = 1 - (cy + 1) / CELDAS.filas;
       const base = pos3.length / 3;
       for (const [lx, ly] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
         const dz = (0.5 - lx) * ancho, dy = (ly - 0.5) * alto; // el eje z del objeto mira a la izquierda de la cámara
@@ -376,7 +397,7 @@ export function crearMotor(lienzo: HTMLCanvasElement, calidadInicial: Calidad, a
   gF.setAttribute("aVel", new BufferAttribute(fVel, 1));
   gF.setAttribute("aDesvio", new BufferAttribute(fDes, 3));
   const tres = () => [new Vector3(), new Vector3(), new Vector3()];
-  const mF = mat(VERT_FLUJO, FRAG_PUNTO, { uTiempo: uComunes.uTiempo, uPx: uComunes.uPx, uFlujos: { value: 0 }, uP0: { value: tres() }, uP1: { value: tres() }, uP2: { value: tres() }, uP3: { value: tres() } });
+  const mF = mat(VERT_FLUJO, FRAG_PUNTO, { uTiempo: uComunes.uTiempo, uPx: uComunes.uPx, uFlujos: { value: 0 }, uAlcance: { value: new Vector3(1, 1, 1) }, uP0: { value: tres() }, uP1: { value: tres() }, uP2: { value: tres() }, uP3: { value: tres() } });
   const flujo = agregar(new Points(gF, mF), 4);
 
   // ---- fuentes ----
@@ -477,6 +498,13 @@ export function crearMotor(lienzo: HTMLCanvasElement, calidadInicial: Calidad, a
   let crecer = avisos.quieto ? 1 : 0;
   const GRAFICO = APAISADO.findIndex((l) => l.forma === FORMAS.grafico);
   const LEVERAGE = APAISADO.findIndex((l) => l.red > 0.5);
+  const CONOCIMIENTO = APAISADO.findIndex((l) => l.fuentes > 0.5);
+  let fluT = avisos.quieto ? 99 : 0, destello = 0;
+  let fuentesRect: (Rect | null)[] = [null, null, null];
+  const uFBase = [new Vector3(), new Vector3(), new Vector3()], centroPantalla = new Vector3();
+  // un punto de la pantalla, llevado al mundo a una distancia dada de la cámara
+  const enPantalla = (sx: number, sy: number, dist: number, out: Vector3) =>
+    out.set((sx / ancho) * 2 - 1, -(sy / alto) * 2 + 1, 0.5).unproject(camara).sub(camara.position).normalize().multiplyScalar(dist).add(camara.position);
   let redT = avisos.quieto ? 99 : 0;
 
   const cuadro = (dt: number, p: number) => {
@@ -536,18 +564,52 @@ export function crearMotor(lienzo: HTMLCanvasElement, calidadInicial: Calidad, a
     // fuentes y corrientes (relativas al cerebro; en vertical, más juntas)
     const fe = actual.escala[0] / (retrato ? 0.8 : 1.2), fx = (retrato ? 0.42 : 1) * fe, fy = (retrato ? 0.75 : 1) * fe;
     const uF = mFu.uniforms.uF.value as Vector3[];
-    for (let f = 0; f < 3; f++) uF[f].set(pos.x + FUENTES[f][0] * fx, pos.y + FUENTES[f][1] * fy, pos.z + FUENTES[f][2] * fe);
+    for (let f = 0; f < 3; f++) uFBase[f].set(pos.x + FUENTES[f][0] * fx, pos.y + FUENTES[f][1] * fy, pos.z + FUENTES[f][2] * fe);
+    // la escena 03 cuenta el tiempo desde que queda activa (mismo umbral que el HTML) para la aparición en vertical
+    const dC = Math.abs(p - CONOCIMIENTO);
+    if (avisos.quieto) fluT = 99; else if (dC < 0.12) fluT += dt; else if (dC > 1.2) fluT = 0;
+    camara.updateMatrixWorld();
+    centroPantalla.copy(pos).project(camara);
+    const cxP = (centroPantalla.x * 0.5 + 0.5) * ancho, cyP = (-centroPantalla.y * 0.5 + 0.5) * alto;
+    for (let f = 0; f < 3; f++) {
+      uF[f].copy(uFBase[f]);
+      // apaisado: "con clientes" y "de los mejores" salen de su tarjeta (del borde que mira al cerebro), no de un punto
+      // suelto arriba o abajo de ella. La de experiencia propia sale de la foto de Juan, como antes.
+      const r = fuentesRect[f];
+      if (!retrato && f > 0 && r && r.w > 0) {
+        const sx = Math.min(r.x + r.w - 22, Math.max(r.x + 22, cxP)), sy = Math.min(r.y + r.h - 22, Math.max(r.y + 22, cyP));
+        enPantalla(sx, sy, camara.position.distanceTo(uFBase[f]), uF[f]);
+      }
+    }
     mFu.uniforms.uFuentes.value = actual.fuentes;
     fuentes.visible = actual.fuentes > 0.01;
     mF.uniforms.uFlujos.value = fl * pesoCerebro;
     flujo.visible = fl * pesoCerebro > 0.01;
+    // vertical: cada corriente sale de SU fila de cifras y entra al cerebro, de a una; al entrar, un destello
+    const filas = retrato && fuentesRect.every((r) => r && r.w > 0);
+    const alc = mF.uniforms.uAlcance.value as Vector3;
+    destello = 0;
+    if (filas) {
+      alc.set(...([0, 1, 2].map((f) => Math.min(1, Math.max(0, (fluT - FLU_INICIO - f * FLU_PASO) / FLU_VIAJE))) as [number, number, number]));
+      for (let f = 0; f < 3; f++) { const x = (fluT - (FLU_INICIO + f * FLU_PASO + FLU_VIAJE)) * 5; destello += x > -0.6 ? Math.exp(-x * x) : 0; }
+      mFu.uniforms.uFuentes.value = 0; fuentes.visible = false; // en vertical las corrientes salen de las cifras, sin nubes
+    } else alc.set(1, 1, 1);
+    mU.uniforms.uBrillo.value = actual.brillo * (1 + destello * 0.5);
     if (flujo.visible) {
       for (let f = 0; f < 3; f++) {
         const p0 = mF.uniforms.uP0.value[f] as Vector3, p1 = mF.uniforms.uP1.value[f] as Vector3, p2 = mF.uniforms.uP2.value[f] as Vector3, p3 = mF.uniforms.uP3.value[f] as Vector3;
-        p3.set(...DESTINOS[f]).applyMatrix4(uComunes.uObjeto.value);
         p0.copy(uF[f]);
-        p1.copy(p0).lerp(p3, 0.35).add(tmp.set(0, f === 1 ? 0.5 : -0.6, 1.0));
-        p2.copy(p0).lerp(p3, 0.75).add(tmp.set(f === 0 ? 0.5 : -0.4, 0.4, 0.4));
+        const fila = filas ? fuentesRect[f] : null;
+        if (fila) {
+          p3.set(...DESTINOS[f]).applyMatrix4(uComunes.uObjeto.value);
+          enPantalla(fila.x + Math.min(95, fila.w * 0.25), fila.y + fila.h / 2, camara.position.distanceTo(pos) * 0.92, p0); // desde el centro de la cifra
+          p1.copy(p0).lerp(p3, 0.3).add(tmp.set(f === 1 ? 0.45 : -0.45, 0.15, 0.3));
+          p2.copy(p0).lerp(p3, 0.72).add(tmp.set(f === 0 ? 0.3 : -0.3, -0.1, 0.2));
+        } else {
+          p3.set(...DESTINOS[f]).applyMatrix4(uComunes.uObjeto.value);
+          p1.copy(p0).lerp(p3, 0.35).add(tmp.set(0, f === 1 ? 0.5 : -0.6, 1.0));
+          p2.copy(p0).lerp(p3, 0.75).add(tmp.set(f === 0 ? 0.5 : -0.4, 0.4, 0.4));
+        }
       }
     }
     foto.visible = !!texFoto && !retrato && actual.fuentes > 0.01;
@@ -569,14 +631,14 @@ export function crearMotor(lienzo: HTMLCanvasElement, calidadInicial: Calidad, a
     red.visible = redL.visible = actual.red > 0.01;
 
     // núcleo
-    mNucleo.uniforms.uNucleo.value = actual.nucleo * pesoCerebro * Math.min(1, armado * 1.5);
+    mNucleo.uniforms.uNucleo.value = (actual.nucleo + destello * 2.6) * pesoCerebro * Math.min(1, armado * 1.5);
     nucleo.position.copy(pos);
     nucleo.quaternion.copy(camara.quaternion);
     nucleo.scale.setScalar(actual.escala[0]);
 
     // anclas para el HTML
     proyectar("objeto", pos.x, pos.y, pos.z);
-    for (let f = 0; f < 3; f++) proyectar(`fuente${f}`, uF[f].x, uF[f].y, uF[f].z);
+    for (let f = 0; f < 3; f++) proyectar(`fuente${f}`, uFBase[f].x, uFBase[f].y, uFBase[f].z);
     AREAS.forEach((a, i) => proyectar(`area${i}`, pos.x + a.pos[0] * uRed.uRedX.value * uRed.uRedEsc.value, pos.y + a.pos[1] * uRed.uRedEsc.value, pos.z + a.pos[2] * uRed.uRedEsc.value));
     HOJAS_ABANICO.forEach((h, i) => { tmp.set(h[0], h[1] + 0.78, h[2]).applyMatrix4(uComunes.uObjeto.value); proyectar(`hoja${i}`, tmp.x, tmp.y, tmp.z); });
     tmp.set(1.75, 1.9, 0.2).applyMatrix4(uComunes.uObjeto.value); proyectar("grafico", tmp.x, tmp.y, tmp.z);
@@ -594,7 +656,7 @@ export function crearMotor(lienzo: HTMLCanvasElement, calidadInicial: Calidad, a
       if (muestras >= 90) {
         if (sumaDt / muestras > 28) {
           bajado = true;
-          dpr = Math.max(1, dpr * 0.7); renderer.setPixelRatio(dpr); ancho = 0; medir();
+          dpr = Math.max(Math.min(window.devicePixelRatio || 1, 1.5), dpr * 0.75); renderer.setPixelRatio(dpr); ancho = 0; medir();
           gU.setDrawRange(0, Math.floor(u.n * 0.6));
           gPolvo.setDrawRange(0, Math.floor(np * 0.5));
           if (lineas) { lineas.visible = false; escena.remove(lineas); lineas = null; }
@@ -613,6 +675,7 @@ export function crearMotor(lienzo: HTMLCanvasElement, calidadInicial: Calidad, a
     cuadro,
     anclas,
     zonas: (z) => { zonasRect = z; ajustarZonas(); },
+    fuentesHTML: (r) => { fuentesRect = r; },
     calidad: () => calidad,
     retrato: () => retrato,
     destruir: () => {

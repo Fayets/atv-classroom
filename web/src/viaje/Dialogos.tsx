@@ -75,6 +75,7 @@ function Entregables({ inicial }: { inicial?: string }) {
   const n = ENTREGABLES.length;
   const [activo, setActivo] = useState(() => Math.max(0, ENTREGABLES.findIndex((e) => e.id === inicial)));
   const [dir, setDir] = useState(0);
+  const [filtro, setFiltro] = useState(false); // en una columna, los tipos viven en un desplegable "Filtros"
   const pestanas = useRef<(HTMLButtonElement | null)[]>([]);
   const raiz = useRef<HTMLDivElement>(null);
   const elegir = (i: number, foco = false) => {
@@ -96,6 +97,20 @@ function Entregables({ inicial }: { inicial?: string }) {
   const e = ENTREGABLES[activo], ant = ENTREGABLES[(activo - 1 + n) % n], sig = ENTREGABLES[(activo + 1) % n];
   return (
     <div className="ev" ref={raiz}>
+      <div className="ev-filtrar">
+        <p className="ev-actual"><span className="ev-n">{String(activo + 1).padStart(2, "0")}</span>{e.nombre}</p>
+        <button type="button" className={`ev-filtros${filtro ? " is-on" : ""}`} onClick={() => setFiltro((f) => !f)} aria-expanded={filtro} aria-controls="ev-filtro" aria-label="Elegir el tipo de entregable" title="Elegir el tipo de entregable">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+        </button>
+        <div id="ev-filtro" className={`ev-filtro${filtro ? " is-abierto" : ""}`} role="group" aria-label="Tipos de entregable">
+          <p className="ev-filtro-titulo">Ver entregable</p>
+          {ENTREGABLES.map((x, i) => (
+            <button key={x.id} id={`pf-${x.id}`} type="button" className={i === activo ? "is-on" : undefined} aria-pressed={i === activo} onClick={() => { elegir(i); setFiltro(false); }}>
+              {x.nombre}
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="ev-col">
         <div className="ev-indice" role="tablist" aria-label="Tipos de entregable" aria-orientation="vertical" onKeyDown={teclas}>
           {ENTREGABLES.map((x, i) => (
@@ -108,7 +123,7 @@ function Entregables({ inicial }: { inicial?: string }) {
         </div>
         <div className="ev-pie">
           <p>Son muestras escritas para esta página. Tu plan se arma con lo que le contás a Juan IA sobre tu negocio.</p>
-          <button type="button" className="boton boton--chico" data-accion="formulario" data-cta="entregables">
+          <button type="button" className="boton" data-accion="formulario" data-cta="entregables">
             <span className="boton-tx">Quiero mi plan</span><span className="boton-flecha"><Flecha /></span>
           </button>
         </div>

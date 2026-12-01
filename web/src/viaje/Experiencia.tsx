@@ -146,15 +146,18 @@ export function Experiencia({ children }: { children: ReactNode }) {
       motor.current.zonas(z);
     };
     const anclados = [...(escenario.current?.querySelectorAll<HTMLElement>("[data-ancla]") ?? [])].map((el) => ({
-      el, nombre: el.dataset.ancla!, lado: el.dataset.lado ?? "abajo", sep: Number(el.dataset.sep ?? 18), texto: el.closest<HTMLElement>("[data-est]")?.querySelector<HTMLElement>(".est-texto") ?? null, tl: 0, tr: 0, tb: 0, est: Number(el.closest<HTMLElement>("[data-est]")?.dataset.est), w: 0, h: 0,
+      el, nombre: el.dataset.ancla!, lado: el.dataset.lado ?? "abajo", sep: Number(el.dataset.sep ?? 18), vertical: el.dataset.vertical !== undefined, zona: el.closest<HTMLElement>("[data-est]")?.querySelector<HTMLElement>(".zona-3d") ?? null, texto: el.closest<HTMLElement>("[data-est]")?.querySelector<HTMLElement>(".est-texto") ?? null, tl: 0, tr: 0, tt: 0, tb: 0, est: Number(el.closest<HTMLElement>("[data-est]")?.dataset.est), w: 0, h: 0,
     }));
     // el bloque de texto de la estación es un techo: una etiqueta que lo cruza en horizontal no sube más allá
     const medirAnclas = () => anclados.forEach((a) => {
       a.w = a.el.offsetWidth; a.h = a.el.offsetHeight;
-      if (a.texto) { a.tl = a.texto.offsetLeft; a.tr = a.texto.offsetLeft + a.texto.offsetWidth; a.tb = a.texto.offsetTop + a.texto.offsetHeight; }
+      if (a.texto) { a.tl = a.texto.offsetLeft; a.tr = a.texto.offsetLeft + a.texto.offsetWidth; a.tt = a.texto.offsetTop; a.tb = a.texto.offsetTop + a.texto.offsetHeight; }
     });
     const previo = new Float32Array(N).fill(-1);
-    let anclasVivas = false;
+    let anclasVivas = false, anclasV = false, noCabeV = false;
+    const EST_CONOCIMIENTO = indiceDe("conocimiento");
+    const filasFuentes = [...(escenario.current?.querySelectorAll<HTMLElement>(".est--conocimiento .fuente") ?? [])];
+    const rectFuentes: ({ x: number; y: number; w: number; h: number } | null)[] = [null, null, null];
 
     const dom = (p: number) => {
       for (const { el, k, hasta } of paneles) {
@@ -187,12 +190,41 @@ export function Experiencia({ children }: { children: ReactNode }) {
           if (previo[a.est] <= 0.003) continue;
           const pt = m.anclas.get(a.nombre);
           if (!pt) continue;
-          const x = Math.max(84, Math.min(W - a.w - 24, pt.x - a.w / 2));
+          let x = Math.max(84, Math.min(W - a.w - 24, pt.x - a.w / 2));
           const y0 = a.lado === "arriba" ? pt.y - a.h - a.sep : pt.y + a.sep;
+          if (a.nombre.startsWith("area") && a.texto && x < a.tr + 16 && x + a.w > a.tl && y0 < a.tb && y0 + a.h > a.tt) x = Math.min(W - a.w - 24, a.tr + 16);
           const techo = a.texto && x < a.tr && x + a.w > a.tl ? a.tb + 14 : 80;
           const y = Math.max(techo, Math.min(H - a.h - 90, y0));
           a.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+          if (a.nombre.startsWith("fuente")) rectFuentes[Number(a.nombre.slice(6))] = { x, y, w: a.w, h: a.h };
         }
+        m.fuentesHTML(rectFuentes);
+      }
+      // vertical: solo las etiquetas marcadas (las áreas de Leverage) van ancladas, adentro de la zona 3D de su estación
+      const vivasV = !!m && lista.current && m.retrato() && !noCabeV;
+      if (vivasV !== anclasV) {
+        anclasV = vivasV; raiz.classList.toggle("anclas-v", vivasV);
+        if (vivasV) medirAnclas(); else anclados.forEach((a) => { if (a.vertical) a.el.style.transform = ""; });
+        medirZonas(); // la lista de áreas entra o sale del flujo: la zona 3D cambia de alto
+      }
+      if (vivasV && m) {
+        const W = innerWidth;
+        for (const a of anclados) {
+          if (!a.vertical || previo[a.est] <= 0.003 || !a.zona) continue;
+          const pt = m.anclas.get(a.nombre);
+          if (!pt) continue;
+          const z = a.zona.getBoundingClientRect();
+          if (z.height < 250 || z.width < 300) { noCabeV = true; break; } // se decide con la lista ya fuera (la zona en su máximo)
+          const x = Math.max(14, Math.min(W - a.w - 14, pt.x - a.w / 2));
+          const y0 = a.lado === "arriba" ? pt.y - a.h - 10 : pt.y + 10;
+          const y = Math.max(z.top, Math.min(z.bottom - a.h, y0));
+          a.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        }
+      }
+      if (m && lista.current && m.retrato() && previo[EST_CONOCIMIENTO] > 0.003) {
+        // vertical: las filas de cifras, donde llegan las corrientes
+        filasFuentes.forEach((el, i) => { const r = el.getBoundingClientRect(); rectFuentes[i] = { x: r.left, y: r.top, w: r.width, h: r.height }; });
+        m.fuentesHTML(rectFuentes);
       }
     };
 
@@ -212,7 +244,7 @@ export function Experiencia({ children }: { children: ReactNode }) {
     raf = requestAnimationFrame(bucle);
 
     // al cambiar el tamaño: zonas 3D, carrusel y anclas se vuelven a medir
-    const remedir = () => { medirZonas(); medirCarrusel(); cPrevio = -1; if (anclasVivas) medirAnclas(); };
+    const remedir = () => { medirZonas(); medirCarrusel(); cPrevio = -1; noCabeV = false; if (anclasVivas || anclasV) medirAnclas(); };
     const ro = new ResizeObserver(remedir);
     if (escenario.current) ro.observe(escenario.current);
     addEventListener("resize", remedir);
@@ -311,12 +343,11 @@ export function Experiencia({ children }: { children: ReactNode }) {
           <Link className="barra-marca" href="/" aria-label="Juan IA, volver al inicio" onClick={(e) => { if (viaje.current) { e.preventDefault(); irA(0, true); } }}>
             <img src="/logo/aumenta-tu-valor-blanco.svg" alt="Aumenta tu valor" width="72" height="24" />
             <span className="barra-sep" aria-hidden="true" />
-            <span className="barra-producto"><MarcaJ />Juan IA</span>
+            <span className="barra-producto"><MarcaJ /></span>
           </Link>
           <div className="barra-acciones">
-            <button type="button" className="explorar" onClick={() => abrir({ tipo: "explorar" })} aria-haspopup="dialog">
-              <span className="explorar-ico" aria-hidden="true"><i /><i /><i /><i /></span>
-              <span>Explorar</span>
+            <button type="button" className="explorar" onClick={() => abrir({ tipo: "explorar" })} aria-haspopup="dialog" aria-label="Menú">
+              <span className="explorar-ico" aria-hidden="true"><i /><i /><i /></span>
             </button>
             <button type="button" className="boton boton--chico" data-accion="formulario" data-cta="barra">
               <span className="boton-tx"><span className="bt-largo">Quiero mi plan</span><span className="bt-corto">Mi plan</span></span><span className="boton-flecha"><Flecha /></span>
@@ -364,7 +395,7 @@ export function Experiencia({ children }: { children: ReactNode }) {
           <div className="capa-caja" ref={caja} data-libre="" data-libre-total="">
             {capa.tipo !== "formulario" && (
               <header className="capa-cab">
-                <h2 id="capa-titulo" className="capa-titulo">{capa.tipo === "explorar" ? "Explorar" : TITULOS[capa.id]}</h2>
+                <h2 id="capa-titulo" className="capa-titulo">{capa.tipo === "explorar" ? "Menú" : TITULOS[capa.id]}</h2>
                 <button type="button" className="capa-cerrar" onClick={cerrar} aria-label="Cerrar"><i /><i /></button>
               </header>
             )}
