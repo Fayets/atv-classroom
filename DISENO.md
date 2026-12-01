@@ -40,6 +40,23 @@ Viven en `ui/ds.css` (se carga después de `atv.css`) y `ui/app/00-z-ds.js` (men
 **No se consiguió** documentación útil de interfaz de Omie, Conta Azul, Asaas, PipeRun, Pluga, Nibo ni Hotmart, y no se
 revisaron capturas de Behance, Dribbble o Mobbin: la investigación fue sobre texto (documentación y artículos).
 
+### Máquina de trabajo v2 (01/12): agentes como figuras 3D
+Búsqueda de "oficinas" y "fábricas" 3D de agentes de IA, y de figuras de robots de IA estilizados. Se leyeron
+descripciones y resúmenes (no se copió código ni modelos: las figuras y la escena son propias, hechas con Three.js).
+| Fuente | Qué se tomó |
+|---|---|
+| [AI Office (Gaurav2693)](https://deepwiki.com/Gaurav2693/ai-office) | Cada agente con su puesto y su pose según lo que hace |
+| [Claw3D](https://awesome.ecosyste.ms/projects/github.com%2Fiamlukethedev%2Fclaw3d) | Agentes como personajes en un espacio 3D en vez de filas de una tabla |
+| [The Delegation](https://prompts.brightcoding.dev/blog/stop-coding-ai-agents-blindly-the-delegation-exposes-multi-agent-workflows-in-3d) | Mostrar el flujo entre agentes como movimiento visible (lo usamos solo con trabajo real) |
+| [Agent Force Studio 3D](https://deepwiki.com/richard-devbot/SDLC-rstack/4.4-agent-force-studio-3d) | Estaciones por etapa y estados de cada agente en la escena |
+| [Agent Office dashboard](https://freelancehunt.com/en/showcase/work/agent-office-dashbord-ai-agentov/2043161.html) | Oficina por equipos con el estado de cada uno a la vista |
+| [Termi Protocol](https://producthunt.com/products/termi-protocol) · [PixelFloor](https://github.com/fumeilab/pixelfloor) | Piso de oficina con agentes "vivos" (descartamos el pixel art: no va con ATV) |
+| [Simulador de conferencia multi-agente (dev.to)](https://dev.to/harishkotra/building-a-3d-multi-agent-ai-conference-simulator-with-react-threejs-zustand-and-local-llms-3m2h) | Three.js + estado de la app como única fuente de verdad de la escena |
+| [Robot compañero estilizado (CGTrader)](https://www.cgtrader.com/3d-models/various/various-models/futuristic-stylized-companion-bot) · [AI friendly face robot (Sketchfab)](https://www.sketchfab.com/3d-models/ai-friendly-face-robot-1ace59414e304cce9431b2d2ca3c9e7b) | El lenguaje de "figura de IA": cuerpo claro y brillante, cara de vidrio oscuro con ojos de luz |
+
+Lo propio de ATV: los estados salen del `state` real (nada se mueve si no hay trabajo), el rojo queda solo para "te
+necesita" (luz arriba de la figura, Tu OK), y cada área lleva su color del Tablero.
+
 ## Hecho (29/11)
 Marco, Tablero, Programados, Historial, Bandeja, chats, Equipo, Roadmap, Ventas, Contenido, Juan IA, Classroom,
 Biblioteca, Gestión y Configuración. El detalle, lo verificado y lo pendiente están en `../CONTEXTO.md`, sección L.

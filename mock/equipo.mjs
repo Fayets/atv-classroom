@@ -75,11 +75,13 @@ export function crearEquipo({ st, chats, rut, guardar }) {
   }
 
   /** El dueño le escribe a un agente (desde el Tablero, la Bandeja o el chat). */
-  function pedir(id, text) {
+  function pedir(id, text, { silencioso = false } = {}) {
     const a = agente(id)
     if (!a) return { error: 'No existe ese agente' }
-    chat(id).push({ id: uid('u'), role: 'user', text, at: ahoraIso() })
-    orden('dueno', id, text)
+    if (!silencioso) {
+      chat(id).push({ id: uid('u'), role: 'user', text, at: ahoraIso() })
+      orden('dueno', id, text)
+    }
     ocupar(a, { kind: 'leer', text: 'Leyendo tu pedido' })
     luego(1400, () => {
       pasos(id, [{ kind: 'leer', text: 'Leyendo tu pedido' }, { kind: 'buscar', text: 'Mirando lo que ya hay en la biblioteca' }])
@@ -116,7 +118,11 @@ export function crearEquipo({ st, chats, rut, guardar }) {
       r.state = 'aprobado'
       if (a) decir(a.id, `Gracias, ${dueno()}. ${r.kind === 'accion' ? 'Ya lo mandé.' : r.kind === 'ok' ? 'Arranco con el plan.' : 'Queda en la biblioteca.'}`)
       if (r.kind === 'accion' && a) reportar(a.id, `Mandé ${que} que aprobaste.`)
-      if (r.kind === 'ok' && a) {
+      // Un plan que propuso Juan IA: al aprobarlo, el Asistente lo reparte con el área que corresponde.
+      if (r.origen === 'juan' && a) {
+        decir(a.id, `Perfecto, ${dueno()}. Pongo en marcha el plan de Juan y lo reparto con el equipo.`)
+        pedir(a.id, `Poné en marcha el plan que propuso Juan IA: ${r.title.replace(/^Plan de Juan IA: /, '')}.`, { silencioso: true })
+      } else if (r.kind === 'ok' && a) {
         ocupar(a, { kind: 'herramienta', text: `Poniendo en marcha «${corto(r.title, 40)}»` })
         luego(9000, () => {
           liberar(a)
@@ -268,8 +274,68 @@ export function crearEquipo({ st, chats, rut, guardar }) {
   }
 
   /** Las rutas de "Tu equipo". Devuelve undefined si la ruta no es de acá. */
+  // ---------- Juan IA ----------
+  // Lo que se ve mientras piensa son los pasos que de verdad va haciendo (st.juanPasos[chat]): una pregunta simple
+  // no tiene pasos; una del negocio lee el SOP y mira los números; si pedís un plan, además lo arma y lo deja
+  // esperando tu OK en la Bandeja. "Frenar" corta los pasos que faltaban. No hay streaming: la respuesta llega entera.
+  const juanTimers = new Map()
+  const NEGOCIO = /cuello|botella|trab|plan|estrateg|vend|venta|n[uú]mero|m[eé]tric|report|precio|oferta|lanzam|contenido|embudo|campa|client|lead|llamad|cierre|factur|crec/i
+  const PLAN = /plan|estrateg|qu[eé] hago|c[oó]mo (sigo|arranco|mejoro)|propon|armame|entregable/i
+  function juanPost(c) {
+    let ch = st.juanChats.find((x) => x.id === c.chat)
+    if (!ch) {
+      ch = { id: uid('j'), titulo: String(c.texto).slice(0, 48), proyecto: c.proyecto ?? '', mensajes: [] }
+      st.juanChats.unshift(ch)
+    }
+    if (ch.esperando) return { error: 'Juan todavía está respondiendo: esperá o frenalo.' }
+    ch.mensajes.push({ rol: 'yo', texto: String(c.texto) })
+    Object.assign(ch, { esperando: true, at: ahoraIso() })
+    st.juanPasos = { ...(st.juanPasos ?? {}), [ch.id]: [] }
+    const negocio = NEGOCIO.test(c.texto)
+    const plan = negocio && PLAN.test(c.texto)
+    const pasos = negocio
+      ? [{ kind: 'leer', text: 'Leyendo el SOP que corresponde' }, { kind: 'buscar', text: 'Revisando los números de tu negocio' }, ...(plan ? [{ kind: 'editar', text: 'Armando la propuesta de plan' }] : [])]
+      : []
+    const timers = []
+    pasos.forEach((paso, i) => timers.push(setTimeout(() => {
+      st.juanPasos[ch.id] = [...(st.juanPasos[ch.id] ?? []), paso]
+      guardar()
+    }, 600 + i * 1300)))
+    timers.push(setTimeout(() => {
+      const hechos = st.juanPasos[ch.id] ?? []
+      let texto = negocio
+        ? 'Con lo que tenés hoy, lo que más te frena es **el paso de la charla a la llamada**: de 74 conversaciones, 41 llegaron al pitch y solo 19 agendaron.\n\n1. Que el setter pida la llamada **en el mismo día** que la persona contesta.\n2. Mandá el caso de Nati antes del link de agenda.\n3. Medí cuántos agendan por semana.'
+        : '¡Hola! Contame qué querés destrabar: ventas, contenido, tu oferta o cómo se organiza tu equipo.'
+      if (plan) {
+        const r = { id: uid('r'), kind: 'ok', origen: 'juan', title: 'Plan de Juan IA: pasar más charlas a llamadas', author: 'Asistente', agentId: asistente()?.id ?? 'asistente', at: ahoraIso(), state: 'pendiente', note: 'Setter pide la llamada el mismo día, caso de Nati antes del link y medición semanal de agendas.' }
+        st.requests.push(r)
+        texto += '\n\nTe dejé **el plan para aprobar en la Bandeja**. Cuando lo apruebes, el Asistente lo reparte con Ventas.'
+        reportar(asistente()?.id ?? 'asistente', 'Juan IA propuso un plan: **pasar más charlas a llamadas**. Espera tu OK en la Bandeja.', { title: 'Plan de Juan IA', tag: 'Te necesito', pedido: r.id })
+      }
+      ch.mensajes.push({ rol: 'juan', pasos: hechos, texto })
+      ch.esperando = false
+      delete st.juanPasos[ch.id]
+      juanTimers.delete(ch.id)
+      guardar()
+    }, negocio ? 600 + pasos.length * 1300 + 900 : 1400))
+    juanTimers.set(ch.id, timers)
+    return { id: ch.id }
+  }
+  function juanFrenar(id) {
+    const ch = st.juanChats.find((x) => x.id === id)
+    if (!ch) return { error: 'No existe ese chat' }
+    for (const t of juanTimers.get(id) ?? []) clearTimeout(t)
+    juanTimers.delete(id)
+    if (ch.esperando) ch.mensajes.push({ rol: 'juan', frenado: true, pasos: st.juanPasos?.[id] ?? [], texto: 'Respuesta detenida.' })
+    ch.esperando = false
+    if (st.juanPasos) delete st.juanPasos[id]
+    return { ok: true }
+  }
+
   function post(p, c, metodo) {
     let m
+    if (p === '/juan/chats' && c.texto) return juanPost(c)
+    if ((m = /^\/juan\/chats\/([^/]+)\/frenar$/.exec(p))) return juanFrenar(m[1])
     if ((m = /^\/agents\/([^/]+)\/(order|messages)$/.exec(p))) return c.text ? pedir(m[1], String(c.text)) : { error: 'Falta el texto' }
     if ((m = /^\/requests\/([^/]+)\/(approve|aprobar|cambios|reject|rechazar)$/.exec(p))) return decidir(m[1], m[2], c.nota)
     if ((m = /^\/kpis\/([^/]+)\/(aprobar|rechazar)$/.exec(p))) return kpi(m[1], m[2])

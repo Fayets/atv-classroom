@@ -1,0 +1,136 @@
+/* ======================================================================
+   Roadmap · Máquina de trabajo (ui/app/02-m-maquina.js + ui/maquina/escena.js).
+   La escena ocupa todo lo que queda debajo de la cabecera; los controles flotan abajo y el detalle a la derecha
+   (en el celular sube desde abajo). Sin tarjetas anidadas: la escena es la superficie.
+   ====================================================================== */
+
+/* ---------- el botón, en la cabecera del Roadmap ---------- */
+html .app .maq-boton { display: inline-flex; align-items: center; gap: 7px; height: var(--alto, 34px); padding: 0 12px 0 9px; border-radius: 999px; background: var(--suave); box-shadow: inset 0 0 0 1px var(--borde); color: var(--fg); font-size: var(--t-meta, 12.5px); font-weight: 600; white-space: nowrap; transition: background 140ms ease, box-shadow 140ms ease, transform 120ms ease; }
+html .app .maq-boton:hover { background: var(--sheet); box-shadow: inset 0 0 0 1px var(--line2), 0 6px 14px -10px rgba(40, 30, 20, 0.5); }
+html .app .maq-boton:active { transform: scale(0.97); }
+html .app .maq-boton:focus-visible { outline: 2px solid var(--rojo); outline-offset: 2px; }
+.maq-ico { width: 19px; height: 19px; flex: none; }
+.maq-ico g { transform-box: fill-box; transform-origin: center; }
+.maq-boton.is-activa .maq-ico__a { animation: maq-gira 6s linear infinite; }
+.maq-boton.is-activa .maq-ico__b { animation: maq-gira 4.2s linear infinite reverse; }
+.maq-boton.is-activa .maq-ico__b { color: var(--rojo); }
+@keyframes maq-gira { to { transform: rotate(360deg); } }
+html .app .rm3-arriba { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* ---------- la vista ---------- */
+html .app #body:has(> .maq) { padding: 0; overflow: hidden; }
+html .app .maq { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 100%; min-height: 420px; }
+html .app .maq-cab { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; padding: 14px 20px 12px; }
+html .app .maq-volver { display: inline-flex; align-items: center; gap: 4px; height: var(--alto, 34px); padding: 0 12px 0 6px; border-radius: 999px; color: var(--fg2); font-size: var(--t-meta, 12.5px); font-weight: 600; white-space: nowrap; }
+html .app .maq-volver:hover { background: var(--suave); color: var(--fg); }
+html .app .maq-volver .i { width: 16px; height: 16px; }
+html .app .maq-cab__t { min-width: 0; flex: 1 1 260px; }
+html .app .maq-cab__t h1 { display: flex; align-items: center; gap: 9px; margin: 0; font-size: var(--t-titulo, 20px); line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+html .app .maq-cab__t h1 .maq-ico { width: 22px; height: 22px; color: var(--fg2); }
+html .app .maq-cab__t p { margin: 2px 0 0; font-size: var(--t-meta, 12.5px); color: var(--fg2); }
+.maq-resumen { display: flex; flex-wrap: wrap; gap: 6px; }
+.maq-chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--suave); font-size: 12.5px; color: var(--fg2); white-space: nowrap; }
+.maq-chip b { font-size: 13.5px; color: var(--fg); font-variant-numeric: tabular-nums; }
+.maq-chip.vivo b::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--green, #1f8a4c); vertical-align: 1px; }
+.maq-chip.rojo { background: rgba(192, 57, 43, 0.1); color: var(--rojo-texto); }
+.maq-chip.rojo b { color: var(--rojo); }
+
+/* la escena: llena lo que queda; todo lo demás flota encima */
+.maq-escena { position: relative; min-height: 0; margin: 0 16px 16px; border-radius: 16px; overflow: hidden; background: #ece7de; box-shadow: inset 0 0 0 1px var(--borde); }
+html[data-theme="dark"] .maq-escena { background: #1d1c1a; }
+.maq-lienzo { position: absolute; inset: 0; }
+.maq-canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
+.maq-estado:not(:empty) { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font-size: 13.5px; color: var(--fg2); }
+.maq-tip { position: absolute; left: 0; top: 0; z-index: 4; max-width: 260px; padding: 6px 10px; border-radius: 8px; background: rgba(28, 27, 25, 0.92); color: #f3efe6; font-size: 12.5px; line-height: 1.35; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.maq-tip[hidden] { display: none; }
+
+/* controles: una tira abajo a la izquierda */
+.maq-ctrl { position: absolute; left: 12px; bottom: 12px; z-index: 3; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 24px); padding: 6px; border-radius: 14px; background: color-mix(in srgb, var(--sheet) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px var(--borde), 0 14px 30px -18px rgba(30, 24, 18, 0.55); overflow-x: auto; scrollbar-width: none; }
+.maq-ctrl::-webkit-scrollbar { display: none; }
+.maq-ctrl__g { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--suave); flex: none; }
+.maq-ctrl__g button, .maq-ctrl__b { height: 30px; padding: 0 11px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--fg2); white-space: nowrap; flex: none; }
+.maq-ctrl__g.is-ic button { width: 32px; padding: 0; display: grid; place-items: center; }
+.maq-ctrl__g button .i, .maq-ctrl__b .i { width: 15px; height: 15px; }
+.maq-ctrl__g button:hover, .maq-ctrl__b:hover { color: var(--fg); }
+.maq-ctrl__g button.on { background: var(--fg); color: var(--sheet); }
+.maq-ctrl__b { display: inline-flex; align-items: center; gap: 6px; background: var(--suave); }
+.maq-ctrl__b.on { background: var(--fg); color: var(--sheet); }
+.maq-seguir { flex: none; }
+.maq-seguir select { height: 36px; max-width: 230px; padding: 0 28px 0 10px; border: 0; border-radius: 10px; background: var(--suave); font: inherit; font-size: 12.5px; color: var(--fg); text-overflow: ellipsis; }
+
+/* el detalle: a la derecha, solo si elegiste algo */
+.maq-panel { display: none; }
+.maq.con-panel .maq-panel { position: absolute; z-index: 5; top: 12px; right: 12px; bottom: 12px; width: min(340px, calc(100% - 24px)); display: block; overflow: auto; border-radius: 16px; background: var(--sheet); box-shadow: 0 0 0 1px var(--borde), 0 24px 50px -20px rgba(30, 24, 18, 0.55); }
+.maq-panel__in { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 16px 16px 18px; }
+.maq-panel__x { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; color: var(--fg2); }
+.maq-panel__x:hover { background: var(--suave); color: var(--fg); }
+.maq-panel__ojo { margin: 0; padding-right: 36px; font: 600 var(--t-rot, 11.5px)/1.4 var(--mono, ui-monospace, monospace); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg2); }
+.maq-panel h2 { margin: 0; padding-right: 30px; font-size: 16px; line-height: 1.3; letter-spacing: -0.015em; }
+.maq-panel h3 { margin: 6px 0 0; font: 600 var(--t-rot, 11.5px)/1.4 var(--mono, ui-monospace, monospace); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg2); }
+.maq-estado-l { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13.5px; font-weight: 600; }
+.maq-dato, .maq-vacio { margin: 0; font-size: 13px; line-height: 1.5; color: var(--fg2); }
+.maq-dato b { color: var(--fg); }
+.maq-acc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.maq-acc .b { height: 34px; padding: 0 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; white-space: nowrap; background: var(--sheet); border-color: var(--borde); }
+.maq-acc .b.go { background: var(--fg); color: var(--sheet); border-color: var(--fg); }
+.maq-tareas, .maq-gente, .maq-lineas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.maq-fila { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px; border-radius: 10px; text-align: left; }
+.maq-fila:hover { background: var(--suave); }
+.maq-fila > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.maq-fila b { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.maq-fila small { font-size: 12px; color: var(--fg2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.maq-fila > .i { width: 14px; height: 14px; color: var(--fg2); flex: none; }
+.maq-fila .av.xs { width: 26px; height: 26px; flex: none; }
+.maq-lineas li { font-size: 12.5px; line-height: 1.45; color: var(--fg2); padding: 4px 0; }
+.maq-lineas li b { color: var(--fg); }
+.maq-lineas li small { display: block; font-size: 11.5px; color: var(--mut, var(--fg2)); }
+.maq-punto { width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--fg2); }
+.maq-punto.is-trabaja { background: var(--fg); box-shadow: 0 0 0 3px var(--suave); }
+.maq-punto.is-fila { background: none; box-shadow: inset 0 0 0 1.5px var(--fg2); }
+.maq-punto.is-espera { background: var(--rojo); }
+.maq-punto.is-listo { background: var(--green, #1f8a4c); }
+.maq-punto.is-revision { background: #c9a04a; }
+.maq-punto.is-rechazado { background: var(--mut, #8a857d); }
+
+/* como lista: la misma máquina, para teclado, lector de pantalla o sin WebGL */
+.maq-lista { display: none; }
+.maq.en-lista .maq-lista { position: absolute; inset: 0; z-index: 2; display: block; overflow: auto; padding: 16px 16px 84px; background: var(--sheet); }
+.maq.en-lista .maq-lienzo { visibility: hidden; }
+.maq-aviso { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: var(--suave); font-size: 13px; color: var(--fg2); }
+.maq-l { list-style: none; margin: 0 auto; padding: 0; max-width: 760px; display: flex; flex-direction: column; gap: 10px; }
+.maq-l__e { border-radius: 14px; box-shadow: inset 0 0 0 1px var(--borde); padding: 6px; }
+.maq-l__e.activa { box-shadow: inset 0 0 0 1.5px var(--fg); }
+.maq-l__cab { width: 100%; display: flex; align-items: center; gap: 12px; padding: 6px 8px; border-radius: 10px; text-align: left; }
+.maq-l__cab:hover { background: var(--suave); }
+.maq-l__n { min-width: 44px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.maq-l__cab b { display: block; font-size: 14px; }
+.maq-l__cab small { font-size: 12px; color: var(--fg2); }
+.maq-l__e ul { list-style: none; margin: 2px 0 0; padding: 0 0 0 56px; }
+
+/* ---------- tablet y celular ---------- */
+@media (max-width: 760px) {
+  html .app .maq { min-height: 0; }
+  html .app .maq-cab { padding: 10px 12px 8px; gap: 6px 10px; }
+  html .app .maq-cab__t { flex-basis: 160px; }
+  html .app .maq-cab__t p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html .app .maq-cab__t h1 .maq-ico { display: none; }
+  .maq-resumen { order: 3; width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .maq-escena { margin: 0 8px 8px; border-radius: 14px; }
+  .maq-ctrl { left: 8px; right: 8px; bottom: 8px; max-width: none; }
+  .maq-ctrl__g button, .maq-ctrl__b { height: 36px; }
+  .maq-ctrl__g.is-ic button { width: 38px; }
+  .maq-seguir select { height: 42px; max-width: 170px; }
+  .maq.con-panel .maq-panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 62%; border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  html .app .maq-boton span { display: none; }
+  html .app .maq-boton { width: 44px; height: 44px; padding: 0; justify-content: center; }
+}
+@media (pointer: coarse) { .maq-fila { min-height: 48px; } }
+@media (prefers-reduced-motion: reduce) { .maq-boton.is-activa :is(.maq-ico__a, .maq-ico__b) { animation: none; } }
+@media (max-width: 760px) { html .app .maq { height: calc(100dvh - 58px - env(safe-area-inset-top, 0px)); min-height: 380px; } }
+.maq-resumen { min-width: 0; max-width: 100%; }
+html .app .maq-cab__t h1 { overflow: hidden; text-overflow: ellipsis; }
+
+/* 320–380 px: los tres contadores no entran en una fila; pasan a dos en vez de quedar cortados contra el borde */
+@media (max-width: 380px) { .maq-resumen { flex-wrap: wrap; overflow: visible; } .maq-chip { height: 28px; padding: 0 10px; } }
+/* celular: la barra de controles se desplaza de costado; mientras quede algo a la derecha, se desvanece en vez de cortarse en seco */
+.maq-ctrl.con-mas { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }

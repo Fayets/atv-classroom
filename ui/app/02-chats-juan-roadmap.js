@@ -354,7 +354,29 @@ let juanBusca = "";
 let juanHistorial = false; // los chats arrancan guardados: se despliegan con el ícono de arriba a la izquierda
 const juanAngosto = matchMedia("(max-width:1099px)");
 
-const JUAN_MARCA = '<span class="jx-marca" aria-hidden="true">J</span>';
+/** El logo oficial de Juan IA (el mismo de la landing, ui/juan-ia.svg, sin tocar): la marca del chat y el centro del
+ * indicador de "pensando". Se usa como imagen, así su forma no se deforma y sus ids internos no chocan con la página. */
+const juanLogo = (clase = "") => `<img class="jx-logo ${clase}" src="/ui/juan-ia.svg" alt="" aria-hidden="true" draggable="false" decoding="async">`;
+const JUAN_MARCA = `<span class="jx-marca" aria-hidden="true">${juanLogo()}</span>`;
+
+/** Mientras Juan responde: el logo con un aro que gira y una luz que lo cruza, y al lado lo que está haciendo de verdad.
+ * Las etapas salen de lo que informa el servicio (st.juanPasos[chat]): antes de que el servidor confirme, "Recibiendo tu
+ * consulta"; sin pasos todavía, "Preparando la respuesta"; con pasos, el último, con su ícono. No hay etapas inventadas,
+ * ni razonamiento privado, ni demoras para lucirse: si la respuesta llega rápido, el indicador se va. */
+const JUAN_ETAPA_ICONO = { leer: "file-text", buscar: "gauge", editar: "pencil", herramienta: "wrench", comando: "terminal" };
+function juanProcesando(chat, pasos, enviando) {
+	const n = pasos.length;
+	const ultimo = pasos.at(-1);
+	const etapa = enviando ? { clave: "recibe", ico: "inbox", texto: "Recibiendo tu consulta" } : !n ? { clave: "prepara", ico: "", texto: "Preparando la respuesta" } : { clave: `p${n}`, ico: JUAN_ETAPA_ICONO[ultimo.kind] ?? "sparkles", texto: pasoLegible(ultimo) };
+	const clave = `${chat.id || "nuevo"}-vivo`;
+	const abiertos = juanPlegados.has(clave);
+	const rastro = n > 1 ? `<button class="jx-proc__rastro" data-juan-plegar="${esc(clave)}" aria-expanded="${abiertos}" aria-label="${abiertos ? "Ocultar" : "Ver"} los ${n} pasos">${pasos.map((_, i) => `<i class="${i === n - 1 ? "ahora" : "hecho"}"></i>`).join("")}</button>` : "";
+	const lista = abiertos && n ? `<ol class="jx-proc__pasos">${pasos.map((p, i) => `<li class="${i === n - 1 ? "ahora" : ""}">${esc(pasoLegible(p))}</li>`).join("")}</ol>` : "";
+	return `<div class="jx-el jx-proc" role="status" aria-live="polite"><span class="jx-proc__logo">${juanLogo()}<i class="jx-proc__aro" aria-hidden="true"></i><i class="jx-proc__brillo" aria-hidden="true"></i></span><div class="jx-proc__txt"><p class="jx-proc__etapa" data-etapa="${etapa.clave}">${etapa.ico ? `<span class="jx-proc__ico" aria-hidden="true">${ic(etapa.ico)}</span>` : ""}<span>${esc(etapa.texto)}…</span>${rastro}</p>${lista}</div></div>`;
+}
+/** Si el mensaje no salió: se dice en simple y se puede reintentar con el mismo texto. */
+let juanFallo = null;
+const juanFalloHtml = () => `<div class="jx-el jx-proc is-error" role="alert"><span class="jx-proc__logo">${juanLogo()}</span><div class="jx-proc__txt"><p class="jx-proc__etapa"><span>No se pudo completar la respuesta.</span> <button class="jx-proc__reintentar" data-juan-reintentar>Reintentar</button></p>${juanFallo?.error ? `<p class="jx-proc__det">${esc(juanFallo.error)}</p>` : ""}</div></div>`;
 const ICONO_HISTORIAL = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 8v4l3 2"/></svg>';
 
 /** El historial: buscar, hoy / antes, y borrar. */
@@ -383,7 +405,7 @@ function juanHtml() {
 	if (chat) {
 		const burbujas = chat.mensajes.map((m, i) => (m.rol === "yo" ? `<div class="jx-yo">${md(m.texto)}</div>` : `<div class="jx-el">${JUAN_MARCA}<div class="jx-el__txt">${accionesHtml(m.pasos, `${chat.id}-${i}`, false)}${m.frenado ? `<p class="jx-pensando">${esc(m.texto)}</p>` : `${md(textoDeJuan(m.texto))}${archivosDe(m.texto).map(r => fileCard(r)).join("")}`}</div></div>`)).join("");
 		const vivos = chat.esperando ? (state.juanPasos?.[chat.id] ?? []) : [];
-		const espera = chat.esperando ? `<div class="jx-el">${JUAN_MARCA}<div class="jx-el__txt">${accionesHtml(vivos, `${chat.id}-vivo`, true) || '<p class="jx-pensando">Pensando…</p>'}</div></div>` : "";
+		const espera = chat.esperando ? juanProcesando(chat, vivos, Boolean(hablando)) : juanFallo && (juanFallo.chat ?? null) === (juanAbierto ?? null) ? juanFalloHtml() : "";
 		return marco("jx-charla", `<header class="jx-barra">${botonHistorial}<button class="jx-boton" data-juan-nuevo>${ic("chevron-left")}<span>Inicio</span></button><b class="jx-titulo">${esc(chat.titulo || "Chat nuevo")}</b></header><div class="jmsgs jx-hilo" data-charla="${chat.id}:${chat.mensajes.length}"><div class="jx-col">${burbujas}${espera}</div></div><div class="jx-abajo">${juanCaja(chat, true)}</div>`);
 	}
 
@@ -429,13 +451,23 @@ async function enviarAJuan() {
 	input.value = "";
 	grow(input);
 	estadoScroll.juan.pegado = true;
-	const res = await api("/juan/chats", { method: "POST", body: JSON.stringify({ texto, chat: juanAbierto ?? undefined, proyecto: proyectoElegido() || undefined }) });
-	const cuerpo = await res.json().catch(() => ({}));
-	juanError = res.ok ? "" : (cuerpo.error ?? "No se pudo enviar");
-	if (res.ok) {
+	// Tu mensaje se ve al toque, con el indicador al lado, mientras el servidor lo recibe.
+	const enviando = { id: juanAbierto ?? null, marca: texto };
+	juanEnviando = enviando;
+	juanFallo = null;
+	lastBody = "";
+	renderBody();
+	const res = await api("/juan/chats", { method: "POST", body: JSON.stringify({ texto, chat: juanAbierto ?? undefined, proyecto: proyectoElegido() || undefined }) }).catch(() => null);
+	const cuerpo = res ? await res.json().catch(() => ({})) : {};
+	if (juanEnviando === enviando) juanEnviando = null;
+	juanError = res?.ok ? "" : (cuerpo.error ?? "No se pudo enviar");
+	if (res?.ok) {
 		juanAbierto = cuerpo.id;
 		await loadState();
-	} else if (!input.isConnected || !input.value) {
+	} else {
+		juanFallo = { chat: enviando.id, texto, error: cuerpo.error ?? "" };
+	}
+	if (!res?.ok && (!input.isConnected || !input.value)) {
 		const caja = document.getElementById("juan-input");
 		if (caja) {
 			caja.value = escrito;
@@ -679,12 +711,17 @@ document.addEventListener("click", e => {
 		lastBody = "";
 		return renderBody();
 	}
-	const t = e.target.closest("[data-juan-nuevo],[data-juan-abrir],[data-juan-borrar],[data-juan-frenar],[data-juan-tema],[data-juan-idea],[data-juan-plegar]");
+	const t = e.target.closest("[data-juan-nuevo],[data-juan-abrir],[data-juan-borrar],[data-juan-frenar],[data-juan-tema],[data-juan-idea],[data-juan-plegar],[data-juan-reintentar]");
 	if (!t) return;
 	const d = t.dataset;
 	if ((d.juanAbrir || "juanNuevo" in d) && juanAngosto.matches) juanHistorial = false;
 	if (d.juanBorrar) return void borrarChatDeJuan(d.juanBorrar);
 	if (d.juanFrenar) return void frenarJuan(d.juanFrenar);
+	if ("juanReintentar" in d) {
+		const caja = document.getElementById("juan-input");
+		if (caja && !caja.value.trim() && juanFallo?.texto) caja.value = juanFallo.texto;
+		return void document.getElementById("juan-form")?.requestSubmit();
+	}
 	if (d.juanPlegar) juanPlegados[juanPlegados.has(d.juanPlegar) ? "delete" : "add"](d.juanPlegar);
 	if ("juanNuevo" in d) juanAbierto = null;
 	if (d.juanAbrir) juanAbierto = d.juanAbrir;
@@ -800,6 +837,8 @@ const rmTerminado = r => r.pasos.length > 0 && r.pasos.every(p => p.estado === "
 function roadmapHtml() {
 	const lista = rmProyectos();
 	const abierto = lista.find(r => r.id === rmProyecto);
+	// La máquina de trabajo es otra forma de ver el Roadmap: al volver, el proyecto y el hito elegidos siguen igual.
+	if (rmMaquina) return maquinaHtml();
 	if (abierto) return proyectoHtml(abierto);
 	rmProyecto = null;
 	const enMarcha = lista.filter(r => !rmTerminado(r));
@@ -830,7 +869,7 @@ function roadmapHtml() {
 		? `<form class="rm3-nuevo" id="rm-nuevo"><b>Proyecto nuevo</b><label>Nombre<input id="rm-nuevo-titulo" maxlength="80" placeholder="Ej.: Lanzamiento del curso de marzo" autocomplete="off" required></label><label>Meta <small>(opcional)</small><input id="rm-nuevo-meta" maxlength="120" placeholder="Ej.: 50 alumnos antes del 31 de marzo" autocomplete="off"></label><div class="rm3-nuevo__bots"><button type="button" class="b" data-rm-nuevo-no>Cancelar</button><button class="b go">Crear proyecto</button></div><small class="rm3-nota">Arranca con un primer hito vacío: Juan te arma las tareas o las sumás vos.</small></form>`
 		: "";
 	return `<div class="rm2 rm3" id="rm2">
-	${cabDs("Roadmap", enMarcha.length ? `${enMarcha.length} ${enMarcha.length === 1 ? "proyecto" : "proyectos"} en marcha · ${terminados.length} terminado${terminados.length === 1 ? "" : "s"}` : "Ningún proyecto en marcha", rmNuevo ? "" : `<button class="b go rm3-crear" data-rm-nuevo>${ic("plus")}Nuevo proyecto</button>`)}
+	${cabDs("Roadmap", enMarcha.length ? `${enMarcha.length} ${enMarcha.length === 1 ? "proyecto" : "proyectos"} en marcha · ${terminados.length} terminado${terminados.length === 1 ? "" : "s"}` : "Ningún proyecto en marcha", rmNuevo ? maquinaBoton() : `${maquinaBoton()}<button class="b go rm3-crear" data-rm-nuevo>${ic("plus")}Nuevo proyecto</button>`)}
 	${nuevo}
 	${enMarcha.length ? `<ul class="rm3-lista">${enMarcha.map(ficha).join("")}</ul>` : `<div class="tb2-vacio"><b>No hay proyectos en marcha</b><span>Creá uno, o pedile al Asistente un plan de varios pasos y aparece acá.</span></div>`}
 	${terminados.length ? `<section class="rm3-hechos"><h2>Terminados<span>${terminados.length}</span></h2><ul class="rm3-lista">${terminados.map(ficha).join("")}</ul></section>` : ""}
@@ -905,7 +944,7 @@ function proyectoHtml(r) {
 	const otros = rmProyectos().filter(x => x.id !== r.id && !rmTerminado(x)).length;
 	const banner = fin ? `<section class="rm3-fin"><span class="rm3-fin__sello">${ic("check")}</span><div><small>Proyecto terminado${r.terminadoAt ? ` · ${new Date(r.terminadoAt).toLocaleDateString("es-AR", { day: "numeric", month: "long" })}` : ""}</small><b>Se aprobaron los ${r.pasos.length} hitos y las ${total} tareas.</b>${r.pasos.at(-1)?.resultado ? `<p>${esc(r.pasos.at(-1).resultado)}</p>` : ""}</div><span class="sp"></span><button class="b" data-rm-proyecto="">${otros === 1 ? "Ver el otro en marcha" : otros ? `Ver los otros ${otros} en marcha` : "Volver a tus proyectos"}</button><button class="b go" data-rm-nuevo data-rm-proyecto="">${ic("plus")}Nuevo proyecto</button></section>` : "";
 	return `<div class="rm2" id="rm2">
-	<button class="rm3-volver" data-rm-proyecto="">${ic("chevron-left")}Tus proyectos</button>
+	<div class="rm3-arriba"><button class="rm3-volver" data-rm-proyecto="">${ic("chevron-left")}Tus proyectos</button>${maquinaBoton()}</div>
 	${banner}
 	<header class="rm2-cab">
 		<div class="rm2-titulo"><p class="tb2-ojo">Proyecto · ${actual ? `hito ${actual.n} de ${r.pasos.length}` : fin ? "terminado" : "sin arrancar"}</p><h1>${esc(r.titulo)}</h1>${r.meta ? `<p class="rm2-meta">${ic("route")}<span>Meta: <b>${esc(r.meta)}</b></span></p>` : ""}</div>
@@ -934,6 +973,7 @@ document.addEventListener("click", e => {
 	if (e.target.closest("[data-view=roadmap]")) {
 		rmProyecto = null;
 		rmNuevo = false;
+		rmMaquina = false;
 		return;
 	}
 	const nuevo = e.target.closest("[data-rm-nuevo],[data-rm-nuevo-no]");

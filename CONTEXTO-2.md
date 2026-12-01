@@ -10,6 +10,149 @@
 
 ---
 
+## T. Tanda 01/12 — Juan IA (logo oficial e indicador) y Máquina de trabajo del Roadmap · LEER PRIMERO
+
+Pedido: integrar el logo oficial de Juan IA, un indicador de "Juan pensando" que muestre lo que de verdad hace, y una
+"máquina" 3D dentro del Roadmap que represente la actividad real de la app. Estado de cada parte abajo
+(✅ hecho y probado · 🟡 hecho sin probar del todo · ⬜ pendiente).
+
+**Referencia AgenticFactory3D:** el pedido decía que venía su código adjunto, pero **no llegó** (solo el prompt y 3
+capturas). La máquina es **propia**, escrita de cero con Three.js r181 (MIT, copiado de `ATV-LANDING/web/node_modules/three`
+a `ui/vendor/three/` con su `LICENSE`), siguiendo las ideas descritas (estaciones, cintas, engranajes, paquetes, selección,
+cámaras, vista interna, por áreas, seguir una tarea, pausa). No hay código de terceros que atribuir salvo Three.js.
+
+### T.1 Logo oficial de Juan IA ✅
+- Archivo: `ui/juan-ia.svg` = copia exacta de `ATV-LANDING/web/public/logo/juan-ia.svg` (el del escritorio
+  `Juan IA - icono app.svg` es la misma figura con margen y sombra de ícono de app; se usó el de la landing porque llena
+  su cuadrado y se ve nítido chico). Se usa como `<img>` (no se toca su geometría ni chocan sus ids).
+- `juanLogo()` y `JUAN_MARCA` en `ui/app/02-chats-juan-roadmap.js`: reemplazan la "J" en la cabecera del inicio de Juan
+  y en cada respuesta. Estilos al final de `ui/ds-juan.css` (`.jx-logo`). El ícono de Juan IA en la barra lateral no se
+  cambió (es de navegación, como los demás).
+
+### T.2 Indicador "Juan pensando" ✅
+- `juanProcesando(chat, pasos, enviando)` en `02-chats-juan-roadmap.js`, estilos `.jx-proc*` en `ds-juan.css`.
+  El logo con un aro rojo que gira (`@property --jx-giro`), una luz que lo cruza y un leve respiro; al lado, la etapa.
+- **Las etapas son las que informa el servicio**, no una secuencia fija: antes de que el servidor confirme →
+  "Recibiendo tu consulta…"; sin pasos → "Preparando la respuesta…"; con pasos (`state.juanPasos[chat]`) → el último,
+  con su ícono por tipo (`leer` documento, `buscar` medidor, `editar` lápiz, `herramienta`, `comando`). Con 2 o más pasos,
+  puntitos que despliegan la lista. Sin streaming (el servicio devuelve la respuesta entera). Sin razonamiento inventado.
+- Error: si el envío falla, "No se pudo completar la respuesta" + **Reintentar** (vuelve a mandar el mismo texto).
+  Frenar: el mock corta los pasos que faltaban y deja "Respuesta detenida.".
+- `enviarAJuan` ahora muestra tu mensaje al toque (`juanEnviando`) mientras el servidor lo recibe.
+- El aro no se reinicia al repintar: en `11-pintar.js` sus animaciones se atan al reloj de la página.
+- `prefers-reduced-motion`: aro quieto, sin luz ni respiro.
+- **Mock** (`mock/equipo.mjs`, `juanPost` / `juanFrenar`; se sacó el viejo de `server.mjs` y `general.mjs`): pregunta
+  simple → sin pasos, responde a 1,4 s; pregunta del negocio → pasos de a uno (leer SOP, revisar números) y, si pide un
+  plan, "Armando la propuesta de plan" y deja **un pedido `origen: 'juan'` para aprobar en la Bandeja**; al aprobarlo, el
+  Asistente lo reparte con el área (cadena completa visible en la máquina). Al reiniciar el server no quedan charlas trabadas.
+- Probado (Edge headless silenciado): 1440×900 claro (pregunta de negocio con plan: etapa "Revisando los números de tu
+  negocio…", respuesta y plan pendiente) y 390×844 oscuro (pregunta simple: solo "Preparando la respuesta…"). Sin errores
+  de consola ni scroll del documento.
+- ⚠ El server real: hay que confirmar que `state.juanPasos[chat]` llega de a uno mientras piensa (la interfaz ya lo lee así).
+
+### T.3 Máquina de trabajo (Roadmap) 🟡 hecha y probada en el mock (falta la app real)
+- **Entrada**: botón "Máquina" (ícono propio de dos engranajes; giran solo si alguien trabaja o Juan piensa) en la
+  cabecera de **Tus proyectos**, al lado de "Nuevo proyecto", y arriba de cada proyecto, al lado de "‹ Tus proyectos".
+  `maquinaBoton()`. En el celular queda solo el ícono (44 px). Migas: Roadmap › Máquina de trabajo.
+- **Es otra vista del Roadmap** (`rmMaquina` en `02-m-maquina.js`; `roadmapHtml` la devuelve si está prendida). "‹ Roadmap"
+  vuelve con el proyecto y el hito que tenías elegidos. Tocar Roadmap en la barra la cierra.
+- **Archivos nuevos**: `ui/app/02-m-maquina.js` (traduce el estado a estaciones y paquetes, la cáscara HTML, el detalle,
+  la lista y los clics), `ui/maquina/escena.js` (la escena Three.js, módulo ES que se importa recién al abrirla),
+  `ui/ds-maquina.css`, `ui/vendor/three/` (`three.module.min.js`, `three.core.min.js`, `addons/controls/OrbitControls.js`,
+  `LICENSE`) y un `importmap` en `ui/index.html` (`"three"` → `/ui/vendor/three/three.module.min.js`). Ninguno pesa en las
+  otras pantallas: Three.js (~740 KB) baja solo al abrir la máquina.
+- **De dónde salen los datos** (`maquinaModelo()`): nada inventado, todo de `state`.
+  | Estación | Qué la activa | Paquetes |
+  |---|---|---|
+  | Juan IA (núcleo con anillos y su logo arriba) | una charla con `esperando` | una por consulta en curso |
+  | Asistente (distribuidor con brazo que apunta al área) | el Asistente `busy`; el brazo apunta a la última orden que dio | si él trabaja |
+  | Un área por departamento real (prensa y engranajes) | algún agente `busy` | uno por agente `busy` (trabaja) o `queued` (en fila); `cambios` vuelve acá "con cambios" |
+  | Tu OK (barrera roja) | `pending()` + `proposed()` | uno por pedido o métrica esperando: **quedan detenidos** hasta que decidas en la app |
+  | Entregas (bandeja) | — | lo aprobado hoy (incluye lo que aprobó el piloto); rechazado/descartado queda gris en Tu OK |
+  | Roadmap (torre de anillos, uno por hito) | — | anillos llenos = hitos aprobados del primer proyecto en marcha; la barra = % de tareas hechas |
+- **Movimiento** = cambio real de estado entre un `/state` y el siguiente (el mismo id cambia de estación): un pedido que
+  aprobás viaja por la cinta del control a Entregas y la barrera se levanta; un plan de Juan aparece viajando de Juan al
+  control; un agente al que el Asistente le acaba de dar una orden (<5 min) llega desde el Asistente. Al abrir no se
+  repite nada viejo: se muestra el estado actual. Sin trabajo, la máquina queda quieta y la cabecera lo dice.
+- **Controles**: vista General / Interna (sin las carcasas de vidrio) / Por áreas (estaciones separadas, sin cintas);
+  cámara General / De costado / Desde arriba; "Seguir una tarea" (elige un paquete real y la cámara lo sigue); Pausar (solo
+  el dibujo: **no frena al equipo**); "Ver como lista" (la misma máquina en HTML: teclado, lector de pantalla y respaldo si
+  no hay WebGL o se pierde el contexto). Arrastrar gira, rueda/pellizco acerca.
+- **Detalle** (clic o toque en una estación o paquete): lo que hay ahí con las acciones de siempre de la app — Revisar y
+  decidir (`data-ver-pedido`), Abrir conversación (`data-agent`), Ver entregable (`data-file`), Ver en Juan IA, abrir un
+  proyecto del Roadmap, Ir a la Bandeja. No hay botones que solo muestren un cartel.
+- **Rendimiento**: un solo bucle, se frena con la pestaña oculta o la máquina fuera de pantalla; al cerrar se liberan
+  geometrías, materiales, texturas, controles y el contexto WebGL (probado: abrir y cerrar 4 veces deja 1 canvas). Las
+  pantallas de las estaciones se redibujan solo cuando cambia lo que muestran. Sombras solo en PC. (La nitidez se rehízo
+  en T.4: antialias siempre y densidad real de pantalla.) En vertical la máquina se gira para leerse de arriba abajo.
+  `prefers-reduced-motion`: sin giros ni viajes (los paquetes aparecen en su lugar) y cámara sin animar.
+- **Repintados**: la cáscara HTML no depende del estado (así `renderBody` no la rehace); lo que cambia se escribe en sus
+  partes desde `maquinaActualizar()`, llamada al final de `loadState`. Si igual se repinta (cambio de tema), el canvas se
+  re-monta en el lienzo nuevo (`escena.montar`) y los observadores lo siguen (había un bug de pantalla vacía: arreglado).
+- **Probado** (Edge headless silenciado, mock): 1440×900 claro y oscuro, 1280×720 oscuro con vista Interna, 390×844 y
+  320×568 celular (sin desborde horizontal ni scroll del documento), detalle de "Tu OK" y de "Ventas", aprobar un pedido →
+  el paquete pasa a Entregas, volver al Roadmap con el contexto, abrir/cerrar repetido. Sin errores de consola.
+- **No probado**: la app real de Electron (importmap y `import()` deberían andar: Chromium ≥ 89), 1024×768 y 2560×1440 en 3D
+  (la lista sí a 1024), gestos táctiles reales (pellizco), "Por áreas" a fondo, recargar en medio de un trabajo y volver a abrir.
+- ⚠ **AgenticFactory3D**: no llegó el código; la máquina es propia. Si aparece, no hace falta reemplazarla.
+- Pendiente posible: limitar más la cantidad de cintas que se cruzan cuando haya muchas áreas.
+
+### T.4 Máquina v2: agentes como figuras, proceso en movimiento, nitidez, colores por área 🟡 probada en el mock
+Pedidos del dueño (01/12, con capturas): "los agentes como figuras 3D de IA", "que haya movimiento, un proceso pasando",
+"se ve pixelado", "innová en esta sección"; después: color por área como en el Tablero (Marketing violeta…), la vista
+"De costado" con el ángulo de su captura y el menú de cuentas cortado con la barra plegada.
+- **Nitidez** (`escena.js`): la causa era el zoom propio de la app (`html { zoom }` desde Configuración): el lienzo se
+  dibujaba con menos píxeles de los que ocupa y además el celular iba sin antialias. Ahora: antialias siempre,
+  `pixelRatio = devicePixelRatio × zoom` (tope 2,5 en PC y 2 en celular), tono ACES, entorno `RoomEnvironment` (reflejos
+  suaves) y piso sin luz que se funde con el fondo (más una capa que solo recibe sombras: no se ve el borde del piso).
+- **Rótulos nuevos**: carteles de tamaño fijo en pantalla dibujados a la densidad real (texto nítido a cualquier
+  distancia): nombre, número y qué pasa; un punto con el color del área. Si dos se pisan, el menos importante **se corre**
+  a un lugar libre cerca (`acomodarCarteles`: los de las estaciones abajo/arriba/a los costados; los de las áreas poco y
+  primero hacia afuera, para no quedar al lado de otra área) y solo se oculta si no hay ninguno ("Tu OK" con pendientes
+  nunca). Antes se ocultaba directo y en "De costado" desaparecía el de Roadmap (lo marcó el dueño, 01/12). Los de las
+  áreas van al costado de su plataforma (en vertical, uno arriba y otro abajo). En el celular son un poco más chicos.
+  Límite conocido: en 320 px puede no entrar uno (General: Roadmap; De costado: Ops y Sistemas); tocando la estación se ve.
+  Las pantallitas frontales de la v1 se sacaron.
+- **Agentes = figuras** (`crearFigura`): robot de estudio propio (cuerpo de cerámica clara, cara de vidrio negro con dos
+  ojos de luz, luz en el pecho con el color de su área). Cada uno en su puesto (escritorio + pantalla holográfica) y la
+  **pose sale del estado real** (`maqEstadoAgente` en `02-m-maquina.js`): trabaja (`busy`: teclea, ojos encendidos, halo,
+  la pantalla muestra renglones que suben y la tarea brilla sobre el escritorio) · te necesita (tiene algo en `pending()`
+  o `proposed()`: levanta la mano y se prende una luz roja arriba; si además trabaja, sigue tecleando con la luz) · en fila
+  (`queued`) · dormido (`asleep`: cabeza baja, ojos entornados) · libre (respira, mira alrededor, parpadea). El Asistente es
+  una figura más grande sobre su plato giratorio (mira al área a la que repartió lo último). El nombre aparece de cerca,
+  al pasar el mouse o al elegirlo. Clic en una figura → detalle del agente (estado, "Está con: …", sus tareas, Abrir
+  conversación); en el detalle de un área, cada agente lleva a su detalle y la cámara vuela hacia él.
+- **Proceso en movimiento** (`modelo.flujos`, solo con trabajo real): pulsos de luz del color del área recorren las
+  cintas — Asistente → área mientras alguien del área trabaja; área → Tu OK mientras haya cosas de esa área esperando tu
+  OK; Juan → Tu OK si hay un plan de Juan esperando; Tu OK → Entregas por 2 minutos después de aprobar algo. Las cintas
+  con trabajo se mueven; sin trabajo, quietas. La cinta de Juan al control rodea las áreas por atrás (antes las cruzaba).
+- **Colores por área**: los mismos tokens del Tablero (`--d-marketing` violeta, `--d-ventas` verde, `--d-contenido`
+  rosa, `--d-sistemas` azul, `--d-asistente` naranja, en `ds-vivo.css`), leídos del CSS con `maqColor()`; un área nueva
+  sin token toma un color de respaldo fijo. Llevan color: la placa de la plataforma (apenas apagada hacia el grafito y
+  mate), el vidrio de atrás, las pantallas holográficas, la luz del pecho, los pulsos y el punto del rótulo. Juan sigue en
+  su rojo, Tu OK en rojo (es "te necesita"), Entregas y Roadmap neutros.
+- **Cámara**: el encuadre ya no es una distancia fija: `encajar()` busca la distancia y el punto de mira para que entren
+  todas las estaciones y cintas en el lienzo (deja lugar abajo para la barra de controles y arriba para los rótulos), con
+  cualquier forma de pantalla; si no tocaste la cámara, se vuelve a encajar al cambiar el tamaño. "General" ahora es más
+  desde arriba; **"De costado"** = de frente y más bajo, centrado (el ángulo de la captura del dueño).
+- **Celular**: los contadores de la cabecera pasan a dos filas en ≤380 px (antes el tercero quedaba cortado) y la barra
+  de controles, que se desplaza de costado, se desvanece a la derecha mientras quede algo por ver (`maqCtrlBorde`).
+- **Menú de cuentas con la barra plegada** (`atv.css` + `ubicarMenuCarpetas()` en `01-paneles-y-tablero.js`): la barra
+  recorta lo que se pasa de su ancho (`overflow`), así que con el riel la lista de cuentas y el panel de avisos salen
+  fijos al costado del riel, a la altura del botón (medido con `offsetTop`, anda con cualquier zoom).
+- **Archivos**: `ui/maquina/escena.js` (reescrita), `ui/app/02-m-maquina.js` (agentes, flujos, colores, detalle del agente),
+  `ui/ds-maquina.css`, `ui/atv.css`, `ui/app/01-paneles-y-tablero.js`; nuevos en `ui/vendor/three/addons/`:
+  `geometries/RoundedBoxGeometry.js` y `environments/RoomEnvironment.js` (Three.js r181, MIT).
+- **Probado** (Edge headless silenciado, mock): 1440×900 claro/oscuro, 1280×720 claro/oscuro, 1024×768, 390×844, 390×664
+  oscuro, 320×568; vistas General / De costado / Desde arriba, Interna y Por áreas, "reducir movimiento", elegir un agente
+  (detalle + cámara), un paquete viajando de Tu OK a Entregas, abrir/cerrar 4 veces (1 canvas), menú de cuentas con la
+  barra plegada (claro y oscuro). Sin errores de consola; sin desborde horizontal en el celular.
+- **No probado**: la app real de Electron y una pantalla con zoom de la app distinto de 100 % o densidad 2× (la cuenta
+  está hecha para eso, pero el headless corre a 1×), gestos táctiles reales, 2560×1440, muchas áreas (6+), rendimiento en
+  una PC lenta con 15+ figuras (en celular no hay sombras).
+
+---
+
 ## A. Contexto general
 
 - **Cliente / marca**: ATV ("Aumenta tu valor"), un programa de mentoría para dueños de negocios digitales. Wordmark

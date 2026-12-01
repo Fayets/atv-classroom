@@ -170,6 +170,10 @@ function renderBody() {
 		return renderBody();
 	}
 	// El riel del roadmap arranca con el hito elegido a la vista (en el celular, el riel se desliza de costado).
+	// El indicador de Juan sigue el reloj de la página: repintar (llega un paso nuevo) no hace arrancar de nuevo el aro.
+	for (const a of el.querySelector(".jx-proc")?.getAnimations({ subtree: true }) ?? []) if (["jx-gira", "jx-respira", "jx-cruza"].includes(a.animationName)) a.startTime = 0;
+	// La máquina del Roadmap vuelve a su lugar si la vista se repintó (02-m-maquina.js).
+	if (typeof maquinaTrasPintar === "function") maquinaTrasPintar(el);
 	const riel = el.querySelector(".rm2-riel");
 	const hitoOn = riel?.querySelector(".rm2-hito.on");
 	if (hitoOn && riel.scrollWidth > riel.clientWidth) riel.scrollLeft = hitoOn.offsetLeft - (riel.clientWidth - hitoOn.offsetWidth) / 2;

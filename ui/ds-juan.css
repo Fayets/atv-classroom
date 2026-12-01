@@ -240,3 +240,41 @@ html .app .jx-mirada__txt { display: inline-flex; align-items: center; gap: 4px;
   html .app .jx-riel > header { padding-left: 4px; }
   html .app .jx-riel .jx-borrar { margin-right: 0; }
 }
+
+/* ---------- el logo oficial de Juan IA (ui/juan-ia.svg) ---------- */
+html .app .jx-marca { background: none; box-shadow: none; border-radius: 22%; overflow: hidden; }
+html .app .jx-logo { display: block; width: 100%; height: 100%; border-radius: 22%; user-select: none; -webkit-user-drag: none; }
+html .app .jx-quien .jx-marca { width: 28px; height: 28px; }
+
+/* ---------- Juan pensando: el logo con un aro que gira y una luz que lo cruza; al lado, lo que hace ---------- */
+@property --jx-giro { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+html .app .jx-proc { align-items: center; min-height: 34px; }
+html .app .jx-proc__logo { position: relative; width: 26px; height: 26px; border-radius: 22%; isolation: isolate; }
+html .app .jx-proc__logo .jx-logo { position: relative; z-index: 1; animation: jx-respira 2.4s ease-in-out infinite; }
+html .app .jx-proc__aro { position: absolute; inset: -4px; z-index: 0; border-radius: 9px; padding: 2px; background: conic-gradient(from var(--jx-giro), transparent 0 55%, rgba(192, 57, 43, 0.15) 70%, var(--rojo) 92%, transparent 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: jx-gira 1.6s linear infinite; }
+html .app .jx-proc__brillo { position: absolute; inset: 0; z-index: 2; border-radius: 22%; overflow: hidden; pointer-events: none; }
+html .app .jx-proc__brillo::after { content: ""; position: absolute; top: -20%; bottom: -20%; width: 45%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent); transform: skewX(-12deg); animation: jx-cruza 2.4s ease-in-out infinite; }
+html .app .jx-proc__txt { min-width: 0; }
+html .app .jx-proc__etapa { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0; font-size: var(--t-cuerpo, 13.5px); line-height: 1.45; color: var(--fg2); animation: jx-entra 260ms var(--ease) both; }
+html .app .jx-proc__etapa > span:not(.jx-proc__ico) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+html .app .jx-proc__ico { width: 24px; height: 24px; flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--suave); color: var(--fg); }
+html .app .jx-proc__ico .i { width: 14px; height: 14px; }
+html .app .jx-proc__rastro { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 999px; }
+html .app .jx-proc__rastro:hover { background: var(--suave); }
+html .app .jx-proc__rastro i { width: 6px; height: 6px; border-radius: 50%; background: var(--fg2); opacity: 0.45; }
+html .app .jx-proc__rastro i.ahora { background: var(--rojo); opacity: 1; }
+html .app .jx-proc__pasos { margin: 6px 0 0; padding-left: 18px; font-size: var(--t-meta, 12.5px); line-height: 1.6; color: var(--fg2); }
+html .app .jx-proc__pasos li.ahora { color: var(--fg); }
+html .app .jx-proc.is-error .jx-proc__etapa { color: var(--fg); }
+html .app .jx-proc__reintentar { height: 28px; padding: 0 12px; border-radius: 999px; background: var(--suave); font-weight: 600; color: var(--fg); }
+html .app .jx-proc__reintentar:hover { background: var(--fg); color: var(--sheet); }
+html .app .jx-proc__det { margin: 4px 0 0; font-size: var(--t-meta, 12.5px); color: var(--fg2); }
+@keyframes jx-gira { to { --jx-giro: 360deg; } }
+@keyframes jx-respira { 50% { transform: scale(0.92); filter: brightness(1.15); } }
+@keyframes jx-cruza { 0%, 35% { left: -60%; } 75%, 100% { left: 120%; } }
+@keyframes jx-entra { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) {
+  html .app .jx-proc__aro { animation: none; background: conic-gradient(var(--rojo) 0 100%); opacity: 0.5; }
+  html .app :is(.jx-proc__logo .jx-logo, .jx-proc__brillo::after, .jx-proc__etapa) { animation: none; }
+  html .app .jx-proc__brillo::after { display: none; }
+}

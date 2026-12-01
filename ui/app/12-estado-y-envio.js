@@ -41,6 +41,8 @@ async function loadState() {
 	renderSide();
 	renderHead();
 	renderBody();
+	// La máquina de trabajo (Roadmap) se pinta aparte: con cada estado nuevo, sus estaciones y paquetes se acomodan.
+	maquinaActualizar();
 }
 
 async function loadMessages() {

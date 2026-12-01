@@ -51,12 +51,25 @@ function renderSide() {
 	side.classList.toggle("is-cajon", sbCajon);
 	document.getElementById("sb-fondo")?.classList.toggle("is-abierto", sbCajon);
 	document.body.classList.toggle("sb-riel", riel);
+	ubicarMenuCarpetas();
 	moverPildora();
 	renderBarraMovil(count);
 	renderArriba();
 	dsModo();
 	renderConvs();
 	renderPanel();
+}
+
+/** Barra plegada: la lista de cuentas sale al costado del riel, a la altura del botón de la cuenta. Se mide con
+ * offsetTop (px de la página), así queda bien con cualquier zoom de la app. */
+function ubicarMenuCarpetas() {
+	const sb = document.querySelector(".sb.is-riel");
+	const boton = sb?.querySelector(".sb-espacio .carp");
+	const menus = sb?.querySelectorAll(".sb-espacio .carpm");
+	if (!boton || !menus?.length) return;
+	let top = 0;
+	for (let e = boton; e && e !== sb; e = e.offsetParent) top += e.offsetTop;
+	for (const m of menus) m.style.setProperty("--carpm-top", `${Math.max(8, top - sb.scrollTop)}px`);
 }
 
 /** La píldora de tinta se desliza desde donde estaba hasta la sección activa (la barra se vuelve a pintar entera). */
@@ -116,7 +129,8 @@ function migasHtml() {
 	const niveles = [grupo?.[0], item?.[2]];
 	if (view.type === "agent") niveles.push(activeAgent()?.name);
 	if (view.type === "ceo") niveles.push("#ceo");
-	if (view.type === "roadmap" && rmProyecto) niveles.push(rmProyectos().find(r => r.id === rmProyecto)?.titulo.split(" · ")[0]);
+	if (view.type === "roadmap" && rmMaquina) niveles.push("Máquina de trabajo");
+	else if (view.type === "roadmap" && rmProyecto) niveles.push(rmProyectos().find(r => r.id === rmProyecto)?.titulo.split(" · ")[0]);
 	if (view.type === "historial") niveles.push(histTab === "info" ? "Info sobre entregas" : histTab === "hist" ? "Historial" : "Programados");
 	if (view.type === "bandeja" && bwAbierto && bandejaChat) niveles.push(bandejaChat === "ceo" ? "#ceo" : state.agents.find(a => a.id === bandejaChat)?.name);
 	const lista = niveles.filter(Boolean);

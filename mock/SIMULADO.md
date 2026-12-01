@@ -24,6 +24,8 @@ Todo vive en `mock/.guardado.json`. Nada sale de esta computadora. `POST /mock/r
 | Importar el paquete del equipo | No: responde que en la demo no se importa |
 | Pedidos a agentes, aprobaciones, tickets, automatizaciones, Juan IA, ventas | Simula al equipo (`equipo.mjs`, `general.mjs`, `comercial.mjs`) |
 | Classroom: consultas, chats, mandar, Juan IA armando, modos del piloto | Guarda (`st.classroom`, `classroom.mjs`). El cliente contesta solo a los 7 s; si pregunta algo, entra como consulta nueva |
+| Juan IA pensando (pasos de a uno, plan para aprobar, frenar) | Simula (`equipo.mjs`): pregunta simple sin pasos; del negocio, "leer SOP" y "revisar números"; si pide un plan, además lo arma y lo deja en la Bandeja |
+| Máquina de trabajo (Roadmap) | No guarda nada propio: dibuja lo mismo que el resto de la app |
 | Navegador lateral (`#dock`) y botones de ventana en Mac | No probado: necesita Electron |
 
 ## A confirmar con ATV

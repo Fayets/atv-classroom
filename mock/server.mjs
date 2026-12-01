@@ -42,6 +42,9 @@ async function cargar() {
     if (d.version !== VERSION_DATOS) return semilla()
     // Lo que el mock estaba simulando cuando se apagó el server no va a terminar nunca: esos agentes quedan libres.
     for (const a of d.st.agents) if (a.sim) Object.assign(a, { busy: false, ahora: null, sim: false })
+    // Juan tampoco va a terminar una respuesta que quedó a medias: esa charla queda libre.
+    for (const ch of d.st.juanChats ?? []) if (ch.esperando) ch.esperando = false
+    if (d.st.juanPasos) d.st.juanPasos = {}
     return d
   } catch {
     return semilla()
@@ -164,23 +167,7 @@ async function rutaPost(p, cuerpo, metodo, url) {
   // Classroom: tomar/marcar/soltar una consulta, pedirle a Juan IA la respuesta, mandarla o descartarla, y el modo del piloto.
   const deClassroom = classroom.post(p, cuerpo)
   if (deClassroom !== undefined) return deClassroom
-  // Juan IA: un chat nuevo o uno que sigue; contesta con una respuesta de prueba a los 2,5 s.
-  if (p === '/juan/chats' && cuerpo.texto) {
-    let chat = st.juanChats.find((c) => c.id === cuerpo.chat)
-    if (!chat) {
-      chat = { id: `j${Date.now()}`, titulo: cuerpo.texto.slice(0, 48), proyecto: cuerpo.proyecto ?? '', mensajes: [] }
-      st.juanChats.unshift(chat)
-    }
-    chat.mensajes.push({ rol: 'yo', texto: cuerpo.texto })
-    chat.esperando = true
-    chat.at = hace(0)
-    st.juanPasos = { ...(st.juanPasos ?? {}), [chat.id]: [{ kind: 'leer', text: 'Leyendo el SOP que corresponde' }, { kind: 'buscar', text: 'Mirando tus números' }] }
-    setTimeout(() => {
-      chat.mensajes.push({ rol: 'juan', pasos: st.juanPasos[chat.id], texto: 'Buena pregunta. **Esto es una respuesta de prueba del mock.**\n\nEn la app real, Juan contesta con el método de ATV y con los datos de tu negocio.' })
-      chat.esperando = false
-    }, 2500)
-    return { id: chat.id }
-  }
+  // Juan IA: lo atiende mock/equipo.mjs (pasos reales de a uno, plan para aprobar y frenar).
   // La sesión de Claude: cerrarla deja a los agentes sin trabajar; "Agregar cuenta" vuelve a entrar.
   if (p === '/claude/salir') {
     st.login = false

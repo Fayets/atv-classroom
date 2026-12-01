@@ -196,7 +196,9 @@ html[data-theme="dark"] .sb-pildora::after { background: radial-gradient(120% 14
 .sb.is-riel .sb-piloto { justify-content: center; padding: 10px 0; }
 .sb.is-riel .sb-piloto__punto { top: 6px; right: 12px; }
 .sb.is-riel .sb-acciones { flex-direction: column; }
-.sb.is-riel .sb-espacio .carpm { left: 0; right: auto; width: 240px; }
+/* Con la barra plegada, la lista de cuentas (y el panel de avisos) sale al costado del riel: la barra recorta lo que
+   se pasa de su ancho (overflow), así que va fija en pantalla. La altura la pone ubicarMenuCarpetas() (01-paneles). */
+.sb.is-riel .sb-espacio .carpm { position: fixed; left: calc(var(--sb-w) + 6px); right: auto; top: var(--carpm-top, 64px); width: 260px; max-height: calc(100vh / var(--zoom, 1) - var(--carpm-top, 64px) - 16px); }
 .sb.is-riel .sb-aviso span { display: none; }
 
 /* la app de escritorio en Mac: lugar para los botones de la ventana y la barra se puede arrastrar */

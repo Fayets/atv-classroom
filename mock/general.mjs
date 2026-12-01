@@ -197,11 +197,6 @@ export function crearGeneral({ st, equipo }) {
       return f
     }
     // ---------- Juan IA ----------
-    if ((m = /^\/juan\/chats\/([^/]+)\/frenar$/.exec(p))) {
-      const ch = st.juanChats.find((x) => x.id === m[1])
-      if (ch) ch.esperando = false
-      return { ok: true }
-    }
     if ((m = /^\/juan\/chats\/([^/]+)$/.exec(p)) && metodo === 'DELETE') {
       st.juanChats = st.juanChats.filter((x) => x.id !== m[1])
       return { ok: true }
