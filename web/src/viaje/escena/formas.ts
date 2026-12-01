@@ -9,17 +9,37 @@ import { generarCerebro } from "./cerebro";
      2 abanico    · cinco entregables, uno por categoría
      3 marco      · el marco de la app de Juan IA (cuadrado unitario: el motor lo estira al tamaño del panel HTML)
      4 grafico    · crecimiento: barras que suben y una curva (Resultados)
-     5 anillo     · un anillo calmo (Preguntas)
+     5 pregunta   · un signo de pregunta en volumen, con el punto en rojo (Preguntas)
      6 nube       · partículas sueltas (el despertar)
    Tono por forma (aTonoA = formas 0..3, aTonoB = formas 4..6): 0 marfil · 1 rojo · 2 kraft · 3 tenue.
    Todas en el espacio del objeto, centradas, de ~2,6 unidades de ancho. */
 
-export const FORMAS = { cerebro: 0, hoja: 1, abanico: 2, marco: 3, grafico: 4, anillo: 5, nube: 6 } as const;
+export const FORMAS = { cerebro: 0, hoja: 1, abanico: 2, marco: 3, grafico: 4, pregunta: 5, nube: 6 } as const;
 export type NombreForma = keyof typeof FORMAS;
 
 // Centros de las 5 hojas del abanico (para anclar las etiquetas HTML)
 export const HOJAS_ABANICO: [number, number, number][] = [-2, -1, 0, 1, 2].map((h) => [h * 1.3, Math.abs(h) * -0.04, -Math.abs(h) * 0.26]);
 const ROT_ABANICO = (h: number) => h * -0.13;
+
+/* El trazo del signo de pregunta (en el plano x-y, centrado): el gancho (arco), la curva que baja al centro y el palo.
+   Se muestrea una vez en una polilínea con su largo acumulado, para repartir las partículas parejo a lo largo. */
+const TRAZO_PREGUNTA = (() => {
+  const pts: [number, number][] = [];
+  const cx = 0, cy = 0.83, r = 0.68;
+  for (let i = 0; i <= 60; i++) { const a = (205 - (i / 60) * 245) * (Math.PI / 180); pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
+  // curva (Bézier cúbica) que sigue la tangente del arco y baja vertical al palo
+  const [x0, y0] = pts[pts.length - 1], t0 = -40 * (Math.PI / 180), tx = Math.sin(t0), ty = -Math.cos(t0);
+  const b: [number, number][] = [[x0, y0], [x0 + tx * 0.32, y0 + ty * 0.32], [0, 0.06], [0, -0.25]];
+  for (let i = 1; i <= 30; i++) {
+    const u = i / 30, v = 1 - u;
+    pts.push([v * v * v * b[0][0] + 3 * v * v * u * b[1][0] + 3 * v * u * u * b[2][0] + u * u * u * b[3][0], v * v * v * b[0][1] + 3 * v * v * u * b[1][1] + 3 * v * u * u * b[2][1] + u * u * u * b[3][1]]);
+  }
+  for (let i = 1; i <= 8; i++) pts.push([0, -0.25 - (i / 8) * 0.27]); // el palo
+  const largo = [0];
+  for (let i = 1; i < pts.length; i++) largo.push(largo[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  return { pts, largo, total: largo[largo.length - 1] };
+})();
+const PUNTO_PREGUNTA: [number, number] = [0, -0.98]; // el punto (en rojo)
 
 export type Universo = {
   n: number;
@@ -34,7 +54,7 @@ export function generarUniverso(n: number, cantLineas: number): Universo {
   const azar = aleatorio(41);
   const c = generarCerebro(n, cantLineas);
   const hoja = new Float32Array(n * 3), abanico = new Float32Array(n * 3), marco = new Float32Array(n * 3);
-  const grafico = new Float32Array(n * 3), anillo = new Float32Array(n * 3);
+  const grafico = new Float32Array(n * 3), pregunta = new Float32Array(n * 3);
   const tonoA = new Float32Array(n * 4), tonoB = new Float32Array(n * 3), datos = new Float32Array(n * 3);
 
   // Un documento de ancho AN × alto AL en (lx, ly) local: devuelve punto y tono. Renglones de texto, título, margen rojo.
@@ -143,16 +163,34 @@ export function generarUniverso(n: number, cantLineas: number): Universo {
       } else { x = -1.9 + azar() * 3.8; y = -1.27; z = (azar() - 0.5) * 0.3; t = 3; }
       grafico.set([x, y, z], i * 3); tonoB[i * 3] = t;
     }
-    // ---- 5 · anillo calmo ----
+    // ---- 5 · signo de pregunta: un tubo que sigue el trazo, el punto rojo y polvo alrededor ----
     {
       let x, y, z, t;
-      const a = azar() * Math.PI * 2;
-      if (azar() < 0.7) { const tubo = azar() * Math.PI * 2, r = 1.9 + Math.cos(tubo) * 0.07; x = Math.cos(a) * r; y = Math.sin(tubo) * 0.07; z = Math.sin(a) * r; t = azar() < 0.06 ? 1 : 0; }
-      else { const u = azar() * 2 - 1, sq = Math.sqrt(1 - u * u), r = 2.6 + azar() * 1.2; x = sq * Math.cos(a) * r; y = u * r * 0.6; z = sq * Math.sin(a) * r; t = 3; }
-      anillo.set([x, y, z], i * 3); tonoB[i * 3 + 1] = t;
+      const ESC = 1.2, TUBO = 0.105, q = azar();
+      if (q < 0.6) {
+        // el trazo: un punto al azar a lo largo (parejo por largo) y alrededor del tubo
+        const objetivo = azar() * TRAZO_PREGUNTA.total, { pts, largo } = TRAZO_PREGUNTA;
+        let lo = 0, hi = largo.length - 1;
+        while (hi - lo > 1) { const m = (lo + hi) >> 1; if (largo[m] < objetivo) lo = m; else hi = m; }
+        const f = (objetivo - largo[lo]) / Math.max(1e-6, largo[hi] - largo[lo]);
+        const px = pts[lo][0] + (pts[hi][0] - pts[lo][0]) * f, py = pts[lo][1] + (pts[hi][1] - pts[lo][1]) * f;
+        const dx = pts[hi][0] - pts[lo][0], dy = pts[hi][1] - pts[lo][1], dl = Math.hypot(dx, dy) || 1;
+        const nx = -dy / dl, ny = dx / dl, giro = azar() * Math.PI * 2, rr = TUBO * (0.82 + azar() * 0.18);
+        x = (px + nx * Math.cos(giro) * rr) * ESC; y = (py + ny * Math.cos(giro) * rr) * ESC; z = Math.sin(giro) * rr * ESC;
+        t = azar() < 0.04 ? 1 : 0;
+      } else if (q < 0.7) {
+        // el punto: una esfera chica, roja
+        const u = azar() * 2 - 1, a = azar() * Math.PI * 2, sq = Math.sqrt(1 - u * u), rr = 0.15 * (0.8 + azar() * 0.2);
+        x = (PUNTO_PREGUNTA[0] + sq * Math.cos(a) * rr) * ESC; y = (PUNTO_PREGUNTA[1] + u * rr) * ESC; z = sq * Math.sin(a) * rr * ESC; t = 1;
+      } else {
+        // polvo: una cáscara amplia y tenue
+        const u = azar() * 2 - 1, a = azar() * Math.PI * 2, sq = Math.sqrt(1 - u * u), r = 1.9 + azar() * 1.5;
+        x = sq * Math.cos(a) * r; y = u * r * 0.85; z = sq * Math.sin(a) * r * 0.7 - 0.4; t = 3;
+      }
+      pregunta.set([x, y, z], i * 3); tonoB[i * 3 + 1] = t;
     }
     tonoA[i * 4] = c.capa[i] === 1 ? 3 : 0; // cerebro: el volumen interior más tenue
     tonoB[i * 3 + 2] = 3; // nube
   }
-  return { n, formas: [c.forma, hoja, abanico, marco, grafico, anillo, c.nube], tonoA, tonoB, datos, lineas: c.lineas };
+  return { n, formas: [c.forma, hoja, abanico, marco, grafico, pregunta, c.nube], tonoA, tonoB, datos, lineas: c.lineas };
 }

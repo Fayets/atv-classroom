@@ -6,7 +6,7 @@ import { TESTIMONIOS } from "@/contenido/testimonios";
 import { Foto } from "./Foto";
 import { Hoja } from "./Hoja";
 import { medir } from "./medir";
-import { MarcaJ } from "./piezas";
+import { Flecha, MarcaJ } from "./piezas";
 
 /* Lo que abren los controles contextuales. Se muestran en una capa enfocada (Experiencia → Capa) que no mueve el
    viaje: al cerrar, seguís exactamente donde estabas. Todo el contenido esencial también está en las estaciones;
@@ -68,30 +68,66 @@ function Conocimiento() {
   );
 }
 
+/* El visor de entregables: a la izquierda el índice (los 5, con su descripción) y a la derecha la hoja grande sobre la
+   mesa, con "anterior / siguiente". Al cambiar, la hoja entra desde el lado hacia el que vas. En el celular, el índice
+   queda como pestañas arriba y la invitación al plan al final. */
 function Entregables({ inicial }: { inicial?: string }) {
+  const n = ENTREGABLES.length;
   const [activo, setActivo] = useState(() => Math.max(0, ENTREGABLES.findIndex((e) => e.id === inicial)));
+  const [dir, setDir] = useState(0);
   const pestanas = useRef<(HTMLButtonElement | null)[]>([]);
-  const elegir = (i: number, foco = false) => { setActivo(i); if (foco) pestanas.current[i]?.focus(); medir("entregable_ver", { categoria: ENTREGABLES[i].id }); };
-  const teclas = (e: KeyboardEvent) => {
-    const n = ENTREGABLES.length, mapa: Record<string, number> = { ArrowRight: activo + 1, ArrowDown: activo + 1, ArrowLeft: activo - 1, ArrowUp: activo - 1, Home: 0, End: n - 1 };
-    if (!(e.key in mapa)) return;
-    e.preventDefault(); elegir((mapa[e.key] + n) % n, true);
+  const raiz = useRef<HTMLDivElement>(null);
+  const elegir = (i: number, foco = false) => {
+    const j = (i + n) % n;
+    if (j === activo) return;
+    setDir(i > activo ? 1 : -1);
+    setActivo(j);
+    if (foco) pestanas.current[j]?.focus();
+    // la hoja nueva se lee desde arriba
+    const caja = raiz.current?.closest<HTMLElement>("[data-libre]");
+    if (caja && caja.scrollTop > 0) caja.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    medir("entregable_ver", { categoria: ENTREGABLES[j].id });
   };
+  const teclas = (e: KeyboardEvent) => {
+    const mapa: Record<string, number> = { ArrowRight: activo + 1, ArrowDown: activo + 1, ArrowLeft: activo - 1, ArrowUp: activo - 1, Home: 0, End: n - 1 };
+    if (!(e.key in mapa)) return;
+    e.preventDefault(); elegir(mapa[e.key], true);
+  };
+  const e = ENTREGABLES[activo], ant = ENTREGABLES[(activo - 1 + n) % n], sig = ENTREGABLES[(activo + 1) % n];
   return (
-    <div className="pn-cuerpo">
-      <div className="pn-pestanas" role="tablist" aria-label="Tipos de entregable" onKeyDown={teclas}>
-        {ENTREGABLES.map((e, i) => (
-          <button key={e.id} ref={(b) => { pestanas.current[i] = b; }} type="button" role="tab" id={`pt-${e.id}`} aria-selected={i === activo} aria-controls={`pp-${e.id}`} tabIndex={i === activo ? 0 : -1} onClick={() => elegir(i)}>
-            {e.nombre}
+    <div className="ev" ref={raiz}>
+      <div className="ev-col">
+        <div className="ev-indice" role="tablist" aria-label="Tipos de entregable" aria-orientation="vertical" onKeyDown={teclas}>
+          {ENTREGABLES.map((x, i) => (
+            <button key={x.id} ref={(b) => { pestanas.current[i] = b; }} type="button" role="tab" id={`pt-${x.id}`} className="ev-pestana" aria-selected={i === activo} aria-controls={i === activo ? `pp-${x.id}` : undefined} tabIndex={i === activo ? 0 : -1} onClick={() => elegir(i)}>
+              <span className="ev-n">{String(i + 1).padStart(2, "0")}</span>
+              <span className="ev-nombre">{x.nombre}</span>
+              <span className="ev-desc">{x.descripcion}</span>
+            </button>
+          ))}
+        </div>
+        <div className="ev-pie">
+          <p>Son muestras escritas para esta página. Tu plan se arma con lo que le contás a Juan IA sobre tu negocio.</p>
+          <button type="button" className="boton boton--chico" data-accion="formulario" data-cta="entregables">
+            <span className="boton-tx">Quiero mi plan</span><span className="boton-flecha"><Flecha /></span>
           </button>
-        ))}
+        </div>
       </div>
-      {ENTREGABLES.map((e, i) => (
-        <div key={e.id} role="tabpanel" id={`pp-${e.id}`} aria-labelledby={`pt-${e.id}`} hidden={i !== activo} className="pn-tab">
-          <p className="pn-intro">{e.descripcion}</p>
+      <div className="ev-mesa">
+        <div key={e.id} role="tabpanel" id={`pp-${e.id}`} aria-labelledby={`pt-${e.id}`} className="ev-hoja" style={{ ["--dir" as string]: dir }}>
+          <p className="ev-intro">{e.descripcion}</p>
           <Hoja doc={e.doc} id={`ph-${e.id}`} />
         </div>
-      ))}
+        <nav className="ev-pasar" aria-label="Pasar de entregable">
+          <button type="button" className="ev-ir" onClick={() => elegir(activo - 1)} aria-label={`Anterior: ${ant.nombre}`}>
+            <Flecha /><span>{ant.nombre}</span>
+          </button>
+          <p className="ev-cuenta" aria-hidden="true"><b>{String(activo + 1).padStart(2, "0")}</b> / {String(n).padStart(2, "0")}</p>
+          <button type="button" className="ev-ir ev-ir--sig" onClick={() => elegir(activo + 1)} aria-label={`Siguiente: ${sig.nombre}`}>
+            <span>{sig.nombre}</span><Flecha />
+          </button>
+        </nav>
+      </div>
     </div>
   );
 }

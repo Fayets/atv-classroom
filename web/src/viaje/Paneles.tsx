@@ -151,7 +151,7 @@ export function Paneles() {
         </div>
         <ul className="areas">
           {AREAS.map((a, i) => (
-            <li key={a.nombre} className="area ancla" data-ancla={`area${i}`} data-lado={i < 2 ? "arriba" : "abajo"}>
+            <li key={a.nombre} className="area ancla" data-ancla={`area${i}`} data-lado={i < 2 ? "arriba" : "abajo"} style={{ ["--i" as string]: i }}>
               <p className="area-cab"><b>{a.nombre}</b><span>{a.n} {a.n === 1 ? "agente" : "agentes"}</span></p>
               <p className="area-desc">{a.desc}</p>
             </li>

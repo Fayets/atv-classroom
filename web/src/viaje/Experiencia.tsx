@@ -359,7 +359,7 @@ export function Experiencia({ children }: { children: ReactNode }) {
       </div>
 
       {capa && (
-        <div className={`capa capa--${capa.tipo}`} role="dialog" aria-modal="true" aria-labelledby={capa.tipo === "formulario" ? "form-titulo" : "capa-titulo"}>
+        <div className={`capa capa--${capa.tipo}${capa.tipo === "panel" ? ` capa--p-${capa.id}` : ""}`} role="dialog" aria-modal="true" aria-labelledby={capa.tipo === "formulario" ? "form-titulo" : "capa-titulo"}>
           <div className="capa-fondo" onClick={cerrar} />
           <div className="capa-caja" ref={caja} data-libre="" data-libre-total="">
             {capa.tipo !== "formulario" && (

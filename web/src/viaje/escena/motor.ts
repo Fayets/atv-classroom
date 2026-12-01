@@ -10,7 +10,7 @@ import { aleatorio } from "./ruido";
 /* Motor del universo de Juan IA (Three.js, sin postprocesado). No tiene bucle propio: la Experiencia lo llama en cada
    cuadro con el progreso del viaje (un solo requestAnimationFrame para la escena y el HTML).
    Capas: polvo del ambiente en profundidad (3 capas) · las partículas protagonistas (cerebro ↔ documentos ↔ app ↔
-   gráfico ↔ anillo) · sinapsis · corrientes de conocimiento y sus fuentes · red de Leverage · brillo del núcleo.
+   gráfico ↔ signo de pregunta) · sinapsis · corrientes de conocimiento y sus fuentes · red de Leverage · brillo del núcleo.
    Calidad: alto / medio / bajo según el equipo, y baja sola si el cuadro promedio pasa de 28 ms. */
 
 export type Calidad = "alto" | "medio" | "bajo";
@@ -166,16 +166,19 @@ const VERT_FUENTE = /* glsl */ `
     vAlfa = uFuentes * (0.35 + 0.5 * aSemilla);
   }`;
 
+// aOrden = segundos desde que la persona llega a Leverage hasta que aparece ese nodo (uRedT cuenta ese tiempo)
 const VERT_RED = /* glsl */ `
   attribute float aTipo; attribute float aOrden;
-  uniform vec3 uRedPos; uniform float uRed, uRedX, uRedEsc, uPx, uTiempo;
+  uniform vec3 uRedPos; uniform float uRed, uRedT, uRedX, uRedEsc, uPx, uTiempo;
   varying vec3 vColor; varying float vAlfa; varying float vTipo;
   void main() {
     vec3 p = position * uRedEsc; p.x *= uRedX; p += uRedPos;
     vec4 mv = viewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
-    float ap = smoothstep(aOrden * 0.55, aOrden * 0.55 + 0.4, uRed);
-    gl_PointSize = clamp((aTipo < 0.5 ? 0.26 : 0.12) * ap * uPx / -mv.z, 0.0, 60.0);
+    float ap = uRed * smoothstep(aOrden, aOrden + 0.22, uRedT);
+    float x = (uRedT - aOrden - 0.14) * 8.0;
+    float pop = 1.0 + 0.7 * exp(-x * x); // un destello chico cuando aparece
+    gl_PointSize = clamp((aTipo < 0.5 ? 0.26 : 0.12) * ap * pop * uPx / -mv.z, 0.0, 60.0);
     vTipo = aTipo;
     vColor = aTipo < 0.5 ? ${g(MARFIL)} : mix(${g(MARFIL)}, ${g(ROJO)}, 0.35 + 0.35 * sin(uTiempo * 1.3 + aOrden * 9.0));
     vAlfa = ap;
@@ -194,10 +197,10 @@ const VERT_RED_LINEA = /* glsl */ `
   varying float vT; varying float vOrden;
   void main() { vT = aT; vOrden = aOrden; vec3 p = position * uRedEsc; p.x *= uRedX; p += uRedPos; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;
 const FRAG_RED_LINEA = /* glsl */ `
-  uniform float uRed, uTiempo;
+  uniform float uRed, uRedT, uTiempo;
   varying float vT; varying float vOrden;
   void main() {
-    float dibujado = step(vT, clamp((uRed - vOrden * 0.55) / 0.4, 0.0, 1.0));
+    float dibujado = step(vT, clamp((uRedT - vOrden) / 0.3, 0.0, 1.0)); // la línea se dibuja desde el centro hacia el nodo
     float x = vT - fract(uTiempo * 0.35 + vOrden * 3.0);
     float pul = exp(-x * x * 60.0);
     gl_FragColor = vec4(mix(${g(MARFIL)}, ${g(ROJO)}, pul), (0.16 + pul * 0.7) * dibujado * uRed);
@@ -246,6 +249,8 @@ const FRAG_FOTO = /* glsl */ `
     gl_FragColor = vec4(mix(vec3(gris), c.rgb, 0.65) * 0.92, borde * uOpacidad);
   }`;
 
+// Ritmo de aparición de la red (s): tiene que coincidir con el de los rótulos en escenario.css (.est--leverage .area)
+const RED_INICIO = 0.45, RED_PASO = 0.75;
 // Las áreas de Leverage (relativas al cerebro) y sus agentes: 17 en 4 (copy aprobado)
 const AREAS: { pos: [number, number, number]; agentes: number }[] = [
   { pos: [-3.3, 1.35, -0.3], agentes: 10 }, // Marketing
@@ -396,23 +401,24 @@ export function crearMotor(lienzo: HTMLCanvasElement, calidadInicial: Calidad, a
 
   // ---- red de Leverage ----
   const nodos: number[] = [], tipos: number[] = [], ordenN: number[] = [], lin: number[] = [], linT: number[] = [], linO: number[] = [];
-  let k = 0;
+  // de a una: cada área aparece RED_PASO s después de la anterior (igual que su rótulo en el HTML) y sus agentes, de a uno
   AREAS.forEach((a, ia) => {
-    nodos.push(...a.pos); tipos.push(0); ordenN.push(ia * 0.12);
-    lin.push(0, 0, 0, ...a.pos); linT.push(0, 1); linO.push(ia * 0.12, ia * 0.12);
+    const tArea = RED_INICIO + ia * RED_PASO;
+    nodos.push(...a.pos); tipos.push(0); ordenN.push(tArea);
+    lin.push(0, 0, 0, ...a.pos); linT.push(0, 1); linO.push(tArea - 0.28, tArea - 0.28);
     for (let j = 0; j < a.agentes; j++) {
       const ang = (j / a.agentes) * Math.PI * 2 + ia, rad = a.agentes > 4 ? 0.95 : 0.7;
       const p = [a.pos[0] + Math.cos(ang) * rad, a.pos[1] + Math.sin(ang) * rad * 0.8, a.pos[2] + Math.sin(ang * 2) * 0.25];
-      const o = 0.5 + (k++ / 17) * 0.5;
+      const o = tArea + 0.22 + j * Math.min(0.07, 0.5 / a.agentes);
       nodos.push(...p); tipos.push(1); ordenN.push(o);
-      lin.push(...a.pos, ...p); linT.push(0, 1); linO.push(o, o);
+      lin.push(...a.pos, ...p); linT.push(0, 1); linO.push(o - 0.18, o - 0.18);
     }
   });
   const gRed = new BufferGeometry();
   gRed.setAttribute("position", new BufferAttribute(new Float32Array(nodos), 3));
   gRed.setAttribute("aTipo", new BufferAttribute(new Float32Array(tipos), 1));
   gRed.setAttribute("aOrden", new BufferAttribute(new Float32Array(ordenN), 1));
-  const uRed = { uRedPos: { value: new Vector3() }, uRed: { value: 0 }, uRedX: { value: 1 }, uRedEsc: { value: 1 } };
+  const uRed = { uRedPos: { value: new Vector3() }, uRed: { value: 0 }, uRedT: { value: avisos.quieto ? 99 : 0 }, uRedX: { value: 1 }, uRedEsc: { value: 1 } };
   const red = agregar(new Points(gRed, mat(VERT_RED, FRAG_RED, { ...uRed, uPx: uComunes.uPx, uTiempo: uComunes.uTiempo })), 6);
   const gRedL = new BufferGeometry();
   gRedL.setAttribute("position", new BufferAttribute(new Float32Array(lin), 3));
@@ -470,6 +476,8 @@ export function crearMotor(lienzo: HTMLCanvasElement, calidadInicial: Calidad, a
   let actual: Estado | null = null;
   let crecer = avisos.quieto ? 1 : 0;
   const GRAFICO = APAISADO.findIndex((l) => l.forma === FORMAS.grafico);
+  const LEVERAGE = APAISADO.findIndex((l) => l.red > 0.5);
+  let redT = avisos.quieto ? 99 : 0;
 
   const cuadro = (dt: number, p: number) => {
     if (!vivo || document.hidden) return;
@@ -485,6 +493,12 @@ export function crearMotor(lienzo: HTMLCanvasElement, calidadInicial: Calidad, a
     else if (dG < 0.3) crecer = Math.min(1, crecer + dt / 2.6);
     else if (dG > 1.2) crecer = 0;
     mU.uniforms.uCrecer.value = crecer;
+    // la red de Leverage cuenta el tiempo desde que la estación queda activa (mismo umbral que el HTML: 0,12)
+    const dL = Math.abs(p - LEVERAGE);
+    if (avisos.quieto) redT = 99;
+    else if (dL < 0.12) redT += dt;
+    else if (dL > 1.2) redT = 0;
+    uRed.uRedT.value = redT;
     actual = objetivo; // el viaje ya llega suavizado: la escena lo sigue sin retraso (así queda sincronizada con el texto)
 
     // cámara

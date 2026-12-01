@@ -4,13 +4,15 @@ import { MarcaJ } from "./piezas";
 /* Un entregable de Juan IA: la hoja de cuaderno de la app (margen rojo, renglones de 26 px). Lleva "Muestra" en la
    cabecera: es un ejemplo escrito para la página, no el trabajo de un cliente. */
 export function Hoja({ doc, id }: { doc: Documento; id?: string }) {
+  // "Concepto de anuncio · Tres ángulos": en pantallas angostas, la segunda parte va en su renglón (sin el punto medio)
+  const [titulo, bajada] = doc.titulo.split(" · ");
   return (
     <article className="hoja" aria-labelledby={id}>
       <header className="hoja-cab">
         <span className="hoja-marca"><MarcaJ /> Juan IA</span>
         <span className="hoja-muestra">Muestra</span>
       </header>
-      <h3 id={id} className="hoja-titulo">{doc.titulo}</h3>
+      <h3 id={id} className="hoja-titulo">{titulo}{bajada && <span className="hoja-titulo-b"><span className="hoja-titulo-sep"> · </span>{bajada}</span>}</h3>
       <p className="hoja-para">{doc.para}</p>
       {doc.metricas && (
         <ol className="hoja-metricas" aria-label="Embudo del último mes">

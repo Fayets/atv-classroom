@@ -31,23 +31,23 @@ const L = (o: Partial<Llave> & { forma: number }): Llave => ({
   ...o,
 });
 const C = (r: number, g: number, b: number): V3 => [r / 255, g / 255, b / 255];
-const { cerebro, hoja, abanico, grafico, anillo } = FORMAS;
+const { cerebro, hoja, grafico, pregunta, nube } = FORMAS;
 
 // tamaños aproximados de cada forma vista de frente (unidades del objeto a escala 1)
 export const CAJAS = {
   cerebro: { hw: 1.55, hh: 1.1, cy: 0.05 },
   hoja: { hw: 1.0, hh: 1.3, cy: 0 },
   grafico: { hw: 2.0, hh: 1.7, cy: 0.4 },
-  anillo: { hw: 1.95, hh: 1.75, cy: 0 },
+  pregunta: { hw: 0.95, hh: 1.68, cy: 0.29 }, // el gancho sube más de lo que baja el punto
   red: { hw: 3.3, hh: 2.9, cy: -0.2 }, // cerebro + red de Leverage (en vertical, con la red angosta)
   cargado: { hw: 1.55, hh: 1.15, cy: 0.05 },
   conFuentes: { hw: 2.05, hh: 1.75, cy: -0.05 },
 };
 
-// Hojas del abanico: en el carrusel, la hoja del entregable actual queda centrada detrás de su tarjeta
-const PASO_HOJA = 1.3;
-const abanicoEn = (i: number, base: Partial<Llave>, esc: number): Llave =>
-  L({ forma: abanico, rot: [0.04, 0, 0], sinapsis: 0, nucleo: 0.1, brillo: 0.5, fondo: C(15, 14, 12), ...base, pos: [-(i - 2) * PASO_HOJA * esc + (base.pos?.[0] ?? 0), base.pos?.[1] ?? 0, base.pos?.[2] ?? 0], escala: [esc, esc, esc] });
+// 05 · Entregables: detrás del carrusel no hay formas (el abanico que se deslizaba se veía cortado entre las tarjetas):
+// las partículas se sueltan en un polvo quieto y tenue, igual en las 5 estaciones (así nada se mueve detrás al pasar).
+const polvoQuieto = (base: Partial<Llave>): Llave =>
+  L({ forma: nube, rot: [0.18, 0, 0], sinapsis: 0, nucleo: 0, brillo: 0.3, fondo: C(15, 14, 12), polvo: 0.5, ...base });
 
 export const APAISADO: Llave[] = [
   // 01 · Inicio
@@ -58,16 +58,16 @@ export const APAISADO: Llave[] = [
   L({ forma: cerebro, pos: [0.55, -0.05, 0], rot: [0.12, -1.55, 0], escala: [1.2, 1.2, 1.2], cam: [1.1, 0.9, 7.9], mira: [0.4, 0, 0], sinapsis: 0.85, brillo: 1.05, nucleo: 0.55, flujos: 1, fuentes: 1, saber: 0.35, fondo: C(19, 13, 10) }),
   // 04 · Adentro: la cámara entra y aparece lo que sabe (documentos, pantallas, fotos)
   L({ forma: cerebro, pos: [0, 0, 0], rot: [0.1, -1.9, 0], cam: [0.12, 0.06, 0.95], mira: [0, 0, -1], fov: 56, sinapsis: 0.35, brillo: 0.42, nucleo: 0.55, flujos: 0.3, saber: 0.7, fondo: C(20, 12, 9) }),
-  // 05 · Entregables (5 estaciones): el abanico se desliza con el carrusel
-  ...[0, 1, 2, 3, 4].map((i) => abanicoEn(i, { pos: [0, -0.25, -1.6], cam: [0, 0.1, 6.6], mira: [0, -0.05, 0] }, 1.05)),
+  // 05 · Entregables (5 estaciones): polvo quieto detrás del carrusel
+  ...[0, 1, 2, 3, 4].map(() => polvoQuieto({ pos: [0, -0.4, -3], cam: [0, 0.1, 6.6], mira: [0, -0.05, 0] })),
   // 06 · Juan IA: el cerebro queda atrás, tenue; adelante, el producto real (HTML)
   L({ forma: cerebro, pos: [-2.6, -0.4, -6], rot: [0.06, -1.3, 0], escala: [1.3, 1.3, 1.3], cam: [0, 0, 6.4], sinapsis: 0.15, brillo: 0.22, nucleo: 0.15, saber: 0.2, fondo: C(14, 13, 12) }),
   // 07 · Leverage: la cámara se aleja, el cerebro al centro de la red
   L({ forma: cerebro, pos: [2.95, -0.15, 0], rot: [0.06, -1.3, 0], escala: [0.8, 0.8, 0.8], cam: [0.3, 0.7, 13.5], sinapsis: 0.55, nucleo: 0.75, red: 1, fondo: C(12, 12, 12) }),
   // 08 · Resultados: el gráfico crece
   L({ forma: grafico, pos: [1.75, -0.1, 0], rot: [0.05, -0.38, 0], cam: [0, 0.25, 6.9], sinapsis: 0, nucleo: 0.1, fondo: C(15, 13, 11) }),
-  // 09 · Preguntas: calma
-  L({ forma: anillo, pos: [3.4, -0.1, -1.4], rot: [1.15, 0.2, 0.15], cam: [0, 0, 7.2], sinapsis: 0, brillo: 0.7, nucleo: 0.2, fondo: C(17, 16, 14), polvo: 0.6 }),
+  // 09 · Preguntas: un signo de pregunta de partículas (el punto en rojo)
+  L({ forma: pregunta, pos: [2.85, 0.05, -0.6], rot: [0.04, -0.42, 0.04], escala: [0.88, 0.88, 0.88], cam: [0, 0, 7.2], sinapsis: 0, brillo: 0.85, nucleo: 0.2, fondo: C(17, 16, 14), polvo: 0.6, caja: CAJAS.pregunta }),
   // 10 · Tu plan: el cerebro completo, cargado de todo lo que se vio (encaja en su zona)
   L({ forma: cerebro, pos: [0, 0.3, 0], rot: [0.08, -1.38, 0], escala: [1.15, 1.15, 1.15], cam: [0, 0, 7.2], mira: [0, 0, 0], sinapsis: 0.75, brillo: 1.15, nucleo: 1, flujos: 0.25, saber: 1, fondo: C(19, 12, 10), polvo: 0.8, caja: CAJAS.cargado }),
 ];
@@ -78,11 +78,11 @@ export const VERTICAL: Llave[] = [
   V({ forma: hoja, pos: [0, 1.5, 0], rot: [0.03, -0.18, 0], escala: [0.7, 0.7, 0.7], sinapsis: 0, nucleo: 0.1, fondo: C(16, 14, 12), caja: CAJAS.hoja }),
   V({ forma: cerebro, pos: [0, -0.4, 0], rot: [0.12, -1.55, 0], escala: [0.8, 0.8, 0.8], sinapsis: 0.8, nucleo: 0.55, flujos: 1, fuentes: 1, saber: 0.35, fondo: C(19, 13, 10), caja: CAJAS.conFuentes }),
   L({ forma: cerebro, pos: [0, 0, 0], rot: [0.1, -1.9, 0], cam: [0.1, 0.05, 1.0], mira: [0, 0, -1], fov: 62, sinapsis: 0.35, brillo: 0.42, nucleo: 0.55, flujos: 0.3, saber: 0.7, fondo: C(20, 12, 9) }),
-  ...[0, 1, 2, 3, 4].map((i) => abanicoEn(i, { pos: [0, 0.1, -2.6], cam: [0, 0, 8.6], fov: 46, brillo: 0.26 }, 0.7)),
+  ...[0, 1, 2, 3, 4].map(() => polvoQuieto({ pos: [0, 0.2, -3.5], cam: [0, 0, 8.6], fov: 46, brillo: 0.24 })),
   V({ forma: cerebro, pos: [0, 2.2, -5], rot: [0.06, -1.3, 0], escala: [1.1, 1.1, 1.1], sinapsis: 0.12, brillo: 0.2, nucleo: 0.12, saber: 0.2, fondo: C(14, 13, 12) }),
   V({ forma: cerebro, pos: [0, 1.6, 0], rot: [0.06, -1.3, 0], escala: [0.55, 0.55, 0.55], cam: [0, 0, 11], sinapsis: 0.5, nucleo: 0.75, red: 1, fondo: C(12, 12, 12), caja: CAJAS.red }),
   V({ forma: grafico, pos: [0, -1.2, 0], rot: [0.05, -0.3, 0], escala: [0.62, 0.62, 0.62], sinapsis: 0, nucleo: 0.1, fondo: C(15, 13, 11), caja: CAJAS.grafico }),
-  V({ forma: anillo, pos: [0, 2.3, -1], rot: [1.2, 0.2, 0.1], escala: [0.5, 0.5, 0.5], sinapsis: 0, brillo: 0.6, nucleo: 0.2, fondo: C(17, 16, 14), polvo: 0.6, caja: CAJAS.anillo }),
+  V({ forma: pregunta, pos: [0, 2.3, -1], rot: [0.04, -0.4, 0.03], escala: [0.5, 0.5, 0.5], sinapsis: 0, brillo: 0.8, nucleo: 0.2, fondo: C(17, 16, 14), polvo: 0.6, caja: CAJAS.pregunta }),
   V({ forma: cerebro, pos: [0, 0.4, 0], rot: [0.08, -1.38, 0], escala: [0.8, 0.8, 0.8], sinapsis: 0.7, brillo: 1.1, nucleo: 1, flujos: 0.15, saber: 1, fondo: C(19, 12, 10), polvo: 0.8, caja: CAJAS.cargado }),
 ];
 

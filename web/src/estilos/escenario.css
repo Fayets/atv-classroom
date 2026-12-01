@@ -225,6 +225,12 @@ html.inmersivo .est--diferencia.activa .pares li { opacity: 1; transform: none; 
 .area-cab b { font-weight: 500; }
 .area-cab span { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rojo-luz); }
 .area-desc { margin-top: 4px; font-size: 13.5px; line-height: 1.45; color: var(--marfil-2); }
+/* al llegar, las áreas aparecen de a una, al mismo ritmo que sus nodos en la red (motor.ts: RED_INICIO 0,45 s + 0,75 s
+   por área). Se anima el contenido, no el <li>: el <li> lo mueven las anclas. */
+html.inmersivo .est--leverage .area > * { opacity: 0; transform: translateY(8px); transition: opacity 0.3s var(--curva), transform 0.3s var(--curva); }
+html.inmersivo .est--leverage.activa .area > * { opacity: 1; transform: none; transition-duration: 0.6s, 0.7s; transition-delay: calc(0.45s + var(--i) * 0.75s); }
+html.inmersivo .est--leverage.activa .area .area-desc { transition-delay: calc(0.6s + var(--i) * 0.75s); }
+@media (prefers-reduced-motion: reduce) { html.inmersivo .est--leverage .area > * { opacity: 1; transform: none; transition: none; } }
 
 /* 08 · Resultados */
 .est--resultados .est-texto { max-width: min(560px, 42vw); }
@@ -258,6 +264,10 @@ html.inmersivo .est--diferencia.activa .pares li { opacity: 1; transform: none; 
   .faq details[open]::details-content { height: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .faq details::details-content { transition: none; } }
+/* en apaisado, el signo de pregunta va en su zona: a la derecha de las preguntas, nunca encima (el motor lo encaja ahí) */
+@media (min-aspect-ratio: 85/100) {
+  .est--preguntas .zona-3d { display: block; position: absolute; right: var(--gut); left: calc(var(--riel) + var(--gut) + min(680px, 56vw) + 56px); top: calc(50% - min(31vh, 280px)); height: min(62vh, 560px); }
+}
 
 /* 10 · Tu plan: la pregunta arriba, el cerebro completo, y abajo una sola invitación */
 .est--plan { align-items: center; text-align: center; padding-left: var(--gut); padding-top: calc(var(--barra) + var(--seg-arriba) + 18px); padding-bottom: calc(90px + var(--seg-abajo)); }

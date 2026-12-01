@@ -28,6 +28,7 @@
 .hoja-muestra::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--kraft); }
 .hoja-titulo { font-size: clamp(21px, 1.7vw, 26px); line-height: 26px; letter-spacing: -0.025em; font-weight: 500; }
 .hoja-para { margin-top: 0; font-size: 14px; color: var(--piedra); }
+@media (max-width: 560px) { .hoja-titulo-b { display: block; } .hoja-titulo-sep { display: none; } }
 .hoja-sec { margin-top: 26px; }
 .hoja-sec h4 { font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: var(--rojo); line-height: 26px; }
 .hoja-sec p { text-wrap: pretty; }
