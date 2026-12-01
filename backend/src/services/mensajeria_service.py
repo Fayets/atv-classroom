@@ -552,11 +552,10 @@ def _canales_visibles(sesion: dict, equipo: bool, del_equipo: dict[int, dict]) -
                 otro_id = next((i for i in ids if i != sesion["usuario_id"]), None)
                 otro = {"id": otro_id, "nombre": nombres.get(otro_id) or "Cliente", "foto_url": foto_de("cliente", otro_id) if otro_id else None}
         cliente = clientes.get(canal.cliente_id) if canal.cliente_id else None
-        # Clientes sin acceso fuera de la bandeja, salvo los que el equipo acomodó en Pausa, Vencidos o Inactivos:
-        # moverlos de un grupo a otro no los puede hacer desaparecer.
-        # Los que están "inactivo" en atv-clients van solos al grupo Inactivos (Franco, 09-11-2026).
-        acomodado = canal.vencido or canal.inactivo or canal.pausa or (cliente is not None and cliente.estado_cliente == "inactivo")
-        if equipo and canal.tipo == "cliente" and (cliente is None or (not _tiene_acceso(cliente) and not acomodado)):
+        # Un cliente con el acceso vencido sigue en su grupo, con el cartel "Acceso vencido" en el panel derecho
+        # (Franco, 01-12-2026: antes desaparecía de la bandeja y nadie sabía dónde estaba). Los que están
+        # "inactivo" en atv-clients van solos al grupo Inactivos (09-11-2026).
+        if equipo and canal.tipo == "cliente" and cliente is None:
             continue
         visibles.append((canal, otro, cliente))
     return visibles

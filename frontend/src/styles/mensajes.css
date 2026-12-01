@@ -1424,3 +1424,9 @@ html .app-header__menu-logout:hover { background: rgba(215, 0, 21, 0.06); color:
 .seg__vista-imgs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .seg__vista-imgs img { max-width: 180px; max-height: 140px; border-radius: 9px; object-fit: cover; }
 .seg__chips--estado { max-height: 260px; overflow-y: auto; overscroll-behavior: contain; }
+
+/* Panel del cliente: acceso vencido (sigue en su grupo, marcado para el equipo) */
+.msj-panel__vencido { margin: 0 0 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; border-radius: 12px; background: var(--m-acento-suave, #fdecea); color: var(--m-acento, #c0392b); font-size: 12.5px; line-height: 1.4; }
+.msj-panel__vencido b { font-size: 13px; }
+.msj-panel__vencido span { color: var(--m-t2, #3a3a3c); }
+.msj-panel__datos dd.is-vencido { color: var(--m-acento, #c0392b); font-weight: 600; }

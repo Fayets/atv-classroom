@@ -339,9 +339,18 @@ function PanelCliente({ item, alVerFicha, llamadaId = null, onLlamadaUsada, pens
   const cliente = item?.cliente
   if (!cliente) return null
   const vence = cliente.vence ? new Date(`${cliente.vence}T00:00:00`).toLocaleDateString('es-AR') : 'Sin fecha'
+  // Vencido: sigue en su grupo, pero el equipo lo ve marcado (él ya no puede entrar).
+  const hoy = new Date().toLocaleDateString('en-CA')
+  const vencido = Boolean(cliente.vence) && cliente.vence < hoy
   return (
     <aside className="msj-panel" aria-label="Datos del cliente">
       <p className="msj-seccion">Cliente</p>
+      {vencido ? (
+        <p className="msj-panel__vencido" role="status">
+          <b>Acceso vencido</b>
+          <span>Desde el {vence}. No puede entrar al classroom hasta que se le extienda la fecha en su ficha.</span>
+        </p>
+      ) : null}
       {alVerFicha ? (
         <button type="button" className="msj-panel__quien is-link" onClick={() => alVerFicha(cliente.id)} title="Ver su ficha en la carpeta Clientes">
           <Avatar persona={{ tipo: 'cliente', nombre: cliente.nombre }} size={44} />
@@ -361,7 +370,7 @@ function PanelCliente({ item, alVerFicha, llamadaId = null, onLlamadaUsada, pens
         </div>
         <div>
           <dt>Acceso hasta</dt>
-          <dd>{vence}</dd>
+          <dd className={vencido ? 'is-vencido' : ''}>{vence}</dd>
         </div>
         <div>
           <dt>Responsable</dt>
