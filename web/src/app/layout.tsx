@@ -1,39 +1,32 @@
 import type { Metadata, Viewport } from "next";
 import { preload } from "react-dom";
 import "@/estilos/base.css";
-import "@/estilos/piezas.css";
-import "@/estilos/hero.css";
-import "@/estilos/secciones.css";
-import "@/estilos/tablero.css";
+import "@/estilos/escenario.css";
 import "@/estilos/producto.css";
-import "@/estilos/contenido.css";
-import "@/estilos/produccion.css";
-import "@/estilos/anuncios.css";
-import "@/estilos/ventas.css";
-import "@/estilos/dms.css";
-import "@/estilos/cierre.css";
-import "@/estilos/todo.css";
-import "@/estilos/visto.css";
+import "@/estilos/juanapp.css";
+import "@/estilos/formulario.css";
+import "@/estilos/capas.css";
+import "@/estilos/legal.css";
 
 export const metadata: Metadata = {
-  title: "ATV Leverage — Un equipo de growth que trabaja 24/7",
-  description: "17 agentes de IA en 4 áreas, entrenados con el método de ATV. Investigan, escriben, editan, pautan y califican tus leads. Vos aprobás lo que sale.",
+  title: "Juan IA — Contame tu negocio. Te devuelvo lo que necesitás para escalarlo.",
+  description: "Juan IA identifica qué está frenando tu crecimiento, desarrolla un plan personalizado y crea los entregables que necesitás para empezar a ejecutarlo. Powered by ATV Leverage.",
   icons: { icon: "/logo/icono-negro.svg" },
+  openGraph: { title: "Juan IA · Powered by ATV Leverage", description: "Un plan te dice qué hacer. Juan IA te lo entrega hecho.", locale: "es_AR", type: "website" },
 };
 
-export const viewport: Viewport = { themeColor: "#F3F0E9", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#0e0d0c", width: "device-width", initialScale: 1, viewportFit: "cover", colorScheme: "dark" };
 
-/* Antes de pintar: si hay JS y no se pidió menos movimiento, html.mov deja lo animable en su estado de partida.
-   Si la coreografía no llega a arrancar en 4 s, se saca y todo queda visible (nunca contenido escondido). */
-const ARRANQUE = `(function(){var h=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;h.classList.add('mov');setTimeout(function(){if(!window.__movOk)h.classList.remove('mov')},4000)})();`;
+/* Antes de pintar: "js" activa el modo inmersivo (pantalla fija, sin scroll de página). "?lectura" (o haber elegido
+   "Ver todo como página") lo cambia por el modo lectura: las mismas estaciones como una página normal y accesible.
+   Sin JS no se agrega nada y la página queda en modo lectura. */
+const ARRANQUE = `(function(){var h=document.documentElement;h.classList.add('js');var p=location.pathname;if(/[?&]lectura/.test(location.search))h.classList.add('lectura');else if(p==='/'||p==='/index.html')h.classList.add('inmersivo');})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  // Las dos fuentes del texto (ya recortadas a los caracteres que se usan): se piden primero, una sola vez cada una.
-  // La manuscrita y la de los numerales no se precargan: no compiten con lo que se ve primero.
   preload("/fonts/HelveticaNowDisplay-Medium.woff2", { as: "font", type: "font/woff2", crossOrigin: "" });
   preload("/fonts/HelveticaNowDisplay-Regular.woff2", { as: "font", type: "font/woff2", crossOrigin: "" });
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang="es-AR" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: ARRANQUE }} />
       </head>

@@ -1,0 +1,91 @@
+/* =====================================================================
+   Capas enfocadas: paneles contextuales, "Explorar" y el formulario. Se abren sobre el universo (que queda quieto
+   y visible detrás, atenuado). En PC, una hoja a la derecha (el formulario, centrado); en el celular, desde abajo.
+   Adentro se scrollea normal (data-libre).
+   ===================================================================== */
+
+.capa { position: fixed; inset: 0; z-index: 40; display: flex; justify-content: flex-end; }
+.capa-fondo { position: absolute; inset: 0; background: rgba(8, 7, 6, 0.62); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: capa-fondo 0.35s var(--curva) both; }
+.capa-caja {
+  position: relative; display: flex; flex-direction: column;
+  width: min(620px, 100%); height: 100%;
+  padding: calc(18px + var(--seg-arriba)) clamp(20px, 3vw, 36px) calc(32px + var(--seg-abajo));
+  background: var(--noche-2); box-shadow: -1px 0 0 var(--marfil-5), -40px 0 80px -40px #000;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  animation: capa-entra 0.45s var(--curva) both;
+}
+.capa--formulario { justify-content: center; align-items: center; padding: 24px; }
+.capa--formulario .capa-caja { width: min(1060px, 100%); height: auto; max-height: calc(100dvh - 48px); padding: 0; overflow-x: hidden; border-radius: 6px 28px 28px 28px; box-shadow: inset 0 0 0 1px rgba(242, 236, 226, 0.1), 0 70px 130px -50px #000; animation-name: capa-centro; }
+.capa--explorar .capa-caja { width: min(440px, 100%); }
+@keyframes capa-fondo { from { opacity: 0; } }
+@keyframes capa-entra { from { transform: translateX(40px); opacity: 0; } }
+@keyframes capa-centro { from { transform: translateY(16px) scale(0.985); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .capa-fondo, .capa-caja { animation: none; } }
+.capa-cab { position: sticky; top: calc(-18px - var(--seg-arriba)); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: calc(-18px - var(--seg-arriba)) calc(-1 * clamp(20px, 3vw, 36px)) 18px; padding: calc(18px + var(--seg-arriba)) clamp(20px, 3vw, 36px) 14px; background: linear-gradient(var(--noche-2) 75%, rgba(23, 21, 19, 0)); }
+.capa-titulo { font-family: var(--mono); font-size: 11.5px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--marfil-3); }
+.capa-cerrar { position: relative; flex: none; width: 44px; height: 44px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--marfil-4); transition: box-shadow 0.2s, background-color 0.2s; }
+.capa-cerrar:hover { background: var(--marfil-5); box-shadow: inset 0 0 0 1px rgba(242, 236, 226, 0.32); }
+.capa-cerrar i { position: absolute; left: 14px; right: 14px; top: 21px; height: 1.6px; border-radius: 2px; background: var(--marfil); transform: rotate(45deg); }
+.capa-cerrar i + i { transform: rotate(-45deg); }
+
+/* ---------- contenido de los paneles ---------- */
+.pn-cuerpo { display: grid; gap: 22px; }
+.pn-intro { font-size: 16px; line-height: 1.5; color: var(--marfil-2); }
+.pn-intro i { font-style: normal; color: var(--marfil-3); }
+.pn-aviso { font-size: 13px; line-height: 1.5; color: var(--marfil-3); padding: 10px 14px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--marfil-5); }
+.pn-cierre { font-size: 18px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.3; }
+.pn-fuentes { gap: 26px; }
+.pn-foto { width: min(220px, 60%); aspect-ratio: 3 / 4; overflow: hidden; border-radius: 6px; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+.pn-foto img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.3) brightness(0.92); }
+.pn-fuente { padding-top: 16px; border-top: 1px solid var(--marfil-5); }
+.pn-fuente .rotulo b { color: var(--rojo-luz); margin-right: 6px; }
+.pn-fuente .cifra { margin: 10px 0; font-size: 44px; }
+.pn-fuente p:not(.rotulo):not(.cifra) { font-size: 15.5px; line-height: 1.5; color: var(--marfil-2); }
+.pn-aclara { margin-top: 10px; font-size: 12.5px !important; color: var(--marfil-3) !important; }
+.pn-pestanas { display: flex; flex-wrap: wrap; gap: 6px; }
+.pn-pestanas button { min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14.5px; color: var(--marfil-2); box-shadow: inset 0 0 0 1px var(--marfil-4); transition: background-color 0.2s, color 0.2s; }
+.pn-pestanas button[aria-selected="true"] { color: var(--noche); background: var(--marfil); box-shadow: none; }
+.pn-tab { display: grid; gap: 16px; }
+.pn-areas { display: grid; gap: 14px; }
+.pn-areas li { padding-top: 14px; border-top: 1px solid var(--marfil-5); }
+.pn-area-cab { display: flex; align-items: baseline; gap: 10px; font-size: 19px; letter-spacing: -0.02em; }
+.pn-area-cab b { font-weight: 500; }
+.pn-area-cab span { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rojo-luz); }
+.pn-areas p { margin-top: 4px; font-size: 14.5px; line-height: 1.5; color: var(--marfil-2); }
+.pn-puestos { font-family: var(--mono); font-size: 11px !important; letter-spacing: 0.03em; color: var(--marfil-3) !important; }
+.pn-pantallas { position: relative; padding: 0 16% 14% 0; }
+.pn-pc { border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px rgba(242, 236, 226, 0.14), 0 40px 70px -40px #000; }
+.pn-tel { position: absolute; right: 0; bottom: 0; width: 28%; aspect-ratio: 9 / 19; padding: 5px; border-radius: 20px; background: #1d1b19; box-shadow: 0 0 0 1px rgba(242, 236, 226, 0.16), 0 30px 50px -24px #000; overflow: hidden; }
+.pn-tel img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 15px; }
+.pn-testimonios { display: grid; gap: 18px; }
+.pn-testimonios li { padding: 20px; border-radius: 6px 18px 18px 18px; box-shadow: inset 0 0 0 1px var(--marfil-5); }
+
+/* demo */
+.demo-problemas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.demo-problemas button { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 14px; border-radius: 14px; font-size: 14.5px; line-height: 1.3; color: var(--marfil-2); box-shadow: inset 0 0 0 1px var(--marfil-4); transition: background-color 0.2s, color 0.2s; }
+.demo-problemas .radio { flex: none; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--marfil-3); }
+.demo-problemas button[aria-checked="true"] { color: var(--marfil); background: rgba(242, 236, 226, 0.06); box-shadow: inset 0 0 0 1px rgba(242, 236, 226, 0.32); }
+.demo-problemas button[aria-checked="true"] .radio { box-shadow: inset 0 0 0 5px var(--rojo-luz); }
+.app--demo .app-charla { padding: 22px 16px 18px; }
+
+/* explorar */
+.mapa { display: grid; gap: 4px; }
+.mapa button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 6px 12px 6px 6px; border-radius: 14px; color: var(--marfil-2); transition: background-color 0.2s, color 0.2s; }
+.mapa button:hover { background: var(--marfil-5); color: var(--marfil); }
+.mapa button[aria-current] { color: var(--marfil); background: rgba(242, 236, 226, 0.06); }
+.mapa-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--marfil-4); }
+.mapa-ico svg { width: 22px; height: 22px; }
+.mapa button[aria-current] .mapa-ico { box-shadow: inset 0 0 0 1px var(--rojo-luz); color: var(--rojo-luz); }
+.mapa-n { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; color: var(--marfil-3); }
+.mapa-nombre { font-size: 19px; font-weight: 500; letter-spacing: -0.02em; }
+.mapa-pie { display: grid; gap: 16px; justify-items: start; padding-top: 18px; border-top: 1px solid var(--marfil-5); }
+
+@media (max-width: 700px), (max-aspect-ratio: 85/100) {
+  .capa { align-items: flex-end; }
+  .capa-caja { width: 100%; height: auto; max-height: calc(100dvh - 40px - var(--seg-arriba)); border-radius: 22px 22px 0 0; padding-top: 18px; animation-name: capa-sube; }
+  .capa-cab { margin-top: -18px; padding-top: 18px; top: -18px; border-radius: 22px 22px 0 0; }
+  .capa--formulario { padding: 0; align-items: flex-end; }
+  .capa--formulario .capa-caja { width: min(680px, 100%); max-height: calc(100dvh - 24px - var(--seg-arriba)); padding: 0; border-radius: 22px 22px 0 0; }
+  .demo-problemas { grid-template-columns: minmax(0, 1fr); }
+  @keyframes capa-sube { from { transform: translateY(40px); opacity: 0; } }
+}

@@ -1,0 +1,232 @@
+/* =====================================================================
+   El formulario: una conversación con Juan IA, una pregunta por vez (a la izquierda), y al costado la hoja de su
+   cuaderno, que se va escribiendo con cada respuesta: es el plan que se está armando. Al enviar, la hoja recibe el sello.
+   La hoja usa el mismo papel de la app real (margen rojo a 33 px, renglones cada 26 px, la firma "Juan").
+   Campos grandes (16 px o más: el iPhone no hace zoom), opciones de toda la fila para tocar fácil, foco visible.
+   ===================================================================== */
+
+.fp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(330px, 392px); min-height: min(740px, calc(100dvh - 48px)); }
+.fp-charla { display: flex; flex-direction: column; min-width: 0; padding: 0 clamp(26px, 3.4vw, 48px) 34px; container-type: inline-size; }
+
+/* encabezado: la marca, el saludo y el cierre (queda fijo arriba si se scrollea) */
+.fp-cab { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; gap: 14px; margin: 0 -8px; padding: 28px 8px 14px; background: linear-gradient(var(--noche-2) 78%, rgba(23, 21, 19, 0)); }
+.fp-cab .marca-j { width: 34px; height: 34px; border-radius: 10px; font-size: 18px; box-shadow: inset 0 -3px 0 var(--rojo), 0 0 0 1px rgba(242, 236, 226, 0.16); }
+.fp-cab-tx { flex: 1; min-width: 0; }
+.fp-cerrar { margin: -5px -6px 0 0; }
+.form-titulo { font-size: clamp(18px, 1.45vw, 21px); font-weight: 500; letter-spacing: -0.02em; line-height: 1.25; }
+.form-sub { margin-top: 2px; font-size: 15px; line-height: 1.45; color: var(--marfil-3); }
+
+/* la charla */
+.form { position: relative; display: flex; flex-direction: column; flex: 1; text-shadow: none; }
+.form * { text-shadow: none !important; }
+.form-progreso { display: flex; align-items: center; gap: 14px; margin: 14px 0 34px; }
+.form-progreso p { flex: none; font-size: 13.5px; color: var(--marfil-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.form-progreso b { font-weight: 500; color: var(--marfil); }
+.form-linea { position: relative; flex: 1; height: 2px; border-radius: 2px; background: var(--marfil-5); overflow: hidden; }
+.form-linea i { position: absolute; inset: 0; border-radius: 2px; background: var(--rojo-luz); transform-origin: left center; transition: transform 0.55s var(--curva); }
+.form-cuerpo { flex: 1; animation: paso 0.4s var(--curva) both; }
+@keyframes paso { from { opacity: 0; transform: translateY(10px); } }
+.form-paso { border: 0; min-width: 0; }
+.form-preg { display: block; font-size: clamp(28px, 2.5vw, 38px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.08; padding: 0; text-wrap: balance; }
+.form-preg:focus { outline: none; }
+.form-preg:focus-visible { outline: 2px solid var(--rojo-luz); outline-offset: 4px; }
+.form-ayuda { margin-top: 10px; font-size: 16px; line-height: 1.45; color: var(--marfil-3); }
+
+/* campos: el de texto largo es un renglón de cuaderno en oscuro (como la app de Juan IA en modo noche) */
+.form textarea, .form input[type="text"], .form input[type="email"], .form input[type="tel"] {
+  display: block;
+  width: 100%;
+  margin-top: 22px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 14px;
+  background-color: rgba(242, 236, 226, 0.045);
+  box-shadow: inset 0 0 0 1px rgba(242, 236, 226, 0.15);
+  color: var(--marfil);
+  font-size: 17px;
+  line-height: 1.5;
+  transition: box-shadow 0.2s var(--curva), background-color 0.2s var(--curva);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.form textarea {
+  min-height: 142px;
+  padding: 14px 18px 14px 50px;
+  line-height: 28px;
+  resize: none;
+  background-image:
+    linear-gradient(90deg, transparent 33px, rgba(226, 85, 63, 0.5) 33px, rgba(226, 85, 63, 0.5) 34.5px, transparent 34.5px),
+    repeating-linear-gradient(180deg, transparent 0 27px, rgba(242, 236, 226, 0.08) 27px 28px);
+  background-position: 0 0, 0 14px;
+  background-attachment: local, local;
+}
+.form ::placeholder { color: rgba(242, 236, 226, 0.36); }
+.form textarea:focus, .form input:focus { outline: none; background-color: rgba(242, 236, 226, 0.065); box-shadow: inset 0 0 0 1.5px var(--marfil-2); }
+.form [aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--rojo-luz) !important; }
+.form-error { display: flex; gap: 8px; margin-top: 10px; font-size: 14.5px; line-height: 1.4; color: #f08a77; }
+.form-error::before { content: "!"; flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; background: var(--rojo-luz); color: var(--noche); font-size: 12px; font-weight: 700; }
+
+/* opciones: toda la fila se toca; la elegida queda marcada en rojo */
+.opciones { display: grid; gap: 8px; margin-top: 22px; border-radius: 14px; }
+.opciones:focus { outline: none; }
+.opciones[aria-invalid="true"] { box-shadow: none !important; }
+.opciones[aria-invalid="true"] .opcion span { box-shadow: inset 0 0 0 1px rgba(226, 85, 63, 0.5); }
+.opcion { position: relative; display: block; min-width: 0; cursor: pointer; }
+.opcion input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.opcion span { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 12px 16px; border-radius: 14px; font-size: 16px; line-height: 1.3; color: var(--marfil-2); background: rgba(242, 236, 226, 0.025); box-shadow: inset 0 0 0 1px rgba(242, 236, 226, 0.12); transition: background-color 0.2s var(--curva), box-shadow 0.2s var(--curva), color 0.2s var(--curva); }
+.opcion span::before { content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(242, 236, 226, 0.45); transition: box-shadow 0.2s var(--curva); }
+@media (hover: hover) {
+  .opcion:hover span { background: rgba(242, 236, 226, 0.055); color: var(--marfil); }
+  .opcion:hover span::before { box-shadow: inset 0 0 0 1.5px var(--rojo-luz); }
+}
+.opcion input:checked + span { color: var(--marfil); background: rgba(226, 85, 63, 0.11); box-shadow: inset 0 0 0 1.5px var(--rojo-luz); }
+.opcion input:checked + span::before { box-shadow: inset 0 0 0 5px var(--rojo-luz); }
+.opcion input:focus-visible + span { outline: 2px solid var(--rojo-luz); outline-offset: 2px; }
+
+/* datos de contacto */
+.form-datos { display: grid; gap: 14px 16px; margin-top: 8px; }
+.dato { min-width: 0; }
+.dato label { display: block; margin-top: 4px; font-size: 14.5px; font-weight: 500; color: var(--marfil-2); }
+.dato input[type] { margin-top: 8px; }
+.opcional { font-weight: 400; color: var(--marfil-3); }
+.dato--acepto { margin-top: 2px; }
+.acepto { display: flex !important; align-items: flex-start; gap: 12px; cursor: pointer; font-weight: 400 !important; font-size: 14px !important; line-height: 1.5; color: var(--marfil-2) !important; }
+.acepto input { flex: none; width: 22px; height: 22px; margin: 0; border-radius: 6px; accent-color: var(--rojo); cursor: pointer; }
+.acepto span { text-wrap: pretty; }
+.acepto .enlace { white-space: nowrap; }
+
+/* con lugar: los rangos cortos en dos columnas y nombre/email lado a lado */
+@container (min-width: 520px) {
+  .opciones--freno { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dato--ancho { grid-column: 1 / -1; }
+}
+
+.form-aviso { margin-top: 20px; padding: 14px 16px; border-radius: 12px; background: rgba(226, 85, 63, 0.12); box-shadow: inset 0 0 0 1px rgba(226, 85, 63, 0.4); font-size: 15px; line-height: 1.45; }
+html:not(.js) .form-acciones, html:not(.js) .form-cuerpo { display: none; }
+.form-sinjs { margin-top: 18px; font-size: 15px; color: var(--marfil-2); }
+.form-acciones { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 32px; }
+.form-atras { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; min-height: 48px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 15.5px; color: var(--marfil-2); transition: color 0.2s, background-color 0.2s; }
+.form-atras svg { width: 16px; height: 16px; }
+@media (hover: hover) { .form-atras:hover { color: var(--marfil); background: var(--marfil-5); } }
+.boton--form { padding-left: 26px; }
+.tx-corto { display: none; }
+/* la nota de cierre la dice la hoja; sin hoja visible (celular), aparece acá */
+.form-nota { display: none; margin-top: 16px; font-size: 14px; line-height: 1.5; color: var(--marfil-3); }
+
+/* ---------- final ---------- */
+.form--fin { flex: 1; display: grid; align-content: center; padding: 24px 0 8px; }
+.form-fin { display: grid; gap: 16px; justify-items: start; }
+.form-fin:focus { outline: none; }
+.form-fin-titulo { font-size: clamp(42px, 4.6vw, 64px); font-weight: 500; letter-spacing: -0.05em; line-height: 1; overflow-wrap: anywhere; }
+.form-fin-texto { max-width: 40ch; font-size: 18px; line-height: 1.55; color: var(--marfil-2); overflow-wrap: anywhere; text-wrap: pretty; }
+.form-fin-texto.tenue { font-size: 15.5px; color: var(--marfil-3); text-wrap: balance; }
+.form-fin-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 14px; }
+.form-volver { min-height: 48px; padding: 0 4px; font-size: 15.5px; color: var(--marfil-2); text-decoration: underline; text-decoration-color: rgba(242, 236, 226, 0.35); text-underline-offset: 4px; }
+.form-volver:hover { color: var(--marfil); }
+
+/* ---------- la mesa y la hoja de Juan IA ---------- */
+.fp-mesa { position: relative; padding: 38px 30px 30px; background: var(--noche); box-shadow: inset 1px 0 0 var(--marfil-5); overflow: clip; }
+.fp-hoja {
+  position: sticky;
+  top: 38px;
+  padding: 26px 22px 26px 54px;
+  border-radius: 6px 20px 20px 20px;
+  background-color: var(--hoja);
+  background-image:
+    linear-gradient(90deg, transparent 33px, rgba(192, 57, 43, 0.35) 33px, rgba(192, 57, 43, 0.35) 34.5px, transparent 34.5px),
+    repeating-linear-gradient(180deg, transparent 0 25px, rgba(36, 35, 33, 0.065) 25px 26px);
+  color: var(--carbon);
+  font-size: 15px;
+  line-height: 26px;
+  box-shadow: var(--sombra-hoja), inset 0 0 0 1px rgba(70, 52, 32, 0.12);
+}
+.fp-hoja::before { content: "Juan"; position: absolute; left: 54px; top: -10px; padding: 1px 9px; border-radius: 999px; background: var(--rojo); color: #fff; font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; line-height: 18px; }
+.fp-hoja-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 26px; }
+.fp-hoja-marca { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--carbon-2); white-space: nowrap; }
+.fp-hoja-marca .marca-j { width: 20px; height: 20px; font-size: 11px; border-radius: 6px; box-shadow: inset 0 -2px 0 var(--rojo); }
+.fp-hoja-estado { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--piedra); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fp-hoja-estado::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--kraft); }
+.fp-hoja--fin .fp-hoja-estado { color: var(--rojo); font-weight: 500; }
+.fp-hoja--fin .fp-hoja-estado::before { background: var(--rojo); }
+.fp-hoja-titulo { margin-top: 26px; font-size: 21px; font-weight: 500; letter-spacing: -0.025em; line-height: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fp-renglones { list-style: none; margin-top: 26px; }
+.fp-renglon { position: relative; }
+.fp-renglon button { position: relative; display: block; width: calc(100% + 16px); margin: 0 -8px; padding: 0 8px; border-radius: 6px; text-align: left; color: inherit; cursor: pointer; transition: background-color 0.2s; }
+.fp-renglon button:hover { background: rgba(192, 57, 43, 0.06); }
+.fp-renglon-r { display: block; padding-right: 64px; font-size: 12.5px; font-weight: 500; line-height: 26px; color: var(--piedra); transition: color 0.3s; }
+.fp-renglon.lleno .fp-renglon-r, .fp-renglon.actual .fp-renglon-r { color: var(--rojo); }
+.fp-renglon-v { display: -webkit-box; min-height: 26px; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 15px; line-height: 26px; color: var(--carbon); overflow-wrap: anywhere; }
+.fp-renglon-v i { font-style: normal; color: var(--carbon-2); }
+.fp-cambiar { position: absolute; right: 8px; top: 0; font-size: 12.5px; line-height: 26px; color: var(--rojo); opacity: 0; transition: opacity 0.2s; }
+.fp-renglon button:hover .fp-cambiar, .fp-renglon button:focus-visible .fp-cambiar { opacity: 1; }
+/* la pregunta actual: un punto sobre el margen y el cursor de Juan esperando la respuesta */
+.fp-renglon.actual::before { content: ""; position: absolute; left: -24px; top: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--rojo); box-shadow: 0 0 0 3px var(--hoja); }
+.fp-renglon.actual .fp-renglon-v:empty::before { content: ""; display: inline-block; width: 1.5px; height: 17px; vertical-align: -3px; background: var(--rojo); animation: cursor 1.1s steps(1) infinite; }
+@keyframes cursor { 50% { opacity: 0; } }
+.fp-hoja-pie { margin-top: 26px; font-size: 13.5px; line-height: 26px; color: var(--piedra); text-wrap: pretty; }
+/* el sello: el único momento animado sin que la persona lo pida (aparece al enviar) */
+.fp-sello { display: inline-grid; justify-items: center; margin: 30px 0 0 6px; padding: 5px 16px 4px; border: 2.5px solid var(--rojo); border-radius: 10px; color: var(--rojo); transform: rotate(-6deg); mix-blend-mode: multiply; animation: sello 0.55s cubic-bezier(0.2, 1.3, 0.4, 1) 0.2s both; }
+.fp-sello b { font-size: 21px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; line-height: 26px; }
+.fp-sello span { font-size: 11.5px; letter-spacing: 0.06em; line-height: 16px; }
+@keyframes sello { from { opacity: 0; transform: rotate(-6deg) scale(1.5); } 55% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .form-cuerpo, .fp-sello, .fp-renglon.actual .fp-renglon-v:empty::before { animation: none; }
+  .form-linea i { transition: none; }
+}
+
+/* ---------- pantallas bajas en PC: todo más compacto para que la pregunta y "Siguiente" entren sin scrollear ---------- */
+@media (max-height: 720px) and (min-width: 861px) and (min-aspect-ratio: 85/100) {
+  .fp-cab { padding-top: 22px; }
+  .form-sub { display: none; }
+  .form-progreso { margin: 8px 0 22px; }
+  .form-preg { font-size: clamp(25px, 2.2vw, 32px); }
+  .form-ayuda { margin-top: 6px; font-size: 15px; }
+  .form textarea { min-height: 114px; margin-top: 16px; }
+  .opciones { gap: 6px; margin-top: 16px; }
+  .opcion span { min-height: 44px; padding: 8px 14px; font-size: 15px; }
+  .form-acciones { margin-top: 20px; }
+  .fp-mesa { padding-top: 30px; }
+  .fp-hoja { top: 30px; }
+  .fp-renglon-v { -webkit-line-clamp: 1; }
+  .fp-hoja-pie { display: none; }
+}
+
+/* ---------- celular y pantallas angostas: una columna; la hoja queda como una franja de papel entre el saludo y la pregunta ---------- */
+@media (max-width: 860px), (max-aspect-ratio: 85/100) {
+  .fp { display: flex; flex-direction: column; min-height: 0; }
+  .fp-charla { display: contents; }
+  .fp-cab { order: 0; margin: 0; padding: 18px 18px 10px; }
+  .fp-cab > .marca-j { display: none; }
+  .fp-cerrar { margin: -4px -6px 0 0; }
+  .form-titulo { font-size: 18px; }
+  .form-sub { display: none; }
+  .fp-cab { align-items: center; }
+  .fp-mesa { order: 1; padding: 16px 18px 0; background: none; box-shadow: none; overflow: visible; }
+  .fp .form { order: 2; padding: 0 18px calc(26px + var(--seg-abajo)); }
+  .fp-hoja { position: relative; top: auto; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px 0 46px; border-radius: 6px 16px 16px 16px; background-image: linear-gradient(90deg, transparent 31px, rgba(192, 57, 43, 0.35) 31px, rgba(192, 57, 43, 0.35) 32.5px, transparent 32.5px); box-shadow: 0 20px 40px -28px #000, inset 0 0 0 1px rgba(70, 52, 32, 0.12); }
+  .fp-hoja::before { left: 46px; top: -9px; }
+  .fp-hoja-cab { display: contents; }
+  .fp-hoja-marca { order: 0; font-size: 0; gap: 0; }
+  .fp-hoja-titulo { order: 1; flex: 1; min-width: 0; margin: 0; font-size: 15.5px; }
+  .fp-hoja-estado { order: 2; }
+  .fp-hoja:not(.fp-hoja--fin) .fp-hoja-estado { display: none; }
+  .fp-renglones, .fp-hoja-pie, .fp-sello { display: none; }
+  .form-progreso { margin: 18px 0 24px; }
+  .form-preg { font-size: clamp(22px, 6.9vw, 32px); }
+  .form-nota { display: block; }
+  .fp .form--fin { padding-top: 30px; }
+  .form-fin-titulo { font-size: clamp(36px, 11vw, 52px); }
+  .form-fin-texto { font-size: 17px; }
+}
+@media (max-width: 420px) {
+  .form-datos { grid-template-columns: minmax(0, 1fr); }
+  .opcion span { gap: 12px; padding: 12px 14px; font-size: 15.5px; }
+  .opcion span::before { width: 16px; height: 16px; }
+  .form-atras { padding: 0; box-shadow: inset 0 0 0 1px var(--marfil-4); }
+  .form-atras-tx { display: none; }
+  .tx-largo { display: none; }
+  .tx-corto { display: inline; }
+  .boton--form { flex: 1; justify-content: space-between; }
+}

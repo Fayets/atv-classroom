@@ -1,0 +1,118 @@
+/* =====================================================================
+   Escena 06 · Juan IA dentro de Leverage (réplica de la interfaz real: ATV-LEVERAGE/ui, vista "Juan IA").
+   Escritorio: tema claro con la barra lateral. Celular: la versión móvil oscura. Sin bordes de partículas alrededor.
+   ===================================================================== */
+/* piezas compartidas con la demo del panel "Probá cómo funciona" */
+.app-ej { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mut); }
+.app .app-barra { grid-template-columns: 1fr auto; }
+.estados { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 13px; padding-top: 12px; border-top: 1px dashed rgba(36, 35, 33, 0.14); }
+.estados li { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; }
+.estados li::before { content: ""; flex: none; width: 15px; height: 15px; border-radius: 50%; background: var(--rojo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.3 2.3 4.7-4.9' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat; }
+.estados--vivos li { color: var(--mut); transition: color 0.3s; }
+.estados--vivos li::before { background-color: transparent; background-image: none; box-shadow: inset 0 0 0 1.5px rgba(36, 35, 33, 0.22); }
+.estados--vivos li.hecho { color: var(--fg); }
+.estados--vivos li.hecho::before { background: var(--rojo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.3 2.3 4.7-4.9' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat; box-shadow: none; }
+.archivos-mini { list-style: none; display: grid; gap: 6px; margin-top: 4px; }
+.archivos-mini li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--sheet); box-shadow: 0 0 0 1px rgba(36, 35, 33, 0.1); font-size: 13.5px; font-weight: 500; line-height: 1.3; }
+.archivos-mini li::before { content: ""; flex: none; width: 16px; height: 20px; border-radius: 2px 6px 2px 2px; background: #efe6d6; box-shadow: inset 0 0 0 1px rgba(120, 90, 50, 0.25); }
+
+.lv-marco { margin: 0; text-shadow: none; }
+.lv-marco * { text-shadow: none !important; }
+.lv { --fg: #242321; --fg2: #57534d; --mut: #8d877e; --sheet: #fffdf8; --suave: rgba(36, 35, 33, 0.06); color: var(--fg); }
+.lv--movil { display: none; }
+.lv--pc { display: grid; grid-template-columns: 188px minmax(0, 1fr); height: 100%; border-radius: 16px; overflow: hidden; background: #f3f0e9; box-shadow: 0 0 0 1px rgba(242, 236, 226, 0.14), 0 70px 120px -60px #000, 0 30px 60px -40px rgba(0, 0, 0, 0.85); }
+.lv-lado { padding: 16px 12px; background: #ece8e0; border-right: 1px solid rgba(36, 35, 33, 0.08); font-size: 13px; overflow: hidden; }
+.lv-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.lv-iso { width: 15px; height: 20px; color: #5b5a58; flex: none; }
+.lv-logo span { display: grid; line-height: 1.15; }
+.lv-logo b { font-size: 13.5px; font-weight: 500; }
+.lv-logo small { font-size: 11px; color: var(--mut); }
+.lv-grupo { margin: 14px 0 6px 8px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mut); }
+.lv-lado ul { display: grid; gap: 1px; }
+.lv-lado li { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-radius: 8px; color: var(--fg2); }
+.lv-lado li i { font-style: normal; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--rojo); color: #fff; font-size: 10.5px; display: grid; place-items: center; }
+.lv-lado li.activo { background: var(--carbon); color: #f3f0e9; font-weight: 500; }
+.lv-main { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0 clamp(18px, 2.4vw, 34px) 18px; background: #f8f6f1; }
+.lv-top { display: flex; align-items: center; justify-content: space-between; height: 46px; flex: none; margin: 0 calc(-1 * clamp(18px, 2.4vw, 34px)); padding: 0 clamp(18px, 2.4vw, 34px); border-bottom: 1px solid rgba(36, 35, 33, 0.07); font-size: 12.5px; color: var(--mut); }
+.lv-top i { font-style: normal; margin: 0 4px; }
+.lv-top b { color: var(--fg); font-weight: 500; }
+.lv-ejemplo { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--mut); padding: 3px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(36, 35, 33, 0.14); }
+.jx-sello { display: flex; align-items: center; gap: 9px; margin: 16px 0 6px; flex: none; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg2); }
+.jx-sello .marca-j { width: 22px; height: 22px; font-size: 12px; border-radius: 7px; box-shadow: inset 0 -3px 0 var(--rojo); }
+.jx-sello .lv-ejemplo { margin-left: auto; }
+.lv-charla { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; overflow: hidden; padding: 12px 0 14px; }
+.lv-charla .jyo { animation: none; align-self: flex-end; max-width: min(84%, 520px); font-size: 14px; }
+.lv-charla .jel { animation: none; font-size: 14px; line-height: 24px; padding: 14px 18px 14px 46px; background-image: linear-gradient(90deg, transparent 33px, rgba(192, 57, 43, 0.35) 33px, rgba(192, 57, 43, 0.35) 34.5px, transparent 34.5px), repeating-linear-gradient(180deg, transparent 0 23px, rgba(36, 35, 33, 0.06) 23px 24px); }
+.lv-charla .jel::before { left: 46px; }
+.lv-charla .estados { margin-top: 8px; padding-top: 8px; }
+.lv-charla .jel-rot { margin-top: 8px; font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: var(--rojo); }
+.lv-charla .archivos-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.jpensando { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 999px; background: var(--suave); font-size: 12.5px; color: var(--fg2); }
+.jpensando::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--rojo); animation: latido 1.2s ease-out infinite; }
+.jx-caja { position: relative; flex: none; display: flex; flex-direction: column; gap: 10px; padding: 14px 14px 10px 16px; border-radius: 20px; background: var(--sheet); box-shadow: 0 0 0 1px rgba(36, 35, 33, 0.1), 0 24px 48px -32px rgba(40, 30, 20, 0.45); font-size: 14px; color: var(--mut); }
+.jx-caja::before { content: ""; position: absolute; top: 0; left: 28px; width: 44px; height: 3px; border-radius: 0 0 3px 3px; background: var(--rojo); }
+.jx-caja > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jx-pie { display: flex; align-items: center; gap: 8px; }
+.jx-pie i { display: block; }
+.jx-mas { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(36, 35, 33, 0.14); }
+.jx-chip { font-style: normal; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--suave); font-size: 11.5px; line-height: 26px; color: var(--fg2); }
+.jx-enviar { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; background: var(--suave); }
+
+/* la charla se reproduce al llegar a la escena (sin JS o en modo lectura queda completa) */
+html.inmersivo .lv .paso { opacity: 0; transform: translateY(8px); }
+html.inmersivo .est--juan.activa .lv .paso { animation: paso-entra 0.5s var(--curva) var(--t) both; }
+/* la respuesta no ocupa lugar hasta que aparece (como en un chat real: empuja hacia arriba lo anterior) */
+html.inmersivo .lv .jel.paso { max-height: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
+html.inmersivo .est--juan.activa .lv .jel.paso { animation: paso-crece 0.6s var(--curva) var(--t) both; }
+@keyframes paso-crece { from { opacity: 0; max-height: 0; } to { opacity: 1; max-height: 640px; padding-top: 14px; padding-bottom: 14px; overflow: visible; } }
+html.inmersivo .lv .paso--fugaz { max-height: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
+html.inmersivo .est--juan.activa .lv .paso--fugaz { animation: paso-fugaz 0.95s var(--curva) var(--t) both; }
+@keyframes paso-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes paso-fugaz { 0% { opacity: 0; max-height: 40px; padding-top: 8px; padding-bottom: 8px; } 18%, 82% { opacity: 1; max-height: 40px; padding-top: 8px; padding-bottom: 8px; } 100% { opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; } }
+html:not(.inmersivo) .lv .paso--fugaz { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  html.inmersivo .lv .paso { opacity: 1; transform: none; animation: none !important; }
+  html.inmersivo .lv .jel.paso { max-height: none; padding-top: 12px; padding-bottom: 12px; overflow: visible; }
+  html.inmersivo .lv .paso--fugaz { display: none; }
+}
+
+/* celular: la versión móvil real (oscura), en un teléfono */
+@media (max-aspect-ratio: 85/100) {
+  .lv--pc { display: none; }
+  .lv--movil {
+    --fg: #f3f0e9; --fg2: #bdb7ac; --mut: #8f897f; --sheet: #2a2826; --suave: rgba(243, 240, 233, 0.08);
+    display: flex; flex-direction: column; height: 100%; max-width: 400px; margin: 0 auto; padding: 0 12px 12px;
+    border-radius: 28px; background: #141312; box-shadow: 0 0 0 6px #1d1b19, 0 0 0 7px rgba(242, 236, 226, 0.12), 0 40px 70px -30px #000; overflow: hidden;
+  }
+  .lvm-top { display: flex; align-items: center; gap: 12px; height: 50px; flex: none; border-bottom: 1px solid rgba(243, 240, 233, 0.07); margin: 0 -12px; padding: 0 14px; }
+  .lvm-menu { display: grid; gap: 3px; width: 16px; }
+  .lvm-menu b { display: block; height: 1.5px; border-radius: 2px; background: var(--fg); }
+  .lvm-logo { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
+  .lvm-logo .lv-iso { color: #bebdb7; width: 13px; height: 17px; }
+  .lvm-der { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .lvm-bandeja { font-style: normal; font-size: 11px; padding: 3px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(226, 85, 63, 0.5); color: #f08a77; }
+  .lvm-avatar { font-style: normal; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #f3f0e9; color: #141312; font-size: 11px; font-weight: 600; }
+  .lv--movil .jx-sello { margin: 12px 0 0; color: var(--fg2); }
+  .lv--movil .lv-ejemplo { color: var(--mut); box-shadow: inset 0 0 0 1px rgba(243, 240, 233, 0.16); }
+  .lv--movil .lv-charla { gap: 10px; padding: 10px 0; }
+  .lv--movil .jyo { background: #f3f0e9; color: #1d1b19; font-size: 12.5px; line-height: 1.42; padding: 9px 12px; max-width: 92%; }
+  .lv--movil .jel { background-color: #2a2826; color: #f3f0e9; font-size: 12.5px; line-height: 20px; padding: 11px 12px 11px 32px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); background-image: linear-gradient(90deg, transparent 22px, rgba(221, 82, 69, 0.45) 22px, rgba(221, 82, 69, 0.45) 23.5px, transparent 23.5px), repeating-linear-gradient(180deg, transparent 0 19px, rgba(243, 240, 233, 0.05) 19px 20px); }
+  .lv--movil .jel::before { left: 32px; }
+  .lv--movil .estados { gap: 2px 12px; border-top-color: rgba(243, 240, 233, 0.14); }
+  .lv--movil .estados li { font-size: 11.5px; color: var(--fg); }
+  .lv--movil .archivos-mini li { font-size: 11.5px; padding: 6px 8px; gap: 7px; background: #33302d; box-shadow: 0 0 0 1px rgba(243, 240, 233, 0.08); color: var(--fg); }
+  .lv--movil .jx-caja { background: #22201e; box-shadow: 0 0 0 1px rgba(243, 240, 233, 0.08); padding: 12px 12px 8px 14px; font-size: 13px; }
+  .lv--movil .jx-mas { box-shadow: inset 0 0 0 1px rgba(243, 240, 233, 0.16); }
+  .lv--movil .jx-caja .jx-pie { display: none; }
+  .lv--movil .jx-caja { gap: 0; padding: 12px 14px; }
+  .lv--movil .jel { font-size: 12px; line-height: 18px; }
+  .lv--movil .jel p { margin: 0; }
+  .lv--movil .estados { flex-wrap: nowrap; gap: 0 10px; margin-top: 6px; padding-top: 6px; }
+  .lv--movil .estados li { font-size: 10.5px; gap: 5px; white-space: nowrap; }
+  .lv--movil .estados li::before { width: 12px; height: 12px; background-size: 10px; }
+  .lv--movil .jel-rot { margin-top: 6px; }
+  .lv--movil .archivos-mini { gap: 4px; }
+  .lv--movil .archivos-mini li { font-size: 10.5px; padding: 5px 7px; gap: 6px; line-height: 1.25; }
+  .lv--movil .archivos-mini li::before { width: 12px; height: 15px; }
+  .lv--movil .jyo { font-size: 12px; padding: 8px 11px; }
+}

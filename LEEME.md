@@ -1,6 +1,10 @@
-# Landing de ATV Leverage · Frontend
+# ATV Landing · Juan IA
 
-- `sitio/`: la landing lista: `index.html` + `assets/` (imágenes, video, tipografías y logos). Se abre con doble clic en `index.html`.
-- `fuente/`: las piezas con las que se arma el `index.html`: `partes/` (una sección por archivo), `css/`, `js/` y `armar.py`, que las junta. Su LEEME explica cómo regenerarla.
-
-El formulario de registro solo envía cuando la landing está publicada en leverage.atvos.io; abierta en la compu se ve igual, pero no manda.
+- `web/`: la landing actual. **Juan IA · experiencia inmersiva a pantalla completa** (Next.js 16 + Three.js).
+  La pantalla no scrollea: la rueda, el trackpad, el dedo o el teclado recorren 10 estaciones dentro del universo
+  de partículas de Juan IA. `npm run dev` en `web/` → http://localhost:5191. Build: `npx next build` → `web/out/`.
+  Versión accesible como página normal: http://localhost:5191/?lectura
+- `COPY-JUAN-IA.md`: el copy aprobado de Juan IA. `COPY-LANDING.md`: el copy de la landing anterior de Leverage.
+- `sitio/` y `fuente/`: la landing estática anterior de Leverage (sin cambios).
+- Todo el estado del proyecto, decisiones y pendientes: `D:\Landings - Copy\ATV\CONTEXTO.md`, secciones Q (lo último) y P (la base).
+- Versiones anteriores: `ATV-LANDING 02` (Juan IA con scroll, descartada) y `ATV-LANDING 01` (landing de Leverage).
