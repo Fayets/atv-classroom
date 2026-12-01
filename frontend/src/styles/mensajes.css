@@ -1410,3 +1410,16 @@ html .app-header__menu-logout:hover { background: rgba(215, 0, 21, 0.06); color:
 .msj-borrador.is-juan .msj-borrador__cab b { color: var(--m-t1); }
 .msj-borrador__fuentes { display: flex; flex-wrap: wrap; gap: 4px; }
 .msj-borrador__fuentes span { padding: 1px 8px; border-radius: 999px; background: var(--m-campo); color: var(--m-t3); font-size: 11.5px; }
+
+/* #seguimiento: imágenes por mensaje (pedido de Mauri, 01-12-2026). */
+.seg__globito { flex-wrap: wrap; }
+.seg__clip { flex: none; width: 30px; height: 30px; margin-top: 6px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--m-t3, #6e6e73); cursor: pointer; }
+.seg__clip:hover:not(:disabled) { background: rgba(var(--m-osc, 0, 0, 0), .06); color: var(--m-t1, #1d1d1f); }
+.seg__clip:disabled { opacity: .45; cursor: default; }
+.seg__imgs { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; padding-left: 34px; }
+.seg__img { position: relative; width: 72px; height: 72px; border-radius: 9px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--m-linea, #e3e3e8); }
+.seg__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.seg__img button { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .6); color: #fff; font-size: 13px; line-height: 20px; cursor: pointer; }
+.seg__vista-globito + .seg__vista-globito { margin-top: 6px; }
+.seg__vista-imgs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.seg__vista-imgs img { max-width: 180px; max-height: 140px; border-radius: 9px; object-fit: cover; }

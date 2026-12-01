@@ -8,6 +8,7 @@ import {
   crearEnvioSeguimiento,
   fetchEnviosSeguimiento,
   fetchOpcionesSeguimiento,
+  subirImagenSeguimiento,
 } from '../../api/seguimiento'
 import { colorPersona, normal } from '../../utils/mensajes'
 
@@ -19,6 +20,12 @@ const PLANTILLAS = {
   falto: ['{nombre}! te extrañamos en la clase 🙌', 'la idea es destrabar justo lo que te está frenando. en la próxima sumate y traé tu duda'],
 }
 const MAX_GLOBITOS = 10
+const MAX_IMAGENES = 4
+// Estado del último cierre de mes (pedido de Mauri, 01-12-2026): a los que lo completaron, a los que les falta o a los dos.
+const ESTADOS = [
+  { id: 'completo', nombre: 'Completaron' },
+  { id: 'falta', nombre: 'No completaron' },
+]
 const EVERYONE = { id: 0, nombre: 'everyone', area: 'A todos los que lo ven' }
 const AL_CLIENTE = { id: 'cliente', nombre: 'Cliente', esCliente: true, detalle: 'Su nombre, en cada chat' }
 // Lo que se pega con renglones en blanco en el medio son varios mensajes: uno por globito.
@@ -49,6 +56,11 @@ export default function Seguimiento({ onVolver }) {
   const [buscar, setBuscar] = useState('')
   const [encontrados, setEncontrados] = useState([])
   const [globitos, setGlobitos] = useState(PLANTILLAS.recordatorio)
+  // Imágenes de cada globito, en el mismo orden: [{ id, nombre, url }] (url = vista previa local).
+  const [imagenes, setImagenes] = useState([])
+  const [subiendo, setSubiendo] = useState(null) // índice del globito que está subiendo
+  const elegirImagen = useRef(null)
+  const [estado, setEstado] = useState([]) // 'completo' | 'falta'
   const [activo, setActivo] = useState(0) // el globito donde está el cursor (ahí van el @ y los emojis)
   const [sugerencias, setSugerencias] = useState(null) // { lista, indice, desde, i }
   const [verEmojis, setVerEmojis] = useState(false)
@@ -83,18 +95,21 @@ export default function Seguimiento({ onVolver }) {
 
   const yo = opciones?.cuentas.find((c) => c.id === cuenta)
   const everyone = /@(everyone|todos)\b/i.test(globitos[0] || '')
+  const pasaEstado = useCallback((c) => !estado.length || estado.includes(c.cierre), [estado])
   const alcance = useMemo(() => {
     if (!opciones) return 0
     if (donde === 'canal') return canales.length
-    const enGrupos = opciones.ofertas
+    const ids = new Set()
+    opciones.ofertas
       .filter((o) => ofertas.includes(o.id))
-      .reduce((n, o) => n + (o.lista || []).filter((c) => !excluir.includes(c.id)).length, 0)
-    return enGrupos + sueltos.length
-  }, [opciones, donde, canales, ofertas, sueltos, excluir])
+      .forEach((o) => (o.lista || []).filter((c) => !excluir.includes(c.id) && pasaEstado(c)).forEach((c) => ids.add(c.id)))
+    sueltos.filter(pasaEstado).forEach((c) => ids.add(c.id))
+    return ids.size
+  }, [opciones, donde, canales, ofertas, sueltos, excluir, pasaEstado])
   const ejemplo = donde === 'chat' ? (sueltos[0]?.nombre || 'Martina').split(' ')[0] : ''
   const vista = globitos
-    .map((g) => g.replace(/\{\s*nombre\s*\}/gi, ejemplo).replace(/[ \t]{2,}/g, ' ').replace(/ !/g, '!').trim())
-    .filter(Boolean)
+    .map((g, i) => ({ texto: g.replace(/\{\s*nombre\s*\}/gi, ejemplo).replace(/[ \t]{2,}/g, ' ').replace(/ !/g, '!').trim(), imagenes: imagenes[i] || [] }))
+    .filter((g) => g.texto || g.imagenes.length)
 
   const alternar = (lista, setLista, id) => setLista(lista.includes(id) ? lista.filter((x) => x !== id) : [...lista, id])
   const alternarEveryone = () =>
@@ -110,25 +125,55 @@ export default function Seguimiento({ onVolver }) {
       el.setSelectionRange(p, p)
     })
   const cambiar = (i, valor) => setGlobitos((l) => l.map((g, j) => (j === i ? valor : g)))
+  const ponerPlantilla = (p) => {
+    setGlobitos(p)
+    setImagenes([])
+  }
+  async function adjuntar(i, archivos) {
+    const lista = Array.from(archivos || []).slice(0, MAX_IMAGENES - (imagenes[i] || []).length)
+    if (!lista.length) return
+    setSubiendo(i)
+    setError('')
+    try {
+      for (const archivo of lista) {
+        const r = await subirImagenSeguimiento(archivo)
+        const nueva = { id: r.id, nombre: r.nombre, url: URL.createObjectURL(archivo) }
+        setImagenes((l) => {
+          const copia = [...l]
+          copia[i] = [...(copia[i] || []), nueva]
+          return copia
+        })
+      }
+    } catch (e) {
+      setError(e.message || 'No se pudo subir la imagen.')
+    } finally {
+      setSubiendo(null)
+    }
+  }
+  const sacarImagen = (i, id) => setImagenes((l) => l.map((x, j) => (j === i ? (x || []).filter((m) => m.id !== id) : x)))
   function agregar(despues = globitos.length - 1) {
     if (globitos.length >= MAX_GLOBITOS) return
     setGlobitos((l) => [...l.slice(0, despues + 1), '', ...l.slice(despues + 1)])
+    setImagenes((l) => [...l.slice(0, despues + 1), [], ...l.slice(despues + 1)])
     setActivo(despues + 1)
     enfocar(despues + 1)
   }
   // Arrastrar un globito (desde su número) para cambiarlo de lugar en la secuencia.
   function mover(desde, hasta) {
     if (desde === null || desde === hasta) return
-    setGlobitos((l) => {
+    const reordenar = (l) => {
       const copia = [...l]
       const [item] = copia.splice(desde, 1)
       copia.splice(hasta > desde ? hasta - 1 : hasta, 0, item)
       return copia
-    })
+    }
+    setGlobitos(reordenar)
+    setImagenes((l) => reordenar(Array.from({ length: globitos.length }, (_, k) => l[k] || [])))
     setActivo(hasta > desde ? hasta - 1 : hasta)
   }
   function quitar(i) {
     setGlobitos((l) => (l.length > 1 ? l.filter((_, j) => j !== i) : ['']))
+    setImagenes((l) => (globitos.length > 1 ? l.filter((_, j) => j !== i) : []))
     setActivo(Math.max(0, i - 1))
   }
   // Pegar una cadena con renglones en blanco la reparte en globitos, uno atrás del otro.
@@ -142,6 +187,7 @@ export default function Seguimiento({ onVolver }) {
     const despues = globitos[i].slice(el.selectionEnd).trimStart()
     const nuevos = [antes ? `${antes} ${partes[0]}` : partes[0], ...partes.slice(1, -1), despues ? `${partes.at(-1)} ${despues}` : partes.at(-1)]
     setGlobitos((l) => [...l.slice(0, i), ...nuevos, ...l.slice(i + 1)].slice(0, MAX_GLOBITOS))
+    setImagenes((l) => [...l.slice(0, i), l[i] || [], ...nuevos.slice(1).map(() => []), ...l.slice(i + 1)].slice(0, MAX_GLOBITOS))
     const ultimo = Math.min(i + nuevos.length - 1, MAX_GLOBITOS - 1)
     setActivo(ultimo)
     enfocar(ultimo)
@@ -221,8 +267,10 @@ export default function Seguimiento({ onVolver }) {
     try {
       const r = await crearEnvioSeguimiento({
         cuenta_id: cuenta,
-        destino: donde === 'canal' ? { donde, canales } : { donde, ofertas, clientes: sueltos.map((c) => c.id), excluir },
-        mensajes: globitos.map((g) => g.trim()).filter(Boolean),
+        destino: donde === 'canal' ? { donde, canales } : { donde, ofertas, clientes: sueltos.map((c) => c.id), excluir, estado },
+        mensajes: globitos
+          .map((g, i) => ({ texto: g.trim(), imagenes: (imagenes[i] || []).map((m) => m.id) }))
+          .filter((g) => g.texto || g.imagenes.length),
         cuando: cuando === 'hora' ? new Date(hora).toISOString() : null,
       })
       setAviso(r.ya ? `Listo: le llegó a ${r.enviados} ${donde === 'canal' ? 'canales' : 'chats'} a nombre de ${yo?.nombre}.` : `Programado para ${formato.format(new Date(hora))}.`)
@@ -252,8 +300,10 @@ export default function Seguimiento({ onVolver }) {
     : !vista.length
       ? 'Escribí el mensaje'
       : alcance <= 0
-        ? donde === 'canal' ? 'Elegí al menos un canal' : 'Elegí al menos un grupo o sumá un cliente'
-        : ''
+        ? donde === 'canal' ? 'Elegí al menos un canal' : estado.length ? 'Nadie de lo elegido está en ese estado' : 'Elegí al menos un grupo o sumá un cliente'
+        : subiendo !== null
+          ? 'Esperá a que termine de subir la imagen'
+          : ''
   return (
     <div className="seg">
       <header className="seg__head">
@@ -267,8 +317,8 @@ export default function Seguimiento({ onVolver }) {
           <div className="seg__bloque">
             <span className="seg__rotulo">Plantilla</span>
             <div className="seg__fila">
-              <button type="button" className="seg__pastilla" onClick={() => setGlobitos(PLANTILLAS.recordatorio)}>Recordatorio de clase</button>
-              <button type="button" className="seg__pastilla" onClick={() => setGlobitos(PLANTILLAS.falto)}>Faltaron</button>
+              <button type="button" className="seg__pastilla" onClick={() => ponerPlantilla(PLANTILLAS.recordatorio)}>Recordatorio de clase</button>
+              <button type="button" className="seg__pastilla" onClick={() => ponerPlantilla(PLANTILLAS.falto)}>Faltaron</button>
             </div>
           </div>
 
@@ -308,7 +358,7 @@ export default function Seguimiento({ onVolver }) {
                         <ul className="seg__subclientes">
                           {(o.lista || []).map((c) => (
                             <li key={c.id}>
-                              <label className={!on ? 'is-apagado' : ''}>
+                              <label className={!on || !pasaEstado(c) ? 'is-apagado' : ''} title={!pasaEstado(c) ? (c.cierre === 'completo' ? 'Completó el cierre' : 'No le corresponde por el estado elegido') : undefined}>
                                 <input type="checkbox" disabled={!on} checked={on && !excluir.includes(c.id)} onChange={() => alternar(excluir, setExcluir, c.id)} />
                                 <span>{c.nombre}</span>
                               </label>
@@ -351,6 +401,22 @@ export default function Seguimiento({ onVolver }) {
               </div>
             ) : null}
           </div>
+
+          {donde === 'chat' && opciones.cierre ? (
+            <div className="seg__bloque">
+              <span className="seg__rotulo">Estado · cierre de {opciones.cierre.mes}</span>
+              {ESTADOS.map((e) => (
+                <label key={e.id} className={`seg__opcion${estado.includes(e.id) ? ' is-on' : ''}`}>
+                  <input type="checkbox" checked={estado.includes(e.id)} onChange={() => alternar(estado, setEstado, e.id)} />
+                  <span>
+                    <b>{e.nombre}</b>
+                    <small>{opciones.cierre[e.id]} clientes activos</small>
+                  </span>
+                </label>
+              ))}
+              <small className="seg__nota">Sin tildar ninguno, le llega a todos los de los grupos elegidos.</small>
+            </div>
+          ) : null}
         </section>
 
         <section className="seg__col seg__col--ancha">
@@ -376,6 +442,17 @@ export default function Seguimiento({ onVolver }) {
                 </button>
               </div>
             </div>
+            <input
+              ref={elegirImagen}
+              type="file"
+              accept="image/png,image/jpeg,image/gif,image/webp,image/heic"
+              multiple
+              hidden
+              onChange={(e) => {
+                adjuntar(Number(e.target.dataset.i || 0), e.target.files)
+                e.target.value = ''
+              }}
+            />
             <div className="seg__globitos">
               {verEmojis ? <SelectorEmojis onElegir={ponerEmoji} onCerrar={cerrarEmojis} /> : null}
               {globitos.map((g, i) => (
@@ -430,8 +507,33 @@ export default function Seguimiento({ onVolver }) {
                     onPaste={(e) => alPegar(e, i)}
                     maxLength={4000}
                   />
+                  <button
+                    type="button"
+                    className="seg__clip"
+                    onClick={() => {
+                      elegirImagen.current.dataset.i = String(i)
+                      elegirImagen.current.click()
+                    }}
+                    disabled={subiendo !== null || (imagenes[i] || []).length >= MAX_IMAGENES}
+                    aria-label={`Agregar imagen al mensaje ${i + 1}`}
+                    title="Agregar imagen"
+                  >
+                    {subiendo === i ? '…' : (
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" /></svg>
+                    )}
+                  </button>
                   {globitos.length > 1 ? (
                     <button type="button" className="seg__quitar" onClick={() => quitar(i)} aria-label={`Sacar el mensaje ${i + 1}`} title="Sacar este mensaje">×</button>
+                  ) : null}
+                  {(imagenes[i] || []).length ? (
+                    <div className="seg__imgs">
+                      {imagenes[i].map((m) => (
+                        <span key={m.id} className="seg__img">
+                          <img src={m.url} alt={m.nombre} />
+                          <button type="button" onClick={() => sacarImagen(i, m.id)} aria-label={`Sacar ${m.nombre}`}>×</button>
+                        </span>
+                      ))}
+                    </div>
                   ) : null}
                 </div>
               ))}
@@ -448,7 +550,16 @@ export default function Seguimiento({ onVolver }) {
               <Avatar persona={{ tipo: 'equipo', nombre: yo?.nombre, foto_url: yo?.foto_url }} size={34} />
               <div>
                 <span><b style={{ color: colorPersona(yo?.nombre || '') }}>{yo?.nombre}</b> <em>ATV</em></span>
-                {vista.length ? vista.map((t, i) => <p key={i}>{t}</p>) : <p className="seg__vacio">Todavía no hay mensaje</p>}
+                {vista.length ? (
+                  vista.map((g, i) => (
+                    <div key={i} className="seg__vista-globito">
+                      {g.texto ? <p>{g.texto}</p> : null}
+                      {g.imagenes.length ? <div className="seg__vista-imgs">{g.imagenes.map((m) => <img key={m.id} src={m.url} alt="" />)}</div> : null}
+                    </div>
+                  ))
+                ) : (
+                  <p className="seg__vacio">Todavía no hay mensaje</p>
+                )}
               </div>
             </div>
           </div>

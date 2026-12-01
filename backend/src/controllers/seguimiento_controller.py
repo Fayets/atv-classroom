@@ -1,11 +1,11 @@
 import asyncio
 
-from fastapi import APIRouter, Body, Depends
+from fastapi import APIRouter, Body, Depends, File, UploadFile
 from starlette.concurrency import run_in_threadpool
 
 from src.services import push_service
 from src.services.auth_service import obtener_sesion_desde_request
-from src.services.seguimiento_service import SeguimientoServices, puede
+from src.services.seguimiento_service import SeguimientoServices, puede, subir_imagen
 from src.services.tiempo_real import hub
 
 router = APIRouter(prefix="/api/seguimiento", tags=["seguimiento"])
@@ -35,6 +35,15 @@ async def opciones(sesion: dict = Depends(obtener_sesion_desde_request)):
 @router.get("/clientes")
 async def clientes(q: str = "", sesion: dict = Depends(obtener_sesion_desde_request)):
     return await run_in_threadpool(service.buscar_clientes, sesion, q)
+
+
+@router.post("/imagenes", status_code=201)
+def imagen(archivo: UploadFile = File(...), sesion: dict = Depends(obtener_sesion_desde_request)):
+    def partes():
+        while bloque := archivo.file.read(1024 * 1024):
+            yield bloque
+
+    return subir_imagen(sesion, archivo.filename or "imagen", partes())
 
 
 @router.get("/envios")
