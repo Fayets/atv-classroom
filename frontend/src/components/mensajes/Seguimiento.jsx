@@ -96,16 +96,33 @@ export default function Seguimiento({ onVolver }) {
   const yo = opciones?.cuentas.find((c) => c.id === cuenta)
   const everyone = /@(everyone|todos)\b/i.test(globitos[0] || '')
   const pasaEstado = useCallback((c) => !estado.length || estado.includes(c.cierre), [estado])
-  const alcance = useMemo(() => {
-    if (!opciones) return 0
-    if (donde === 'canal') return canales.length
-    const ids = new Set()
-    opciones.ofertas
-      .filter((o) => ofertas.includes(o.id))
-      .forEach((o) => (o.lista || []).filter((c) => !excluir.includes(c.id) && pasaEstado(c)).forEach((c) => ids.add(c.id)))
-    sueltos.filter(pasaEstado).forEach((c) => ids.add(c.id))
-    return ids.size
-  }, [opciones, donde, canales, ofertas, sueltos, excluir, pasaEstado])
+  // Todos los clientes activos de los grupos, sin repetir: de acá sale la lista del estado cuando no hay grupos tildados.
+  const todos = useMemo(() => {
+    const vistos = new Map()
+    ;(opciones?.ofertas || []).forEach((o) => (o.lista || []).forEach((c) => vistos.set(c.id, c)))
+    return [...vistos.values()].sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''))
+  }, [opciones])
+  // Los que reciben: con grupos o sueltos, los de esos grupos que pasan el estado; con solo el estado, todos los que lo cumplen.
+  const destinatarios = useMemo(() => {
+    if (!opciones || donde === 'canal') return []
+    const ids = new Map()
+    if (ofertas.length || sueltos.length) {
+      opciones.ofertas
+        .filter((o) => ofertas.includes(o.id))
+        .forEach((o) => (o.lista || []).filter((c) => !excluir.includes(c.id) && pasaEstado(c)).forEach((c) => ids.set(c.id, c)))
+      sueltos.filter(pasaEstado).forEach((c) => ids.set(c.id, c))
+    } else if (estado.length) {
+      todos.filter((c) => !excluir.includes(c.id) && pasaEstado(c)).forEach((c) => ids.set(c.id, c))
+    }
+    return [...ids.values()].sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''))
+  }, [opciones, donde, ofertas, sueltos, excluir, estado, todos, pasaEstado])
+  const alcance = donde === 'canal' ? canales.length : destinatarios.length
+  // Tildar o destildar un estado arranca el filtro de cero: vuelven los que se habían sacado con la ×.
+  function alternarEstado(id) {
+    const delEstado = new Set(todos.filter((c) => c.cierre === id).map((c) => c.id))
+    setExcluir((l) => l.filter((x) => !delEstado.has(x)))
+    alternar(estado, setEstado, id)
+  }
   const ejemplo = donde === 'chat' ? (sueltos[0]?.nombre || 'Martina').split(' ')[0] : ''
   const vista = globitos
     .map((g, i) => ({ texto: g.replace(/\{\s*nombre\s*\}/gi, ejemplo).replace(/[ \t]{2,}/g, ' ').replace(/ !/g, '!').trim(), imagenes: imagenes[i] || [] }))
@@ -300,7 +317,7 @@ export default function Seguimiento({ onVolver }) {
     : !vista.length
       ? 'Escribí el mensaje'
       : alcance <= 0
-        ? donde === 'canal' ? 'Elegí al menos un canal' : estado.length ? 'Nadie de lo elegido está en ese estado' : 'Elegí al menos un grupo o sumá un cliente'
+        ? donde === 'canal' ? 'Elegí al menos un canal' : estado.length ? 'Nadie de lo elegido está en ese estado' : 'Elegí un grupo, un estado o sumá un cliente'
         : subiendo !== null
           ? 'Esperá a que termine de subir la imagen'
           : ''
@@ -407,14 +424,28 @@ export default function Seguimiento({ onVolver }) {
               <span className="seg__rotulo">Estado · cierre de {opciones.cierre.mes}</span>
               {ESTADOS.map((e) => (
                 <label key={e.id} className={`seg__opcion${estado.includes(e.id) ? ' is-on' : ''}`}>
-                  <input type="checkbox" checked={estado.includes(e.id)} onChange={() => alternar(estado, setEstado, e.id)} />
+                  <input type="checkbox" checked={estado.includes(e.id)} onChange={() => alternarEstado(e.id)} />
                   <span>
                     <b>{e.nombre}</b>
                     <small>{opciones.cierre[e.id]} clientes activos</small>
                   </span>
                 </label>
               ))}
-              <small className="seg__nota">Sin tildar ninguno, le llega a todos los de los grupos elegidos.</small>
+              {estado.length ? (
+                destinatarios.length ? (
+                  <div className="seg__chips seg__chips--estado">
+                    {destinatarios.map((c) => (
+                      <button key={c.id} type="button" onClick={() => setExcluir((l) => [...l, c.id])} aria-label={`Sacar a ${c.nombre}`} title="Sacar de este envío">
+                        {c.nombre} ×
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <small className="seg__nota">Nadie cumple esa condición.</small>
+                )
+              ) : (
+                <small className="seg__nota">Tildá uno y abajo aparecen los clientes. Con grupos tildados, filtra dentro de esos grupos.</small>
+              )}
             </div>
           ) : null}
         </section>

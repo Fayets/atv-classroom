@@ -75,6 +75,11 @@ def test_estado_filtra_por_el_ultimo_cierre(mundo):
     assert _ids({**base, "estado": ["completo"]}) == {mundo["hizo"]}
     assert _ids({**base, "estado": ["falta"]}) == {mundo["falta"]}
     assert _ids({**base, "estado": ["completo", "falta"]}) == {mundo["hizo"], mundo["falta"]}
+    # Sin grupos: el estado elige entre todos los activos, y la × de la lista los saca.
+    solo = {"donde": "chat", "cierre": PERIODO, "estado": ["falta"]}
+    assert _ids(solo) == {mundo["falta"]}
+    assert _ids({**solo, "excluir": [mundo["falta"]]}) == set()
+    assert _ids({"donde": "chat", "cierre": PERIODO}) == set()
     o = svc.opciones(mundo["sesion"])
     assert o["cierre"]["periodo"] == PERIODO
     boost = next(x for x in o["ofertas"] if x["id"] == "boost")

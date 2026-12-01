@@ -1423,3 +1423,4 @@ html .app-header__menu-logout:hover { background: rgba(215, 0, 21, 0.06); color:
 .seg__vista-globito + .seg__vista-globito { margin-top: 6px; }
 .seg__vista-imgs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .seg__vista-imgs img { max-width: 180px; max-height: 140px; border-radius: 9px; object-fit: cover; }
+.seg__chips--estado { max-height: 260px; overflow-y: auto; overscroll-behavior: contain; }

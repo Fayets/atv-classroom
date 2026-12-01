@@ -182,8 +182,15 @@ class SeguimientoServices:
         planes = set().union(*(_PLANES.get(o, set()) for o in destino.get("ofertas") or [])) if destino.get("ofertas") else set()
         sueltos = {int(i) for i in destino.get("clientes") or []}
         fuera = {int(i) for i in destino.get("excluir") or []}  # destildados dentro de un grupo
-        elegidos = [c for c in _clientes_activos() if ((c.plan_actual or "").lower() in planes and c.id not in fuera) or c.id in sueltos]
         estados = [e for e in destino.get("estado") or [] if e in ESTADOS]
+        activos = _clientes_activos()
+        if planes or sueltos:
+            elegidos = [c for c in activos if ((c.plan_actual or "").lower() in planes and c.id not in fuera) or c.id in sueltos]
+        elif estados:
+            # Solo el estado, sin grupos: se elige entre todos los clientes activos (Mauri, 01-12-2026).
+            elegidos = [c for c in activos if c.id not in fuera]
+        else:
+            elegidos = []
         if estados and destino.get("cierre"):
             cierre = _cierre(str(destino["cierre"]))
             elegidos = [c for c in elegidos if _estado(c.id, cierre) in estados]
