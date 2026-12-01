@@ -836,7 +836,22 @@ export default function MensajesPage() {
     if (isEquipo) fetchEquipoChat().then((l) => setDelEquipo(l || [])).catch(() => null)
   }, [isEquipo])
   useEffect(() => {
-    if (isEquipo) fetchAccesoSeguimiento().then((r) => setPuedeSeguimiento(Boolean(r?.puede))).catch(() => null)
+    if (!isEquipo) return undefined
+    // Si falla (por ejemplo, la página se recargó sola en un deploy con el servidor todavía arrancando) se reintenta:
+    // con un solo intento #seguimiento desaparecía hasta recargar (Mauri, 01-12-2026).
+    let vivo = true
+    let espera = null
+    const pedir = (intento = 0) =>
+      fetchAccesoSeguimiento()
+        .then((r) => vivo && setPuedeSeguimiento(Boolean(r?.puede)))
+        .catch(() => {
+          if (vivo && intento < 6) espera = setTimeout(() => pedir(intento + 1), 5000 * (intento + 1))
+        })
+    pedir()
+    return () => {
+      vivo = false
+      clearTimeout(espera)
+    }
   }, [isEquipo])
   const directos = (canales || []).filter((c) => c.tipo === 'directo')
   const personas = delEquipo
