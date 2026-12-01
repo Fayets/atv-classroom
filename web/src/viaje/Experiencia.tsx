@@ -349,7 +349,8 @@ export function Experiencia({ children }: { children: ReactNode }) {
             <button type="button" className="explorar" onClick={() => abrir({ tipo: "explorar" })} aria-haspopup="dialog" aria-label="Menú">
               <span className="explorar-ico" aria-hidden="true"><i /><i /><i /></span>
             </button>
-            <button type="button" className="boton boton--chico" data-accion="formulario" data-cta="barra">
+            {/* en "Tu plan" la invitación ya está en la escena: el botón de la barra se esconde (sin mover nada) */}
+            <button type="button" className={`boton boton--chico barra-cta${estacion === N - 1 ? " barra-cta--oculto" : ""}`} data-accion="formulario" data-cta="barra" aria-hidden={estacion === N - 1 || undefined} tabIndex={estacion === N - 1 ? -1 : undefined}>
               <span className="boton-tx"><span className="bt-largo">Quiero mi plan</span><span className="bt-corto">Mi plan</span></span><span className="boton-flecha"><Flecha /></span>
             </button>
           </div>
@@ -380,7 +381,8 @@ export function Experiencia({ children }: { children: ReactNode }) {
               <span>{est.accion.texto}</span>
             </button>
           ) : <span className="contextual-vacio" />}
-          <p className="pista" aria-hidden={estacion !== 0 || undefined}><span className="pista-rueda" aria-hidden="true"><i /></span>Deslizá o usá la rueda para recorrer</p>
+          {/* en PC, en todas las estaciones menos la última (no hay más abajo); en vertical, solo en las dos primeras (CSS) */}
+          <p className={`pista${estacion > 1 ? " pista--solo-pc" : ""}`} aria-hidden={estacion >= N - 1 || undefined}><span className="pista-tx">Deslizá<span className="vh"> o usá la rueda para recorrer</span></span><span className="pista-palo" aria-hidden="true"><i /><i /></span></p>
           <div className="progreso">
             <a className="pie-legal" href="/terminos/">Términos y privacidad</a>
             <p aria-live="polite"><span className="vh">Escena </span><b>{String(est.escena).padStart(2, "0")}</b><span aria-hidden="true"> / </span><span className="vh"> de </span>{ESCENAS}<span className="vh">: {est.titulo}</span></p>
