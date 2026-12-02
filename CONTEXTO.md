@@ -25,7 +25,7 @@ con su lógica de segmentos (umbral US$5.000, A/B) y la medición (`medir.ts`, s
 | Dónde | Antes | Ahora |
 |---|---|---|
 | 01 título | Una sola frase pareja: "Te voy a dar un Roadmap y entregables para escalar tu negocio a" | Tres niveles: "Te voy a dar un" (chico) · **"Roadmap y entregables"** (lo más grande y fuerte) · "para escalar tu negocio a" (chico) · la cifra en rojo |
-| 01 tiempo | "En menos de 10 minutos." | "Tu Roadmap, en menos de 10 minutos." (el tiempo es de la entrega, no de la facturación) |
+| 01 tiempo | "En menos de 10 minutos." | Sacado (ver confirmaciones, punto 1) |
 | 01 fuente 1 | "+US$3M · Experiencia propia" | "+US$3M · Generados con mi marca personal" (celular: "Con mi marca") |
 | 01 proceso | "TU NEGOCIO — JUAN IA — ROADMAP Y ENTREGABLES" (rótulo chico, oculto en laptops bajas y celular) | Píldora legible con flechas: "Tu negocio → **Juan IA** → Roadmap + entregables"; visible también en laptops bajas y en celular (se oculta solo en celulares muy bajos, ≤620 px) |
 | Panel conocimiento · título | "De dónde sale lo que sabe" | "El conocimiento detrás de Juan IA" |
@@ -70,17 +70,15 @@ Las instrucciones de copy anteriores para estos textos (sección R de la bitáco
 - No probado acá: tablet, celulares de 320 px, celular acostado, sin WebGL y movimiento reducido (sí estaban probados
   en la versión anterior; este cambio no toca esas reglas salvo la píldora del proceso, oculta en ≤620 px de alto).
 
-### Afirmaciones que siguen A CONFIRMAR antes de publicar (no se inventó nada nuevo)
-1. **"En menos de 10 minutos"** (inicio y pregunta 4): confirmar con Franco que la entrega es consistente en ese tiempo.
-2. **Período de las cifras US$10K–250K**: ¿por mes? Hoy no dice "/mes" a propósito.
-3. **+US$3M, +US$220.000/mes, +US$285K, +US$20M y +225 negocios**: respaldo de cada cifra.
-4. **"¿Sirve para mi negocio?"**: la respuesta asume que el Roadmap sirve para cualquier facturación (el formulario
-   acepta todos los rangos). Si hay negocios que no califican, ajustar.
-5. **"¿Qué pasa después?"**: sigue prudente ("Te indicamos los próximos pasos disponibles según la situación de tu
-   negocio") porque las condiciones por tipo de lead no están documentadas. No promete acceso continuo a Juan IA ni a
-   Juan; no nombra Leverage ni Classroom.
-6. **Fotos de los referentes** (`public/img/referentes/`): las pasó el dueño el 02/12; confirmar que ATV puede usarlas
-   y el orden (SG, JH, NS, JM = el orden en que llegaron).
+### Confirmaciones del dueño (02/12, después del refinamiento)
+1. **Tiempo de entrega:** es cierto, pero **no se muestra**. Se sacó "Tu Roadmap, en menos de 10 minutos." del inicio, la
+   pregunta "¿Cuánto tarda?" (quedan 4 preguntas) y "en menos de 10 minutos" de la descripción para buscadores
+   (`web/src/app/layout.tsx`).
+2. **Cifras US$10K–250K:** no son por mes. No se agrega período ni aclaración.
+3. **+US$3M, +US$220.000/mes, +US$285K, +US$20M y +225 negocios:** respaldo confirmado.
+4. **"¿Sirve para mi negocio?":** queda como está.
+5. **"¿Qué pasa después?":** queda la respuesta prudente; el texto final lo ponen ellos (ATV).
+6. **Fotos de los referentes:** se pueden usar.
 
 ### Lo que queda (limitaciones)
 - El signo de pregunta de partículas de la escena 03 sigue grande; achicarlo es del motor 3D (`escena/`), no se tocó.

@@ -33,12 +33,11 @@ const REFERENTES: { nombre: string; ini: string; foto?: string }[] = [
 ];
 
 // Preguntas frecuentes (refinamiento comercial 02/12): una objeción por pregunta, respuestas de una línea.
-// "Menos de 10 minutos" y el paso siguiente siguen A CONFIRMAR (ver CONTEXTO.md § Refinamiento).
+// Sin el tiempo de entrega (decisión del dueño, 02/12: es cierto, pero no hace falta decirlo). El paso siguiente lo completa ATV.
 const PREGUNTAS: [string, string][] = [
   ["¿Qué voy a recibir?", "Un Roadmap personalizado y los entregables que tu negocio necesita para avanzar."],
   ["¿Es otro plan genérico de IA?", "No. Juan IA analiza tu negocio, su situación actual y tus objetivos para armar materiales adaptados a vos."],
   ["¿Sirve para mi negocio?", "Tu Roadmap se adapta a lo que vendés, a cuánto facturás hoy y al objetivo que querés alcanzar."],
-  ["¿Cuánto tarda?", "Menos de 10 minutos."],
   ["¿Qué pasa después?", "Te indicamos los próximos pasos disponibles según la situación de tu negocio."],
 ];
 
@@ -128,7 +127,6 @@ export function Paneles() {
               </span>
             </span>
           </h1>
-          <p className="hero-tiempo">Tu Roadmap, en menos de 10 minutos.</p>
           <div className="cta-fila">
             <Boton texto="Quiero mi Roadmap y entregables" corto="Quiero mi Roadmap" ubicacion="inicio" />
           </div>

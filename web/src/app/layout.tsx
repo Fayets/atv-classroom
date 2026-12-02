@@ -9,7 +9,7 @@ import "@/estilos/legal.css";
 
 export const metadata: Metadata = {
   title: "Juan IA — Tu Roadmap y entregables para escalar tu negocio",
-  description: "Contale a Juan IA cómo está tu negocio y recibí un Roadmap personalizado y los entregables para llevarlo a la práctica, en menos de 10 minutos. Powered by ATV.",
+  description: "Contale a Juan IA cómo está tu negocio y recibí un Roadmap personalizado y los entregables para llevarlo a la práctica. Powered by ATV.",
   icons: { icon: "/logo/icono-negro.svg" },
   openGraph: { title: "Juan IA · Tu Roadmap y entregables", description: "No solo es un plan. Son entregables: tu Roadmap y lo que necesitás para ejecutarlo.", locale: "es_AR", type: "website" },
 };
