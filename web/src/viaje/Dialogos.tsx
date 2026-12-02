@@ -14,7 +14,7 @@ import { Flecha } from "./piezas";
 
 export type IdPanel = "conocimiento" | "entregables" | "testimonios";
 export const TITULOS: Record<IdPanel, string> = {
-  conocimiento: "De dónde sale lo que sabe",
+  conocimiento: "El conocimiento detrás de Juan IA",
   entregables: "Tu Roadmap y tus entregables",
   testimonios: "Quienes ya usan el método",
 };
@@ -25,29 +25,37 @@ export function ContenidoPanel({ id, detalle }: { id: IdPanel; detalle?: string 
   return <Testimonios />;
 }
 
+/* El conocimiento detrás de Juan IA (refinamiento 02/12): tres bloques que se leen de un vistazo (rótulo, cifra grande,
+   una frase). La aclaración sobre los referentes queda, chica, porque es necesaria. Cierra con el botón al formulario. */
+const REFERENTES_PANEL = "So Wei Goh, Jeremy Haynes, Nik Setting y Jeremy Miner";
 function Conocimiento() {
   return (
     <div className="pn-cuerpo pn-fuentes">
       <figure className="pn-foto">
-        <Foto src="/img/juan-trabajando.jpg" alt="Juan trabajando de noche frente a sus pantallas" sizes="(max-width: 700px) 80vw, 220px" width={940} height={1253} />
+        <Foto src="/img/juan-trabajando.jpg" alt="Juan trabajando de noche frente a sus pantallas" sizes="(max-width: 700px) 90vw, 520px" width={940} height={1253} />
       </figure>
       <div className="pn-fuente">
         <p className="rotulo"><b>01</b> Experiencia propia</p>
         <p className="cifra">+<span className="mon">US$</span>3.000.000</p>
-        <p>Generados con mi marca personal, que hoy factura más de US$220.000 al mes.</p>
+        <p>Generados con mi marca personal, que hoy factura +US$220.000 al mes.</p>
       </div>
       <div className="pn-fuente">
-        <p className="rotulo"><b>02</b> Conocimiento de los mejores</p>
+        <p className="rotulo"><b>02</b> Conocimiento adquirido</p>
         <p className="cifra">+<span className="mon">US$</span>285.000</p>
-        <p>Invertidos en aprender de referentes internacionales como So Wei Goh, Jeremy Haynes, Nik Setting y Jeremy Miner.</p>
-        <p className="pn-aclara">Programas y formaciones de terceros que compró ATV. Nombrarlos no implica que participen en Juan IA ni que lo respalden.</p>
+        <p>Invertidos en formación y conocimiento especializado.</p>
+        <p className="pn-aclara">Formaciones de {REFERENTES_PANEL}, compradas por ATV. Nombrarlos no implica que participen en Juan IA ni que lo respalden.</p>
       </div>
       <div className="pn-fuente">
-        <p className="rotulo"><b>03</b> Experiencia con clientes</p>
+        <p className="rotulo"><b>03</b> Resultados con clientes</p>
         <p className="cifra">+<span className="mon">US$</span>20.000.000</p>
-        <p>Generados para clientes, en más de 225 negocios de distintos nichos. Estrategias, resultados, errores y aprendizajes de negocios reales.</p>
+        <p>Generados para clientes en más de 225 negocios.</p>
       </div>
-      <p className="pn-cierre">Todo ese conocimiento, en una inteligencia que arma tu Roadmap y los entregables para llevarlo a la práctica.</p>
+      <div className="pn-cierre">
+        <p>Todo ese conocimiento, aplicado a tu negocio.</p>
+        <button type="button" className="boton" data-accion="formulario" data-cta="panel-conocimiento">
+          <span className="boton-tx">Quiero mi Roadmap</span><span className="boton-flecha"><Flecha /></span>
+        </button>
+      </div>
     </div>
   );
 }
@@ -101,12 +109,11 @@ function Entregables({ inicial }: { inicial?: string }) {
             <button key={x.id} ref={(b) => { pestanas.current[i] = b; }} type="button" role="tab" id={`pt-${x.id}`} className="ev-pestana" aria-selected={i === activo} aria-controls={i === activo ? `pp-${x.id}` : undefined} tabIndex={i === activo ? 0 : -1} onClick={() => elegir(i)}>
               <span className="ev-n">{String(i + 1).padStart(2, "0")}</span>
               <span className="ev-nombre">{x.nombre}</span>
-              <span className="ev-desc">{x.descripcion}</span>
             </button>
           ))}
         </div>
         <div className="ev-pie">
-          <p>Son ejemplos escritos para esta página. Tu Roadmap y tus entregables se arman con lo que le contás a Juan IA sobre tu negocio.</p>
+          <p>Ejemplos ilustrativos. Los tuyos se arman con tu negocio.</p>
           <button type="button" className="boton" data-accion="formulario" data-cta="visor-entregables">
             <span className="boton-tx">Quiero mi Roadmap</span><span className="boton-flecha"><Flecha /></span>
           </button>

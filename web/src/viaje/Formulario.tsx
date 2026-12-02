@@ -229,11 +229,7 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
             );
           })}
         </ol>
-        {fin ? (
-          <div className="fp-sello" aria-hidden="true"><b>Recibido</b><span>{fin.fecha}</span></div>
-        ) : (
-          <p className="fp-hoja-pie">Con esto, Juan IA analiza tu situación y desarrolla los próximos pasos para tu negocio.</p>
-        )}
+        {fin ? <div className="fp-sello" aria-hidden="true"><b>Recibido</b><span>{fin.fecha}</span></div> : null}
       </div>
     </aside>
   );
@@ -282,8 +278,7 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
         <header className="fp-cab">
           <MarcaJ />
           <div className="fp-cab-tx">
-            <p id="form-titulo" className="form-titulo">Empecemos por tu negocio.</p>
-            <p className="form-sub">Contame dónde estás hoy y hacia dónde querés ir.</p>
+            <p id="form-titulo" className="form-titulo">Armemos tu Roadmap</p>
           </div>
           {cerrar}
         </header>
@@ -297,7 +292,7 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
           <div className="form-cuerpo" key={paso}>
             {paso === 0 && (
               <div className="form-paso">
-                {pregunta("¿Qué vendés?", { para: "f-negocio" }, "Contame brevemente sobre tu negocio.")}
+                {pregunta("¿Qué vendés?", { para: "f-negocio" })}
                 <textarea id="f-negocio" name="negocio" rows={3} maxLength={600} value={r.negocio} onChange={(e) => cambiar("negocio", e.target.value)} placeholder="Por ejemplo: un programa de coaching para nutricionistas que vendo por llamada." {...campo("negocio")} />
                 {error("negocio")}
               </div>
@@ -311,14 +306,14 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
             )}
             {paso === 2 && (
               <div className="form-paso">
-                {pregunta("¿A dónde querés llegar?", { para: "f-objetivo" }, "¿Cuál es tu próximo objetivo?")}
+                {pregunta("¿A dónde querés llegar?", { para: "f-objetivo" })}
                 <textarea id="f-objetivo" name="objetivo" rows={3} maxLength={600} value={r.objetivo} onChange={(e) => cambiar("objetivo", e.target.value)} placeholder="Por ejemplo: llegar a 10 clientes nuevos por mes sin depender de los anuncios." {...campo("objetivo")} />
                 {error("objetivo")}
               </div>
             )}
             {paso === 3 && (
               <div className="form-paso">
-                {pregunta("¿Qué sentís que te está frenando?", { grupo: "preg-freno" }, "Elegí lo que más se parezca a lo que te pasa.")}
+                {pregunta("¿Qué sentís que te está frenando?", { grupo: "preg-freno" }, "Elegí la que más se parezca.")}
                 {opciones("freno", EMBUDO.frenos.map((o) => ({ valor: o, texto: o })))}
                 {error("freno")}
               </div>
@@ -380,7 +375,6 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
               </button>
             )}
           </div>
-          {paso === TOTAL - 1 && <p className="form-nota">Juan IA analiza tu situación y desarrolla los próximos pasos para tu negocio.</p>}
         </form>
       </div>
       {hoja}

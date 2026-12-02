@@ -7,5 +7,6 @@
 - `FEEDBACK-JUAN.md`: el feedback de Juan (02/12) punto por punto y qué se hizo.
 - `COPY-JUAN-IA.md`: copy anterior de Juan IA (OBSOLETO desde el 02/12; el texto vigente está en `web/src/viaje/Paneles.tsx`). `COPY-LANDING.md`: el copy de la landing anterior de Leverage.
 - `sitio/` y `fuente/`: la landing estática anterior de Leverage (sin cambios).
-- Todo el estado del proyecto, decisiones y pendientes: `D:\Landings - Copy\ATV\CONTEXTO.md`, sección R (lo último).
+- Todo el estado del proyecto, decisiones y pendientes: `D:\Landings - Copy\ATV\CONTEXTO.md`, sección R.
+  Lo último (refinamiento comercial del 02/12, sección S) está en `CONTEXTO.md` de este repo.
 - Versiones anteriores: `ATV-LANDING 02` (Juan IA con scroll, descartada) y `ATV-LANDING 01` (landing de Leverage).

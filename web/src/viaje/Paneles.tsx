@@ -32,12 +32,14 @@ const REFERENTES: { nombre: string; ini: string; foto?: string }[] = [
   { nombre: "Jeremy Miner", ini: "JM", foto: "/img/referentes/jm.webp" },
 ];
 
+// Preguntas frecuentes (refinamiento comercial 02/12): una objeción por pregunta, respuestas de una línea.
+// "Menos de 10 minutos" y el paso siguiente siguen A CONFIRMAR (ver CONTEXTO.md § Refinamiento).
 const PREGUNTAS: [string, string][] = [
-  ["¿Qué recibo exactamente?", "Un Roadmap con las prioridades de tu negocio, en orden, y los entregables para empezar a ejecutarlo: por ejemplo, scripts de venta o de setting, la revisión de tu oferta o tu perfil optimizado. Qué entregables recibís depende de lo que tu negocio necesita trabajar primero."],
-  ["¿Voy a recibir un plan genérico generado por IA?", "No. Juan IA parte de lo que le contás de tu negocio: qué vendés, cuánto facturás, cuál es tu meta y qué te está frenando. El Roadmap y los entregables se arman sobre eso, con el conocimiento de ATV."],
-  ["¿Sirve para el nivel de facturación de mi negocio?", "El Roadmap se arma según tu facturación actual y la meta que querés alcanzar. No es lo mismo llegar a US$10K que a US$250K: las prioridades cambian según la etapa en la que estés."],
-  ["¿Cuánto tarda en estar listo?", "Menos de 10 minutos."],
-  ["¿Qué pasa después de recibir mi Roadmap?", "Después de recibir tu Roadmap y entregables, te indicaremos los próximos pasos disponibles según la situación de tu negocio."],
+  ["¿Qué voy a recibir?", "Un Roadmap personalizado y los entregables que tu negocio necesita para avanzar."],
+  ["¿Es otro plan genérico de IA?", "No. Juan IA analiza tu negocio, su situación actual y tus objetivos para armar materiales adaptados a vos."],
+  ["¿Sirve para mi negocio?", "Tu Roadmap se adapta a lo que vendés, a cuánto facturás hoy y al objetivo que querés alcanzar."],
+  ["¿Cuánto tarda?", "Menos de 10 minutos."],
+  ["¿Qué pasa después?", "Te indicamos los próximos pasos disponibles según la situación de tu negocio."],
 ];
 
 /* ---------- Escena 02: las piezas alrededor del Roadmap (todas son ejemplos y lo dicen) ---------- */
@@ -112,7 +114,9 @@ export function Paneles() {
         <div className="est-texto">
           <p className="sello"><MarcaJ /><span className="rotulo"><b>Juan IA</b> · Powered by ATV</span></p>
           <h1 id="t-inicio" className="t-hero" tabIndex={-1}>
-            <span className="hero-l1">Te voy a dar un Roadmap y entregables para escalar tu negocio a</span>
+            <span className="hero-l1">Te voy a dar un</span>
+            <span className="hero-oferta">Roadmap y entregables</span>
+            <span className="hero-l1">para escalar tu negocio a</span>
             <span className="hero-cifra">
               <span className="vh"> US$10K, US$50K, US$100K o US$250K</span>
               <span className="gira" aria-hidden="true">
@@ -124,21 +128,21 @@ export function Paneles() {
               </span>
             </span>
           </h1>
-          <p className="hero-tiempo">En menos de 10 minutos.</p>
+          <p className="hero-tiempo">Tu Roadmap, en menos de 10 minutos.</p>
           <div className="cta-fila">
             <Boton texto="Quiero mi Roadmap y entregables" corto="Quiero mi Roadmap" ubicacion="inicio" />
           </div>
         </div>
 
         <div className="hero-mapa">
-          <ul className="nodos" aria-label="De dónde sale lo que sabe Juan IA">
+          <ul className="nodos" aria-label="El conocimiento detrás de Juan IA">
             <li className="nodo-zona" aria-hidden="true"><Zona /></li>
             <li className="nodo nodo--yo">
               <button type="button" className="nodo-btn" data-accion="panel:conocimiento" data-cta="nodo-propia">
                 <span className="nodo-marca nodo-foto" aria-hidden="true"><img src="/img/juan-avatar.webp" alt="" width={96} height={96} decoding="async" /></span>
                 <span className="nodo-datos">
                   <span className="nodo-cifra">+<span className="mon">US$</span>3M</span>
-                  <span className="nodo-tx">Experiencia propia</span>
+                  <span className="nodo-tx"><span className="tx-l">Generados con mi marca personal</span><span className="tx-c">Con mi marca</span></span>
                 </span>
               </button>
             </li>
@@ -166,7 +170,7 @@ export function Paneles() {
               </button>
             </li>
           </ul>
-          <p className="hero-proceso"><span>Tu negocio</span><i aria-hidden="true" /><span>Juan IA</span><i aria-hidden="true" /><b>Roadmap y entregables</b></p>
+          <p className="hero-proceso"><span>Tu negocio</span><i aria-hidden="true" /><span className="hp-juan">Juan IA</span><i aria-hidden="true" /><b>Roadmap + entregables</b></p>
         </div>
       </section>
 
@@ -175,7 +179,7 @@ export function Paneles() {
         <div className="est-texto">
           <Rotulo n="02">Entregables</Rotulo>
           <h2 id="t-entregables" className="t-est" tabIndex={-1}>
-            <span>No solo es un plan.</span>{" "}
+            <span className="t-est-previo">No solo es un plan.</span>{" "}
             <span className="rojo">Son entregables.</span>
           </h2>
         </div>
@@ -207,8 +211,8 @@ export function Paneles() {
           <Pieza id="oferta" nombre="Oferta" clase="pieza--oferta"><Oferta /></Pieza>
           <Pieza id="perfil" nombre="Perfil optimizado" clase="pieza--perfil"><Perfil /></Pieza>
           <div className="mesa-pie">
-            <p>Son ejemplos escritos para esta página. <span className="medio">Tu Roadmap y tus entregables se arman con lo que le contás a Juan IA sobre tu negocio.</span></p>
-            <Boton texto="Quiero mi Roadmap" ubicacion="entregables" />
+            <p>Tu Roadmap y entregables se adaptan a tu negocio.</p>
+            <Boton texto="Quiero mi Roadmap y entregables" corto="Quiero mi Roadmap" ubicacion="entregables" />
           </div>
         </div>
       </section>
@@ -232,10 +236,10 @@ export function Paneles() {
 
       {/* 04 · Tu Roadmap: el cerebro completo en el centro y una sola invitación */}
       <section className="est est--plan" data-est="3" id="e-tu-roadmap" aria-labelledby="t-plan">
-        <h2 id="t-plan" className="t-final" tabIndex={-1}>Tu próximo nivel empieza <span>con un Roadmap.</span></h2>
+        <h2 id="t-plan" className="t-final" tabIndex={-1}>Tu Roadmap. <span>Tus entregables.</span></h2>
         <Zona />
         <div className="plan-cta">
-          <p className="plan-sub">Recibí tu estrategia personalizada y los entregables para llevarla a la práctica.</p>
+          <p className="plan-sub">Personalizados para escalar tu negocio.</p>
           <Boton texto="Quiero mi Roadmap y entregables" corto="Quiero mi Roadmap" ubicacion="final" />
           <noscript><p className="nota">Para pedir tu Roadmap necesitás tener JavaScript activado en tu navegador.</p></noscript>
         </div>

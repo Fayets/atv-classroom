@@ -23,7 +23,7 @@ export type Estacion = { id: string; cap: number; escena: number; titulo: string
 
 export const ESTACIONES: Estacion[] = [
   { id: "inicio", cap: 0, escena: 1, titulo: "Inicio", accion: { texto: "Ver los entregables", hacer: { tipo: "siguiente" } } },
-  { id: "entregables", cap: 1, escena: 2, titulo: "Entregables", accion: { texto: "Abrir los ejemplos", hacer: { tipo: "panel", panel: "entregables", detalle: "roadmap" } } },
+  { id: "entregables", cap: 1, escena: 2, titulo: "Entregables", accion: { texto: "Preguntas frecuentes", hacer: { tipo: "siguiente" } } },
   { id: "preguntas", cap: 2, escena: 3, titulo: "Preguntas frecuentes", accion: { texto: "Ir a mi Roadmap", hacer: { tipo: "siguiente" } } },
   // en la escena final la única acción es la del centro: sin botón contextual que compita
   { id: "tu-roadmap", cap: 3, escena: 4, titulo: "Tu Roadmap", accion: null },

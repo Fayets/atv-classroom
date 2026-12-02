@@ -134,3 +134,26 @@
   .ev-pasar { margin-top: 20px; }
   @keyframes capa-sube { from { transform: translateY(40px); opacity: 0; } }
 }
+
+/* ======================================================================
+   Refinamiento comercial (02/12/2026)
+   ====================================================================== */
+/* El conocimiento detrás de Juan IA: la foto apaisada y baja (no empuja todo para abajo), tres bloques que se leen en
+   orden y un cierre con el botón. */
+.pn-fuentes { gap: 20px; }
+.pn-foto { width: 100%; aspect-ratio: 16 / 7; border-radius: 6px 16px 16px 16px; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.pn-foto img { object-position: center 68%; }
+.pn-fuente { padding-top: 14px; }
+.pn-fuente .cifra { margin: 6px 0 4px; font-size: 40px; }
+.pn-fuente p:not(.rotulo):not(.cifra) { font-size: 16px; line-height: 1.45; }
+.pn-aclara { margin-top: 8px; font-size: 12px !important; line-height: 1.45 !important; }
+.pn-cierre { display: grid; gap: 14px; justify-items: start; padding-top: 18px; border-top: 1px solid var(--marfil-5); }
+.pn-cierre p { font-size: 20px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.25; color: var(--marfil); }
+
+/* el visor: el índice es un navegador de documentos (número y nombre), no seis párrafos */
+.ev-indice { gap: 2px; }
+.ev-pestana { grid-template-columns: 26px minmax(0, 1fr); align-items: center; padding: 10px 12px; }
+.ev-pestana .ev-n { grid-row: auto; padding-top: 0; }
+.ev-pestana::before { top: 10px; bottom: 10px; }
+.ev-nombre { font-size: 16.5px; }
+.ev-pie p { font-size: 13px; }
