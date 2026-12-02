@@ -116,3 +116,114 @@ html:not(.inmersivo) .lv .paso--fugaz { display: none; }
   .lv--movil .archivos-mini li::before { width: 12px; height: 15px; }
   .lv--movil .jyo { font-size: 12px; padding: 8px 11px; }
 }
+
+/* =====================================================================
+   v3 (01/12): Juan IA como se ve HOY en Leverage (ds-juan.css → "Juan IA v3" y "Juan trabajando v2").
+   Barra lateral con azulejos rojos; la charla con barra y caja de vidrio flotando, tu mensaje en tinta, la tarjeta
+   "Juan IA · trabajando" y la respuesta en tarjeta. Clases lvj-* (la demo del panel sigue con las viejas).
+   ===================================================================== */
+.lvj .lv-lado li { justify-content: flex-start; gap: 9px; padding: 5px 8px; }
+.lvj .lv-lado li i { margin-left: auto; }
+.lvj .lv-lado li.activo { background: #1d1d1f; color: #f3f0e9; }
+.lvj-item { white-space: nowrap; }
+.lvj-azulejo { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 7px; color: #fff; background: linear-gradient(165deg, #ff6b55 0%, #e2412f 46%, #a01c12 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 5px -2px rgba(160, 28, 18, 0.6); }
+.lvj-azulejo svg { width: 13px; height: 13px; }
+.lvj-main { padding-bottom: 14px; background: radial-gradient(700px 300px at 50% -6%, rgba(192, 57, 43, 0.07), transparent 70%), #f6f3ed; }
+.lvj-charla { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+/* la barra de arriba: una cápsula de vidrio */
+.lvj-barra { position: absolute; z-index: 2; top: 10px; left: 50%; transform: translateX(-50%); width: min(560px, 100%); box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 12px; border-radius: 999px; background: rgba(255, 253, 248, 0.66); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(36, 35, 33, 0.1), 0 14px 30px -22px rgba(40, 30, 20, 0.5); font-size: 12px; color: var(--fg2); }
+.lvj-volver { white-space: nowrap; }
+.lvj-barra__t { flex: 1; min-width: 0; display: grid; justify-items: center; line-height: 1.25; }
+.lvj-barra__t b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 600; color: var(--fg); }
+.lvj-barra__t small { font-size: 10.5px; color: var(--mut); white-space: nowrap; }
+.lvj-hist { position: relative; width: 28px; height: 28px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(36, 35, 33, 0.12); }
+.lvj-hist::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--fg2); }
+.lvj-hist::after { content: ""; position: absolute; left: 13px; top: 11px; width: 3px; height: 4px; border-left: 1.5px solid var(--fg2); border-bottom: 1.5px solid var(--fg2); }
+/* el hilo pasa por debajo de la barra y de la caja */
+.lvj-hilo { flex: 1 1 0; min-height: 0; width: min(560px, 100%); margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; overflow: hidden; padding: 58px 0 84px; }
+.lvj-yo { align-self: flex-end; max-width: 84%; margin: 0; padding: 10px 14px; border-radius: 18px 18px 5px 18px; background: #242321; color: #f3f0e9; font-size: 13px; line-height: 1.45; box-shadow: 0 10px 22px -16px rgba(0, 0, 0, 0.7); }
+/* Juan trabajando */
+.lvj-proc { align-self: flex-start; width: min(100%, 400px); box-sizing: border-box; padding: 10px 14px 12px 10px; border-radius: 16px; background: rgba(255, 253, 248, 0.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(36, 35, 33, 0.1), 0 14px 30px -22px rgba(40, 30, 20, 0.5); }
+.lvj-proc__cab, .lvj-resp__cab { display: flex; align-items: center; gap: 7px; margin: 0 0 8px; font-size: 12.5px; }
+.lvj-proc__cab .marca-j, .lvj-resp__cab .marca-j { width: 20px; height: 20px; border-radius: 6px; box-shadow: none; }
+.lvj-hace { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg2); white-space: nowrap; }
+.lvj-hace::before { content: "·"; margin-right: 6px; color: var(--rojo); }
+.lvj-reloj { margin-left: auto; font-size: 11px; color: var(--mut); white-space: nowrap; }
+.lvj-proc__cuerpo { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 12px; }
+.lvj-escena { position: relative; width: 58px; height: 46px; display: grid; place-items: center; overflow: hidden; border-radius: 11px; background: var(--suave); box-shadow: inset 0 0 0 1px rgba(36, 35, 33, 0.08); }
+.lvj-hoja { width: 30px; height: 36px; box-sizing: border-box; display: grid; align-content: start; gap: 4px; padding: 6px 5px; border-radius: 4px; background: #fffdf8; box-shadow: 0 0 0 1px rgba(36, 35, 33, 0.14); }
+.lvj-hoja i { display: block; height: 2.5px; border-radius: 2px; background: rgba(36, 35, 33, 0.18); animation: lvj-lee 2s linear infinite; }
+.lvj-hoja i:nth-child(2) { width: 80%; animation-delay: 0.3s; }
+.lvj-hoja i:nth-child(3) { animation-delay: 0.6s; }
+.lvj-hoja i:nth-child(4) { width: 55%; animation-delay: 0.9s; }
+.lvj-scan { position: absolute; left: 12px; right: 12px; top: 9px; height: 2px; border-radius: 2px; background: var(--rojo); box-shadow: 0 0 6px var(--rojo); animation: lvj-escanea 2s ease-in-out infinite; }
+.lvj-proc__txt { display: grid; gap: 4px; min-width: 0; }
+.lvj-brilla { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: linear-gradient(100deg, var(--fg2) 0 36%, var(--fg) 47%, var(--fg2) 58% 100%); background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: lvj-brillo 2.4s linear infinite; }
+.lvj-hecho { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 11.5px; color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lvj-tilde { width: 12px; height: 12px; flex: none; fill: none; stroke: #1f8a4c; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* la respuesta: una tarjeta con su firma */
+.lvj-resp { box-sizing: border-box; margin: 0; padding: 12px 16px 8px; border-radius: 18px; background: #fffdf8; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(36, 35, 33, 0.08), 0 16px 34px -26px rgba(40, 30, 20, 0.5); font-size: 13px; line-height: 1.6; }
+.lvj-acc { margin-left: auto; padding: 3px 10px; border-radius: 999px; background: var(--suave); font-size: 11px; color: var(--fg2); white-space: nowrap; }
+.lvj-txt { margin: 0 0 8px; }
+.lvj-txt b { font-weight: 650; }
+.lvj-pasos { list-style: none; counter-reset: lvjp; display: grid; gap: 5px; margin: 0 0 8px; padding: 0; }
+.lvj-pasos li { counter-increment: lvjp; display: flex; align-items: center; gap: 9px; font-size: 12.5px; }
+.lvj-pasos li::before { content: counter(lvjp); width: 18px; height: 18px; flex: none; display: grid; place-items: center; border-radius: 6px; background: #242321; color: #fffdf8; font-size: 10.5px; font-weight: 700; line-height: 1; }
+.lvj-rot { margin: 2px 0 6px; font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: var(--rojo); }
+.lvj-archivos { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin: 0; padding: 0; }
+.lvj-archivos li { display: flex; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 9px; background: #f6f3ed; box-shadow: 0 0 0 1px rgba(36, 35, 33, 0.08); font-size: 11.5px; font-weight: 500; line-height: 1.3; }
+.lvj-archivos li::before { content: ""; flex: none; width: 13px; height: 16px; border-radius: 2px 5px 2px 2px; background: #efe6d6; box-shadow: inset 0 0 0 1px rgba(120, 90, 50, 0.25); }
+.lvj-pie { display: flex; align-items: center; gap: 6px; margin: 8px -6px 0; padding: 6px 0 0 6px; border-top: 1px solid rgba(36, 35, 33, 0.07); font-size: 11.5px; color: var(--fg2); }
+.lvj-copiar { width: 11px; height: 11px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--fg2); }
+/* la caja: de vidrio, flotando sobre el final del hilo */
+.lvj-caja { position: absolute; z-index: 2; left: 50%; bottom: 0; transform: translateX(-50%); width: min(560px, 100%); box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 11px 10px 8px 14px; border-radius: 18px; background: rgba(255, 253, 248, 0.72); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(36, 35, 33, 0.12), 0 18px 36px -24px rgba(40, 30, 20, 0.5); font-size: 13px; color: var(--mut); }
+.lvj-caja::before { content: ""; position: absolute; top: 0; left: 24px; width: 40px; height: 3px; border-radius: 0 0 3px 3px; background: var(--rojo); }
+.lvj-caja__pie { display: flex; align-items: center; gap: 6px; }
+.lvj-caja__pie i { display: block; font-style: normal; }
+.lvj-mas { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(36, 35, 33, 0.14); }
+.lvj-chip { height: 24px; padding: 0 9px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(36, 35, 33, 0.14); font-size: 11px; line-height: 24px; color: var(--fg); }
+.lvj-mic { margin-left: auto; width: 16px; height: 16px; color: var(--fg2); }
+.lvj-mas { position: relative; }
+.lvj-mas::before, .lvj-mas::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 1.5px; margin: -0.75px 0 0 -5px; border-radius: 1px; background: var(--fg2); }
+.lvj-mas::after { transform: rotate(90deg); }
+.lvj-enviar { position: relative; width: 30px; height: 30px; border-radius: 50%; background: var(--rojo); margin-left: 6px; }
+.lvj-enviar::before { content: ""; position: absolute; left: 11px; top: 11px; width: 7px; height: 7px; border-left: 2px solid #fff; border-top: 2px solid #fff; transform: rotate(45deg); }
+@keyframes lvj-lee { 0%, 8% { background: rgba(36, 35, 33, 0.18); } 14%, 42% { background: var(--fg); } 62%, 100% { background: rgba(36, 35, 33, 0.18); } }
+@keyframes lvj-escanea { 0% { opacity: 0; transform: translateY(0); } 10% { opacity: 1; } 80% { opacity: 1; transform: translateY(26px); } 100% { opacity: 0; transform: translateY(28px); } }
+@keyframes lvj-brillo { from { background-position: 120% 0; } to { background-position: -30% 0; } }
+
+/* la charla se reproduce al llegar: tu mensaje → Juan trabajando (y se va) → la respuesta crece → entregables */
+html.inmersivo .lvj .lvj-fugaz { max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
+html.inmersivo .est--juan.activa .lvj .lvj-fugaz { animation: lvj-fugaz 1.35s var(--curva) var(--t) both; }
+@keyframes lvj-fugaz { 0% { opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; } 15%, 85% { opacity: 1; max-height: 120px; padding-top: 10px; padding-bottom: 12px; } 100% { opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; } }
+html:not(.inmersivo) .lvj .lvj-fugaz { display: none; }
+html.inmersivo .lvj .lvj-crece { max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
+html.inmersivo .est--juan.activa .lvj .lvj-crece { animation: lvj-crece 0.6s var(--curva) var(--t) both; }
+@keyframes lvj-crece { to { opacity: 1; max-height: 700px; padding-top: 12px; padding-bottom: 8px; } }
+@media (prefers-reduced-motion: reduce) {
+  html.inmersivo .lvj .lvj-fugaz { display: none; }
+  html.inmersivo .lvj .lvj-crece { max-height: none; opacity: 1; padding-top: 12px; padding-bottom: 8px; animation: none !important; }
+  .lvj :is(.lvj-hoja i, .lvj-scan, .lvj-brilla) { animation: none; }
+}
+
+/* celular: la misma charla en la versión móvil oscura */
+@media (max-aspect-ratio: 85/100) {
+  .lv--movil .lvj-charla { margin-top: 8px; }
+  .lv--movil .lvj-barra { top: 2px; width: 100%; background: rgba(42, 40, 38, 0.74); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(243, 240, 233, 0.1); }
+  .lv--movil .lvj-volver span { display: none; }
+  .lv--movil .lvj-hist { box-shadow: inset 0 0 0 1px rgba(243, 240, 233, 0.16); }
+  .lv--movil .lvj-hilo { width: 100%; gap: 8px; padding: 50px 0 70px; }
+  .lv--movil .lvj-yo { background: #f3f0e9; color: #1d1b19; font-size: 12px; padding: 8px 11px; max-width: 92%; }
+  .lv--movil .lvj-proc { width: 100%; background: rgba(42, 40, 38, 0.8); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(243, 240, 233, 0.1); }
+  .lv--movil .lvj-hoja { background: #33302d; box-shadow: 0 0 0 1px rgba(243, 240, 233, 0.14); }
+  .lv--movil .lvj-resp { background: #2a2826; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(243, 240, 233, 0.08); font-size: 12px; line-height: 1.5; padding: 10px 12px 6px; }
+  .lv--movil .lvj-pasos li { font-size: 11.5px; }
+  .lv--movil .lvj-pasos li::before { background: #f3f0e9; color: #1d1b19; }
+  .lv--movil .lvj-archivos { gap: 4px; }
+  .lv--movil .lvj-archivos li { background: #33302d; box-shadow: 0 0 0 1px rgba(243, 240, 233, 0.08); font-size: 10.5px; padding: 5px 7px; gap: 6px; }
+  .lv--movil .lvj-archivos li::before { width: 11px; height: 14px; }
+  .lv--movil .lvj-pie { border-top-color: rgba(243, 240, 233, 0.08); }
+  .lv--movil .lvj-caja { background: rgba(34, 32, 30, 0.82); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(243, 240, 233, 0.1); padding: 10px 10px 7px 12px; }
+  .lv--movil :is(.lvj-mas, .lvj-chip) { box-shadow: inset 0 0 0 1px rgba(243, 240, 233, 0.16); }
+  .lv--movil .lvm-der .lv-ejemplo { margin-right: 4px; }
+}
