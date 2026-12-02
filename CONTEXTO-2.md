@@ -117,6 +117,14 @@ cámaras, vista interna, por áreas, seguir una tarea, pausa). No hay código de
   390/320, riel de conversaciones abierto, y anotar las fuentes en DISENO.md (UXPin, Smashing, Cloudscape, Siemens iX,
   Telerik, LogRocket/Frontend Masters sobre vidrio). Nada commiteado.
 
+### T.13 Tablero más limpio ✅ probado en el mock (01/12)
+Pedido del dueño (con captura): sacar del Tablero la frase con nombres ("Sofía está trabajando"), "Por áreas",
+"Desde arriba" y "Ver como lista". La barra queda: Nombres · General/Interna · Vista general/De costado · Seguir una
+tarea · Pausa · Pantalla completa. `maqLinea` se borró. La vista de lista sigue existiendo solo como respaldo automático si
+el navegador no tiene 3D o se pierde el contexto (con su aviso y "Reintentar"); ya no hay botón para pedirla. Los modos
+"areas" y la cámara "arriba" siguen en `escena.js` pero no se ofrecen. Probado en 1440×900 y 390×844: sin scroll; la escena
+ganó ~13 px.
+
 ### T.12 Bandeja: una sola tarjeta para aprobar cada pedido ✅ probado en el mock (01/12)
 Pedido del dueño (con captura): al pedirle algo a un agente salían **dos tarjetas iguales para aprobar**.
 - Causa: cuando un agente deja algo esperando tu OK, además del **pedido** (`state.requests`) manda a #ceo un **reporte

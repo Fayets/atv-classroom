@@ -120,12 +120,12 @@ const MAQ_POSE = { trabaja: "Trabajando", pide: "Te necesita", fila: "En fila", 
 function maquinaHtml() {
 	return `<section class="maq maq--tablero" id="maq" aria-labelledby="maq-t">
 	<header class="maq-cab">
-		<div class="maq-cab__t"><h2 id="maq-t"><span class="vv-envivo"><i aria-hidden="true"></i>En vivo</span>Tu equipo, trabajando</h2><p id="maq-linea"></p></div>
+		<div class="maq-cab__t"><h2 id="maq-t"><span class="vv-envivo"><i aria-hidden="true"></i>En vivo</span>Tu equipo, trabajando</h2></div>
 		<div class="maq-resumen" id="maq-resumen" aria-live="polite"></div>
 		<button class="maq-full-salir" data-maq-full aria-label="Salir de pantalla completa">${MAQ_FULL_SALIR}<span>Salir</span></button>
 	</header>
 	<div class="maq-escena" id="maq-escena">
-		<div class="maq-lienzo" id="maq-lienzo" role="img" aria-label="Máquina de trabajo en 3D. Usá «Ver como lista» para recorrerla con el teclado."></div>
+		<div class="maq-lienzo" id="maq-lienzo" role="img" aria-label="Máquina de trabajo en 3D: cómo está trabajando tu equipo ahora."></div>
 		<div class="maq-estado" id="maq-estado"></div>
 		<div class="maq-tip" id="maq-tip" hidden></div>
 		<div class="maq-aviso-flot" id="maq-aviso" role="status" aria-live="polite"></div>
@@ -218,12 +218,11 @@ function maqControlesHtml(m) {
 	const seg = (attr, ops, actual) => ops.map(([v, t, i]) => `<button class="${v === actual ? "on" : ""}" aria-pressed="${v === actual}" ${attr}="${v}" ${i ? `aria-label="${t}" data-tip="${t}"` : ""}>${i ? ic(i) : t}</button>`).join("");
 	const opciones = m.paquetes.filter(p => p.visible !== false).map(p => `<option value="${esc(p.id)}" ${maq.siguiendo === p.id ? "selected" : ""}>${esc(MAQ_ESTADO[p.estado] ?? "")} · ${esc(maqCorto(p.titulo, 48))}</option>`).join("");
 	// "Nombres" va primero: en el celular la barra se desliza y así queda siempre a la vista
-	return `${maq.lista ? "" : `<button class="maq-ctrl__b ${maq.nombres ? "on" : ""}" data-maq-nombres aria-pressed="${maq.nombres}" data-tip="${maq.nombres ? "Plegar los nombres de las estaciones" : "Ver qué es cada estación"}">Nombres</button>`}<div class="maq-ctrl__g" role="group" aria-label="Vista">${seg("data-maq-modo", [["general", "General"], ["interna", "Interna"], ["areas", "Por áreas"]], maq.modo)}</div>
-		<div class="maq-ctrl__g is-ic" role="group" aria-label="Cámara">${seg("data-maq-cam", [["general", "Vista general", "maximize-2"], ["lateral", "De costado", "monitor"], ["arriba", "Desde arriba", "layout-grid"]], maq.camara)}</div>
+	return `${maq.lista ? "" : `<button class="maq-ctrl__b ${maq.nombres ? "on" : ""}" data-maq-nombres aria-pressed="${maq.nombres}" data-tip="${maq.nombres ? "Plegar los nombres de las estaciones" : "Ver qué es cada estación"}">Nombres</button>`}<div class="maq-ctrl__g" role="group" aria-label="Vista">${seg("data-maq-modo", [["general", "General"], ["interna", "Interna"]], maq.modo)}</div>
+		<div class="maq-ctrl__g is-ic" role="group" aria-label="Cámara">${seg("data-maq-cam", [["general", "Vista general", "maximize-2"], ["lateral", "De costado", "monitor"]], maq.camara)}</div>
 		<label class="maq-seguir"><select id="maq-seguir" aria-label="Seguir una tarea" ${opciones ? "" : "disabled"}><option value="">${opciones ? "Seguir una tarea…" : "No hay tareas para seguir"}</option>${opciones}</select></label>
 		<button class="maq-ctrl__b ${maq.pausa ? "on" : ""}" data-maq-pausa aria-pressed="${maq.pausa}" data-tip="${maq.pausa ? "Seguir el movimiento" : "Pausar el movimiento (no frena al equipo)"}" aria-label="${maq.pausa ? "Seguir el movimiento" : "Pausar el movimiento"}">${maq.pausa ? ic("chevron-right") : '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'}</button>
 		${maqTactil() && !maq.lista ? `<button class="maq-ctrl__b ${maq.explorar ? "on" : ""}" data-maq-explorar aria-pressed="${maq.explorar}">${ic("move")}<span>${maq.explorar ? "Listo" : "Mover"}</span></button>` : ""}
-		<button class="maq-ctrl__b ${maq.lista ? "on" : ""}" data-maq-lista aria-pressed="${maq.lista}">${maq.lista ? "Ver en 3D" : "Ver como lista"}</button>
 		<button class="maq-ctrl__b ${maq.full ? "on" : ""}" data-maq-full aria-pressed="${maq.full}" aria-label="${maq.full ? "Salir de pantalla completa" : "Pantalla completa"}" data-tip="${maq.full ? "Salir de pantalla completa (Esc)" : "Pantalla completa"}">${maq.full ? MAQ_FULL_SALIR : MAQ_FULL_ENTRAR}</button>`;
 }
 
@@ -319,7 +318,6 @@ function maquinaActualizar() {
 	raiz.classList.toggle("en-lista", maq.lista);
 	raiz.classList.toggle("vacia", !m.paquetes.length);
 	setHtml("maq-resumen", maqResumenHtml(m));
-	setHtml("maq-linea", esc(maqLinea(m)));
 	setHtml("maq-ctrl", maqControlesHtml(m));
 	setHtml("maq-panel", maqPanelHtml(m, maq.sel));
 	setHtml("maq-lista", maqListaHtml(m));
@@ -332,16 +330,8 @@ function maquinaActualizar() {
 	}
 }
 
-/** Lo que pasa ahora, en una frase con nombres: "Valentina y Sofía están trabajando · Juan IA está analizando". */
-function maqLinea(m) {
-	const busy = (state.agents ?? []).filter(a => a.busy).map(a => a.name.split(/\s+/)[0]);
-	const quienes = busy.length > 2 ? `${busy.slice(0, 2).join(", ")} y ${busy.length - 2} más` : busy.join(" y ");
-	const partes = [];
-	if (busy.length) partes.push(`${quienes} ${busy.length === 1 ? "está" : "están"} trabajando`);
-	if (m.pensando) partes.push("Juan IA está analizando");
-	if (!partes.length) return m.esperanOk ? "Nadie está trabajando ahora: lo que sigue depende de tu OK" : "Tu equipo está tranquilo: no hay trabajo en curso";
-	return partes.join(" · ");
-}
+// (La frase con nombres debajo del título, "Sofía está trabajando", se sacó a pedido del dueño el 01/12, igual que
+// "Por áreas", "Desde arriba" y "Ver como lista" de la barra. La lista queda solo como respaldo si no hay 3D.)
 
 /** La barra de controles (en el celular se desplaza de costado) se desvanece a la derecha mientras quede algo por ver. */
 function maqCtrlBorde() {
