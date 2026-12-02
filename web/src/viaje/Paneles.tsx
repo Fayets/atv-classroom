@@ -187,20 +187,36 @@ export function Paneles() {
               <span className="roadmap-marca"><MarcaJ /> Juan IA</span>
               <span className="pieza-ej">Ejemplo</span>
             </header>
-            <h3 id="rm-titulo" className="roadmap-titulo">{ROADMAP.titulo}<span>{ROADMAP.horizonte}</span></h3>
-            <p className="roadmap-diag"><b>Diagnóstico</b>{ROADMAP.diagnostico}</p>
-            <ol className="roadmap-etapas">
-              {ROADMAP.etapas.map((e, i) => (
-                <li key={e.titulo} style={{ ["--i" as string]: i }}>
-                  <span className="etapa-n" aria-hidden="true">{i + 1}</span>
-                  <div className="etapa-cuerpo">
-                    <p className="etapa-cab"><b>{e.titulo}</b><span>{e.cuando}</span></p>
-                    <p className="etapa-tarea">{e.tarea}</p>
-                    <p className="etapa-ent"><span className="vh">Entregable: </span>{e.entregable}</p>
-                  </div>
+            <h3 id="rm-titulo" className="roadmap-titulo">{ROADMAP.titulo}<span>{ROADMAP.horizonte} · {ROADMAP.palancas}</span></h3>
+            {/* Como el Roadmap real (Loom de Franco, 02/12): el embudo con tus números, el plan semana a semana como
+                checklist y los entregables como libros. */}
+            <ol className="rm-embudo" aria-label="Tu embudo hoy">
+              {ROADMAP.embudo.map((e, i) => (
+                <li key={e.paso} style={{ ["--w" as string]: `${Math.round((e.n / ROADMAP.embudo[0].n) * 100)}%`, ["--i" as string]: i }}>
+                  <b>{e.n}</b><span>{e.paso}</span>{e.fuga && <em>−{e.fuga}</em>}
                 </li>
               ))}
             </ol>
+            <p className="roadmap-diag"><b>Diagnóstico</b>{ROADMAP.diagnostico}</p>
+            <div className="rm-semanas">
+              {ROADMAP.semanas.map((s) => (
+                <section key={s.n} className="rm-semana" aria-label={`Semana ${s.n}`}>
+                  <p className="rm-semana-cab"><b>Semana {s.n}</b><span>{s.foco}</span></p>
+                  <ul>
+                    {s.tareas.map((t) => (
+                      <li key={t.texto} className={t.hecho ? "hecho" : undefined}>
+                        <i aria-hidden="true" /><span className="rm-dia">{t.dia}</span><span className="rm-tarea">{t.texto}</span>
+                        {t.hecho && <span className="vh"> (hecho)</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+            <div className="rm-libros">
+              <p className="rm-libros-tit">Tus entregables</p>
+              <ul>{ROADMAP.libros.map((l, i) => <li key={l} style={{ ["--i" as string]: i }}><span>{l}</span></li>)}</ul>
+            </div>
             <button type="button" className="pieza-ver" data-accion="panel:entregables:roadmap" data-cta="pieza-roadmap">
               Ver completo<span className="vh">: Roadmap</span> <Flecha />
             </button>

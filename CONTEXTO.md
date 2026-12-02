@@ -84,3 +84,20 @@ Las instrucciones de copy anteriores para estos textos (sección R de la bitáco
 - El signo de pregunta de partículas de la escena 03 sigue grande; achicarlo es del motor 3D (`escena/`), no se tocó.
 - El formulario sigue sin enviar (`NEXT_PUBLIC_PLAN_ENDPOINT` vacío) y sin píxel/Analytics: igual que antes.
 - No se publicó nada. Publicar necesita la autorización explícita del dueño.
+
+### S.2 · El Roadmap de ejemplo con la forma del real (02/12, después del Loom de Franco)
+- **Por qué:** en el Loom, Franco muestra cómo recibe el cliente su Roadmap (un link): arriba el **embudo con los números
+  que cargó**, el diagnóstico, el plan **por calendario, semana a semana, como checklist** (dura lo que tarda mover las
+  palancas: 1 palanca 7 días, 2 → 14, 3 → 21; nunca más de 60) y abajo los **entregables personalizados** (las piezas del
+  Classroom adaptadas), que se ven como libros. Según el audio, eso es lo que Juan quería mostrar en la landing.
+- **Cambio:** el Roadmap de ejemplo de la escena 02 (y su hoja en el visor) pasó de "Próximos 90 días · 4 etapas" a
+  "Tu Roadmap · 14 días · 2 palancas": embudo (90 conversaciones → 36 agendadas → 18 hechas, −18 vacías → 9 cierres,
+  −9 sin cierre), diagnóstico, Semana 1 "Recuperar las 18 llamadas vacías" y Semana 2 "Cerrar a los 9 sin decisión" con
+  tildes, y el estante "Tus entregables" (Agenda en el chat, Recordatorios de llamada, Rescate de no-shows, Seguimiento
+  post-llamada). Sigue marcado "Ejemplo"; los números son inventados y coherentes con el Loom.
+- **Archivos:** `web/src/contenido/muestras.ts` (`ROADMAP`, `docRoadmap`), `web/src/viaje/Paneles.tsx` (tarjeta),
+  `web/src/estilos/escenario.css` (bloque "el Roadmap con la forma del real").
+- **Pruebas:** tsc, eslint y `next build` sin errores; capturas en PC 1440×900 y celular 390×844 (en el celular el embudo
+  y los libros van de a dos).
+- **Pendiente:** las tapas reales de los libros (están en el Classroom, cuenta de cliente; no se usó esa cuenta). El
+  formulario real tiene 20 preguntas y el de la landing 5: no se tocó, a definir con Franco.

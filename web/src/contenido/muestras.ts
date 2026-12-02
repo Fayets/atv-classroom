@@ -8,24 +8,49 @@ export type Seccion = { rotulo: string; lineas: string[] };
 export type Documento = { titulo: string; para: string; secciones: Seccion[]; historias?: { tipo: string; texto: string }[]; metricas?: [string, string, boolean?][] };
 
 /* ---------- El Roadmap de ejemplo (escena 02, al centro) ---------- */
+// Ejemplo de Roadmap con la forma del real (Loom de Franco, 02/12): arriba el embudo con los números del cliente, el
+// diagnóstico, el plan por semana como checklist (dura lo que tarda mover las palancas: 7, 14 o 21 días, nunca más de 60)
+// y abajo los entregables personalizados (piezas del Classroom adaptadas), que se ven como libros. Números inventados.
 export const ROADMAP = {
   titulo: "Tu Roadmap",
-  horizonte: "Próximos 90 días",
-  diagnostico: "Hay conversaciones, pero pocas llegan a la llamada: el cuello de botella está entre el primer mensaje y la agenda.",
-  etapas: [
-    { cuando: "Semanas 1–2", titulo: "Oferta", tarea: "Que se entienda el resultado antes que el precio.", entregable: "Revisión de oferta" },
-    { cuando: "Semanas 2–4", titulo: "Setting", tarea: "Calificar en el chat y llevar a la llamada a quien puede y quiere.", entregable: "Script de setting" },
-    { cuando: "Semanas 4–6", titulo: "Perfil", tarea: "Que tu perfil diga en segundos qué hacés y para quién.", entregable: "Perfil optimizado" },
-    { cuando: "Semanas 6–12", titulo: "Escala", tarea: "Más volumen sobre lo que ya convierte, con números semanales.", entregable: "Contenido y anuncios" },
+  horizonte: "14 días",
+  palancas: "2 palancas",
+  diagnostico: "La plata se pierde al final: 18 llamadas agendadas no se hicieron y 9 que se hicieron quedaron sin cierre.",
+  embudo: [
+    { paso: "Conversaciones", n: 90 },
+    { paso: "Agendadas", n: 36 },
+    { paso: "Hechas", n: 18, fuga: "18 vacías" },
+    { paso: "Cierres", n: 9, fuga: "9 sin cierre" },
   ],
+  semanas: [
+    {
+      n: 1, foco: "Recuperar las 18 llamadas vacías",
+      tareas: [
+        { dia: "Lun", texto: "Escribirles a los 18 que no se presentaron", hecho: true },
+        { dia: "Mar", texto: "Reagendar con el script de no-show", hecho: true },
+        { dia: "Jue", texto: "Recordatorio 1 h antes y a los 5 minutos", hecho: false },
+      ],
+    },
+    {
+      n: 2, foco: "Cerrar a los 9 sin decisión",
+      tareas: [
+        { dia: "Lun", texto: "Seguimiento con un caso parecido al suyo", hecho: false },
+        { dia: "Mié", texto: "Segunda llamada con la objeción resuelta", hecho: false },
+        { dia: "Vie", texto: "Medir: llamadas hechas y cierres", hecho: false },
+      ],
+    },
+  ],
+  libros: ["Agenda en el chat", "Recordatorios de llamada", "Rescate de no-shows", "Seguimiento post-llamada"],
 };
 
 const docRoadmap: Documento = {
   titulo: `Roadmap · ${ROADMAP.horizonte}`,
-  para: "Qué trabajar primero para llegar a tu próxima meta, y con qué",
+  para: "Qué hacer cada semana para recuperar la plata que hoy se pierde, y con qué",
   secciones: [
+    { rotulo: "Tu embudo hoy", lineas: [ROADMAP.embudo.map((e) => `${e.paso}: ${e.n}`).join(" · ")] },
     { rotulo: "Diagnóstico", lineas: [ROADMAP.diagnostico] },
-    ...ROADMAP.etapas.map((e, i) => ({ rotulo: `Etapa ${i + 1} · ${e.cuando} · ${e.titulo}`, lineas: [e.tarea, `Entregable: ${e.entregable}.`] })),
+    ...ROADMAP.semanas.map((s) => ({ rotulo: `Semana ${s.n} · ${s.foco}`, lineas: s.tareas.map((t) => `${t.hecho ? "✓" : "☐"} ${t.dia} · ${t.texto}`) })),
+    { rotulo: "Tus entregables personalizados", lineas: [ROADMAP.libros.join(" · ")] },
   ],
 };
 
