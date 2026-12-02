@@ -17,8 +17,8 @@ export type Celda = { u0: number; u1: number; v0: number; v1: number; aspecto: n
 export const MEZCLA: Record<Tipo, number> = { llamada: 24, icono: 6, captura: 6, hoja: 4 };
 
 const LLAMADAS = [1, 2, 3, 4, 5, 6].map((n) => `/img/v/llamada-${n}-480.webp`);
-const CAPTURAS = ["juan-trabajando", "leverage-ventas-reporte", "dms-reporte-full", "leverage-movil-tablero", "estatico-2-historia", "landing-diagnostico"].map((n) => `/img/v/${n}-320.webp`);
-const ICONOS = ["Días buenos", "Días malos", "Errores", "Aprendizajes", "Experiencia", "Decisiones"] as const;
+const CAPTURAS = ["juan-trabajando", "estatico-1-notas", "dms-reporte-full", "estatico-3-pregunta", "estatico-2-historia", "landing-diagnostico"].map((n) => `/img/v/${n}-320.webp`);
+const ICONOS = ["Estrategias", "Procesos", "Errores", "Aprendizajes", "Experiencia", "Decisiones"] as const;
 
 const cargar = (src: string) => new Promise<HTMLImageElement | null>((ok) => {
   const img = new Image();
@@ -89,22 +89,20 @@ function icono(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
   fondo.addColorStop(0, "#2b241f"); fondo.addColorStop(1, "#16120f");
   ctx.fillStyle = fondo; ctx.fillRect(x, y, w, h);
   ctx.strokeStyle = "rgba(242,236,226,0.14)"; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
-  const malo = nombre === "Días malos" || nombre === "Errores";
+  const malo = nombre === "Errores";
   const cx = x + w / 2, cy = y + h * 0.42, r = w * 0.26;
   ctx.strokeStyle = malo ? "#e2553f" : "#f2ece2"; ctx.fillStyle = ctx.strokeStyle;
   ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round";
   const P = new Path2D();
-  if (nombre === "Días buenos") {
-    P.arc(cx, cy, r * 0.52, 0, Math.PI * 2);
-    for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; P.moveTo(cx + Math.cos(a) * r * 0.78, cy + Math.sin(a) * r * 0.78); P.lineTo(cx + Math.cos(a) * r * 1.05, cy + Math.sin(a) * r * 1.05); }
-  } else if (nombre === "Días malos") {
-    // nube con lluvia
-    P.moveTo(cx - r * 0.95, cy + r * 0.15);
-    P.arc(cx - r * 0.55, cy - r * 0.05, r * 0.42, Math.PI * 0.75, Math.PI * 1.55);
-    P.arc(cx + r * 0.05, cy - r * 0.32, r * 0.55, Math.PI * 1.1, Math.PI * 1.95);
-    P.arc(cx + r * 0.62, cy + r * 0.02, r * 0.36, Math.PI * 1.45, Math.PI * 0.4);
-    P.lineTo(cx - r * 0.95, cy + r * 0.15);
-    for (let k = -1; k <= 1; k++) { P.moveTo(cx + k * r * 0.45, cy + r * 0.55); P.lineTo(cx + k * r * 0.45 - r * 0.15, cy + r * 0.95); }
+  if (nombre === "Estrategias") {
+    // un blanco: tres anillos y el centro
+    P.arc(cx, cy, r * 0.95, 0, Math.PI * 2);
+    P.moveTo(cx + r * 0.6, cy); P.arc(cx, cy, r * 0.6, 0, Math.PI * 2);
+    P.moveTo(cx + r * 0.22, cy); P.arc(cx, cy, r * 0.22, 0, Math.PI * 2);
+  } else if (nombre === "Procesos") {
+    // tres nodos unidos en fila
+    for (const k of [-1, 0, 1]) { P.moveTo(cx + k * r * 0.8 + r * 0.24, cy); P.arc(cx + k * r * 0.8, cy, r * 0.24, 0, Math.PI * 2); }
+    P.moveTo(cx - r * 0.56, cy); P.lineTo(cx - r * 0.24, cy); P.moveTo(cx + r * 0.24, cy); P.lineTo(cx + r * 0.56, cy);
   } else if (nombre === "Errores") {
     P.arc(cx, cy, r * 0.9, 0, Math.PI * 2);
     P.moveTo(cx - r * 0.38, cy - r * 0.38); P.lineTo(cx + r * 0.38, cy + r * 0.38);

@@ -1,20 +1,17 @@
-import { TESTIMONIOS } from "@/contenido/testimonios";
-import { Carrusel } from "./Tarjetas";
-import { JuanApp } from "./JuanApp";
+import { ROADMAP, entregable } from "@/contenido/muestras";
 import { Flecha, MarcaJ } from "./piezas";
 
-/* El contenido de cada estación del viaje. HTML semántico (se lee sin WebGL, sin JS y con lector de pantalla), pero
-   NO son secciones apiladas: todas ocupan el mismo escenario a pantalla completa y la Experiencia las muestra según
-   el progreso del viaje (--v de 0 a 1).
-   - [data-zona]: el espacio donde va el objeto 3D de esa estación en esta pantalla (el motor lo encaja ahí). En
-     vertical casi todas lo usan; así el cerebro nunca queda detrás del texto.
-   - [data-ancla]: etiquetas que en apaisado se ubican sobre su objeto 3D.
-   - Acciones (las resuelve la Experiencia): data-accion="formulario" | "panel:<id>[:<detalle>]" | "ir:<estación>" |
-     "carrusel:±1". */
+/* El contenido de cada estación del viaje (feedback de Juan, 02/12: 4 escenas, un solo producto: Juan IA).
+   HTML semántico (se lee sin WebGL, sin JS y con lector de pantalla), pero NO son secciones apiladas: todas ocupan el
+   mismo escenario a pantalla completa y la Experiencia las muestra según el progreso del viaje (--v de 0 a 1).
+   - [data-zona]: el espacio donde va el objeto 3D de esa estación en esta pantalla (el motor lo encaja ahí). Así el
+     cerebro nunca queda detrás del texto.
+   - .nodo (inicio): las tres fuentes de conocimiento. De cada una sale su corriente hacia el cerebro (motor.ts).
+   - Acciones (las resuelve la Experiencia): data-accion="formulario" | "panel:<id>[:<detalle>]" | "ir:<estación>". */
 
-const Boton = ({ texto, ubicacion }: { texto: string; ubicacion: string }) => (
+const Boton = ({ texto, ubicacion, corto }: { texto: string; ubicacion: string; corto?: string }) => (
   <button type="button" className="boton" data-accion="formulario" data-cta={ubicacion}>
-    <span className="boton-tx">{texto}</span>
+    <span className="boton-tx">{corto ? <><span className="bt-largo">{texto}</span><span className="bt-corto">{corto}</span></> : texto}</span>
     <span className="boton-flecha"><Flecha /></span>
   </button>
 );
@@ -23,162 +20,204 @@ const Rotulo = ({ n, children }: { n: string; children: React.ReactNode }) => (
 );
 const Zona = () => <div className="zona-3d" data-zona="" aria-hidden="true" />;
 
-const AREAS = [
-  { nombre: "Marketing", n: 10, desc: "Investiga, planifica, crea contenido y desarrolla campañas." },
-  { nombre: "Ventas", n: 3, desc: "Califica leads, analiza conversaciones y mejora tus procesos comerciales." },
-  { nombre: "Clientes", n: 1, desc: "Organiza el seguimiento y la experiencia de tus clientes." },
-  { nombre: "Sistemas", n: 3, desc: "Desarrolla herramientas, automatizaciones y procesos." },
+// la cifra que cambia: 10K → 50K → 100K → 250K. La primera se ve sin JS y con movimiento reducido.
+const CIFRAS = ["10K", "50K", "100K", "250K"];
+
+// referentes: sin fotos autorizadas todavía, van las iniciales (nunca retratos inventados). Ver MATERIALES-PENDIENTES.
+const REFERENTES = [
+  { nombre: "So Wei Goh", ini: "SG" },
+  { nombre: "Jeremy Haynes", ini: "JH" },
+  { nombre: "Nik Setting", ini: "NS" },
+  { nombre: "Jeremy Miner", ini: "JM" },
 ];
-const PREGUNTAS = [
-  ["¿Es otro plan genérico generado con IA?", "No. Juan IA utiliza el contexto de tu negocio para identificar prioridades y desarrollar entregables específicos."],
-  ["¿Sirve para mi negocio?", "El análisis parte de lo que vendés, tu facturación, tus objetivos y tu situación actual."],
-  ["¿Tengo que saber escribir prompts?", "No. Contale tu situación como se la contarías a un socio."],
-  ["¿Qué pasa después de recibir mi plan?", "Podés seguir trabajando con Juan IA y descubrir las herramientas de Leverage que mejor se adapten a tu próxima etapa."],
+
+const PREGUNTAS: [string, string][] = [
+  ["¿Qué recibo exactamente?", "Un Roadmap con las prioridades de tu negocio, en orden, y los entregables para empezar a ejecutarlo: por ejemplo, scripts de venta o de setting, la revisión de tu oferta o tu perfil optimizado. Qué entregables recibís depende de lo que tu negocio necesita trabajar primero."],
+  ["¿Voy a recibir un plan genérico generado por IA?", "No. Juan IA parte de lo que le contás de tu negocio: qué vendés, cuánto facturás, cuál es tu meta y qué te está frenando. El Roadmap y los entregables se arman sobre eso, con el conocimiento de ATV."],
+  ["¿Sirve para el nivel de facturación de mi negocio?", "El Roadmap se arma según tu facturación actual y la meta que querés alcanzar. No es lo mismo llegar a US$10K que a US$250K: las prioridades cambian según la etapa en la que estés."],
+  ["¿Cuánto tarda en estar listo?", "Menos de 10 minutos."],
+  ["¿Qué pasa después de recibir mi Roadmap?", "Después de recibir tu Roadmap y entregables, te indicaremos los próximos pasos disponibles según la situación de tu negocio."],
 ];
-const PARES = [["es el contenido", "los guiones"], ["son las ventas", "los scripts"], ["son las objeciones", "las respuestas"], ["es la estrategia", "el camino para resolverlo"]];
+
+/* ---------- Escena 02: las piezas alrededor del Roadmap (todas son ejemplos y lo dicen) ---------- */
+const Pieza = ({ id, nombre, clase, children }: { id: string; nombre: string; clase: string; children: React.ReactNode }) => (
+  <article className={`pieza ${clase}`} aria-labelledby={`pz-${id}`}>
+    <header className="pieza-cab">
+      <h3 id={`pz-${id}`} className="pieza-nombre">{nombre}</h3>
+      <span className="pieza-ej">Ejemplo</span>
+    </header>
+    <div className="pieza-cuerpo">{children}</div>
+    <button type="button" className="pieza-ver" data-accion={`panel:entregables:${id}`} data-cta={`pieza-${id}`}>
+      Ver completo<span className="vh">: {nombre}</span> <Flecha />
+    </button>
+  </article>
+);
+
+function Setting() {
+  const d = entregable("setting").doc;
+  return (
+    <>
+      <p className="pieza-rot">Primer contacto</p>
+      <ul className="chat-mini">
+        <li className="de-vos">{d.secciones[0].lineas[0]}</li>
+        <li className="de-el escribiendo" aria-hidden="true"><i /><i /><i /></li>
+        <li className="de-vos">{d.secciones[1].lineas[0]}</li>
+      </ul>
+      <p className="pieza-rot pieza-rot--obj">Objeción · «Lo voy a pensar»</p>
+      <p className="pieza-tx pieza-obj">{d.secciones[2].lineas[0]}</p>
+    </>
+  );
+}
+
+function Oferta() {
+  const d = entregable("oferta").doc;
+  return (
+    <>
+      <div className="antes">
+        <p className="pieza-rot">Hoy se entiende</p>
+        <p className="pieza-tx">{d.secciones[0].lineas[0]}</p>
+      </div>
+      <span className="flecha-oferta" aria-hidden="true"><Flecha abajo /></span>
+      <div className="despues">
+        <p className="pieza-rot">Propuesta</p>
+        <ol>{d.secciones[1].lineas.map((l) => <li key={l}>{l}</li>)}</ol>
+      </div>
+    </>
+  );
+}
+
+function Perfil() {
+  return (
+    <div className="perfil">
+      <div className="perfil-cab">
+        <span className="perfil-avatar" aria-hidden="true">TU</span>
+        <p className="perfil-nombre"><b>Tu marca</b><span>Tu nicho · Lo que lográs</span></p>
+      </div>
+      <p className="perfil-bio">Ayudo a <mark>[tu cliente ideal]</mark> a <mark>[resultado concreto]</mark> en <mark>[tiempo]</mark>, sin <mark>[lo que más teme]</mark>.</p>
+      <p className="perfil-bio perfil-llamado">Escribime «QUIERO» y te cuento cómo trabajamos.</p>
+      <ul className="perfil-destacados" aria-label="Destacados">
+        {["Empezá acá", "Casos", "Cómo trabajo", "Preguntas"].map((x) => <li key={x}><i aria-hidden="true" />{x}</li>)}
+      </ul>
+    </div>
+  );
+}
 
 export function Paneles() {
   return (
     <>
-      {/* 01 · Inicio */}
+      {/* 01 · Inicio: la promesa, la cifra que cambia, el tiempo y el botón. Al costado (abajo en el celular), el
+          cerebro con sus tres fuentes de conocimiento entrando. */}
       <section className="est est--inicio" data-est="0" id="e-inicio" aria-labelledby="t-inicio">
-        <Zona />
         <div className="est-texto">
           <p className="sello"><MarcaJ /><span className="rotulo"><b>Juan IA</b> · Powered by ATV</span></p>
           <h1 id="t-inicio" className="t-hero" tabIndex={-1}>
-            <span className="hero-l1">Contame tu negocio.</span>
-            <span className="hero-l2">Te devuelvo lo que necesitás para escalarlo.</span>
+            <span className="hero-l1">Te voy a dar un Roadmap y entregables para escalar tu negocio a</span>
+            <span className="hero-cifra">
+              <span className="vh"> US$10K, US$50K, US$100K o US$250K</span>
+              <span className="gira" aria-hidden="true">
+                <span className="gira-mon">US$</span>
+                <span className="gira-ventana">
+                  <span className="gira-medida">{CIFRAS.map((c) => <span key={c}>{c}</span>)}</span>
+                  <span className="gira-pista">{[...CIFRAS, CIFRAS[0]].map((c, i) => <span key={i}>{c}</span>)}</span>
+                </span>
+              </span>
+            </span>
           </h1>
-          <p className="lead">Juan IA identifica qué está frenando tu crecimiento, desarrolla un plan personalizado y crea los entregables que necesitás para empezar a ejecutarlo.</p>
-          <p className="nota">No más consejos genéricos. No más estrategias que terminan guardadas en un PDF.</p>
+          <p className="hero-tiempo">En menos de 10 minutos.</p>
           <div className="cta-fila">
-            <Boton texto="Quiero mi plan personalizado" ubicacion="inicio" />
-            <p className="apoyo">Adaptado a tu negocio, tus números y tu próxima meta.</p>
+            <Boton texto="Quiero mi Roadmap y entregables" corto="Quiero mi Roadmap" ubicacion="inicio" />
+          </div>
+        </div>
+
+        <div className="hero-mapa">
+          <ul className="nodos" aria-label="De dónde sale lo que sabe Juan IA">
+            <li className="nodo-zona" aria-hidden="true"><Zona /></li>
+            <li className="nodo nodo--yo">
+              <button type="button" className="nodo-btn" data-accion="panel:conocimiento" data-cta="nodo-propia">
+                <span className="nodo-marca nodo-foto" aria-hidden="true"><img src="/img/juan-avatar.webp" alt="" width={96} height={96} decoding="async" /></span>
+                <span className="nodo-datos">
+                  <span className="nodo-cifra">+<span className="mon">US$</span>3M</span>
+                  <span className="nodo-tx">Experiencia propia</span>
+                </span>
+              </button>
+            </li>
+            <li className="nodo nodo--dinero">
+              <button type="button" className="nodo-btn" data-accion="panel:conocimiento" data-cta="nodo-referentes">
+                <span className="nodo-marca nodo-caras" aria-hidden="true">
+                  {REFERENTES.map((r) => <i key={r.ini} title={r.nombre}>{r.ini}</i>)}
+                </span>
+                <span className="nodo-datos">
+                  <span className="nodo-cifra">+<span className="mon">US$</span>285K</span>
+                  <span className="nodo-tx"><span className="tx-l">Invertidos en conocimiento</span><span className="tx-c">En conocimiento</span></span>
+                  <span className="nodo-nombres">{REFERENTES.map((r) => r.nombre).join(" · ")}</span>
+                </span>
+              </button>
+            </li>
+            <li className="nodo nodo--clientes">
+              <button type="button" className="nodo-btn" data-accion="panel:conocimiento" data-cta="nodo-clientes">
+                <span className="nodo-marca nodo-icono" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8.5" r="3" /><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8" /><circle cx="16.5" cy="9.5" r="2.4" /><path d="M15.2 14.4c.4-.1.9-.2 1.3-.2 2.2 0 3.9 1.5 4.4 4" /></svg>
+                </span>
+                <span className="nodo-datos">
+                  <span className="nodo-cifra">+<span className="mon">US$</span>20M</span>
+                  <span className="nodo-tx"><span className="tx-l">Generados para clientes<span className="nodo-mas"> · +225 negocios</span></span><span className="tx-c">Para clientes</span></span>
+                </span>
+              </button>
+            </li>
+          </ul>
+          <p className="hero-proceso"><span>Tu negocio</span><i aria-hidden="true" /><span>Juan IA</span><i aria-hidden="true" /><b>Roadmap y entregables</b></p>
+        </div>
+      </section>
+
+      {/* 02 · Entregables: el Roadmap al centro y tres entregables alrededor (en el celular, uno debajo del otro) */}
+      <section className="est est--entregables" data-est="1" id="e-entregables" aria-labelledby="t-entregables">
+        <div className="est-texto">
+          <Rotulo n="02">Entregables</Rotulo>
+          <h2 id="t-entregables" className="t-est" tabIndex={-1}>
+            <span>No solo es un plan.</span>{" "}
+            <span className="rojo">Son entregables.</span>
+          </h2>
+        </div>
+        <div className="mesa" data-libre="">
+          <article className="roadmap" aria-labelledby="rm-titulo">
+            <header className="roadmap-cab">
+              <span className="roadmap-marca"><MarcaJ /> Juan IA</span>
+              <span className="pieza-ej">Ejemplo</span>
+            </header>
+            <h3 id="rm-titulo" className="roadmap-titulo">{ROADMAP.titulo}<span>{ROADMAP.horizonte}</span></h3>
+            <p className="roadmap-diag"><b>Diagnóstico</b>{ROADMAP.diagnostico}</p>
+            <ol className="roadmap-etapas">
+              {ROADMAP.etapas.map((e, i) => (
+                <li key={e.titulo} style={{ ["--i" as string]: i }}>
+                  <span className="etapa-n" aria-hidden="true">{i + 1}</span>
+                  <div className="etapa-cuerpo">
+                    <p className="etapa-cab"><b>{e.titulo}</b><span>{e.cuando}</span></p>
+                    <p className="etapa-tarea">{e.tarea}</p>
+                    <p className="etapa-ent"><span className="vh">Entregable: </span>{e.entregable}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <button type="button" className="pieza-ver" data-accion="panel:entregables:roadmap" data-cta="pieza-roadmap">
+              Ver completo<span className="vh">: Roadmap</span> <Flecha />
+            </button>
+          </article>
+          <Pieza id="setting" nombre="Script de setting" clase="pieza--setting"><Setting /></Pieza>
+          <Pieza id="oferta" nombre="Oferta" clase="pieza--oferta"><Oferta /></Pieza>
+          <Pieza id="perfil" nombre="Perfil optimizado" clase="pieza--perfil"><Perfil /></Pieza>
+          <div className="mesa-pie">
+            <p>Son ejemplos escritos para esta página. <span className="medio">Tu Roadmap y tus entregables se arman con lo que le contás a Juan IA sobre tu negocio.</span></p>
+            <Boton texto="Quiero mi Roadmap" ubicacion="entregables" />
           </div>
         </div>
       </section>
 
-      {/* 02 · La diferencia: cada problema se convierte en un entregable */}
-      <section className="est est--diferencia" data-est="1" id="e-diferencia" aria-labelledby="t-diferencia">
+      {/* 03 · Preguntas frecuentes: la respuesta se abre al tocar (una por vez, acordeón nativo) */}
+      <section className="est est--preguntas" data-est="2" id="e-preguntas" aria-labelledby="t-preguntas">
         <Zona />
         <div className="est-texto">
-          <Rotulo n="02">La diferencia</Rotulo>
-          <h2 id="t-diferencia" className="t-est" tabIndex={-1}>
-            <span>Un plan te dice qué hacer.</span>
-            <span className="rojo">Juan IA te lo entrega hecho.</span>
-          </h2>
-          <ol className="pares">
-            {PARES.map(([si, rec], i) => (
-              <li key={si} style={{ ["--i" as string]: i }}>
-                <span className="par-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                <span className="par-si">Si tu problema {si},</span>
-                <span className="par-rec">recibís <b>{rec}</b>.</span>
-              </li>
-            ))}
-          </ol>
-          <p className="cierre">No empezás de cero. <span className="rojo">Empezás con el trabajo avanzado.</span></p>
-        </div>
-      </section>
-
-      {/* 03 · El conocimiento: el título arriba, el cerebro y sus fuentes abajo */}
-      <section className="est est--conocimiento" data-est="2" id="e-conocimiento" aria-labelledby="t-conocimiento">
-        <div className="est-texto">
-          <Rotulo n="03">El conocimiento</Rotulo>
-          <h2 id="t-conocimiento" className="t-est" tabIndex={-1}>
-            <span>No es una IA que sabe de todo.</span>
-            <span className="medio">Es una IA diseñada para escalar negocios.</span>
-          </h2>
-          <p className="sub">Tres fuentes de conocimiento. <span className="rojo">Una inteligencia especializada.</span></p>
-        </div>
-        <Zona />
-        <ul className="fuentes">
-          <li className="fuente ancla" data-ancla="fuente0" data-lado="arriba" data-sep="96">
-            <p className="rotulo"><b>01</b> Experiencia propia</p>
-            <p className="cifra">+<span className="mon">US$</span>3.000.000</p>
-            <p className="fuente-tx">Generados con mi marca personal, que hoy factura más de US$220.000 al mes.</p>
-          </li>
-          <li className="fuente ancla" data-ancla="fuente1" data-lado="abajo" data-sep="40">
-            <p className="rotulo"><b>02</b> Experiencia con clientes</p>
-            <p className="cifra">+<span className="mon">US$</span>20.000.000</p>
-            <p className="fuente-tx">Generados para clientes. Años de estrategias, resultados, errores y aprendizajes aplicados a negocios reales.</p>
-          </li>
-          <li className="fuente ancla" data-ancla="fuente2" data-lado="arriba" data-sep="40">
-            <p className="rotulo"><b>03</b> Conocimiento de los mejores</p>
-            <p className="cifra">+<span className="mon">US$</span>285.000</p>
-            <p className="fuente-tx">Invertidos en aprender de referentes internacionales como So Wei Goh, Jeremy Haynes, Nik Setting y Jeremy Miner.</p>
-          </li>
-        </ul>
-      </section>
-
-      {/* 04 · Adentro de la inteligencia: lo que sabe se ve (documentos, pantallas y fotos adentro del cerebro) */}
-      <section className="est est--sistematizado" data-est="3" id="e-sistematizado" aria-labelledby="t-sistematizado">
-        <div className="est-texto">
-          <h2 id="t-sistematizado" className="t-sub" tabIndex={-1}>Todo ese conocimiento, sistematizado en una inteligencia diseñada para entender, administrar y hacer crecer tu negocio.</h2>
-          <p className="firma">Años de experiencia. <span className="rojo">Una conversación de distancia.</span></p>
-        </div>
-      </section>
-
-      {/* 05 · Entregables: carrusel horizontal sincronizado con el viaje (5 estaciones) */}
-      <section className="est est--entregables" data-est="4" data-hasta="8" id="e-entregables" aria-labelledby="t-entregables">
-        <div className="est-texto">
-          <Rotulo n="05">Entregables</Rotulo>
-          <h2 id="t-entregables" className="t-est" tabIndex={-1}>Tu problema. Tu estrategia. <span className="rojo">Tus entregables.</span></h2>
-        </div>
-        <Carrusel />
-        <p className="cierre est-pie">No recibís todo esto porque sí. <span className="medio">Recibís exactamente lo que tu negocio necesita trabajar primero.</span></p>
-      </section>
-
-      {/* 06 · Juan IA en acción: el producto real, escritorio y celular */}
-      <section className="est est--juan" data-est="9" id="e-juan-ia" aria-labelledby="t-juan">
-        <div className="est-texto">
-          <Rotulo n="06">Juan IA en acción</Rotulo>
-          <h2 id="t-juan" className="t-est" tabIndex={-1}>De un problema a una solución <span className="medio">lista para ejecutar.</span></h2>
-          <p className="cierre">Así se ve pasar de saber qué hacer a <span className="rojo">tener con qué hacerlo.</span></p>
-        </div>
-        <JuanApp />
-      </section>
-
-      {/* 07 · Leverage */}
-      <section className="est est--leverage" data-est="10" id="e-leverage" aria-labelledby="t-leverage">
-        <Zona />
-        <div className="est-texto">
-          <Rotulo n="07">Leverage</Rotulo>
-          <h2 id="t-leverage" className="t-est" tabIndex={-1}>Juan IA es el cerebro. <span className="medio">Leverage, el equipo que ejecuta.</span></h2>
-          <p className="lead">Detrás de Juan IA existe un ecosistema de <b>17 agentes</b> especializados en cuatro áreas de tu negocio.</p>
-          <p className="sub-chico">Un equipo conectado que trabaja bajo una misma estrategia.</p>
-          <p className="control">Vos marcás la dirección. Tu equipo avanza. <span className="rojo">Vos mantenés el control.</span></p>
-          <p className="nota">Tu negocio no necesita depender de cada hora de tu tiempo.</p>
-        </div>
-        <ul className="areas">
-          {AREAS.map((a, i) => (
-            <li key={a.nombre} className="area ancla" data-ancla={`area${i}`} data-lado={i < 2 ? "arriba" : "abajo"} data-sep={i === 0 ? 64 : 34} data-vertical="" style={{ ["--i" as string]: i }}>
-              <p className="area-cab"><b>{a.nombre}</b><span>{a.n} {a.n === 1 ? "agente" : "agentes"}</span></p>
-              <p className="area-desc">{a.desc}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* 08 · Resultados: el texto y el gráfico juntos; el gráfico crece al llegar */}
-      <section className="est est--resultados" data-est="11" id="e-resultados" aria-labelledby="t-resultados">
-        <div className="est-texto">
-          <Rotulo n="08">Resultados</Rotulo>
-          <h2 id="t-resultados" className="t-est" tabIndex={-1}>El conocimiento viene <span>de negocios reales.</span></h2>
-          <p className="lead">Estrategias desarrolladas, probadas y perfeccionadas en <b>más de 225 negocios</b> de distintos nichos.</p>
-          {TESTIMONIOS.length > 0 && (
-            <button type="button" className="enlace-accion" data-accion="panel:testimonios">Conocé la experiencia de quienes ya utilizan nuestro método.</button>
-          )}
-        </div>
-        <Zona />
-        <p className="cifra-ancla ancla" data-ancla="grafico" data-lado="arriba" aria-hidden="true"><span>+225</span> negocios</p>
-      </section>
-
-      {/* 09 · Preguntas: solo las preguntas; la respuesta se abre al tocar (una por vez, acordeón nativo) */}
-      <section className="est est--preguntas" data-est="12" id="e-preguntas" aria-labelledby="t-preguntas">
-        <Zona />
-        <div className="est-texto">
-          <Rotulo n="09">Preguntas</Rotulo>
-          <h2 id="t-preguntas" className="t-est" tabIndex={-1}>No necesitás saber <span>de inteligencia artificial.</span></h2>
+          <Rotulo n="03">Preguntas</Rotulo>
+          <h2 id="t-preguntas" className="t-est" tabIndex={-1}>Preguntas frecuentes</h2>
         </div>
         <div className="faq" data-libre="">
           {PREGUNTAS.map(([p, r], i) => (
@@ -190,22 +229,15 @@ export function Paneles() {
         </div>
       </section>
 
-      {/* 10 · Tu plan: la pregunta arriba, el cerebro completo en el centro, la invitación abajo */}
-      <section className="est est--plan" data-est="13" id="e-tu-plan" aria-labelledby="t-plan">
-        <h2 id="t-plan" className="t-final" tabIndex={-1}>¿Qué está frenando <span>tu negocio hoy?</span></h2>
+      {/* 04 · Tu Roadmap: el cerebro completo en el centro y una sola invitación */}
+      <section className="est est--plan" data-est="3" id="e-tu-roadmap" aria-labelledby="t-plan">
+        <h2 id="t-plan" className="t-final" tabIndex={-1}>Tu próximo nivel empieza <span>con un Roadmap.</span></h2>
         <Zona />
-        <div className="plan-pie">
-          <div className="plan-quizas">
-            <p className="q1">Quizás no necesites <span className="tachado">más contenido</span>, <span className="tachado">más anuncios</span> ni <span className="tachado">más horas de trabajo</span>.</p>
-            <p className="q2">Quizás necesites resolver <span className="rojo">el problema correcto.</span></p>
-          </div>
-          <div className="plan-cta">
-            <p className="dejale">Dejale a Juan IA conocer tu negocio.</p>
-            <Boton texto="Quiero descubrirlo" ubicacion="final" />
-            <noscript><p className="nota">Para pedir tu plan necesitás tener JavaScript activado en tu navegador.</p></noscript>
-          </div>
+        <div className="plan-cta">
+          <p className="plan-sub">Recibí tu estrategia personalizada y los entregables para llevarla a la práctica.</p>
+          <Boton texto="Quiero mi Roadmap y entregables" corto="Quiero mi Roadmap" ubicacion="final" />
+          <noscript><p className="nota">Para pedir tu Roadmap necesitás tener JavaScript activado en tu navegador.</p></noscript>
         </div>
-        <p className="lema">Tu negocio. Tu estrategia. <span className="rojo">Tu próximo nivel.</span></p>
       </section>
     </>
   );

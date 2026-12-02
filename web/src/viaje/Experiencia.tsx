@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { crearViaje, type Viaje } from "./control";
-import { CAPITULOS, ENTREGABLES_DESDE, ENTREGABLES_N, ESCENAS, ESTACIONES, N, PRIMERA_DE_CAP, indiceDe, type Accion } from "./estaciones";
+import { CAPITULOS, ESCENAS, ESTACIONES, N, PRIMERA_DE_CAP, indiceDe, type Accion } from "./estaciones";
 import { suave, tramo } from "./escena/coreografia";
 import type { Calidad, Motor } from "./escena/motor";
 import { ContenidoPanel, TITULOS, type IdPanel } from "./Dialogos";
@@ -90,7 +90,7 @@ export function Experiencia({ children }: { children: ReactNode }) {
     const v = crearViaje(N, { inicio, quieto });
     viaje.current = v;
     queueMicrotask(() => setEstacion(inicio));
-    // un enlace interno (#leverage, #tu-plan…) lleva a su estación sin recargar
+    // un enlace interno (#entregables, #tu-roadmap…) lleva a su estación sin recargar
     const alHash = () => { const id = location.hash.slice(1); if (id) v.ir(indiceDe(id)); };
     addEventListener("hashchange", alHash);
     const vistas = new Set<number>();
@@ -104,36 +104,8 @@ export function Experiencia({ children }: { children: ReactNode }) {
     const paneles = [...(escenario.current?.querySelectorAll<HTMLElement>("[data-est]") ?? [])].map((el) => ({
       el, k: Number(el.dataset.est), hasta: Number(el.dataset.hasta ?? el.dataset.est),
     }));
-    // carrusel de entregables: riel, tarjetas, contador y barra
-    const carrusel = escenario.current?.querySelector<HTMLElement>("[data-carrusel]") ?? null;
-    const pista = carrusel?.querySelector<HTMLElement>("[data-pista]") ?? null;
-    const tarjetas = [...(carrusel?.querySelectorAll<HTMLElement>("[data-tarjeta]") ?? [])];
-    const contador = carrusel?.querySelector<HTMLElement>("[data-contador]") ?? null;
-    const barraC = carrusel?.querySelector<HTMLElement>("[data-barra]") ?? null;
-    let medidaC = { paso: 0, ancho: 0, x0: 0, vista: 0 };
-    const medirCarrusel = () => {
-      if (!pista || tarjetas.length < 2 || !carrusel) return;
-      medidaC = { paso: tarjetas[1].offsetLeft - tarjetas[0].offsetLeft, ancho: tarjetas[0].offsetWidth, x0: tarjetas[0].offsetLeft, vista: carrusel.clientWidth };
-    };
-    let cPrevio = -1;
-    const moverCarrusel = (p: number) => {
-      if (!pista || !medidaC.paso) return;
-      const c = Math.max(0, Math.min(ENTREGABLES_N - 1, p - ENTREGABLES_DESDE));
-      if (Math.abs(c - cPrevio) < 0.0005) return;
-      cPrevio = c;
-      const x = medidaC.vista / 2 - (medidaC.x0 + c * medidaC.paso + medidaC.ancho / 2);
-      pista.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
-      tarjetas.forEach((t, i) => {
-        const d = Math.min(1, Math.abs(c - i));
-        t.style.setProperty("--cerca", (1 - d).toFixed(3));
-        t.toggleAttribute("data-actual", d < 0.5);
-        t.inert = d >= 0.5;
-      });
-      const n = Math.min(ENTREGABLES_N, Math.round(c) + 1);
-      if (contador && contador.textContent !== String(n).padStart(2, "0")) contador.textContent = String(n).padStart(2, "0");
-      barraC?.style.setProperty("--avance", (c / (ENTREGABLES_N - 1)).toFixed(3));
-    };
-    // zonas: dónde tiene que entrar el objeto 3D de cada estación según el layout actual
+    // zonas: dónde tiene que entrar el objeto 3D de cada estación según el layout actual. Una zona escondida (mide 0)
+    // también se manda: así el motor sabe que en esa pantalla el objeto no entra y no lo dibuja detrás del texto.
     const medirZonas = () => {
       if (!motor.current) return;
       const z = new Map<number, { x: number; y: number; w: number; h: number }>();
@@ -141,23 +113,16 @@ export function Experiencia({ children }: { children: ReactNode }) {
         const zona = el.querySelector<HTMLElement>("[data-zona]");
         if (!zona) return;
         const r = zona.getBoundingClientRect();
-        if (r.width > 0) z.set(k, { x: r.left, y: r.top, w: r.width, h: r.height });
+        z.set(k, { x: r.left, y: r.top, w: r.width, h: r.height });
       });
       motor.current.zonas(z);
     };
-    const anclados = [...(escenario.current?.querySelectorAll<HTMLElement>("[data-ancla]") ?? [])].map((el) => ({
-      el, nombre: el.dataset.ancla!, lado: el.dataset.lado ?? "abajo", sep: Number(el.dataset.sep ?? 18), vertical: el.dataset.vertical !== undefined, zona: el.closest<HTMLElement>("[data-est]")?.querySelector<HTMLElement>(".zona-3d") ?? null, texto: el.closest<HTMLElement>("[data-est]")?.querySelector<HTMLElement>(".est-texto") ?? null, tl: 0, tr: 0, tt: 0, tb: 0, est: Number(el.closest<HTMLElement>("[data-est]")?.dataset.est), w: 0, h: 0,
-    }));
-    // el bloque de texto de la estación es un techo: una etiqueta que lo cruza en horizontal no sube más allá
-    const medirAnclas = () => anclados.forEach((a) => {
-      a.w = a.el.offsetWidth; a.h = a.el.offsetHeight;
-      if (a.texto) { a.tl = a.texto.offsetLeft; a.tr = a.texto.offsetLeft + a.texto.offsetWidth; a.tt = a.texto.offsetTop; a.tb = a.texto.offsetTop + a.texto.offsetHeight; }
-    });
     const previo = new Float32Array(N).fill(-1);
-    let anclasVivas = false, anclasV = false, noCabeV = false;
-    const EST_CONOCIMIENTO = indiceDe("conocimiento");
-    const filasFuentes = [...(escenario.current?.querySelectorAll<HTMLElement>(".est--conocimiento .fuente") ?? [])];
+    // inicio: las tres fuentes (Experiencia propia, referentes, clientes). De cada tarjeta sale su corriente al cerebro.
+    const EST_FUENTES = indiceDe("inicio");
+    const nodos = [...(escenario.current?.querySelectorAll<HTMLElement>(".est--inicio .nodo-btn") ?? [])];
     const rectFuentes: ({ x: number; y: number; w: number; h: number } | null)[] = [null, null, null];
+    let conFuentes = false;
 
     const dom = (p: number) => {
       for (const { el, k, hasta } of paneles) {
@@ -171,61 +136,18 @@ export function Experiencia({ children }: { children: ReactNode }) {
         }
         el.classList.toggle("activa", d < 0.12);
       }
-      moverCarrusel(p);
       // indicador del riel: capítulo continuo
       const { k, t } = tramo(p, N);
       const c = ESTACIONES[k].cap + (ESTACIONES[Math.min(N - 1, k + 1)].cap - ESTACIONES[k].cap) * t;
       riel.current?.style.setProperty("--c", c.toFixed(3));
       raiz.style.setProperty("--viaje", (p / (N - 1)).toFixed(4));
-      // etiquetas ancladas a la escena (solo apaisado y con la escena activa)
+      // las corrientes del inicio salen de las tarjetas de las fuentes (las que se ven: en pantallas muy bajas se esconden)
       const m = motor.current;
-      const vivas = !!m && lista.current && !m.retrato();
-      if (vivas !== anclasVivas) {
-        anclasVivas = vivas; raiz.classList.toggle("anclas-vivas", vivas);
-        if (vivas) medirAnclas(); else anclados.forEach((a) => { a.el.style.transform = ""; });
-      }
-      if (vivas && m) {
-        const W = innerWidth, H = innerHeight;
-        for (const a of anclados) {
-          if (previo[a.est] <= 0.003) continue;
-          const pt = m.anclas.get(a.nombre);
-          if (!pt) continue;
-          let x = Math.max(84, Math.min(W - a.w - 24, pt.x - a.w / 2));
-          const y0 = a.lado === "arriba" ? pt.y - a.h - a.sep : pt.y + a.sep;
-          if (a.nombre.startsWith("area") && a.texto && x < a.tr + 16 && x + a.w > a.tl && y0 < a.tb && y0 + a.h > a.tt) x = Math.min(W - a.w - 24, a.tr + 16);
-          const techo = a.texto && x < a.tr && x + a.w > a.tl ? a.tb + 14 : 80;
-          const y = Math.max(techo, Math.min(H - a.h - 90, y0));
-          a.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-          if (a.nombre.startsWith("fuente")) rectFuentes[Number(a.nombre.slice(6))] = { x, y, w: a.w, h: a.h };
-        }
+      if (m && lista.current && previo[EST_FUENTES] > 0.003) {
+        nodos.forEach((el, i) => { const r = el.getBoundingClientRect(); rectFuentes[i] = r.width > 0 ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; });
         m.fuentesHTML(rectFuentes);
-      }
-      // vertical: solo las etiquetas marcadas (las áreas de Leverage) van ancladas, adentro de la zona 3D de su estación
-      const vivasV = !!m && lista.current && m.retrato() && !noCabeV;
-      if (vivasV !== anclasV) {
-        anclasV = vivasV; raiz.classList.toggle("anclas-v", vivasV);
-        if (vivasV) medirAnclas(); else anclados.forEach((a) => { if (a.vertical) a.el.style.transform = ""; });
-        medirZonas(); // la lista de áreas entra o sale del flujo: la zona 3D cambia de alto
-      }
-      if (vivasV && m) {
-        const W = innerWidth;
-        for (const a of anclados) {
-          if (!a.vertical || previo[a.est] <= 0.003 || !a.zona) continue;
-          const pt = m.anclas.get(a.nombre);
-          if (!pt) continue;
-          const z = a.zona.getBoundingClientRect();
-          if (z.height < 250 || z.width < 300) { noCabeV = true; break; } // se decide con la lista ya fuera (la zona en su máximo)
-          const x = Math.max(14, Math.min(W - a.w - 14, pt.x - a.w / 2));
-          const y0 = a.lado === "arriba" ? pt.y - a.h - 10 : pt.y + 10;
-          const y = Math.max(z.top, Math.min(z.bottom - a.h, y0));
-          a.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-        }
-      }
-      if (m && lista.current && m.retrato() && previo[EST_CONOCIMIENTO] > 0.003) {
-        // vertical: las filas de cifras, donde llegan las corrientes
-        filasFuentes.forEach((el, i) => { const r = el.getBoundingClientRect(); rectFuentes[i] = { x: r.left, y: r.top, w: r.width, h: r.height }; });
-        m.fuentesHTML(rectFuentes);
-      }
+        conFuentes = true;
+      } else if (m && conFuentes) { m.fuentesHTML([null, null, null]); conFuentes = false; } // lejos del inicio, sin tarjetas
     };
 
     let raf = 0, ultimo = performance.now();
@@ -243,13 +165,12 @@ export function Experiencia({ children }: { children: ReactNode }) {
     };
     raf = requestAnimationFrame(bucle);
 
-    // al cambiar el tamaño: zonas 3D, carrusel y anclas se vuelven a medir
-    const remedir = () => { medirZonas(); medirCarrusel(); cPrevio = -1; noCabeV = false; if (anclasVivas || anclasV) medirAnclas(); };
+    // al cambiar el tamaño: las zonas 3D se vuelven a medir
+    const remedir = () => { medirZonas(); };
     const ro = new ResizeObserver(remedir);
     if (escenario.current) ro.observe(escenario.current);
     addEventListener("resize", remedir);
     document.fonts?.ready.then(remedir);
-    medirCarrusel();
 
     // ---- motor 3D: después de la carga y con el navegador libre ----
     let cancelado = false;
@@ -262,7 +183,7 @@ export function Experiencia({ children }: { children: ReactNode }) {
         motor.current = crearMotor(lienzo.current, calidad, {
           quieto,
           listo: () => { lista.current = true; setEscena("lista"); raiz.dataset.escena = calidad; medirZonas(); },
-          fallo: () => { lista.current = false; setEscena("sin"); motor.current?.destruir(); motor.current = null; raiz.classList.remove("anclas-vivas"); },
+          fallo: () => { lista.current = false; setEscena("sin"); motor.current?.destruir(); motor.current = null; },
         });
       } catch { setEscena("sin"); }
     };
@@ -294,10 +215,6 @@ export function Experiencia({ children }: { children: ReactNode }) {
       if (a === "formulario") abrir({ tipo: "formulario" });
       else if (a.startsWith("panel:")) { const [, id, detalle] = a.split(":"); abrir({ tipo: "panel", id: id as IdPanel, detalle }); }
       else if (a.startsWith("ir:")) irA(Number(a.slice(3)), true);
-      else if (a.startsWith("carrusel:")) {
-        const v = viaje.current;
-        if (v) v.ir(Math.max(ENTREGABLES_DESDE, Math.min(ENTREGABLES_DESDE + ENTREGABLES_N - 1, Math.round(v.objetivo) + Number(a.slice(9)))));
-      }
     };
     document.addEventListener("click", clic);
     return () => document.removeEventListener("click", clic);
@@ -349,9 +266,9 @@ export function Experiencia({ children }: { children: ReactNode }) {
             <button type="button" className="explorar" onClick={() => abrir({ tipo: "explorar" })} aria-haspopup="dialog" aria-label="Menú">
               <span className="explorar-ico" aria-hidden="true"><i /><i /><i /></span>
             </button>
-            {/* en "Tu plan" la invitación ya está en la escena: el botón de la barra se esconde (sin mover nada) */}
+            {/* en "Tu Roadmap" la invitación ya está en la escena: el botón de la barra se esconde (sin mover nada) */}
             <button type="button" className={`boton boton--chico barra-cta${estacion === N - 1 ? " barra-cta--oculto" : ""}`} data-accion="formulario" data-cta="barra" aria-hidden={estacion === N - 1 || undefined} tabIndex={estacion === N - 1 ? -1 : undefined}>
-              <span className="boton-tx"><span className="bt-largo">Quiero mi plan</span><span className="bt-corto">Mi plan</span></span><span className="boton-flecha"><Flecha /></span>
+              <span className="boton-tx"><span className="bt-largo">Quiero mi Roadmap</span><span className="bt-corto">Mi Roadmap</span></span><span className="boton-flecha"><Flecha /></span>
             </button>
           </div>
         </header>
@@ -419,7 +336,7 @@ export function Experiencia({ children }: { children: ReactNode }) {
                 </ol>
                 <div className="mapa-pie">
                   <button type="button" className="boton" onClick={() => setCapa({ tipo: "formulario" })} data-cta="explorar">
-                    <span className="boton-tx">Quiero mi plan personalizado</span><span className="boton-flecha"><Flecha /></span>
+                    <span className="boton-tx"><span className="bt-largo">Quiero mi Roadmap y entregables</span><span className="bt-corto">Quiero mi Roadmap</span></span><span className="boton-flecha"><Flecha /></span>
                   </button>
                   <a className="enlace" href="?lectura">Ver todo el contenido como página</a>
                 </div>

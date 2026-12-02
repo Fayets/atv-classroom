@@ -7,22 +7,22 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-const ACTUALIZADO = "30 de noviembre de 2026";
+const ACTUALIZADO = "2 de diciembre de 2026";
 
 /* Términos y privacidad del formulario de Juan IA. TEXTO BASE, PENDIENTE DE REVISIÓN LEGAL: falta la razón social,
    el domicilio, la jurisdicción y un correo de contacto de ATV (no están en ningún material del proyecto, no se
    inventan). Tiene que revisarlo quien lleve lo legal de ATV antes de publicar. */
 const TERMINOS: [string, string[]][] = [
   ["Quiénes somos", [
-    "Juan IA es una inteligencia artificial del equipo de ATV (Aumenta tu valor), que forma parte del ecosistema ATV Leverage.",
+    "Juan IA es una inteligencia artificial del equipo de ATV (Aumenta tu valor).",
     "Al completar el formulario de esta página aceptás estos términos. Si no estás de acuerdo con alguno, no lo completes.",
   ]],
   ["Qué pedís con el formulario", [
-    "El formulario pide un plan personalizado para tu negocio a partir de lo que nos contás. No es una compra ni genera ningún cobro.",
-    "Después de recibir tu información podemos presentarte, según tu etapa, una suscripción a Juan IA u otras herramientas de ATV Leverage. Siempre vas a ver las condiciones antes de decidir, y no estás obligado a contratar nada.",
+    "El formulario pide un Roadmap personalizado y entregables para tu negocio a partir de lo que nos contás. No es una compra ni genera ningún cobro.",
+    "Después de recibir tu información podemos indicarte, según la situación de tu negocio, los próximos pasos disponibles con ATV. Siempre vas a ver las condiciones antes de decidir, y no estás obligado a contratar nada.",
   ]],
   ["Lo que mostramos en esta página", [
-    "Los entregables y la conversación que se ven en la página son muestras escritas como ejemplo para mostrar el formato y el nivel de detalle. No son resultados de un cliente ni respuestas en vivo de Juan IA.",
+    "El Roadmap y los entregables que se ven en la página son ejemplos escritos para mostrar el formato y el nivel de detalle. No son el trabajo de un cliente ni respuestas en vivo de Juan IA.",
     "Las cifras citadas son resultados de ATV y de sus clientes. Los resultados de un negocio dependen de muchos factores (la oferta, el mercado, la ejecución): no son una garantía de que vaya a pasarte lo mismo.",
     "Los referentes nombrados son autores de programas y formaciones que compró el equipo de ATV. Nombrarlos no implica que participen en Juan IA ni que lo respalden.",
   ]],
@@ -40,7 +40,7 @@ const PRIVACIDAD: [string, string[]][] = [
     "No pedimos datos sensibles ni bancarios. No hace falta que nos cuentes nada que no quieras.",
   ]],
   ["Para qué los usamos", [
-    "Para preparar tu plan, enviártelo y contactarte sobre él por email o WhatsApp, y para entender qué tipo de negocios nos escriben.",
+    "Para preparar tu Roadmap y tus entregables, enviártelos y contactarte sobre él por email o WhatsApp, y para entender qué tipo de negocios nos escriben.",
     "No vendemos ni cedemos tus datos. No los compartimos con plataformas de publicidad.",
   ]],
   ["En tu navegador", [
@@ -80,7 +80,7 @@ export default function Terminos() {
       </header>
       <div className="env legal-cuerpo">
         <div className="legal-cab">
-          <p className="rotulo"><b>Juan IA · ATV Leverage</b> · Última actualización: {ACTUALIZADO}</p>
+          <p className="rotulo"><b>Juan IA · ATV</b> · Última actualización: {ACTUALIZADO}</p>
           <h1 className="t-cap">Términos y privacidad</h1>
         </div>
         <section aria-labelledby="terminos">

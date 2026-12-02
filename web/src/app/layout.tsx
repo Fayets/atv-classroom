@@ -3,16 +3,15 @@ import { preload } from "react-dom";
 import "@/estilos/base.css";
 import "@/estilos/escenario.css";
 import "@/estilos/producto.css";
-import "@/estilos/juanapp.css";
 import "@/estilos/formulario.css";
 import "@/estilos/capas.css";
 import "@/estilos/legal.css";
 
 export const metadata: Metadata = {
-  title: "Juan IA — Contame tu negocio. Te devuelvo lo que necesitás para escalarlo.",
-  description: "Juan IA identifica qué está frenando tu crecimiento, desarrolla un plan personalizado y crea los entregables que necesitás para empezar a ejecutarlo. Powered by ATV.",
+  title: "Juan IA — Tu Roadmap y entregables para escalar tu negocio",
+  description: "Contale a Juan IA cómo está tu negocio y recibí un Roadmap personalizado y los entregables para llevarlo a la práctica, en menos de 10 minutos. Powered by ATV.",
   icons: { icon: "/logo/icono-negro.svg" },
-  openGraph: { title: "Juan IA · Powered by ATV", description: "Un plan te dice qué hacer. Juan IA te lo entrega hecho.", locale: "es_AR", type: "website" },
+  openGraph: { title: "Juan IA · Tu Roadmap y entregables", description: "No solo es un plan. Son entregables: tu Roadmap y lo que necesitás para ejecutarlo.", locale: "es_AR", type: "website" },
 };
 
 export const viewport: Viewport = { themeColor: "#0e0d0c", width: "device-width", initialScale: 1, viewportFit: "cover", colorScheme: "dark" };

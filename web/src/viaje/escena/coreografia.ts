@@ -2,7 +2,7 @@ import { FORMAS } from "./formas";
 
 /* La coreografía: qué se ve en cada estación y cómo se pasa de una a otra. Es una función PURA del progreso p.
    - Cada estación tiene una "llave": cámara, hacia dónde mira, la forma de las partículas, posición/giro/escala del
-     objeto, sinapsis, corrientes de conocimiento, red de Leverage, conocimiento visible adentro del cerebro (saber)
+     objeto, sinapsis, corrientes de conocimiento, conocimiento visible adentro del cerebro (saber)
      y el tono del fondo.
    - Entre la estación k y k+1 la transición ocupa el tramo central (18 % a 82 %): cerca de cada estación hay una meseta
      quieta para leer. La cámara recorre una curva Catmull-Rom por sus posiciones.
@@ -31,7 +31,7 @@ const L = (o: Partial<Llave> & { forma: number }): Llave => ({
   ...o,
 });
 const C = (r: number, g: number, b: number): V3 => [r / 255, g / 255, b / 255];
-const { cerebro, hoja, grafico, pregunta, nube } = FORMAS;
+const { cerebro, pregunta, nube } = FORMAS;
 
 // tamaños aproximados de cada forma vista de frente (unidades del objeto a escala 1)
 export const CAJAS = {
@@ -44,44 +44,29 @@ export const CAJAS = {
   conFuentes: { hw: 2.05, hh: 1.75, cy: -0.05 },
 };
 
-// 05 · Entregables: detrás del carrusel no hay formas (el abanico que se deslizaba se veía cortado entre las tarjetas):
-// las partículas se sueltan en un polvo quieto y tenue, igual en las 5 estaciones (así nada se mueve detrás al pasar).
+// 02 · Entregables: detrás del Roadmap y las piezas no hay formas (se verían cortadas entre las tarjetas): las
+// partículas se sueltan en un polvo quieto y tenue.
 const polvoQuieto = (base: Partial<Llave>): Llave =>
   L({ forma: nube, rot: [0.18, 0, 0], sinapsis: 0, nucleo: 0, brillo: 0.3, fondo: C(15, 14, 12), polvo: 0.5, ...base });
 
+/* 4 estaciones (feedback de Juan, 02/12): inicio con las tres fuentes entrando al cerebro, entregables, preguntas y
+   tu Roadmap. El cerebro del inicio encaja en su zona (al costado del texto en PC, abajo en el celular) y las
+   corrientes salen de las tarjetas de las fuentes (motor.ts → fuentesHTML). */
 export const APAISADO: Llave[] = [
-  // 01 · Inicio
-  L({ forma: cerebro, pos: [1.35, 0, 0], rot: [0.06, -1.38, 0], escala: [1.32, 1.32, 1.32], cam: [0, 0.05, 6.3], sinapsis: 0.6, nucleo: 0.4, saber: 0.12 }),
-  // 02 · La diferencia: las partículas arman un documento hecho
-  L({ forma: hoja, pos: [1.5, 0, 0.3], rot: [0.04, -0.32, -0.03], escala: [0.82, 0.82, 0.82], cam: [0.25, 0.3, 6.1], mira: [0.25, 0, 0], sinapsis: 0, brillo: 0.95, nucleo: 0.12, fondo: C(16, 14, 12) }),
-  // 03 · El conocimiento: tres fuentes alimentan el cerebro
-  L({ forma: cerebro, pos: [0.55, -0.05, 0], rot: [0.12, -1.55, 0], escala: [1.2, 1.2, 1.2], cam: [1.1, 0.9, 7.9], mira: [0.4, 0, 0], sinapsis: 0.85, brillo: 1.05, nucleo: 0.55, flujos: 1, fuentes: 1, saber: 0.35, fondo: C(19, 13, 10) }),
-  // 04 · Adentro: la cámara entra y aparece lo que sabe (documentos, pantallas, fotos)
-  L({ forma: cerebro, pos: [0, 0, 0], rot: [0.1, -1.9, 0], cam: [0.12, 0.06, 0.95], mira: [0, 0, -1], fov: 56, sinapsis: 0.35, brillo: 0.42, nucleo: 0.55, flujos: 0.3, saber: 0.7, fondo: C(20, 12, 9) }),
-  // 05 · Entregables (5 estaciones): polvo quieto detrás del carrusel
-  ...[0, 1, 2, 3, 4].map(() => polvoQuieto({ pos: [0, -0.4, -3], cam: [0, 0.1, 6.6], mira: [0, -0.05, 0] })),
-  // 06 · Juan IA: el cerebro queda atrás, tenue; adelante, el producto real (HTML)
-  L({ forma: cerebro, pos: [-2.6, -0.4, -6], rot: [0.06, -1.3, 0], escala: [1.3, 1.3, 1.3], cam: [0, 0, 6.4], sinapsis: 0.15, brillo: 0.22, nucleo: 0.15, saber: 0.2, fondo: C(14, 13, 12) }),
-  // 07 · Leverage: la cámara se aleja, el cerebro al centro de la red
-  L({ forma: cerebro, pos: [2.95, -0.15, 0], rot: [0.06, -1.3, 0], escala: [0.8, 0.8, 0.8], cam: [0.3, 0.7, 13.5], sinapsis: 0.55, nucleo: 0.75, red: 1, fondo: C(12, 12, 12) }),
-  // 08 · Resultados: el gráfico crece
-  L({ forma: grafico, pos: [1.75, -0.1, 0], rot: [0.05, -0.38, 0], cam: [0, 0.25, 6.9], sinapsis: 0, nucleo: 0.1, fondo: C(15, 13, 11) }),
-  // 09 · Preguntas: un signo de pregunta de partículas (el punto en rojo)
+  // 01 · Inicio: el cerebro con sus tres fuentes de conocimiento
+  L({ forma: cerebro, rot: [0.1, -1.5, 0], cam: [0, 0.05, 6.6], sinapsis: 0.8, brillo: 1.05, nucleo: 0.55, flujos: 1, fuentes: 1, saber: 0.3, fondo: C(18, 13, 11), caja: CAJAS.cerebro }),
+  // 02 · Entregables: polvo quieto detrás del Roadmap
+  polvoQuieto({ pos: [0, -0.4, -3], cam: [0, 0.1, 6.6], mira: [0, -0.05, 0] }),
+  // 03 · Preguntas: un signo de pregunta de partículas (el punto en rojo)
   L({ forma: pregunta, pos: [2.85, 0.05, -0.6], rot: [0.04, -0.42, 0.04], escala: [0.88, 0.88, 0.88], cam: [0, 0, 7.2], sinapsis: 0, brillo: 0.85, nucleo: 0.2, fondo: C(17, 16, 14), polvo: 0.6, caja: CAJAS.pregunta }),
-  // 10 · Tu plan: el cerebro completo, cargado de todo lo que se vio (encaja en su zona)
+  // 04 · Tu Roadmap: el cerebro completo, cargado (encaja en su zona)
   L({ forma: cerebro, pos: [0, 0.3, 0], rot: [0.08, -1.38, 0], escala: [1.15, 1.15, 1.15], cam: [0, 0, 7.2], mira: [0, 0, 0], sinapsis: 0.75, brillo: 1.15, nucleo: 1, flujos: 0.25, saber: 1, fondo: C(19, 12, 10), polvo: 0.8, caja: CAJAS.cargado }),
 ];
 
 const V = (o: Partial<Llave> & { forma: number }) => L({ cam: [0, 0, 8.6], mira: [0, 0, 0], fov: 46, ...o });
 export const VERTICAL: Llave[] = [
-  V({ forma: cerebro, pos: [0, 1.6, 0], rot: [0.06, -1.38, 0], escala: [0.85, 0.85, 0.85], sinapsis: 0.5, nucleo: 0.4, saber: 0.12, caja: CAJAS.cerebro }),
-  V({ forma: hoja, pos: [0, 1.5, 0], rot: [0.03, -0.18, 0], escala: [0.7, 0.7, 0.7], sinapsis: 0, nucleo: 0.1, fondo: C(16, 14, 12), caja: CAJAS.hoja }),
-  V({ forma: cerebro, pos: [0, -0.4, 0], rot: [0.12, -1.55, 0], escala: [0.8, 0.8, 0.8], sinapsis: 0.8, nucleo: 0.55, flujos: 1, fuentes: 1, saber: 0.35, fondo: C(19, 13, 10), caja: CAJAS.conFuentes }),
-  L({ forma: cerebro, pos: [0, 0, 0], rot: [0.1, -1.9, 0], cam: [0.1, 0.05, 1.0], mira: [0, 0, -1], fov: 62, sinapsis: 0.35, brillo: 0.42, nucleo: 0.55, flujos: 0.3, saber: 0.7, fondo: C(20, 12, 9) }),
-  ...[0, 1, 2, 3, 4].map(() => polvoQuieto({ pos: [0, 0.2, -3.5], cam: [0, 0, 8.6], fov: 46, brillo: 0.24 })),
-  V({ forma: cerebro, pos: [0, 2.2, -5], rot: [0.06, -1.3, 0], escala: [1.1, 1.1, 1.1], sinapsis: 0.12, brillo: 0.2, nucleo: 0.12, saber: 0.2, fondo: C(14, 13, 12) }),
-  V({ forma: cerebro, pos: [0, 1.6, 0], rot: [0.06, -1.3, 0], escala: [0.55, 0.55, 0.55], cam: [0, 0, 11], sinapsis: 0.5, nucleo: 0.75, red: 1, fondo: C(12, 12, 12), caja: CAJAS.red }),
-  V({ forma: grafico, pos: [0, -1.2, 0], rot: [0.05, -0.3, 0], escala: [0.62, 0.62, 0.62], sinapsis: 0, nucleo: 0.1, fondo: C(15, 13, 11), caja: CAJAS.grafico }),
+  V({ forma: cerebro, rot: [0.1, -1.5, 0], sinapsis: 0.75, brillo: 1.05, nucleo: 0.55, flujos: 1, fuentes: 1, saber: 0.3, fondo: C(18, 13, 11), caja: CAJAS.cerebro }),
+  polvoQuieto({ pos: [0, 0.2, -3.5], cam: [0, 0, 8.6], fov: 46, brillo: 0.24 }),
   V({ forma: pregunta, pos: [0, 2.3, -1], rot: [0.04, -0.4, 0.03], escala: [0.5, 0.5, 0.5], sinapsis: 0, brillo: 0.8, nucleo: 0.2, fondo: C(17, 16, 14), polvo: 0.6, caja: CAJAS.pregunta }),
   V({ forma: cerebro, pos: [0, 0.4, 0], rot: [0.08, -1.38, 0], escala: [0.8, 0.8, 0.8], sinapsis: 0.7, brillo: 1.1, nucleo: 1, flujos: 0.15, saber: 1, fondo: C(19, 12, 10), polvo: 0.8, caja: CAJAS.cargado }),
 ];

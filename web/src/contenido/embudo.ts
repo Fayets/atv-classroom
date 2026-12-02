@@ -41,8 +41,8 @@ export const EMBUDO = {
   // plan por email, cambiar este texto antes de publicar. {nombre} = primer nombre, {email} = el email que escribió.
   // Si la respuesta trae { planUrl: "https://..." }, se muestra el botón "Ver mi plan".
   mensajes: {
-    A: { titulo: "Listo, {nombre}.", texto: "Juan IA ya tiene tu negocio. Tu plan personalizado te va a llegar a {email}.", mientras: "Mientras tanto, podés seguir recorriendo cómo trabaja Juan IA." },
-    B: { titulo: "Listo, {nombre}.", texto: "Recibimos tu negocio. Con lo que nos contaste, el equipo de ATV te va a escribir por WhatsApp o por email para seguir con tu plan.", mientras: "Mientras tanto, podés seguir recorriendo cómo trabaja Juan IA." },
+    A: { titulo: "Listo, {nombre}.", texto: "Juan IA ya tiene tu negocio. Tu Roadmap y tus entregables te van a llegar a {email}.", mientras: "Mientras tanto, podés seguir recorriendo cómo trabaja Juan IA." },
+    B: { titulo: "Listo, {nombre}.", texto: "Recibimos tu negocio. Con lo que nos contaste, el equipo de ATV te va a escribir por WhatsApp o por email para seguir con tu Roadmap.", mientras: "Mientras tanto, podés seguir recorriendo cómo trabaja Juan IA." },
   },
 };
 

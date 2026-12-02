@@ -32,7 +32,6 @@
 .pn-cuerpo { display: grid; gap: 22px; }
 .pn-intro { font-size: 16px; line-height: 1.5; color: var(--marfil-2); }
 .pn-intro i { font-style: normal; color: var(--marfil-3); }
-.pn-aviso { font-size: 13px; line-height: 1.5; color: var(--marfil-3); padding: 10px 14px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--marfil-5); }
 .pn-cierre { font-size: 18px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.3; }
 .pn-fuentes { gap: 26px; }
 .pn-foto { width: min(220px, 60%); aspect-ratio: 3 / 4; overflow: hidden; border-radius: 6px; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
@@ -42,17 +41,6 @@
 .pn-fuente .cifra { margin: 10px 0; font-size: 44px; }
 .pn-fuente p:not(.rotulo):not(.cifra) { font-size: 15.5px; line-height: 1.5; color: var(--marfil-2); }
 .pn-aclara { margin-top: 10px; font-size: 12.5px !important; color: var(--marfil-3) !important; }
-.pn-areas { display: grid; gap: 14px; }
-.pn-areas li { padding-top: 14px; border-top: 1px solid var(--marfil-5); }
-.pn-area-cab { display: flex; align-items: baseline; gap: 10px; font-size: 19px; letter-spacing: -0.02em; }
-.pn-area-cab b { font-weight: 500; }
-.pn-area-cab span { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rojo-luz); }
-.pn-areas p { margin-top: 4px; font-size: 14.5px; line-height: 1.5; color: var(--marfil-2); }
-.pn-puestos { font-family: var(--mono); font-size: 11px !important; letter-spacing: 0.03em; color: var(--marfil-3) !important; }
-.pn-pantallas { position: relative; padding: 0 16% 14% 0; }
-.pn-pc { border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px rgba(242, 236, 226, 0.14), 0 40px 70px -40px #000; }
-.pn-tel { position: absolute; right: 0; bottom: 0; width: 28%; aspect-ratio: 9 / 19; padding: 5px; border-radius: 20px; background: #1d1b19; box-shadow: 0 0 0 1px rgba(242, 236, 226, 0.16), 0 30px 50px -24px #000; overflow: hidden; }
-.pn-tel img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 15px; }
 .pn-testimonios { display: grid; gap: 18px; }
 .pn-testimonios li { padding: 20px; border-radius: 6px 18px 18px 18px; box-shadow: inset 0 0 0 1px var(--marfil-5); }
 
@@ -91,13 +79,6 @@
 .ev-cuenta b { color: var(--marfil); font-weight: 500; }
 @media (prefers-reduced-motion: reduce) { .ev-hoja { animation: none; } }
 
-/* demo */
-.demo-problemas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.demo-problemas button { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 14px; border-radius: 14px; font-size: 14.5px; line-height: 1.3; color: var(--marfil-2); box-shadow: inset 0 0 0 1px var(--marfil-4); transition: background-color 0.2s, color 0.2s; }
-.demo-problemas .radio { flex: none; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--marfil-3); }
-.demo-problemas button[aria-checked="true"] { color: var(--marfil); background: rgba(242, 236, 226, 0.06); box-shadow: inset 0 0 0 1px rgba(242, 236, 226, 0.32); }
-.demo-problemas button[aria-checked="true"] .radio { box-shadow: inset 0 0 0 5px var(--rojo-luz); }
-.app--demo .app-charla { padding: 22px 16px 18px; }
 
 /* explorar */
 .mapa { display: grid; gap: 4px; }
@@ -144,7 +125,6 @@
   .capa-cab { margin-top: -18px; padding-top: 18px; top: -18px; border-radius: 22px 22px 0 0; }
   .capa--formulario { padding: 0; align-items: flex-end; }
   .capa--formulario .capa-caja { width: min(680px, 100%); max-height: calc(100dvh - 24px - var(--seg-arriba)); padding: 0; border-radius: 22px 22px 0 0; }
-  .demo-problemas { grid-template-columns: minmax(0, 1fr); }
   /* visor de entregables: hoja inferior; el índice como pestañas arriba, la hoja, pasar, y la invitación al final */
   .capa--p-entregables { padding: 0; align-items: flex-end; }
   .capa--p-entregables .capa-caja { width: min(720px, 100%); max-height: calc(100dvh - 24px - var(--seg-arriba)); padding: 0; border-radius: 22px 22px 0 0; animation-name: capa-sube; }

@@ -264,11 +264,11 @@ const AREAS: { pos: [number, number, number]; agentes: number }[] = [
 ];
 // Fuentes de conocimiento (relativas al cerebro) y la región a la que entra cada una
 const FUENTES: [number, number, number][] = [[-2.35, -0.95, 1.4], [3.0, 1.55, -1.2], [2.9, -1.75, 0.6]];
-// Vertical (s desde que la escena 03 queda activa): la fila f aparece a FLU_INICIO - 0,35 + f × FLU_PASO
-// (escenario.css: 0,3 s + i × 0,9 s); de ella sale su corriente a FLU_INICIO + f × FLU_PASO, tarda FLU_VIAJE en entrar
+// Inicio (s desde que la escena queda activa y la escena 3D está lista): de la tarjeta f sale su corriente a FLU_INICIO + f × FLU_PASO, tarda FLU_VIAJE en entrar
 // al cerebro y al entrar hay un destello (se cargó información).
 const FLU_INICIO = 0.65, FLU_PASO = 0.9, FLU_VIAJE = 0.7;
-const DESTINOS: [number, number, number][] = [[0, 0.1, 0.95], [0, 0.62, -0.1], [0, -0.35, -0.85]];
+// (con el giro del inicio: 0 entra por arriba, 1 por la derecha, 2 por abajo a la izquierda, como sus tarjetas)
+const DESTINOS: [number, number, number][] = [[0, 0.65, 0.1], [0, 0.1, -0.95], [0, -0.35, 0.85]];
 
 export function crearMotor(lienzo: HTMLCanvasElement, calidadInicial: Calidad, avisos: { listo: () => void; fallo: () => void; quieto: boolean }): Motor {
   let calidad = calidadInicial;
@@ -586,13 +586,13 @@ export function crearMotor(lienzo: HTMLCanvasElement, calidadInicial: Calidad, a
     mF.uniforms.uFlujos.value = fl * pesoCerebro;
     flujo.visible = fl * pesoCerebro > 0.01;
     // vertical: cada corriente sale de SU fila de cifras y entra al cerebro, de a una; al entrar, un destello
-    const filas = retrato && fuentesRect.every((r) => r && r.w > 0);
+    const filas = fuentesRect.every((r) => r && r.w > 0);
     const alc = mF.uniforms.uAlcance.value as Vector3;
     destello = 0;
     if (filas) {
       alc.set(...([0, 1, 2].map((f) => Math.min(1, Math.max(0, (fluT - FLU_INICIO - f * FLU_PASO) / FLU_VIAJE))) as [number, number, number]));
       for (let f = 0; f < 3; f++) { const x = (fluT - (FLU_INICIO + f * FLU_PASO + FLU_VIAJE)) * 5; destello += x > -0.6 ? Math.exp(-x * x) : 0; }
-      mFu.uniforms.uFuentes.value = 0; fuentes.visible = false; // en vertical las corrientes salen de las cifras, sin nubes
+      mFu.uniforms.uFuentes.value = 0; fuentes.visible = false; // las corrientes salen de las tarjetas de las fuentes, sin nubes
     } else alc.set(1, 1, 1);
     mU.uniforms.uBrillo.value = actual.brillo * (1 + destello * 0.5);
     if (flujo.visible) {
@@ -602,7 +602,9 @@ export function crearMotor(lienzo: HTMLCanvasElement, calidadInicial: Calidad, a
         const fila = filas ? fuentesRect[f] : null;
         if (fila) {
           p3.set(...DESTINOS[f]).applyMatrix4(uComunes.uObjeto.value);
-          enPantalla(fila.x + Math.min(95, fila.w * 0.25), fila.y + fila.h / 2, camara.position.distanceTo(pos) * 0.92, p0); // desde el centro de la cifra
+          // desde el borde de la tarjeta que mira al cerebro
+          const sx = Math.min(fila.x + fila.w - 12, Math.max(fila.x + 12, cxP)), sy = Math.min(fila.y + fila.h - 12, Math.max(fila.y + 12, cyP));
+          enPantalla(sx, sy, camara.position.distanceTo(pos) * 0.92, p0);
           p1.copy(p0).lerp(p3, 0.3).add(tmp.set(f === 1 ? 0.45 : -0.45, 0.15, 0.3));
           p2.copy(p0).lerp(p3, 0.72).add(tmp.set(f === 0 ? 0.3 : -0.3, -0.1, 0.2));
         } else {
@@ -612,7 +614,7 @@ export function crearMotor(lienzo: HTMLCanvasElement, calidadInicial: Calidad, a
         }
       }
     }
-    foto.visible = !!texFoto && !retrato && actual.fuentes > 0.01;
+    foto.visible = !!texFoto && !retrato && !filas && actual.fuentes > 0.01; // con las tarjetas del inicio, la foto va en la tarjeta
     if (foto.visible) {
       foto.position.copy(uF[0]).add(tmp.set(0, 0, 0.25));
       foto.quaternion.copy(camara.quaternion);

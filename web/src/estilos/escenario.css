@@ -10,7 +10,6 @@
 html.inmersivo, html.inmersivo body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 html.inmersivo body { position: fixed; inset: 0; touch-action: none; }
 html.inmersivo [data-libre] { touch-action: pan-y; overscroll-behavior: contain; }
-html.inmersivo [data-carrusel] { touch-action: none; }
 
 /* ---------- Escena ---------- */
 .escena { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--noche); overflow: hidden; }
@@ -24,13 +23,12 @@ html.inmersivo [data-carrusel] { touch-action: none; }
 .escena--lista .escena-poster { opacity: 0; }
 .escena--sin .escena-poster, html:not(.js) .escena-poster {
   background:
-    radial-gradient(closest-side, rgba(226, 85, 63, 0.13), rgba(226, 85, 63, 0) 72%) calc(70vw - 40vh) 50% / 80vh 80vh no-repeat,
-    url("/img/cerebro-poster.webp") calc(70vw - 36vh) 50% / 72vh 72vh no-repeat;
+    radial-gradient(closest-side, rgba(226, 85, 63, 0.13), rgba(226, 85, 63, 0) 72%) calc(70vw - 40vh) 50% / 80vh 80vh no-repeat;
 }
 .escena-velo { position: absolute; inset: 0; background: radial-gradient(130% 100% at 60% 45%, transparent 45%, rgba(10, 9, 8, 0.6) 100%); }
 @media (max-aspect-ratio: 85/100) {
-  .escena-poster { background: radial-gradient(closest-side, rgba(226, 85, 63, 0.13), rgba(226, 85, 63, 0) 72%) 50% 16% / 100vw 100vw no-repeat; }
-  .escena--sin .escena-poster, html:not(.js) .escena-poster { background: radial-gradient(closest-side, rgba(226, 85, 63, 0.13), rgba(226, 85, 63, 0) 72%) 50% 16% / 100vw 100vw no-repeat, url("/img/cerebro-poster.webp") 50% 12% / 84vw 84vw no-repeat; }
+  .escena-poster { background: radial-gradient(closest-side, rgba(226, 85, 63, 0.13), rgba(226, 85, 63, 0) 72%) 50% 72% / 100vw 100vw no-repeat; }
+  .escena--sin .escena-poster, html:not(.js) .escena-poster { background: radial-gradient(closest-side, rgba(226, 85, 63, 0.13), rgba(226, 85, 63, 0) 72%) 50% 72% / 100vw 100vw no-repeat; }
   .escena-velo { background: linear-gradient(to bottom, rgba(10, 9, 8, 0.15), transparent 22%, transparent 55%, rgba(10, 9, 8, 0.55) 100%); }
 }
 
@@ -110,8 +108,6 @@ html.inmersivo [data-carrusel] { touch-action: none; }
 @media (prefers-reduced-motion: reduce) { .est { transition: opacity 0.35s linear; } .est-texto { transform: none; } }
 
 .sello { display: flex; align-items: center; gap: 12px; margin-bottom: clamp(18px, 3.4vh, 32px); }
-.hero-l1 { display: block; }
-.hero-l2 { display: block; margin-top: 0.2em; font-size: 0.56em; line-height: 1.04; letter-spacing: -0.035em; color: var(--rojo-luz); text-shadow: 0 0 6px rgba(14, 13, 12, 0.9), 0 0 22px rgba(14, 13, 12, 0.95); }
 .t-est > span, .t-est .medio, .t-est .rojo { display: block; }
 .rotulo-est { margin-bottom: clamp(14px, 2.6vh, 24px); }
 .nota { margin-top: 12px; font-size: 15px; line-height: 1.5; color: var(--marfil-3); max-width: 46ch; }
@@ -120,146 +116,154 @@ html.inmersivo [data-carrusel] { touch-action: none; }
 .cierre { margin-top: clamp(20px, 3.4vh, 30px); font-size: clamp(19px, 1.6vw, 25px); font-weight: 500; letter-spacing: -0.025em; line-height: 1.2; max-width: 32ch; text-wrap: balance; }
 .sub { margin-top: 18px; font-size: clamp(18px, 1.55vw, 24px); font-weight: 500; letter-spacing: -0.02em; color: var(--marfil-2); }
 
-/* 01 · inicio */
-.est--inicio .est-texto { max-width: min(760px, 52vw); }
-.est--inicio .t-hero { margin-bottom: clamp(18px, 3vh, 28px); }
+/* ---------- 01 · Inicio: la promesa a la izquierda, el cerebro con sus tres fuentes a la derecha ---------- */
+.est--inicio { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); align-items: center; column-gap: clamp(20px, 3vw, 56px); }
+.est--inicio .est-texto { max-width: 640px; }
+.est--inicio .t-hero { font-size: clamp(30px, min(3.3vw, 5.9vh), 60px); letter-spacing: -0.045em; line-height: 1.02; text-shadow: 0 0 6px rgba(14, 13, 12, 0.9), 0 0 22px rgba(14, 13, 12, 0.95); }
+.hero-l1 { display: block; }
+/* la cifra que cambia: una ventana de un renglón; la pista sube de a una cifra (sin mover nada alrededor: el ancho lo da
+   la cifra más ancha, que está invisible en .gira-medida) */
+.hero-cifra { display: block; margin-top: 0.1em; font-size: 1.75em; line-height: 1; letter-spacing: -0.055em; color: var(--rojo-luz); }
+.gira { display: inline-flex; align-items: flex-start; white-space: nowrap; }
+.gira-mon { margin: 0.2em 0.08em 0 0; font-size: 0.46em; letter-spacing: -0.02em; color: var(--marfil-2); }
+.gira-ventana { position: relative; display: inline-block; height: 1.1em; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
+.gira-medida { display: grid; visibility: hidden; }
+.gira-medida > span { grid-area: 1 / 1; line-height: 1.1em; }
+.gira-pista { position: absolute; left: 0; top: 0; display: grid; animation: gira 10s var(--curva) infinite; }
+.gira-pista > span { height: 1.1em; line-height: 1.1em; }
+@keyframes gira {
+  0%, 20% { transform: translateY(0); }
+  25%, 45% { transform: translateY(-1.1em); }
+  50%, 70% { transform: translateY(-2.2em); }
+  75%, 95% { transform: translateY(-3.3em); }
+  100% { transform: translateY(-4.4em); }
+}
+.hero-tiempo { margin-top: clamp(10px, 1.8vh, 18px); font-size: clamp(18px, 1.5vw, 24px); font-weight: 500; letter-spacing: -0.02em; color: var(--marfil); text-shadow: 0 0 18px rgba(14, 13, 12, 0.95); }
+.est--inicio .cta-fila { margin-top: clamp(18px, 3.4vh, 32px); }
 
-/* 02 · diferencia: cuatro pares problema → entregable, en una grilla editorial de 2×2 que entra de a uno */
-.est--diferencia .est-texto { max-width: min(640px, 48vw); }
-.pares { margin-top: clamp(22px, 4vh, 36px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; border-top: 1px solid var(--marfil-4); }
-.pares li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; padding: 16px 0 14px; border-bottom: 1px solid var(--marfil-5); }
-.par-n { grid-row: 1 / span 2; padding-top: 3px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--rojo-luz); }
-.par-si { font-size: 14px; line-height: 1.35; color: var(--marfil-3); }
-.par-rec { font-size: clamp(18px, 1.5vw, 23px); font-weight: 500; letter-spacing: -0.025em; line-height: 1.15; }
-.par-rec b { font-weight: 500; color: var(--marfil); }
-html.inmersivo .est--diferencia .pares li { opacity: 0; transform: translateY(10px); transition: opacity 0.6s var(--curva), transform 0.7s var(--curva); transition-delay: calc(0.2s + var(--i) * 0.16s); }
-html.inmersivo .est--diferencia.activa .pares li { opacity: 1; transform: none; }
+/* el mapa: arriba la experiencia propia, a la derecha los referentes, abajo a la izquierda los clientes; el cerebro en
+   el medio (su zona). De cada tarjeta sale su corriente al cerebro (motor.ts). */
+.hero-mapa { align-self: stretch; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.nodos { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px clamp(10px, 1.4vw, 22px); }
+.nodo-zona { grid-column: 1; grid-row: 2; position: relative; min-height: 0; }
+.nodo-zona .zona-3d { display: block; position: absolute; inset: 0; }
+.nodo--yo { grid-column: 1; grid-row: 1; justify-self: center; }
+.nodo--dinero { grid-column: 2; grid-row: 2; align-self: center; }
+.nodo--clientes { grid-column: 1; grid-row: 3; justify-self: start; }
+.nodo-btn { display: flex; align-items: center; gap: 12px; padding: 9px 16px 9px 9px; border-radius: 16px; background: rgba(20, 18, 16, 0.74); box-shadow: inset 0 0 0 1px var(--marfil-4), 0 24px 40px -28px #000; text-align: left; transition: box-shadow 0.25s, background-color 0.25s; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.nodo-btn:hover { background: rgba(30, 27, 24, 0.84); box-shadow: inset 0 0 0 1px rgba(242, 236, 226, 0.3), 0 24px 40px -28px #000; }
+.nodo-marca { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+.nodo-foto { overflow: hidden; box-shadow: 0 0 0 2px var(--noche-2), 0 0 0 3.5px var(--rojo-luz); }
+.nodo-foto img { width: 100%; height: 100%; object-fit: cover; }
+.nodo-caras { display: flex; width: auto; height: auto; border-radius: 0; }
+.nodo-caras i { display: grid; place-items: center; width: 30px; height: 30px; margin-left: -8px; border-radius: 50%; background: linear-gradient(160deg, #3a332d, #221e1a); box-shadow: 0 0 0 2px #151311; font-family: var(--mono); font-size: 9.5px; font-style: normal; letter-spacing: 0.02em; color: var(--marfil-2); }
+.nodo-caras i:first-child { margin-left: 0; }
+.nodo-icono { color: var(--rojo-luz); background: rgba(226, 85, 63, 0.12); box-shadow: inset 0 0 0 1px rgba(226, 85, 63, 0.34); }
+.nodo-icono svg { width: 22px; height: 22px; }
+.nodo-datos { display: grid; gap: 4px; }
+.nodo-cifra { font-size: clamp(22px, 1.9vw, 31px); font-weight: 500; letter-spacing: -0.045em; line-height: 1; white-space: nowrap; color: var(--marfil); }
+.nodo-cifra .mon { margin-right: 0.04em; font-size: 0.5em; letter-spacing: -0.01em; vertical-align: 0.72em; color: var(--marfil-2); }
+.nodo-tx { font-size: 13px; line-height: 1.3; color: var(--marfil-2); white-space: nowrap; }
+.nodo-tx .tx-c { display: none; }
+.nodo-nombres { max-width: 21ch; font-size: 11px; line-height: 1.4; color: var(--marfil-3); }
+.nodo--dinero .nodo-btn { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 16px 13px; }
+/* tu negocio entra, sale el Roadmap: una línea fina con una luz que la recorre */
+.hero-proceso { flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--marfil-3); white-space: nowrap; }
+.hero-proceso b { font-weight: 600; color: var(--rojo-luz); }
+.hero-proceso i { position: relative; width: 34px; height: 1px; overflow: hidden; background: var(--marfil-4); }
+.hero-proceso i::after { content: ""; position: absolute; top: 0; left: -12px; width: 12px; height: 1px; background: var(--rojo-luz); box-shadow: 0 0 6px var(--rojo-luz); animation: proceso 2.4s linear infinite; }
+.hero-proceso i + span + i::after { animation-delay: 1.2s; }
+@keyframes proceso { to { transform: translateX(48px); } }
+@media (prefers-reduced-motion: reduce) { .gira-pista, .hero-proceso i::after { animation: none; } .hero-proceso i::after { display: none; } }
+/* mientras carga la escena 3D (y siempre, si no hay WebGL) el cerebro es una imagen fija en su zona; cuando la escena
+   está lista, la imagen se desvanece y queda el cerebro de partículas */
+:is(.est--inicio, .est--plan) .zona-3d::before { content: ""; position: absolute; inset: 0; background: url("/img/cerebro-poster.webp") center / contain no-repeat; opacity: 0.85; transition: opacity 1.2s var(--curva); pointer-events: none; }
+.escena--lista ~ .ui :is(.est--inicio, .est--plan) .zona-3d::before { opacity: 0; }
+.est--plan .zona-3d { position: relative; }
 
-/* 03 · conocimiento */
-.est--conocimiento { justify-content: flex-start; }
-.est--conocimiento .est-texto { max-width: min(620px, 46vw); }
-/* "Una inteligencia especializada." en su renglón (no llega al cerebro) y con un halo oscuro detrás: se lee sobre las partículas */
-.est--conocimiento .sub .rojo { display: block; }
-.est--conocimiento :is(.sub, .t-est) { text-shadow: 0 0 6px rgba(14, 13, 12, 0.9), 0 0 22px rgba(14, 13, 12, 0.95); }
-.fuentes { margin-top: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; max-width: 1100px; }
-.fuente .cifra { margin: 10px 0 10px; font-size: clamp(34px, 3.2vw, 54px); }
-.fuente-tx { font-size: 14.5px; line-height: 1.45; color: var(--marfil-2); max-width: 34ch; }
-.fuente .rotulo b { color: var(--rojo-luz); margin-right: 6px; }
-
-/* 04 · adentro */
-.est--sistematizado { align-items: center; justify-content: flex-end; text-align: center; padding-left: var(--gut); padding-bottom: calc(130px + var(--seg-abajo)); }
-.est--sistematizado .est-texto { max-width: 900px; }
-.est--sistematizado .est-texto::before { content: ""; position: absolute; inset: -24% -14%; z-index: -1; background: radial-gradient(closest-side, rgba(12, 10, 9, 0.86), rgba(12, 10, 9, 0.6) 55%, rgba(12, 10, 9, 0)); }
-.est--sistematizado .t-sub, .est--sistematizado .firma { text-shadow: 0 0 30px rgba(14, 13, 12, 0.95); }
-.firma { margin-top: 22px; font-size: clamp(19px, 1.7vw, 27px); font-weight: 500; letter-spacing: -0.025em; }
-
-/* 05 · entregables: el carrusel */
+/* ---------- 02 · Entregables: el Roadmap al centro y tres entregables alrededor ---------- */
 .est--entregables { justify-content: flex-start; }
-.est--entregables .est-texto { max-width: min(760px, 60vw); }
-.carrusel { position: relative; flex: none; margin: clamp(18px, 3.4vh, 34px) calc(-1 * var(--gut)) 0 calc(-1 * (var(--riel) + var(--gut))); overflow: hidden; }
-.carrusel-pista { display: flex; gap: clamp(14px, 1.8vw, 28px); align-items: stretch; will-change: transform; }
-.tarjeta { flex: none; display: flex; flex-direction: column; width: min(440px, 34vw); opacity: calc(0.42 + 0.58 * var(--cerca, 0)); transform: scale(calc(0.88 + 0.12 * var(--cerca, 0))); transform-origin: center top; }
-/* la vista crece hasta su contenido (nunca se corta) con un mínimo; como la pista estira, todas quedan del alto de la mayor */
-.tarjeta-vista { position: relative; flex: 1 1 auto; min-height: clamp(220px, 32vh, 320px); padding: 18px 18px 18px; border-radius: 6px 20px 20px 20px; background: var(--hoja); color: var(--carbon); overflow: hidden; box-shadow: var(--sombra-hoja), inset 0 0 0 1px rgba(70, 52, 32, 0.12); text-shadow: none; }
-.tarjeta-vista * { text-shadow: none !important; }
-.tarjeta-muestra { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; vertical-align: 0.3em; font-family: var(--mono); font-size: 9.5px; font-weight: 400; letter-spacing: 0.13em; text-transform: uppercase; color: var(--marfil-3); white-space: nowrap; }
-.tarjeta-muestra::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--kraft); }
-.tarjeta-info { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 14px; align-items: start; margin-top: 16px; }
-.tarjeta-n { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; color: var(--rojo-luz); padding-top: 6px; }
-.tarjeta-nombre { font-size: clamp(21px, 1.7vw, 27px); letter-spacing: -0.03em; }
-.tarjeta-desc { margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--marfil-2); }
-.tarjeta-ver { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 500; white-space: nowrap; box-shadow: inset 0 0 0 1px var(--marfil-4); transition: box-shadow 0.2s, background-color 0.2s; }
-.tarjeta-ver svg { width: 13px; height: 13px; }
-.tarjeta-ver:hover { background: var(--marfil-5); box-shadow: inset 0 0 0 1px rgba(242, 236, 226, 0.32); }
-.carrusel-control { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 18px; }
-.carrusel-flecha { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; color: var(--marfil-2); box-shadow: inset 0 0 0 1px var(--marfil-4); transition: color 0.2s, box-shadow 0.2s; }
-.carrusel-flecha:first-child svg { transform: rotate(180deg); }
-.carrusel-flecha svg { width: 15px; height: 15px; }
-.carrusel-flecha:hover { color: var(--marfil); box-shadow: inset 0 0 0 1px rgba(242, 236, 226, 0.34); }
-.carrusel-cuenta { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; color: var(--marfil-3); }
-.carrusel-cuenta b { color: var(--marfil); }
-.carrusel-barra { position: relative; width: 110px; height: 1px; background: var(--marfil-4); }
-.carrusel-barra i { position: absolute; inset: 0; background: var(--rojo-luz); transform-origin: left; transform: scaleX(var(--avance, 0)); }
-.est-pie { margin-top: 18px; font-size: clamp(15px, 1.2vw, 18px); max-width: 60ch; }
-/* las vistas de cada entregable */
-.vista { font-size: 12.5px; line-height: 1.45; }
-.vista-rot { margin-top: 10px; font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: var(--rojo); }
-.vista-rot:first-child { margin-top: 2px; padding-right: 74px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vista-cita { margin-top: 4px; font-size: clamp(15px, 1.2vw, 18px); font-weight: 500; letter-spacing: -0.02em; line-height: 1.25; }
-.vista-tx { margin-top: 4px; color: var(--carbon-2); }
-.vista--contenido { display: grid; grid-template-columns: 38% minmax(0, 1fr); gap: 16px; }
-.tel-mini { padding: 6px; border-radius: 18px; background: #1d1b19; }
-.historias-mini { display: grid; gap: 5px; }
-.historias-mini li { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; padding: 6px 8px; border-radius: 10px; background: linear-gradient(160deg, #3a342e, #1c1916); color: #f6f1e8; font-size: 10px; line-height: 1.2; overflow: hidden; }
-.historias-mini span { font-family: var(--mono); font-size: 8px; letter-spacing: 0.08em; text-transform: uppercase; color: #f0a596; }
-.historias-mini b { font-weight: 500; }
-.chat-mini { display: grid; gap: 7px; margin-top: 8px; }
-.chat-mini li { max-width: 88%; padding: 8px 11px; border-radius: 14px 14px 14px 4px; background: #ece5da; font-size: 12.5px; line-height: 1.38; }
+.est--entregables .est-texto { max-width: none; }
+.est--entregables .t-est > span { display: inline; }
+.mesa { flex: 1 1 0; min-height: 0; max-height: 640px; margin-top: clamp(14px, 2.6vh, 26px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "setting roadmap oferta" "perfil roadmap pie"; gap: clamp(12px, 1.4vw, 22px); max-width: 1320px; }
+.roadmap { grid-area: roadmap; }
+.pieza--setting { grid-area: setting; }
+.pieza--oferta { grid-area: oferta; }
+.pieza--perfil { grid-area: perfil; }
+.mesa-pie { grid-area: pie; align-self: end; display: grid; gap: 14px; justify-items: start; }
+.mesa-pie p { font-size: clamp(14px, 1.1vw, 16px); line-height: 1.5; max-width: 34ch; }
+.pieza, .roadmap { position: relative; display: flex; flex-direction: column; min-height: 0; padding: 14px 16px 14px; border-radius: 6px 18px 18px 18px; background: var(--hoja); color: var(--carbon); box-shadow: var(--sombra-hoja), inset 0 0 0 1px rgba(70, 52, 32, 0.12); }
+.pieza *, .roadmap * { text-shadow: none !important; }
+.pieza-cab, .roadmap-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pieza-nombre { font-size: clamp(14.5px, 1.1vw, 16.5px); letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; }
+.pieza-ej { flex: none; display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--piedra); white-space: nowrap; }
+.pieza-ej::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--kraft); }
+/* el cuerpo muestra lo que entra; si no entra todo, se desvanece abajo (el documento completo está en "Ver completo") */
+.pieza-cuerpo { flex: 1 1 auto; min-height: 0; margin-top: 8px; padding-bottom: 14px; overflow: hidden; font-size: 12.5px; line-height: 1.45; -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent); mask-image: linear-gradient(#000 calc(100% - 18px), transparent); }
+.pieza-ver { flex: none; align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; height: 30px; margin-top: 4px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 500; color: var(--carbon); white-space: nowrap; box-shadow: inset 0 0 0 1px var(--linea-clara); transition: background-color 0.2s; }
+.pieza-ver svg { width: 12px; height: 12px; }
+.pieza-ver:hover { background: #f1ebe0; }
+.pieza-rot { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: var(--rojo); }
+.pieza-rot--obj { margin-top: 10px; }
+.pieza-tx { margin-top: 3px; color: var(--carbon-2); }
+.chat-mini { display: grid; gap: 6px; margin-top: 6px; }
+.chat-mini li { max-width: 90%; padding: 7px 10px; border-radius: 14px 14px 14px 4px; background: #ece5da; font-size: 12px; line-height: 1.38; }
 .chat-mini .de-vos { justify-self: end; border-radius: 14px 14px 4px 14px; background: var(--carbon); color: var(--hoja); }
-.chat-mini .escribiendo { display: flex; gap: 4px; padding: 10px 12px; }
+.chat-mini .escribiendo { display: flex; gap: 4px; padding: 9px 11px; }
 .chat-mini .escribiendo i { width: 6px; height: 6px; border-radius: 50%; background: #a49d92; }
-.angulos { display: grid; gap: 6px; }
-.angulos li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; padding: 7px 10px; border-radius: 10px; background: #f1ebe0; }
-.angulos span { grid-row: 1 / span 2; font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rojo); padding-top: 2px; }
-.angulos b { font-weight: 500; font-size: 13px; }
-.angulos i { font-style: normal; font-size: 11.5px; color: var(--carbon-2); }
-.linea-tiempo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
-.linea-tiempo li { padding: 6px 8px; border-top: 2px solid var(--rojo); background: #f6f1e8; font-size: 11px; line-height: 1.3; }
-.linea-tiempo b { display: block; font-family: var(--mono); font-size: 9.5px; font-weight: 600; color: var(--carbon); }
-.vista--oferta { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 6px; }
-.antes { padding: 10px 12px; border-radius: 12px; background: #efe9de; color: var(--piedra); }
-.antes .vista-tx { text-decoration: line-through; text-decoration-color: rgba(192, 57, 43, 0.6); }
+.pieza--oferta .pieza-cuerpo { display: grid; grid-template-rows: auto auto 1fr; gap: 6px; align-content: start; }
+.antes { padding: 9px 12px; border-radius: 12px; background: #efe9de; color: var(--piedra); }
+.antes .pieza-tx { text-decoration: line-through; text-decoration-color: rgba(192, 57, 43, 0.6); }
 .flecha-oferta { justify-self: center; color: var(--rojo); }
-.flecha-oferta svg { width: 16px; height: 16px; }
-.despues { padding: 10px 12px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px rgba(192, 57, 43, 0.45); }
+.flecha-oferta svg { width: 15px; height: 15px; }
+.despues { padding: 9px 12px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px rgba(192, 57, 43, 0.45); }
 .despues ol { margin-top: 4px; display: grid; gap: 3px; padding-left: 16px; list-style: decimal; }
-.embudo-mini { display: grid; gap: 4px; }
-.embudo-mini li { position: relative; display: flex; justify-content: space-between; padding: 4px 10px; font-size: 12px; }
-.embudo-mini li i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--v) * 100%); min-width: 8%; border-radius: 4px; background: rgba(36, 35, 33, 0.09); }
-.embudo-mini li span, .embudo-mini li b { position: relative; }
-.embudo-mini li b { font-weight: 600; }
-.embudo-mini li.alerta i { background: rgba(192, 57, 43, 0.22); }
-.embudo-mini li.alerta b { color: var(--rojo); }
-.semanas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
-.semanas li { padding: 6px 8px; border-radius: 8px; background: #f1ebe0; font-size: 10.5px; line-height: 1.3; }
-.semanas b { display: block; font-family: var(--mono); font-size: 9px; color: var(--rojo); font-weight: 600; }
+.perfil-cab { display: flex; align-items: center; gap: 10px; }
+.perfil-avatar { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--carbon); color: var(--hoja); font-family: var(--mono); font-size: 11px; box-shadow: 0 0 0 2px var(--hoja), 0 0 0 3.5px var(--rojo); }
+.perfil-nombre { display: grid; line-height: 1.3; }
+.perfil-nombre b { font-size: 13px; font-weight: 500; }
+.perfil-nombre span { font-size: 11px; color: var(--piedra); }
+.perfil-bio { margin-top: 8px; font-size: 12.5px; line-height: 1.45; }
+.perfil-bio mark { padding: 0 3px; border-radius: 3px; background: rgba(192, 57, 43, 0.1); color: var(--rojo-hondo); }
+.perfil-llamado { margin-top: 4px; font-weight: 500; }
+.perfil-destacados { display: flex; gap: 12px; margin-top: 10px; }
+.perfil-destacados li { display: grid; justify-items: center; gap: 4px; font-size: 10px; line-height: 1.2; color: var(--carbon-2); white-space: nowrap; }
+.perfil-destacados i { width: 30px; height: 30px; border-radius: 50%; background: #f1ebe0; box-shadow: inset 0 0 0 1.5px var(--linea-clara); }
+/* el Roadmap */
+.roadmap { padding: 16px 20px 16px; }
+.roadmap-marca { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
+.roadmap-marca .marca-j { width: 22px; height: 22px; }
+.roadmap-titulo { margin-top: 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: clamp(22px, 1.9vw, 30px); letter-spacing: -0.035em; white-space: nowrap; }
+.roadmap-titulo span { font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--piedra); }
+.roadmap-diag { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: #f1ebe0; font-size: 12.5px; line-height: 1.45; color: var(--carbon-2); }
+.roadmap-diag b { display: block; margin-bottom: 2px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--rojo); }
+.roadmap-etapas { position: relative; flex: 1 1 auto; min-height: 0; margin-top: 12px; display: grid; align-content: start; gap: clamp(8px, 1.4vh, 14px); overflow: hidden; -webkit-mask-image: linear-gradient(#000 calc(100% - 16px), transparent); mask-image: linear-gradient(#000 calc(100% - 16px), transparent); padding-bottom: 12px; }
+.roadmap-etapas::before { content: ""; position: absolute; left: 13.5px; top: 14px; bottom: 26px; width: 1.5px; background: linear-gradient(var(--rojo), rgba(192, 57, 43, 0.12)); }
+.roadmap-etapas li { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; }
+.etapa-n { position: relative; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--hoja); box-shadow: inset 0 0 0 1.5px var(--rojo); font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--rojo); }
+.roadmap-etapas li:first-child .etapa-n { background: var(--rojo); color: #fff; }
+.etapa-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-top: 3px; }
+.etapa-cab b { font-size: 15px; font-weight: 500; letter-spacing: -0.02em; }
+.etapa-cab span { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; color: var(--piedra); white-space: nowrap; }
+.etapa-tarea { margin-top: 2px; font-size: 12.5px; line-height: 1.4; color: var(--carbon-2); }
+.etapa-ent { display: inline-flex; align-items: center; gap: 6px; margin-top: 5px; padding: 2px 8px; border-radius: 6px; background: rgba(192, 57, 43, 0.08); font-size: 11.5px; font-weight: 500; white-space: nowrap; }
+.etapa-ent::before { content: ""; flex: none; width: 8px; height: 10px; border: 1.4px solid var(--rojo); border-radius: 2px; }
+/* al llegar: el Roadmap se escribe de a una etapa y las piezas entran alrededor */
+html.inmersivo .est--entregables :is(.pieza, .roadmap-etapas li) { opacity: 0; transform: translateY(10px); transition: opacity 0.3s var(--curva), transform 0.3s var(--curva); }
+html.inmersivo .est--entregables.activa :is(.pieza, .roadmap-etapas li) { opacity: 1; transform: none; transition-duration: 0.6s, 0.7s; }
+html.inmersivo .est--entregables.activa .roadmap-etapas li { transition-delay: calc(0.25s + var(--i) * 0.14s); }
+html.inmersivo .est--entregables.activa .pieza--setting { transition-delay: 0.45s; }
+html.inmersivo .est--entregables.activa .pieza--oferta { transition-delay: 0.6s; }
+html.inmersivo .est--entregables.activa .pieza--perfil { transition-delay: 0.75s; }
+@media (prefers-reduced-motion: reduce) { html.inmersivo .est--entregables :is(.pieza, .roadmap-etapas li) { opacity: 1; transform: none; transition: none; } }
 
-/* 06 · Juan IA: el texto a la izquierda, el producto real a la derecha */
-.est--juan .est-texto { max-width: min(430px, 30vw); }
-.est--juan .lv-marco { position: absolute; right: calc(var(--gut) + 0.5vw); top: calc(50% + 10px); translate: 0 -50%; width: min(900px, 58vw); height: min(600px, calc(100dvh - var(--barra) - 200px)); }
-
-/* 07 · Leverage */
-.est--leverage .est-texto { max-width: min(470px, 34vw); }
-.est--leverage .lead { margin-top: 18px; }
-.sub-chico { margin-top: 20px; font-size: 16px; color: var(--marfil-2); }
-.control { margin-top: 8px; font-size: clamp(19px, 1.5vw, 24px); font-weight: 500; letter-spacing: -0.025em; line-height: 1.25; }
-.areas { position: absolute; right: var(--gut); bottom: calc(108px + var(--seg-abajo)); display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 18px 24px; }
-.area { max-width: 230px; }
-.area-cab { display: grid; justify-items: start; gap: 4px; font-size: 18px; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; }
-.area-cab b { font-weight: 500; }
-.area-cab span { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; line-height: 1; text-transform: uppercase; color: var(--rojo-luz); }
-.area-desc { margin-top: 4px; font-size: 13.5px; line-height: 1.45; color: var(--marfil-2); }
-/* al llegar, las áreas aparecen de a una, al mismo ritmo que sus nodos en la red (motor.ts: RED_INICIO 0,45 s + 0,75 s
-   por área). Se anima el contenido, no el <li>: el <li> lo mueven las anclas. */
-html.inmersivo .est--leverage .area > * { opacity: 0; transform: translateY(8px); transition: opacity 0.3s var(--curva), transform 0.3s var(--curva); }
-html.inmersivo .est--leverage.activa .area > * { opacity: 1; transform: none; transition-duration: 0.6s, 0.7s; transition-delay: calc(0.45s + var(--i) * 0.75s); }
-html.inmersivo .est--leverage.activa .area .area-desc { transition-delay: calc(0.6s + var(--i) * 0.75s); }
-@media (prefers-reduced-motion: reduce) { html.inmersivo .est--leverage .area > *, html.inmersivo .est--conocimiento .fuente { opacity: 1; transform: none; transition: none; } }
-
-/* 08 · Resultados */
-.est--resultados .est-texto { max-width: min(560px, 42vw); }
-.est--resultados .lead { margin-top: 20px; }
-.enlace-accion { margin-top: 18px; color: var(--marfil); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(242, 236, 226, 0.35); }
-.cifra-ancla { display: none; font-size: 15px; color: var(--marfil-2); }
-.cifra-ancla span { font-size: 34px; font-weight: 500; letter-spacing: -0.04em; color: var(--marfil); margin-right: 6px; }
-
-/* 09 · Preguntas: solo las preguntas; la respuesta se abre (una por vez) */
+/* ---------- 03 · Preguntas frecuentes: la respuesta se abre (una por vez) ---------- */
 .est--preguntas { justify-content: center; }
 .est--preguntas .est-texto { max-width: 640px; }
-.faq { margin-top: clamp(20px, 4vh, 36px); max-width: min(680px, 56vw); border-top: 1px solid var(--marfil-4); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(242, 236, 226, 0.18) transparent; }
+.faq { margin-top: clamp(20px, 4vh, 36px); max-width: min(720px, 56vw); border-top: 1px solid var(--marfil-4); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(242, 236, 226, 0.18) transparent; }
 .faq summary:focus-visible { outline-offset: -2px; }
 .faq details { border-bottom: 1px solid var(--marfil-4); }
-.faq summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 34px minmax(0, 1fr) 30px; gap: 12px; align-items: center; padding: 16px 0; border-radius: 8px; }
+.faq summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 34px minmax(0, 1fr) 30px; gap: 12px; align-items: center; padding: 15px 0; border-radius: 8px; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq-n { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em; color: var(--rojo-luz); }
 .faq-q { font-size: clamp(17px, 1.4vw, 21px); font-weight: 500; letter-spacing: -0.02em; line-height: 1.25; }
@@ -268,10 +272,8 @@ html.inmersivo .est--leverage.activa .area .area-desc { transition-delay: calc(0
 .faq-mas::after { transform: rotate(90deg); }
 .faq details[open] .faq-mas { background: var(--rojo); box-shadow: none; }
 .faq details[open] .faq-mas::after { transform: rotate(0deg); }
-.faq details[open] .faq-q { color: var(--marfil); }
 .faq summary:hover .faq-mas { box-shadow: inset 0 0 0 1px rgba(242, 236, 226, 0.35); }
-.faq-r p { padding: 0 42px 18px 46px; font-size: 15.5px; line-height: 1.6; color: var(--marfil-2); max-width: 60ch; }
-/* apertura suave donde el navegador lo permite */
+.faq-r p { padding: 0 42px 18px 46px; font-size: 15.5px; line-height: 1.6; color: var(--marfil-2); max-width: 62ch; }
 @supports (interpolate-size: allow-keywords) {
   .faq { interpolate-size: allow-keywords; }
   .faq details::details-content { height: 0; overflow: clip; transition: height 0.4s var(--curva), content-visibility 0.4s allow-discrete; }
@@ -280,73 +282,93 @@ html.inmersivo .est--leverage.activa .area .area-desc { transition-delay: calc(0
 @media (prefers-reduced-motion: reduce) { .faq details::details-content { transition: none; } }
 /* en apaisado, el signo de pregunta va en su zona: a la derecha de las preguntas, nunca encima (el motor lo encaja ahí) */
 @media (min-aspect-ratio: 85/100) {
-  .est--preguntas .zona-3d { display: block; position: absolute; right: var(--gut); left: calc(var(--riel) + var(--gut) + min(680px, 56vw) + 56px); top: calc(50% - min(31vh, 280px)); height: min(62vh, 560px); }
+  .est--preguntas .zona-3d { display: block; position: absolute; right: var(--gut); left: calc(var(--riel) + var(--gut) + min(720px, 56vw) + 56px); top: calc(50% - min(31vh, 280px)); height: min(62vh, 560px); }
 }
 
-/* 10 · Tu plan: la pregunta arriba, el cerebro completo, y abajo una sola invitación */
-.est--plan { align-items: center; text-align: center; padding-left: var(--gut); padding-top: calc(var(--barra) + var(--seg-arriba) + 18px); padding-bottom: calc(90px + var(--seg-abajo)); }
+/* ---------- 04 · Tu Roadmap: la frase arriba, el cerebro completo y una sola invitación ---------- */
+.est--plan { align-items: center; text-align: center; padding-left: var(--gut); padding-top: calc(var(--barra) + var(--seg-arriba) + 18px); padding-bottom: calc(96px + var(--seg-abajo)); }
 .est--plan .zona-3d { display: block; flex: 1 1 0; min-height: 120px; width: 100%; }
-.t-final { font-size: clamp(34px, min(4.6vw, 7vh), 78px); letter-spacing: -0.045em; line-height: 0.98; max-width: 16ch; }
-.t-final span { display: block; }
-.plan-pie { display: grid; grid-template-columns: minmax(0, 1.35fr) 1px minmax(0, 1fr); gap: 0 clamp(24px, 3vw, 48px); align-items: center; width: min(1040px, 100%); margin-top: 8px; }
-.plan-pie::before { content: ""; grid-column: 2; grid-row: 1; align-self: stretch; background: var(--marfil-4); }
-.plan-quizas { grid-column: 1; grid-row: 1; text-align: right; display: grid; gap: 8px; }
-.q1 { font-size: clamp(15.5px, 1.2vw, 19px); line-height: 1.45; color: var(--marfil-2); }
-.tachado { text-decoration: line-through; text-decoration-color: rgba(226, 85, 63, 0.75); text-decoration-thickness: 1.5px; color: var(--marfil-3); }
-.q2 { text-wrap: balance; font-size: clamp(20px, 1.75vw, 28px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.15; color: var(--marfil); }
-.plan-cta { grid-column: 3; grid-row: 1; display: grid; gap: 14px; justify-items: start; text-align: left; }
-.dejale { font-size: clamp(17px, 1.4vw, 22px); font-weight: 500; letter-spacing: -0.02em; }
-.lema { margin-top: clamp(16px, 2.6vh, 26px); font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--marfil-3); }
-.lema .rojo { color: var(--rojo-luz); }
-
-/* ---------- Etiquetas ancladas a la escena (apaisado con la escena activa) ---------- */
-.anclas-vivas .ancla { position: absolute; left: 0; top: 0; margin: 0; will-change: transform; }
-.anclas-vivas .fuente { width: auto; min-width: 230px; max-width: 300px; padding: 14px 16px 16px; border-radius: 6px 18px 18px 18px; background: rgba(14, 13, 12, 0.66); box-shadow: inset 0 0 0 1px var(--marfil-5); }
-.anclas-vivas .fuente .cifra { font-size: clamp(30px, 2.6vw, 42px); }
-.anclas-vivas .area { width: 210px; text-align: center; }
-.anclas-vivas .area-cab { justify-items: center; }
-.anclas-vivas .area-desc { margin-top: 6px; font-size: 13px; color: var(--marfil-3); }
-/* vertical: las áreas de Leverage en los puntos de la red (la Experiencia las ubica dentro de la zona 3D) */
-.anclas-v .est--leverage .areas { position: absolute; inset: 0; display: block; margin: 0; pointer-events: none; }
-.anclas-v .est--leverage .area { position: absolute; left: 0; top: 0; width: max-content; max-width: 160px; text-align: center; will-change: transform; }
-.anclas-v .est--leverage .area-cab { justify-items: center; gap: 3px; font-size: 15px; }
-.anclas-v .est--leverage .area-cab span { font-size: 9.5px; }
-.anclas-vivas .areas { position: static; }
-.anclas-vivas .cifra-ancla { display: block; white-space: nowrap; }
-.anclas-vivas .fuentes, .anclas-vivas .areas { margin: 0; }
+.t-final { font-size: clamp(34px, min(4.6vw, 7vh), 78px); letter-spacing: -0.045em; line-height: 0.98; max-width: 18ch; }
+.t-final span { display: block; color: var(--rojo-luz); }
+.plan-cta { display: grid; gap: 18px; justify-items: center; margin-top: 8px; }
+.plan-sub { max-width: 40ch; font-size: clamp(16.5px, 1.35vw, 21px); line-height: 1.45; color: var(--marfil-2); text-wrap: balance; }
 
 /* pista en laptops bajas: más corta y sin el texto (así no llega al contenido de abajo) */
 @media (max-height: 800px) and (min-aspect-ratio: 85/100) { .pista { bottom: calc(8px + var(--seg-abajo)); } .pista-tx { display: none; } .pista-palo { height: 36px; } }
-/* 05 en PC: la frase de cierre termina antes del centro, donde va la pista de scroll */
-@media (min-aspect-ratio: 85/100) { .est--entregables .est-pie { max-width: min(60ch, calc(50vw - var(--riel) - var(--gut) - 90px)); } }
-/* 05 en celulares no tan altos: la descripción de cada tarjeta está en "Ver completo"; en los muy bajos, sin la frase de cierre */
-@media (max-aspect-ratio: 85/100) and (max-height: 780px) { .tarjeta-desc { display: none; } }
-@media (max-aspect-ratio: 85/100) and (max-height: 600px) {
-  .est--entregables .est-pie { display: none; }
-  .vista--oferta .antes, .flecha-oferta { display: none; } /* la Oferta era la más alta: queda la propuesta */
-}
 
 /* ---------- Pantallas grandes y ultrawide: nada se estira de más ---------- */
+/* pantallas altas: las hojas de la escena 02 no se estiran (la mesa tiene un alto máximo) y el bloque queda centrado */
+@media (min-height: 1000px) and (min-aspect-ratio: 85/100) {
+  .est--entregables { justify-content: center; }
+  .mesa { max-height: 660px; }
+  .pieza-cuerpo, .roadmap-diag, .etapa-tarea { font-size: 13.5px; }
+  .etapa-cab b { font-size: 16px; }
+  .etapa-ent { font-size: 12px; }
+}
 @media (min-width: 1800px) {
   .est { padding-left: calc(var(--riel) + max(var(--gut), (100vw - 1640px) / 2)); padding-right: max(var(--gut), (100vw - 1640px) / 2); }
-  .areas { right: max(var(--gut), (100vw - 1640px) / 2); }
-  .carrusel { margin-left: calc(-1 * (var(--riel) + max(var(--gut), (100vw - 1640px) / 2))); margin-right: calc(-1 * max(var(--gut), (100vw - 1640px) / 2)); }
-  .est--juan .lv-marco { right: max(var(--gut), (100vw - 1640px) / 2); }
+  .mesa { max-width: 1480px; }
 }
 
 /* ---------- Laptops bajas ---------- */
 @media (max-height: 800px) and (min-aspect-ratio: 85/100) {
-  .est--inicio .t-hero { font-size: clamp(34px, min(4.6vw, 8.2vh), 76px); }
-  .est--inicio .nota { display: none; }
-  .pares li { padding: 10px 0; }
-  .tarjeta-vista { min-height: clamp(190px, 28vh, 250px); padding: 14px 16px 16px; }
-  .angulos i { display: none; }
-  .tarjeta-desc { display: none; } /* está completa en "Ver completo"; así la escena entra entera */
-  .est--entregables .est-pie { display: none; }
+  .nodo-nombres, .hero-proceso { display: none; }
+  .nodo-marca:not(.nodo-caras) { width: 38px; height: 38px; }
+  .nodo-caras i { width: 26px; height: 26px; font-size: 8.5px; }
+  .roadmap-diag { display: none; }
+  .roadmap-titulo { margin-top: 6px; }
+  .etapa-tarea { display: none; }
+}
+@media (max-width: 1180px) and (min-aspect-ratio: 85/100) { .nodo-nombres { display: none; } }
+
+/* ---------- Celular acostado y pantallas muy bajas: todo más compacto; las piezas de la escena 02 en lista ---------- */
+@media (min-aspect-ratio: 85/100) and (max-height: 520px) {
+  :root { --barra: 52px; }
+  .est { padding-top: calc(var(--barra) + var(--seg-arriba) + 6px); padding-bottom: calc(70px + var(--seg-abajo)); }
+  .pie-ui { padding-bottom: calc(14px + var(--seg-abajo)); }
+  .pista { display: none; }
+  .contextual { min-height: 42px; font-size: 14px; }
+  .contextual-punto { width: 32px; height: 32px; }
+  .riel ol { gap: 0; }
+  .riel button { width: 40px; height: 40px; }
+  .sello { display: none; }
+  .est--inicio .t-hero { font-size: clamp(20px, 6.4vh, 30px); }
+  .hero-cifra { font-size: 1.6em; }
+  .hero-tiempo { margin-top: 4px; font-size: 15px; }
+  .est--inicio .cta-fila { margin-top: 10px; }
+  .est .boton:not(.boton--chico) { min-height: 46px; font-size: 15px; }
+  .est .boton:not(.boton--chico) .boton-flecha { width: 32px; height: 32px; }
+  .hero-proceso, .nodo-nombres { display: none; }
+  .nodos { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: repeat(3, auto); align-content: center; gap: 6px 10px; }
+  .nodo--yo, .nodo--dinero, .nodo--clientes { grid-column: 1; justify-self: stretch; align-self: auto; }
+  .nodo--yo { grid-row: 1; }
+  .nodo--dinero { grid-row: 2; }
+  .nodo--clientes { grid-row: 3; }
+  .nodo-zona { grid-column: 2; grid-row: 1 / span 3; }
+  .nodo-btn, .nodo--dinero .nodo-btn { width: 100%; flex-direction: row; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 12px; }
+  .nodo-marca:not(.nodo-caras) { width: 30px; height: 30px; }
+  .nodo-icono svg { width: 16px; height: 16px; }
+  .nodo-caras i { width: 20px; height: 20px; margin-left: -2px; font-size: 6.5px; letter-spacing: 0; }
+  .nodo-datos { gap: 2px; }
+  .nodo-cifra { font-size: 17px; }
+  .nodo-tx { font-size: 11px; }
+  .nodo-tx .nodo-mas { display: none; }
+  .t-est { font-size: clamp(22px, 7vh, 34px); }
+  .rotulo-est { margin-bottom: 8px; }
+  .mesa { display: flex; flex-direction: column; gap: 12px; max-width: 760px; max-height: none; margin-top: 10px; padding: 2px 6px 18px 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(242, 236, 226, 0.18) transparent; }
+  .mesa > * { flex: none; }
+  .pieza-cuerpo, .roadmap-etapas { overflow: visible; -webkit-mask-image: none; mask-image: none; padding-bottom: 0; }
+  .roadmap-diag, .etapa-tarea { display: block; }
+  .faq { margin-top: 10px; }
+  .faq summary { padding: 10px 0; }
+  .est--plan { padding-top: calc(var(--barra) + var(--seg-arriba) + 4px); padding-bottom: calc(66px + var(--seg-abajo)); }
+  .t-final { font-size: clamp(24px, 8vh, 40px); }
+  .plan-cta { gap: 10px; margin-top: 4px; }
+  .plan-sub { font-size: 14.5px; }
 }
 
 /* =====================================================================
-   Vertical (celular, tablet parada). Cada estación decide su orden: zona 3D arriba o abajo del texto.
+   Vertical (celular, tablet parada).
    ===================================================================== */
 @media (max-aspect-ratio: 85/100) {
   :root { --riel: 0px; }
@@ -355,10 +377,8 @@ html.inmersivo .est--leverage.activa .area .area-desc { transition-delay: calc(0
   .zona-3d { display: block; flex: 1 1 0; min-height: 0; width: 100%; }
   .est :is(h1, h2, p, li, dt, dd, summary) { text-shadow: 0 0 20px rgba(14, 13, 12, 0.9); }
   .est-texto { flex: none; }
-  .est--inicio .est-texto, .est--diferencia .est-texto, .est--conocimiento .est-texto, .est--entregables .est-texto,
-  .est--juan .est-texto, .est--leverage .est-texto, .est--resultados .est-texto, .est--preguntas .est-texto { max-width: 640px; }
+  .est--entregables .est-texto, .est--preguntas .est-texto { max-width: 640px; }
   .t-est { font-size: clamp(26px, 7.2vw, 42px); }
-  .cierre { font-size: 16.5px; }
 
   /* pie: el número de escena a la izquierda y el botón contextual a la derecha, en una sola franja */
   .pie-ui { padding: 0 var(--gut) calc(14px + var(--seg-abajo)); align-items: center; }
@@ -370,116 +390,75 @@ html.inmersivo .est--leverage.activa .area .area-desc { transition-delay: calc(0
   .pista--solo-pc { opacity: 0; }
   .contextual { order: 1; font-size: 14.5px; min-height: 46px; }
 
-  /* 01 · el cerebro arriba, en su zona; la marca y el titular abajo, sin nada detrás */
-  .est--inicio .t-hero { font-size: clamp(32px, 9.4vw, 60px); }
-  .hero-l2 { font-size: 0.64em; }
-  .est--inicio .zona-3d { margin-bottom: 8px; }
+  /* 01 · marca, promesa, cifra, tiempo y botón; abajo, el cerebro con sus tres fuentes */
+  .est--inicio { display: flex; flex-direction: column; }
+  .est--inicio .est-texto { max-width: 640px; }
+  .sello { margin-bottom: 14px; }
+  .est--inicio .t-hero { font-size: clamp(24px, 7vw, 44px); }
+  .hero-cifra { font-size: 1.7em; }
+  .hero-tiempo { margin-top: 8px; font-size: 16.5px; }
+  .est--inicio .cta-fila { margin-top: 16px; }
+  .hero-mapa { flex: 1 1 0; margin-top: 14px; }
+  .hero-proceso { display: none; }
+  .nodos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; }
+  .nodo--yo { grid-column: 1 / -1; }
+  .nodo-zona { grid-column: 1 / -1; }
+  .nodo--clientes { grid-column: 1; grid-row: 3; }
+  .nodo--dinero { grid-column: 2; grid-row: 3; justify-self: end; align-self: auto; }
+  .nodo-btn, .nodo--dinero .nodo-btn { flex-direction: row; align-items: center; gap: 9px; padding: 6px 12px 6px 6px; border-radius: 14px; }
+  .nodo-marca:not(.nodo-caras) { width: 34px; height: 34px; }
+  .nodo-caras i { width: 22px; height: 22px; margin-left: -4px; font-size: 7.5px; }
+  .nodo-icono svg { width: 18px; height: 18px; }
+  .nodo-datos { gap: 3px; }
+  .nodo-cifra { font-size: 19px; }
+  .nodo-tx { font-size: 11.5px; }
+  .nodo-tx .tx-l { display: none; }
+  .nodo-tx .tx-c { display: inline; }
+  .nodo-nombres { display: none; }
 
-  /* 02 */
-  .pares { gap: 0 16px; margin-top: 16px; }
-  .pares li { padding: 10px 0 9px; gap: 1px 8px; }
-  .par-si { font-size: 12.5px; }
-  .par-rec { font-size: 16px; }
-  .est--diferencia .cierre { margin-top: 14px; }
+  /* 02 · título y, debajo, el Roadmap y los entregables uno debajo del otro (se scrollean adentro) */
+  .est--entregables .t-est > span { display: block; }
+  .mesa { display: flex; flex-direction: column; gap: 14px; max-height: none; margin: 14px calc(-1 * var(--gut)) 0; padding: 4px var(--gut) 24px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .mesa > * { flex: none; }
+  .pieza-cuerpo, .roadmap-etapas { overflow: visible; -webkit-mask-image: none; mask-image: none; padding-bottom: 0; }
+  .roadmap-etapas::before { bottom: 14px; }
+  .pieza-ver { margin-top: 12px; }
+  .mesa-pie { padding-top: 6px; }
 
-  /* 03 · título arriba, cerebro y fuentes en el espacio de abajo, cifras al pie */
-  .est--conocimiento .zona-3d { margin: 6px 0; }
-  .fuentes { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 0; }
-  .fuente { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-items: baseline; padding-top: 8px; border-top: 1px solid var(--marfil-5); }
-  .fuente .rotulo { grid-column: 2; grid-row: 1; font-size: 9.5px; letter-spacing: 0.07em; white-space: nowrap; }
-  .fuente .cifra { grid-row: 1 / span 2; font-size: 26px; margin: 0; }
-  .fuente-tx { grid-column: 2; font-size: 12.5px; }
-  /* al llegar, las cifras aparecen de a una y de cada una sale su corriente hacia el cerebro (motor.ts: FLU_INICIO
-     0,65 − 0,35 + 0,9 s por fila). Sin escena 3D, igual aparecen de a una. */
-  html.inmersivo .est--conocimiento .fuente { opacity: 0; transform: translateY(6px); transition: opacity 0.3s var(--curva), transform 0.3s var(--curva); }
-  html.inmersivo .est--conocimiento.activa .fuente { opacity: 1; transform: none; transition-duration: 0.6s, 0.7s; transition-delay: calc(0.3s + var(--i, 0) * 0.9s); }
-  .fuente:nth-child(2) { --i: 1; }
-  .fuente:nth-child(3) { --i: 2; }
-
-  /* 04 */
-  .est--sistematizado { justify-content: flex-end; padding-bottom: calc(110px + var(--seg-abajo)); }
-
-  /* 05 · título, carrusel, frase */
-  .est--entregables .t-est { font-size: clamp(24px, 6.6vw, 38px); }
-  .carrusel { margin: 16px calc(-1 * var(--gut)) 0; }
-  .tarjeta { width: min(82vw, 420px); }
-  .tarjeta-vista { min-height: 0; padding: 16px 16px 18px; }
-  .angulos i { display: none; }
-  .tarjeta-info { grid-template-columns: auto minmax(0, 1fr); margin-top: 12px; }
-  .tarjeta-ver { grid-column: 2; justify-self: start; margin-top: 6px; height: 34px; }
-  .tarjeta-desc { font-size: 13px; }
-  .carrusel-control { margin-top: 12px; }
-  .est--entregables .est-pie { margin-top: auto; font-size: 14.5px; }
-
-  /* 06 · el producto ocupa el espacio de abajo, con su versión de celular real */
-  .est--juan .t-est { font-size: clamp(24px, 6.4vw, 38px); }
-  .est--juan .cierre { margin-top: 6px; font-size: 14.5px; max-width: none; }
-  .est--juan .lv-marco { position: relative; right: auto; top: auto; translate: none; width: 100%; height: auto; flex: 1 1 0; min-height: 0; margin-top: 14px; }
-
-  /* 07 · la red arriba, el texto abajo */
-  .est--leverage .zona-3d { margin-bottom: 6px; }
-  .est--leverage .lead { margin-top: 10px; font-size: 15.5px; }
-  .sub-chico { margin-top: 10px; font-size: 14.5px; }
-  .control { font-size: 18px; }
-  .est--leverage .nota { font-size: 13.5px; margin-top: 8px; }
-  .areas { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; margin-top: 12px; }
-  .area-desc { display: none; }
-  .area-cab { font-size: 15px; }
-
-  /* 08 · el texto arriba, el gráfico justo debajo */
-  .est--resultados .zona-3d { margin-top: 10px; }
-
-  /* 09 · el anillo arriba (chico), el título y las preguntas */
+  /* 03 · el signo arriba (chico), el título y las preguntas */
   .est--preguntas { justify-content: flex-start; }
   .est--preguntas .zona-3d { min-height: 60px; }
-  .faq { max-width: none; margin-top: 14px; flex: none; max-height: 52svh; }
+  .faq { max-width: none; margin-top: 14px; flex: 0 1 auto; min-height: 0; }
   .faq summary { grid-template-columns: 28px minmax(0, 1fr) 28px; gap: 10px; padding: 13px 0; }
   .faq-mas { width: 28px; height: 28px; }
   .faq-q { font-size: 16px; }
   .faq-r p { padding: 0 0 14px 38px; font-size: 14.5px; }
 
-  /* 10 · la pregunta, el cerebro, y la invitación en un bloque */
-  .est--plan { padding-bottom: calc(76px + var(--seg-abajo)); }
+  /* 04 · la frase, el cerebro y la invitación */
+  .est--plan { padding-bottom: calc(80px + var(--seg-abajo)); }
   .t-final { font-size: clamp(30px, 8.4vw, 50px); }
-  .plan-pie { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 6px; }
-  .plan-pie::before { display: none; }
-  .plan-quizas { grid-column: 1; grid-row: auto; text-align: center; gap: 4px; }
-  .q1 { font-size: 14.5px; }
-  .q2 { font-size: 20px; }
-  .plan-cta { grid-column: 1; grid-row: auto; justify-items: center; text-align: center; gap: 10px; padding-top: 14px; border-top: 1px solid var(--marfil-5); }
-  .dejale { font-size: 16.5px; }
-  .lema { margin-top: 12px; font-size: 10px; letter-spacing: 0.08em; white-space: nowrap; }
+  .plan-cta { gap: 14px; padding-top: 14px; }
+  .plan-sub { font-size: 15.5px; }
 }
+/* celulares bajos (iPhone con Safari, 375×667, 320×568): las tres fuentes en columna a la izquierda y el cerebro a la
+   derecha, así entra entero; en los más bajos, además, sin el sello (la marca ya está arriba en la barra) */
+@media (max-aspect-ratio: 85/100) and (max-height: 620px) { .sello { display: none; } }
 @media (max-aspect-ratio: 85/100) and (max-height: 700px) {
-  .est--inicio .nota, .apoyo, .fuente-tx { display: none; }
-  .tarjeta-vista { padding: 12px 12px 14px; }
-  .historias-mini b { display: none; }
-  .historias-mini li { padding: 7px 8px; }
-  /* vistas resumidas: lo esencial de cada entregable entra entero en la tarjeta (el detalle está en "Abrir") */
-  .angulos i, .vista--publicidad .vista-rot, .linea-tiempo, .semanas, .vista--crecimiento .vista-rot, .vista--crecimiento .vista-tx { display: none; }
-  .chat-mini li:nth-child(n + 3), .vista--ventas .vista-rot:nth-of-type(2), .vista--ventas .vista-tx { display: none; }
-  .despues ol li:nth-child(n + 3) { display: none; }
-  .vista-cita { font-size: 13.5px; }
-  .vista--contenido .vista-doc .vista-rot:nth-of-type(2), .vista--contenido .vista-doc .vista-tx { display: none; }
-  .angulos li { padding: 6px 9px; }
-  .carrusel { margin-top: 10px; }
-  .tarjeta-info { margin-top: 8px; }
-  .carrusel-control { margin-top: 6px; }
-  .carrusel-flecha { width: 36px; height: 36px; }
-  .est--entregables .est-pie { font-size: 13px; }
-  .est--juan .cierre { display: none; }
-  .est--juan .lv-marco { margin-top: 10px; }
-  .lv--movil .jx-sello { display: none; }
-  .lvm-top { height: 42px; }
-  .lv--movil .jx-caja .jx-pie { display: none; }
-  .est--inicio .lead { font-size: 15px; }
-  .est--diferencia .cierre { display: none; }
-  .tarjeta-desc { display: none; }
-  .est--leverage .nota, .sub-chico { display: none; }
-  .q1 { font-size: 13.5px; }
-}
-/* Barra en celular: marca entera en una línea, "Explorar" como ícono, el botón principal siempre visible */
-@media (max-width: 600px) {
+  .est--inicio .cta-fila { margin-top: 12px; }
+  .hero-mapa { margin-top: 10px; }
+  .nodos { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: repeat(3, auto); align-content: center; gap: 6px 8px; }
+  .nodo--yo, .nodo--dinero, .nodo--clientes { grid-column: 1; justify-self: stretch; align-self: auto; }
+  .nodo--yo { grid-row: 1; }
+  .nodo--dinero { grid-row: 2; }
+  .nodo--clientes { grid-row: 3; }
+  .nodo-zona { grid-column: 2; grid-row: 1 / span 3; }
+  .nodo-btn, .nodo--dinero .nodo-btn { width: 100%; flex-direction: row; align-items: center; gap: 7px; padding: 4px 10px 4px 4px; border-radius: 12px; }
+  .nodo-marca:not(.nodo-caras) { width: 28px; height: 28px; }
+  .nodo-icono svg { width: 15px; height: 15px; }
+  .nodo-caras i { width: 20px; height: 20px; margin-left: -2px; font-size: 6.5px; letter-spacing: 0; }
+  .nodo-datos { gap: 2px; }
+  .nodo-cifra { font-size: 16px; }
+  .nodo-tx { font-size: 10.5px; }
 }
 @media (max-width: 420px) {
   .barra { gap: 10px; }
@@ -489,17 +468,21 @@ html.inmersivo .est--leverage.activa .area .area-desc { transition-delay: calc(0
   .sello .rotulo { font-size: 10px; letter-spacing: 0.09em; white-space: nowrap; }
   .barra-acciones .boton--chico { padding: 0 5px 0 14px; }
 }
-@media (max-aspect-ratio: 85/100) and (max-width: 380px) {
-  .fuente { grid-template-columns: minmax(0, 1fr); gap: 2px 0; padding-top: 6px; }
-  .fuente .rotulo { grid-column: 1; grid-row: 1; }
-  .fuente .cifra { grid-row: 2; font-size: 23px; }
-}
 @media (max-width: 370px) {
   .contextual { font-size: 13.5px; gap: 9px; padding-right: 14px; }
   .contextual-punto { width: 34px; height: 34px; }
   .bt-largo { display: none; }
   .bt-corto { display: inline; }
   .barra-marca img { width: 54px; }
+  /* el botón de la barra sin el círculo de la flecha: así entra con la marca y el menú, sin tocar el borde */
+  .barra-acciones .boton--chico { padding: 0 14px; }
+  .barra-acciones .boton--chico .boton-flecha { display: none; }
+  /* los referentes: las caras arriba de la cifra, así entran las dos tarjetas en la misma fila */
+  .nodo--dinero .nodo-btn { flex-direction: column; align-items: flex-start; gap: 5px; padding: 7px 10px; }
+  .nodo-btn { padding-right: 10px; }
+}
+@media (max-width: 370px) and (max-aspect-ratio: 85/100) and (max-height: 700px) {
+  .nodo--dinero .nodo-btn { flex-direction: row; align-items: center; gap: 7px; padding: 4px 10px 4px 4px; }
 }
 
 /* =====================================================================
@@ -507,21 +490,16 @@ html.inmersivo .est--leverage.activa .area .area-desc { transition-delay: calc(0
    ===================================================================== */
 :is(html.lectura, html:not(.js)) .ui { position: relative; inset: auto; }
 :is(html.lectura, html:not(.js)) .barra { position: sticky; background: rgba(14, 13, 12, 0.94); border-bottom: 1px solid var(--marfil-5); }
-:is(html.lectura, html:not(.js)) .riel, :is(html.lectura, html:not(.js)) .contextual, :is(html.lectura, html:not(.js)) .pista, :is(html.lectura, html:not(.js)) .zona-3d { display: none; }
+:is(html.lectura, html:not(.js)) :is(.riel, .contextual, .pista, .zona-3d, .nodo-zona, .hero-proceso) { display: none; }
 :is(html.lectura, html:not(.js)) .escenario { position: relative; inset: auto; }
 :is(html.lectura, html:not(.js)) .est { position: relative; inset: auto; opacity: 1; visibility: visible; display: block; padding: clamp(64px, 10vh, 110px) var(--gut); max-width: 1100px; margin: 0 auto; border-bottom: 1px solid var(--marfil-5); }
 :is(html.lectura, html:not(.js)) .est-texto { transform: none; max-width: 760px; }
-:is(html.lectura, html:not(.js)) .est--juan .lv-marco { position: relative; right: auto; top: auto; translate: none; width: 100%; height: 560px; margin-top: 32px; }
-:is(html.lectura, html:not(.js)) .areas { position: static; margin-top: 28px; }
-:is(html.lectura, html:not(.js)) .fuentes { margin-top: 32px; }
-:is(html.lectura, html:not(.js)) .carrusel { margin: 28px 0 0; overflow-x: auto; }
-:is(html.lectura, html:not(.js)) .tarjeta { opacity: 1; transform: none; }
-:is(html.lectura, html:not(.js)) .carrusel-control { display: none; }
+:is(html.lectura, html:not(.js)) .nodos { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+:is(html.lectura, html:not(.js)) .mesa { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); grid-template-areas: none; grid-template-rows: none; margin-top: 28px; }
+:is(html.lectura, html:not(.js)) .mesa > * { grid-area: auto; }
+:is(html.lectura, html:not(.js)) :is(.pieza-cuerpo, .roadmap-etapas) { overflow: visible; -webkit-mask-image: none; mask-image: none; }
 :is(html.lectura, html:not(.js)) .faq { max-width: none; max-height: none; }
 :is(html.lectura, html:not(.js)) .est--plan { text-align: center; }
+:is(html.lectura, html:not(.js)) .plan-cta { margin-top: 28px; }
 :is(html.lectura, html:not(.js)) .pie-ui { position: relative; padding: 40px var(--gut); justify-content: flex-end; }
 :is(html.lectura, html:not(.js)) .progreso p, :is(html.lectura, html:not(.js)) .progreso-linea { display: none; }
-@media (max-width: 760px) {
-  :is(html.lectura, html:not(.js)) .fuentes { grid-template-columns: minmax(0, 1fr); }
-  :is(html.lectura, html:not(.js)) .plan-pie { grid-template-columns: minmax(0, 1fr); }
-}

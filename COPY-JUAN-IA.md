@@ -1,3 +1,6 @@
+> **OBSOLETO (02/12/2026):** este copy es de la versión "powered by ATV Leverage". Con el feedback de Juan, la landing
+> presenta solo Juan IA y el texto cambió por completo: ver `FEEDBACK-JUAN.md` y `web/src/viaje/Paneles.tsx`.
+
 # Copy · Juan IA (powered by ATV Leverage)
 
 Copy aprobado del brief "Inside the Intelligence" (30/11/2026), tal como se usó en la landing guardada en

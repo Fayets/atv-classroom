@@ -37,7 +37,7 @@ function validar(paso: number, r: Respuestas): Partial<Record<Campo, string>> {
     const digitos = r.whatsapp.replace(/\D/g, "").length;
     const obligatorio = segmentoDe(r.rango) === "B";
     if ((obligatorio || r.whatsapp.trim()) && (digitos < 8 || digitos > 15)) e.whatsapp = "Escribí tu WhatsApp con el código de país, por ejemplo +54 9 11 2345 6789.";
-    if (!r.acepto) e.acepto = "Para enviarte el plan necesitamos tu autorización.";
+    if (!r.acepto) e.acepto = "Para enviarte tu Roadmap necesitamos tu autorización.";
   }
   return e;
 }
@@ -206,13 +206,13 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
   const listas = [r.negocio.trim().length >= 3, !!r.rango, r.objetivo.trim().length >= 3, !!r.freno, nom.length >= 2 && EMAIL.test(mail)];
   const hechas = listas.filter(Boolean).length;
   const hoja = (
-    <aside className="fp-mesa" aria-label="Tu plan, con lo que vas respondiendo">
+    <aside className="fp-mesa" aria-label="Tu Roadmap, con lo que vas respondiendo">
       <div className={`fp-hoja${fin ? " fp-hoja--fin" : ""}`}>
         <div className="fp-hoja-cab">
           <span className="fp-hoja-marca"><MarcaJ />Juan IA</span>
           <span className="fp-hoja-estado">{fin ? "Recibido" : estado === "enviando" ? "Enviando…" : `${hechas} de ${TOTAL} respuestas`}</span>
         </div>
-        <p className="fp-hoja-titulo">{nombre ? `El plan de ${nombre}` : "El plan de tu negocio"}</p>
+        <p className="fp-hoja-titulo">{nombre ? `El Roadmap de ${nombre}` : "El Roadmap de tu negocio"}</p>
         <ol className="fp-renglones">
           {RENGLONES.map((rotulo, i) => {
             const v = valores[i];
@@ -257,7 +257,7 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
               <div className="form-fin-acciones">
                 {fin.planUrl && (
                   <a className="boton" href={fin.planUrl} data-cta="ver-plan" rel="noopener">
-                    <span className="boton-tx">Ver mi plan</span><span className="boton-flecha"><Flecha /></span>
+                    <span className="boton-tx">Ver mi Roadmap</span><span className="boton-flecha"><Flecha /></span>
                   </a>
                 )}
                 {alCerrar && (fin.planUrl ? (
@@ -325,7 +325,7 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
             )}
             {paso === 4 && (
               <fieldset className="form-paso">
-                {pregunta("¿Dónde te enviamos tu plan?", { leyenda: true })}
+                {pregunta("¿Dónde te enviamos tu Roadmap?", { leyenda: true })}
                 <div className="form-datos">
                   <div className="dato">
                     <label htmlFor="f-nombre">Nombre</label>
@@ -345,7 +345,7 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
                   <div className="dato dato--acepto dato--ancho">
                     <label className="acepto">
                       <input type="checkbox" name="acepto" checked={r.acepto} onChange={(e) => cambiar("acepto", e.target.checked)} {...campo("acepto")} />
-                      <span>Acepto que ATV use estos datos para preparar mi plan y contactarme sobre él. <a className="enlace" href="/terminos/#privacidad" target="_blank" rel="noopener">Privacidad</a></span>
+                      <span>Acepto que ATV use estos datos para preparar mi Roadmap y contactarme sobre él. <a className="enlace" href="/terminos/#privacidad" target="_blank" rel="noopener">Privacidad</a></span>
                     </label>
                     {error("acepto")}
                   </div>
@@ -374,7 +374,7 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
             ) : (
               <button type="submit" className="boton boton--form" disabled={estado === "enviando"} aria-busy={estado === "enviando"}>
                 <span className="boton-tx">
-                  {estado === "enviando" ? "Enviando…" : <><span className="tx-largo">Generar mi plan personalizado</span><span className="tx-corto">Generar mi plan</span></>}
+                  {estado === "enviando" ? "Enviando…" : <><span className="tx-largo">Generar mi Roadmap y entregables</span><span className="tx-corto">Generar mi Roadmap</span></>}
                 </span>
                 <span className="boton-flecha"><Flecha /></span>
               </button>
