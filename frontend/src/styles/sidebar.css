@@ -368,11 +368,11 @@ html[data-modo="azul"] .bq-panel { --bq-fondo: #1f1d1c; --bq-t1: #f2eee8; --bq-t
 .sb.is-equipo .sb-material-riel { margin: 14px 10px 0; background: var(--sb-bandeja); }
 
 /* ---------- el rango en la credencial: sello con borde que brilla ----------
-   Borde de gradiente que gira despacio (rojo ATV → ámbar → crema), estrella llena y letra en mayúsculas. */
+   Borde de gradiente que gira despacio (rojo ATV → ámbar → crema) y letra en mayúsculas. Sin estrella (pedido del dueño, 2026-12-02). */
 .sb-cred__txt small { display: flex; align-items: center; gap: 6px; margin-top: 3px; overflow: visible; }
 .sb-rango {
   --rango-giro: 0deg;
-  position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 6px; border-radius: 99px;
+  position: relative; display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px;
   font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #7a2a20; white-space: nowrap;
   background:
     linear-gradient(#fbf3e8, #f3e4d2) padding-box,
@@ -381,7 +381,6 @@ html[data-modo="azul"] .bq-panel { --bq-fondo: #1f1d1c; --bq-t1: #f2eee8; --bq-t
   box-shadow: 0 2px 8px -3px rgba(192, 57, 43, 0.5);
   animation: sb-rango-gira 5s linear infinite;
 }
-.sb .sb-rango svg { width: 11px; height: 11px; fill: #e6a82d; stroke: #c0392b; stroke-width: 1.2; }
 html[data-modo="azul"] .sb-rango {
   color: #ffd9a8;
   background:

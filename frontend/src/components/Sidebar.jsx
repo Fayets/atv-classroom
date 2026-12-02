@@ -334,10 +334,7 @@ export default function Sidebar() {
               <b>ATV Classroom</b>
               <small>
                 {/* El rango como un sello con borde que brilla: que se sienta el plan que tiene. */}
-                <span className="sb-rango">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" /></svg>
-                  {plan}
-                </span>
+                <span className="sb-rango">{plan}</span>
                 {dias != null ? <span className={`sb-dias${dias <= 15 ? ' is-poco' : ''}`}>{dias < 0 ? 'vencido' : `${dias} ${dias === 1 ? 'día' : 'días'}`}</span> : null}
               </small>
             </span>
