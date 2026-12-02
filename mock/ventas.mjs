@@ -47,12 +47,26 @@ export function embudo() {
   const suma = (k) => dias.reduce((t, d) => t + d[k], 0)
   return {
     desde: dias[0].dia, hasta: dias.at(-1).dia,
-    chats: suma('chats'), conversaciones: suma('conversaciones'), pitches: suma('pitches'), calendlys: suma('calendlys'), shows: suma('shows'), noShows: 3, cierres: suma('cierres'), agendas: suma('calendlys') - 2,
+    chats: 123, conversaciones: 79, pitches: 35, calendlys: 20, shows: 12, noShows: 3, cierres: 3, agendas: 18,
     origenes: { historias: 61, reels: 38, otros: 24 },
     registro: { leyendo: false, conversaciones: 123, leidas: 123, total: 123 },
     dias,
-    detalle: {},
+    detalle: detalleEmbudo(),
   }
+}
+
+// La gente de cada paso del embudo, con su origen: con esto la UI arma los embudos por origen. Nombres inventados.
+const NOMBRES = ["Ana", "Bruno", "Carla", "Dante", "Eva", "Fede", "Gimena", "Hugo", "Inés", "Joaco", "Kari", "Lean", "Mica", "Nico", "Oli", "Pato", "Rocío", "Santi", "Tami", "Uri"]
+function detalleEmbudo() {
+  // por origen: cuántos llegan a cada paso (chats → cierres); las historias convierten mejor, los reels traen volumen
+  const tabla = { historia: [61, 44, 22, 13, 8, 2], reel: [38, 22, 8, 4, 2, 0], otro: [24, 13, 5, 3, 2, 1] }
+  const pasos = ["chats", "conversaciones", "pitches", "calendlys", "shows", "cierres"]
+  const out = Object.fromEntries(pasos.map((p) => [p, []]))
+  let n = 0
+  for (const [origen, cuantos] of Object.entries(tabla))
+    pasos.forEach((p, i) => { for (let k = 0; k < cuantos[i]; k++, n++) out[p].push({ conversacion: GENTE[n % GENTE.length][0], nombre: NOMBRES[n % NOMBRES.length] + " " + String.fromCharCode(65 + (n % 26)) + ".", usuario: "", fecha: hace(60 * (n % 240)), origen }) })
+  out.noShows = Array.from({ length: 3 }, (_, i) => ({ conversacion: GENTE[i][0], nombre: NOMBRES[i + 5], usuario: "", fecha: hace(300 * i), origen: "historia" }))
+  return out
 }
 
 const PASOS = ['chat', 'conversacion', 'pitch', 'agenda', 'show', 'cierre']

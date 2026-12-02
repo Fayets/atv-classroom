@@ -435,6 +435,109 @@ html body .lv-piloto[data-modo].is-on::after { width: 7px; height: 7px; margin-l
 @keyframes iv-despega { 45% { transform: translate(7px, -7px) scale(0.85); opacity: 0; } 46% { transform: translate(-7px, 7px) scale(0.85); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { html body .lv-piloto[data-modo].is-on::after { animation: none; } }
 
+/* ---------- 11. embudos de Ventas (app/08-e-embudos.js, pedido del 02/12) ----------
+   Horizontal, de izquierda a derecha: la cinta se angosta con los números reales; arriba cada paso, sobre cada corte
+   el salto con su tasa y lo que se perdió (verde/ámbar/rojo según lo sano), y la "mayor fuga" con lo que valdría
+   arreglarla. Debajo, un embudo por origen. En Contactos, los pasos como flechas que filtran. */
+.hf { --hf-a: #2a2826; --hf-b: #6b3a2f; --hf-c: #e2412f; display: grid; gap: 14px; max-width: 1180px; padding: 18px 18px 16px; border-radius: 20px;
+  background: var(--sheet); box-shadow: inset 0 0 0 1px var(--borde), 0 18px 40px -30px rgba(0, 0, 0, 0.35); }
+html[data-theme="dark"] .hf { --hf-a: #4a4643; --hf-b: #7a3b2e; --hf-c: #ff5a45; }
+.hf-pasos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.hf-paso { display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 6px 4px; border-radius: 12px; text-align: center; color: var(--fg); transition: background-color 0.15s; }
+.hf-paso:hover { background: color-mix(in srgb, var(--fg) 5%, transparent); }
+.hf-paso.on { background: color-mix(in srgb, #e2412f 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, #e2412f 40%, transparent); }
+.hf-paso small { font: 700 10.5px/1.3 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--fg2); }
+.hf-paso b { font: 700 clamp(22px, 2.4vw, 30px)/1.05 var(--logo); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.hf-paso i { max-width: 100%; overflow: hidden; font-size: 11.5px; font-style: normal; color: var(--fg2); white-space: nowrap; text-overflow: ellipsis; }
+.hf-paso:last-child b { color: #e2412f; }
+.hf-dibujo { position: relative; }
+.hf-cinta { display: block; width: 100%; height: clamp(96px, 12vw, 150px); filter: drop-shadow(0 10px 18px rgba(120, 30, 18, 0.18)); }
+.hf-corte { stroke: var(--sheet); stroke-width: 2; vector-effect: non-scaling-stroke; opacity: 0.9; }
+/* cada salto se para sobre el corte entre dos pasos: columna de 2 de 12 centrada en ese corte */
+.hf-saltos { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); pointer-events: none; }
+.hf-salto { grid-row: 1; grid-column: calc(var(--i) * 2 + 2) / span 2; align-self: center; justify-self: center; display: grid; justify-items: center; gap: 1px; padding: 5px 9px; border-radius: 10px;
+  background: var(--sheet); box-shadow: 0 0 0 1px var(--borde), 0 6px 14px -8px rgba(0, 0, 0, 0.35); pointer-events: auto; }
+.hf-salto b { font: 700 14px/1.1 var(--logo); font-variant-numeric: tabular-nums; }
+.hf-salto small { font-size: 10.5px; line-height: 1.2; color: var(--fg2); white-space: nowrap; }
+.hf-salto.ok b { color: #1f9d55; }
+.hf-salto.warn b { color: #c27c0e; }
+.hf-salto.alert b { color: #e2412f; }
+.hf-salto.alert { box-shadow: 0 0 0 1.5px color-mix(in srgb, #e2412f 45%, transparent), 0 6px 14px -8px rgba(190, 40, 24, 0.5); }
+/* la fuga: el dato que da ganas de actuar */
+.hf-fuga { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px;
+  background: linear-gradient(100deg, color-mix(in srgb, #e2412f 12%, var(--sheet)), var(--sheet) 70%); box-shadow: inset 0 0 0 1px color-mix(in srgb, #e2412f 30%, var(--borde)); }
+.hf-fuga.is-bien { background: color-mix(in srgb, #1f9d55 8%, var(--sheet)); box-shadow: inset 0 0 0 1px color-mix(in srgb, #1f9d55 30%, var(--borde)); }
+.hf-fuga__ic { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, #e2412f 14%, var(--sheet)); color: #e2412f; }
+.hf-fuga__ic > svg.i { width: 21px; height: 21px; }
+.hf-fuga__tx { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.hf-fuga__tx small { font: 700 10.5px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: #e2412f; }
+.hf-fuga.is-bien .hf-fuga__tx small { color: #1f9d55; }
+.hf-fuga__tx b { font: 700 16px/1.25 var(--logo); letter-spacing: -0.01em; }
+.hf-fuga__tx span { font-size: 13px; line-height: 1.45; color: var(--fg2); }
+.hf-fuga__tx strong { color: var(--fg); }
+.hf-fuga .b { flex: none; }
+
+/* por origen: una fila por origen, barras que se angostan en el mismo orden de pasos, y su tasa de cierre */
+.hfo { display: grid; gap: 6px; max-width: 1180px; margin-top: 14px; padding: 16px 18px; border-radius: 20px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--borde); }
+.hfo-cab { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 4px; }
+.hfo-cab b { font: 700 16px/1.2 var(--logo); }
+.hfo-cab small { font-size: 12.5px; color: var(--fg2); }
+.hfo-fila { display: grid; grid-template-columns: 190px minmax(0, 1fr) 84px; align-items: center; gap: 14px; padding: 8px 10px; border-radius: 12px; }
+.hfo-fila.is-mejor { background: color-mix(in srgb, #1f9d55 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, #1f9d55 28%, transparent); }
+.hfo-nom { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.hfo-nom b { font-size: 14px; font-weight: 600; }
+.hfo-nom em { padding: 1px 7px; border-radius: 999px; background: #1f9d55; color: #fff; font: 700 10px/1.6 var(--mono); font-style: normal; letter-spacing: 0.04em; white-space: nowrap; }
+.hfo-ic { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: color-mix(in srgb, var(--fg) 6%, transparent); color: var(--fg2); }
+.hfo-ic > svg.i { width: 15px; height: 15px; }
+.hfo-barras { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; gap: 4px; }
+.hfo-barras i { position: relative; display: grid; place-items: center; height: 26px; overflow: hidden; border-radius: 7px; font-style: normal; background: color-mix(in srgb, var(--fg) 6%, var(--sheet)); }
+.hfo-barras i::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: inherit; background: color-mix(in srgb, #e2412f calc(16% + var(--i) * 9%), var(--sheet)); box-shadow: inset 0 -1px 0 color-mix(in srgb, #e2412f 30%, transparent); }
+.hfo-barras i span { position: relative; font: 700 12px/1 var(--logo); font-variant-numeric: tabular-nums; color: var(--fg); }
+.hfo-th { padding-top: 0; padding-bottom: 0; }
+.hfo-th .hfo-barras span, .hfo-th > span:last-child { font: 700 9.5px/1.2 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--fg2); text-align: center; }
+.hfo-th > span:last-child { text-align: right; }
+.hfo-cierre { display: grid; justify-items: end; line-height: 1.15; }
+.hfo-cierre b { font: 700 17px/1.1 var(--logo); font-variant-numeric: tabular-nums; }
+.hfo-cierre small { font-size: 11px; color: var(--fg2); }
+.hfo-fila.is-mejor .hfo-cierre b { color: #1f9d55; }
+.hfo-pasos { display: none; }
+
+/* Contactos: el embudo en flechas */
+.cte { display: flex; align-items: stretch; gap: 8px; min-width: 0; width: 100%; }
+.cte-todos, .cte-paso { display: grid; align-content: center; gap: 1px; min-width: 0; padding: 7px 14px; text-align: left; color: var(--fg); }
+.cte-todos { flex: none; border-radius: 12px; background: color-mix(in srgb, var(--fg) 5%, transparent); }
+.cte-todos small, .cte-paso small { font: 700 10px/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cte-todos b, .cte-paso b { font: 700 18px/1.1 var(--logo); font-variant-numeric: tabular-nums; }
+.cte-flechas { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.cte-paso { position: relative; padding-left: 24px; margin-left: -6px; background: color-mix(in srgb, #e2412f calc(6% + var(--i) * 5%), var(--sheet));
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 12px 50%); transition: filter 0.15s; }
+.cte-paso:first-child { margin-left: 0; padding-left: 14px; border-radius: 12px 0 0 12px; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%); }
+.cte-paso:hover { filter: brightness(0.96); }
+.cte-paso.cero b { color: var(--fg2); }
+.cte-todos.on, .cte-paso.on { background: var(--tinta-azulejo, #1d1d1f); color: #fff; }
+.cte-todos.on small, .cte-paso.on small { color: rgba(255, 255, 255, 0.72); }
+html[data-theme="dark"] .cte-todos.on, html[data-theme="dark"] .cte-paso.on { color: #1b1a19; }
+html[data-theme="dark"] .cte-todos.on small, html[data-theme="dark"] .cte-paso.on small { color: rgba(0, 0, 0, 0.6); }
+.cte-novino { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 12px; font-size: 12.5px; color: #e2412f; box-shadow: inset 0 0 0 1px color-mix(in srgb, #e2412f 35%, transparent); }
+.cte-novino b { font-variant-numeric: tabular-nums; }
+.cte-novino > svg.i { width: 14px; height: 14px; }
+.cte-novino.on { background: #e2412f; color: #fff; box-shadow: none; }
+.cte-novino.cero { opacity: 0.55; }
+.cte-aviso { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 7px 12px; border-radius: 999px; font-size: 13px; color: var(--fg); background: color-mix(in srgb, #c27c0e 12%, var(--sheet)); box-shadow: inset 0 0 0 1px color-mix(in srgb, #c27c0e 30%, transparent); }
+.cte-aviso > svg.i { width: 15px; height: 15px; color: #c27c0e; }
+.cto-pasos { flex-wrap: wrap; }
+
+@media (max-width: 760px) {
+  .hf { padding: 14px 10px; overflow-x: auto; }
+  .hf-pasos, .hf-dibujo { min-width: 600px; }
+  .hf-fuga { min-width: 0; flex-wrap: wrap; }
+  .hfo-fila { grid-template-columns: 1fr 70px; }
+  .hfo-barras { grid-column: 1 / -1; grid-row: 2; }
+  .cte { flex-wrap: wrap; }
+  .cte-flechas { order: 3; flex-basis: 100%; overflow-x: auto; grid-template-columns: repeat(6, minmax(96px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .hf-paso, .cte-paso { transition: none; } }
+
 /* ---------- movimiento reducido: sin latidos, corridas ni micro-animaciones ---------- */
 @media (prefers-reduced-motion: reduce) {
   html .app .av.vivo, .vv-envivo i, .vv-puntos i, svg.iv, svg.iv > *, .mv-mapa *, .mv-isla::after { animation: none !important; }

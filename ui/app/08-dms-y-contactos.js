@@ -372,15 +372,7 @@ function reporteHtml() {
 	if (r.error) return `<div class="rep">${periodos}<div class="dmaviso">${esc(r.error)}</div></div>`;
 	const reg = r.registro;
 	const leyendo = reg.leyendo ? `<div class="rep-leyendo"><span class="apunto"></span>Leyendo el historial de los DMs: ${num(reg.leidas)} de ${num(reg.total)} conversaciones. Los números se completan solos.</div>` : !reg.conversaciones ? `<div class="rep-leyendo"><span class="apunto"></span>Empezando a leer el historial de los DMs…</div>` : "";
-	const ANCHOS = [100, 84, 70, 58, 47, 38];
-	const sub = { chats: r.origenes ? repartoChats(r) : "", calendlys: r.agendas ? `${num(r.agendas)} agendaron` : "", shows: r.noShows ? `${num(r.noShows)} no shows` : "" };
-	const trapecios = PASOS_EMBUDO.map(([id, n], i) => {
-		const w = ANCHOS[i];
-		const recorte = i < ANCHOS.length - 1 ? ((w - ANCHOS[i + 1]) / 2) * (100 / w) : 0;
-		const clip = i < ANCHOS.length - 1 ? `clip-path:polygon(0 0,100% 0,${100 - recorte}% 100%,${recorte}% 100%);` : "";
-		return `<button class="emb-paso ${dms.repPaso === id ? "on" : ""}" style="width:${w}%;--tinta:var(--emb-${i});${clip}" data-rep-paso="${id}" aria-pressed="${dms.repPaso === id}"><small>${n}</small><b>${num(r[id])}</b>${sub[id] ? `<i>${esc(sub[id])}</i>` : ""}</button>`;
-	}).join("");
-	const tasas = tasasEmbudo(r).map(([n, v, base, zona]) => `<div class="emb-tasa"><span>${n}</span><b class="${zona}">${v == null ? "—" : `${v} %`}</b><small>${esc(base)}</small></div>`).join("");
+	// el embudo (horizontal, con la fuga) y los embudos por origen están en 08-e-embudos.js
 	let lista = "";
 	if (dms.repPaso) {
 		const nombre = PASOS_EMBUDO.find(p => p[0] === dms.repPaso)?.[1] ?? "";
@@ -396,7 +388,8 @@ function reporteHtml() {
 	}).join("");
 	const tablaDias = r.dias.length > 1 ? `<div class="rep-dias"><table><thead><tr><th>Día</th>${PASOS_EMBUDO.map(([id, n]) => `<th>${id === "calendlys" ? "Calendlys" : n}</th>`).join("")}</tr></thead><tbody>${filas}</tbody><tfoot><tr><th scope="row">Total</th>${PASOS_EMBUDO.map(([id]) => `<td>${num(r[id])}</td>`).join("")}</tr></tfoot></table></div>` : "";
 	return `<div class="rep">${periodos}${leyendo}
-		<div class="emb"><div class="emb-trap">${trapecios}</div><div class="emb-tasas">${tasas}</div></div>
+		${embudoReporteHtml(r)}
+		${embudosOrigenHtml(r)}
 		${lista}
 		<div class="rep-acciones"><button class="b p" data-rep-copiar>${dms.copiado ? "Copiado" : "Copiar para el reporte"}</button></div>
 		${tablaDias}
@@ -541,7 +534,6 @@ function contactosVentasHtml() {
 	// Cada número cuenta con los otros filtros puestos: es lo que se va a ver al tocarlo.
 	const chip = (attr, id, n, on, cuantos) => `<button class="cto-f ${on ? "on" : ""}" ${attr}="${id}" aria-pressed="${on}">${n} <b>${num(cuantos)}</b></button>`;
 	const chips = [["todos", "Todos"], ["historia", "Historia"], ["reel", "Reel"], ["anuncio", "Anuncio"], ["otros", "Otros"]].map(([id, n]) => chip("data-cto-origen", id, n, ctos.origen === id, filtradosCto({ origen: id }).length)).join("");
-	const pasos = [["todos", "Todos los pasos"], ...ESTADOS_CTO].map(([id, n]) => chip("data-cto-paso", id, n, ctos.paso === id, filtradosCto({ paso: id }).length)).join("");
 	const lista = filtradosCto();
 	const filas = lista.slice(0, ctos.mostrar).map(filaCto).join("");
 	const abierto = todos.find(c => c.usuario === ctos.abierto);
@@ -549,7 +541,7 @@ function contactosVentasHtml() {
 	return `<div class="cto">
 		<div class="cto-cab"><b>${num(todos.length)} contactos</b><small>desde el ${new Date(ctos.datos.inicio).toLocaleDateString("es-AR", { day: "numeric", month: "numeric", timeZone: "UTC" })}</small>${leyendo}<span class="sp"></span><div class="cto-fs">${chips}</div><label class="dmbusca cto-busca">${ic("search")}<input id="cto-busca" type="search" placeholder="Buscar por nombre o @" value="${esc(ctos.busca)}" autocomplete="off" spellcheck="false"></label></div>
 		${ctos.error ? `<div class="cto-aviso">${esc(ctos.error)}</div>` : ""}
-		<div class="cto-cab cto-pasos"><div class="cto-fs">${pasos}</div></div>
+		<div class="cto-cab cto-pasos">${embudoContactosHtml()}</div>
 		${ctos.pieza ? `<div class="cto-aviso cto-pieza"><span>Los que escribieron por “${esc(ctos.pieza.titulo)}”: ${num(lista.length)} ${lista.length === 1 ? "contacto" : "contactos"}</span><button class="lnk" data-cto-pieza>Ver todos</button></div>` : ""}
 		<div class="cto-tabla">${lista.length ? `<table><thead><tr><th>Contacto</th><th>Qué lo trajo</th><th>Paso</th><th>Último contacto</th><th>Última nota</th><th></th></tr></thead><tbody>${filas}</tbody></table>${lista.length > ctos.mostrar ? `<div class="cto-mas"><button class="b" data-cto-mas>Ver ${num(Math.min(100, lista.length - ctos.mostrar))} más</button></div>` : ""}` : `<div class="dmvacio">${todos.length ? "Nadie con ese filtro." : "Todavía no escribió nadie desde que se guarda el registro."}</div>`}</div>
 		<aside class="cto-drawer ${abierto ? "on" : ""}">${abierto ? fichaCto(abierto) : ""}</aside>
