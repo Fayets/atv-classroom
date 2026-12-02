@@ -16,7 +16,10 @@ import { RoomEnvironment } from '/ui/vendor/three/addons/environments/RoomEnviro
 const C = { grafito: 0x2b2927, grafito2: 0x3b3835, acero: 0x9a948b, hueso: 0xf2eee6, rojo: 0xc0392b, vino: 0x6b1414 }
 // Color e intensidad de los ojos según lo que hace el agente.
 const OJOS = { trabaja: [0xffe7c4, 2.4], pide: [0xff4a36, 2.6], fila: [0xe6dfd2, 0.9], duerme: [0x6d665d, 0.25], libre: [0xf4eee4, 1.3] }
-const Y_CINTA = 0.4
+// 02/12: de fábrica a OFICINA (pedido de Juan: "la fábrica está muy quemada en TikTok"). Las cintas pasaron a ser pasillos
+// alfombrados a ras del piso, los engranajes a plantas, la barrera de "Tu OK" a tu escritorio, el plato del Asistente a una
+// recepción y la torre del Roadmap a una pizarra. El recorrido del trabajo (paquetes, rutas, estados) no cambió.
+const Y_CINTA = 0.08
 const FUENTE = (() => {
   try {
     return getComputedStyle(document.body).fontFamily || 'Helvetica, Arial, sans-serif'
@@ -110,20 +113,21 @@ export function crearMaquina(lienzoInicial, opciones) {
   function pintarPiso(osc) {
     const x = pisoCanvas.getContext('2d')
     const W = pisoCanvas.width
-    const fondo = osc ? '#1b1a18' : '#e9e4da'
+    // Oficina: piso cálido de placas grandes (antes una grilla fina de taller)
+    const fondo = osc ? '#1d1b19' : '#e6ded1'
     const g = x.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2)
-    g.addColorStop(0, osc ? '#2b2926' : '#f7f4ee')
+    g.addColorStop(0, osc ? '#2e2b27' : '#f4eee4')
     g.addColorStop(0.42, fondo)
     g.addColorStop(1, fondo)
     x.fillStyle = g
     x.fillRect(0, 0, W, W)
-    // grilla fina: 1 unidad, que se apaga lejos del centro
-    const paso = W / 90
-    const c = osc ? '255,255,255' : '40,32,24'
-    for (let i = 0; i <= 90; i++) {
+    // placas de 2 unidades, juntas muy suaves, que se apagan lejos del centro
+    const paso = W / 45
+    const c = osc ? '255,255,255' : '60,44,28'
+    for (let i = 0; i <= 45; i++) {
       const p = i * paso
       const lineas = x.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W * 0.36)
-      lineas.addColorStop(0, `rgba(${c},${i % 4 === 0 ? 0.11 : 0.06})`)
+      lineas.addColorStop(0, `rgba(${c},0.07)`)
       lineas.addColorStop(1, `rgba(${c},0)`)
       x.strokeStyle = lineas
       x.lineWidth = 1.3
@@ -289,6 +293,24 @@ export function crearMaquina(lienzoInicial, opciones) {
     const m = new THREE.Mesh(engranajeGeo.get(clave), mat.acero)
     m.castShadow = !movil
     return m
+  }
+  // Oficina: una planta en maceta (reemplaza a los engranajes). La base queda en y = 0 del grupo.
+  const matMaceta = new THREE.MeshStandardMaterial({ color: 0xece6dc, roughness: 0.55 })
+  const matHoja = new THREE.MeshStandardMaterial({ color: 0x5f8a5a, roughness: 0.7 })
+  const matHoja2 = new THREE.MeshStandardMaterial({ color: 0x7aa86e, roughness: 0.7 })
+  function planta(e = 1) {
+    const p = new THREE.Group()
+    const maceta = new THREE.Mesh(new THREE.CylinderGeometry(0.12 * e, 0.09 * e, 0.2 * e, 24), matMaceta)
+    maceta.position.y = 0.1 * e
+    p.add(maceta)
+    const hojas = [[0, 0.34, 0, 0.16], [0.08, 0.28, 0.05, 0.12], [-0.08, 0.3, -0.04, 0.12], [0.02, 0.44, -0.03, 0.11]]
+    hojas.forEach(([x, y, z, r], i) => {
+      const h = new THREE.Mesh(new THREE.IcosahedronGeometry(r * e, 1), i % 2 ? matHoja2 : matHoja)
+      h.position.set(x * e, y * e, z * e)
+      p.add(h)
+    })
+    p.traverse((o) => { if (o.isMesh) { o.castShadow = !movil; o.receiveShadow = true } })
+    return p
   }
   const malla = (g, m, x = 0, y = 0, z = 0) => {
     const o = new THREE.Mesh(g, m)
@@ -742,12 +764,15 @@ export function crearMaquina(lienzoInicial, opciones) {
       filo.rotation.x = Math.PI / 2
       filo.castShadow = false
       plato.add(disco, filo)
-      const g1 = engranaje(0.34, 12, 0.1)
-      g1.position.set(-0.9, 0.62, 0.95)
-      const g2 = engranaje(0.24, 9, 0.1)
-      g2.position.set(-0.47, 0.62, 0.95)
-      piezas.gira.push([g1, 1.2], [g2, -1.7])
-      g.add(plato, g1, g2)
+      // la recepción: un mostrador en media luna delante de la Asistente, y una planta al costado
+      const mostrador = malla(new THREE.TorusGeometry(0.98, 0.09, 12, 64, Math.PI * 0.9), mat.hueso, 0, 0.62, 0)
+      mostrador.rotation.x = -Math.PI / 2
+      mostrador.rotation.z = Math.PI * 0.05
+      const frente = malla(new THREE.CylinderGeometry(1.02, 1.02, 0.32, 64, 1, true, Math.PI * 0.55, Math.PI * 0.9), mat.base2, 0, 0.45, 0)
+      frente.material = mat.base2
+      const p1 = planta(1.15)
+      p1.position.set(-0.95, 0.3, -0.75)
+      g.add(plato, mostrador, frente, p1)
       if (e.agente) {
         const f = crearFigura(e.agente, 1.3, hex)
         f.g.position.y = 0.08
@@ -783,12 +808,12 @@ export function crearMaquina(lienzoInicial, opciones) {
       const vidrio = malla(new RoundedBoxGeometry(ancho - 0.2, 1.3, 0.05, 2, 0.02), hex ? matColor('vidrio', hex, (c) => new THREE.MeshPhysicalMaterial({ color: c.clone().lerp(blanco, 0.25), roughness: 0.06, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false, clearcoat: 1 })) : mat.vidrio, 0, 0.95, -fondo / 2 + 0.12)
       vidrio.castShadow = false
       carcasas.push(vidrio)
-      const g1 = engranaje(0.26, 10, 0.08)
-      g1.position.set(ancho / 2 - 0.42, 0.42, fondo / 2 + 0.03)
-      const g2 = engranaje(0.18, 7, 0.08)
-      g2.position.set(ancho / 2 - 0.82, 0.3, fondo / 2 + 0.03)
-      piezas.gira.push([g1, 1.3], [g2, -1.88])
-      g.add(vidrio, g1, g2)
+      // plantas en las esquinas de atrás (donde antes giraban los engranajes, adelante)
+      const p1 = planta(0.95)
+      p1.position.set(-ancho / 2 + 0.22, 0.3, -fondo / 2 + 0.3)
+      const p2 = planta(0.8)
+      p2.position.set(ancho / 2 - 0.22, 0.3, -fondo / 2 + 0.3)
+      g.add(vidrio, p1, p2)
       ag.forEach((a, i) => {
         const fila = Math.floor(i / porFila)
         const enFila = Math.min(porFila, ag.length - fila * porFila)
@@ -821,30 +846,30 @@ export function crearMaquina(lienzoInicial, opciones) {
       // Tu OK: lo que necesita tu decisión se detiene en fila frente a la barrera, con la baliza roja encendida.
       medio = 1.3
       g.add(plataforma(2.6, 2.6))
-      const poste = () => new RoundedBoxGeometry(0.2, 1.3, 0.2, 2, 0.04)
-      const barrera = new THREE.Group()
-      barrera.position.set(0.3, 1.38, -1.0)
-      const rayas = (() => {
-        const c = document.createElement('canvas')
-        c.width = 256
-        c.height = 32
-        const x = c.getContext('2d')
-        for (let i = 0; i < 8; i++) {
-          x.fillStyle = i % 2 ? '#f2eee6' : '#c0392b'
-          x.fillRect(i * 32, 0, 32, 32)
-        }
-        const t = new THREE.CanvasTexture(c)
-        t.colorSpace = THREE.SRGBColorSpace
-        texturas.push(t)
-        return t
-      })()
-      barrera.add(malla(new RoundedBoxGeometry(0.12, 0.12, 2.0, 2, 0.04), new THREE.MeshStandardMaterial({ map: rayas, roughness: 0.4 }), 0, 0, 1.0))
+      // Tu escritorio (antes una barrera): el monitor dice cuántas cosas esperan tu OK y la lámpara se prende en rojo
+      // cuando hay algo. Lo que espera se apila a la izquierda, en los casilleros del piso (tu bandeja de entrada).
       const balizaMat = new THREE.MeshStandardMaterial({ color: C.rojo, emissive: 0xff3b2a, emissiveIntensity: 0, toneMapped: false })
-      // la terminal muestra cuántas cosas esperan tu OK; delante de la barrera, los casilleros de la fila
+      const tapa = malla(new RoundedBoxGeometry(1.25, 0.07, 0.7, 3, 0.03), mat.hueso, 0.55, 0.78, 0.25)
+      const pataEsc = new THREE.CylinderGeometry(0.03, 0.03, 0.46, 12)
+      for (const [x, z] of [[0.0, -0.03], [1.1, -0.03], [0.0, 0.53], [1.1, 0.53]]) g.add(malla(pataEsc, mat.acero, x, 0.53, z))
+      // el monitor sobre el escritorio, mirando hacia adelante
       const pantalla = pantallaNumero(0.56, 0.38)
-      pantalla.position.set(0.95, 0.94, 0.805)
+      pantalla.position.set(0.55, 1.12, 0.05)
       piezas.pantalla = pantalla
-      g.add(malla(poste(), mat.base2, 0.3, 0.95, -1.0), malla(poste(), mat.base2, 0.3, 0.95, 1.0), barrera, malla(new THREE.SphereGeometry(0.11, 24, 16), balizaMat, 0.3, 1.7, 1.0), malla(new RoundedBoxGeometry(0.7, 0.9, 0.4, 3, 0.06), mat.base2, 0.95, 0.75, 0.6), pantalla)
+      const marco = malla(new RoundedBoxGeometry(0.62, 0.44, 0.04, 2, 0.02), mat.oscuro, 0.55, 1.12, 0.025)
+      const pieMonitor = malla(new THREE.CylinderGeometry(0.025, 0.06, 0.16, 12), mat.acero, 0.55, 0.88, 0.02)
+      // la lámpara de escritorio: su luz es la baliza de antes
+      const brazoLampara = malla(new THREE.CylinderGeometry(0.018, 0.018, 0.42, 10), mat.acero, 1.0, 1.02, 0.12)
+      brazoLampara.rotation.z = 0.25
+      const pantallaLampara = malla(new THREE.ConeGeometry(0.12, 0.13, 20, 1, true), mat.oscuro, 0.94, 1.24, 0.12)
+      const foco = malla(new THREE.SphereGeometry(0.06, 20, 14), balizaMat, 0.94, 1.19, 0.12)
+      // la silla, del lado de adelante
+      const silla = new THREE.Group()
+      silla.add(malla(new RoundedBoxGeometry(0.42, 0.07, 0.4, 2, 0.03), mat.base2, 0, 0.55, 0), malla(new RoundedBoxGeometry(0.42, 0.42, 0.06, 2, 0.03), mat.base2, 0, 0.8, 0.2), malla(new THREE.CylinderGeometry(0.03, 0.03, 0.24, 10), mat.acero, 0, 0.42, 0))
+      silla.position.set(0.55, 0, 0.85)
+      const planta1 = planta(1.1)
+      planta1.position.set(1.05, 0.3, -0.95)
+      g.add(tapa, marco, pantalla, pieMonitor, brazoLampara, pantallaLampara, foco, silla, planta1)
       for (let i = 0; i < 5; i++) {
         const casillero = malla(geo.casillero, mat.base2, -0.35, 0.303, -0.84 + i * 0.42)
         casillero.castShadow = false
@@ -853,10 +878,9 @@ export function crearMaquina(lienzoInicial, opciones) {
       piezas.abierta = 0
       alturaCartel = 2.1
       animar = (dt, t) => {
-        const objetivo = piezas.abierta > 0 ? -1.3 : 0
-        barrera.rotation.x += (objetivo - barrera.rotation.x) * (quieto ? 1 : Math.min(1, dt * 5))
+        // "abierta" (cuando sale algo aprobado) ya no mueve una barrera: la lámpara parpadea una vez más fuerte
         if (piezas.abierta > 0) piezas.abierta -= dt || 1
-        balizaMat.emissiveIntensity = piezas.objetivo ? 1.6 + Math.sin(t * 4) * 1.1 : 0
+        balizaMat.emissiveIntensity = piezas.objetivo ? 1.6 + Math.sin(t * 4) * 1.1 : piezas.abierta > 0 ? 2.2 : 0
       }
     } else if (e.tipo === 'salida') {
       // Entregas: una mesa donde quedan las hojas terminadas de hoy.
@@ -876,12 +900,17 @@ export function crearMaquina(lienzoInicial, opciones) {
     } else if (e.tipo === 'roadmap') {
       // Roadmap: una torre con un anillo por hito del proyecto en marcha; la columna de al lado es el % de tareas.
       g.add(plataforma(2.4, 2.4))
+      // Oficina: una pizarra con un post-it por hito; al costado, la columna de vidrio con el % de tareas hechas.
       const fondoBarra = malla(new THREE.CylinderGeometry(0.17, 0.17, 3, 32), mat.vidrio, 0.72, 1.8, 0)
       fondoBarra.castShadow = false
       const barra = malla(new THREE.CylinderGeometry(0.15, 0.15, 1, 32), mat.luz, 0.72, 0.5, 0)
-      g.add(malla(new THREE.CylinderGeometry(0.09, 0.09, 3.3, 20), mat.acero, -0.25, 1.95, 0), fondoBarra, barra)
+      const pizarra = malla(new RoundedBoxGeometry(1.4, 1.05, 0.06, 3, 0.03), mat.hueso, -0.35, 1.7, 0)
+      const marcoPiz = malla(new RoundedBoxGeometry(1.48, 1.13, 0.04, 3, 0.03), mat.base2, -0.35, 1.7, -0.03)
+      const pataPiz = new THREE.CylinderGeometry(0.03, 0.035, 1.25, 10)
+      g.add(pizarra, marcoPiz, malla(pataPiz, mat.acero, -0.95, 0.9, -0.02), malla(pataPiz, mat.acero, 0.25, 0.9, -0.02), malla(new RoundedBoxGeometry(1.3, 0.04, 0.12, 2, 0.02), mat.base2, -0.35, 1.15, 0.06), fondoBarra, barra)
       piezas.barra = barra
       piezas.anillos = []
+      const matPostit = [0xf6d365, 0xf7a1a1, 0xa8d8b9, 0xa7c7f2].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }))
       piezas.armarHitos = (n) => {
         for (const a of piezas.anillos) {
           g.remove(a)
@@ -890,8 +919,9 @@ export function crearMaquina(lienzoInicial, opciones) {
           a.material.dispose()
         }
         piezas.anillos = Array.from({ length: Math.max(0, Math.min(8, n)) }, (_, i) => {
-          const a = malla(new RoundedBoxGeometry(1.0, 0.14, 1.0, 3, 0.06), mat.base2.clone(), -0.25, 0.55 + i * 0.36, 0)
-          a.rotation.y = i * 0.18
+          // un post-it por hito, en la pizarra (de a 4 por renglón)
+          const a = malla(new RoundedBoxGeometry(0.26, 0.22, 0.02, 1, 0.01), matPostit[i % 4].clone(), -0.83 + (i % 4) * 0.32, 2.03 - Math.floor(i / 4) * 0.3, 0.045)
+          a.rotation.z = ((i * 37) % 7 - 3) * 0.02
           a.userData.elegible = { tipo: 'estacion', id: e.id }
           clicables.push(a)
           g.add(a)
@@ -899,16 +929,16 @@ export function crearMaquina(lienzoInicial, opciones) {
         })
       }
       // arriba de la torre, una bandera: el proyecto que está en marcha
-      const bandera = malla(geo.bandera, new THREE.MeshStandardMaterial({ color: C.rojo, emissive: C.rojo, emissiveIntensity: 0.25, roughness: 0.5, side: THREE.DoubleSide }), -0.25 + 0.17, 3.47, 0)
+      const bandera = malla(geo.bandera, new THREE.MeshStandardMaterial({ color: C.rojo, emissive: C.rojo, emissiveIntensity: 0.25, roughness: 0.5, side: THREE.DoubleSide }), 0.25 + 0.17, 2.62, 0)
       bandera.castShadow = false
-      g.add(bandera)
+      g.add(bandera, malla(new THREE.CylinderGeometry(0.015, 0.015, 0.55, 8), mat.acero, 0.25, 2.5, 0))
       piezas.bandera = bandera
       animar = (dt, t) => {
         bandera.rotation.y = Math.sin(t * 2.1) * 0.22
         bandera.scale.x = 1 + Math.sin(t * 3.3) * 0.04
       }
       medio = 1.2
-      alturaCartel = 3.7
+      alturaCartel = 3.0
     }
     // el ícono flota sobre la estación: en un área, sobre la plataforma (detrás de los puestos); en las demás, entre la
     // estación y su cartel (el cartel sube para dejarle lugar). Juan no lleva: ya tiene su logo flotando.
@@ -977,10 +1007,14 @@ export function crearMaquina(lienzoInicial, opciones) {
     c.width = 128
     c.height = 32
     const x = c.getContext('2d')
-    x.fillStyle = '#34312d'
+    // pasillo alfombrado: guardas a los costados y una línea punteada al medio (se mueve cuando hay trabajo)
+    x.fillStyle = '#cdbfab'
     x.fillRect(0, 0, 128, 32)
-    x.fillStyle = '#4a463f'
-    for (let i = 0; i < 128; i += 16) x.fillRect(i, 3, 3, 26)
+    x.fillStyle = '#b5a68f'
+    x.fillRect(0, 0, 128, 3)
+    x.fillRect(0, 29, 128, 3)
+    x.fillStyle = '#f4ede2'
+    for (let i = 0; i < 128; i += 32) x.fillRect(i, 15, 16, 2)
     const t = new THREE.CanvasTexture(c)
     t.wrapS = t.wrapT = THREE.RepeatWrapping
     t.colorSpace = THREE.SRGBColorSpace
@@ -1023,7 +1057,7 @@ export function crearMaquina(lienzoInicial, opciones) {
     for (let i = 0; i <= n; i++) {
       const t = i / n
       const p = curva.getPointAt(t)
-      const lado = new THREE.Vector3().crossVectors(curva.getTangentAt(t), arriba).normalize().multiplyScalar(0.17)
+      const lado = new THREE.Vector3().crossVectors(curva.getTangentAt(t), arriba).normalize().multiplyScalar(0.26)
       pos.push(p.x + lado.x, p.y, p.z + lado.z, p.x - lado.x, p.y, p.z - lado.z)
       uv.push(t * largo * 1.2, 0, t * largo * 1.2, 1)
       if (i < n) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2)
@@ -1038,23 +1072,8 @@ export function crearMaquina(lienzoInicial, opciones) {
     texturas.push(tex)
     const banda = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75, side: THREE.DoubleSide }))
     banda.receiveShadow = true
-    // la estructura: dos barandas a los costados y patas cada tanto, como una cinta de verdad
+    // Oficina: el pasillo va apoyado en el piso, sin barandas ni patas (queda el grupo vacío porque otras partes lo usan)
     const riel = new THREE.Group()
-    for (const lado of [1, -1]) {
-      const pts = []
-      for (let i = 0; i <= 40; i++) {
-        const t = i / 40
-        const p = curva.getPointAt(t)
-        const l = new THREE.Vector3().crossVectors(curva.getTangentAt(t), arriba).normalize().multiplyScalar(0.2 * lado)
-        pts.push(new THREE.Vector3(p.x + l.x, p.y + 0.025, p.z + l.z))
-      }
-      riel.add(malla(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 0.022, 6), mat.acero))
-    }
-    const patas = Math.max(2, Math.round(largo / 1.8))
-    for (let i = 0; i < patas; i++) {
-      const p = curva.getPointAt((i + 0.5) / patas)
-      riel.add(malla(geo.pata, mat.acero, p.x, Y_CINTA / 2 - 0.02, p.z), malla(geo.pie, mat.base2, p.x, 0.02, p.z))
-    }
     grupo.add(banda, riel)
     cintas.set(`${de}>${a}`, { curva, largo, banda, riel, tex, flujo: 0, viaje: 0 })
   }
