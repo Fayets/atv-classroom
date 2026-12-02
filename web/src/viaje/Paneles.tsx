@@ -23,12 +23,13 @@ const Zona = () => <div className="zona-3d" data-zona="" aria-hidden="true" />;
 // la cifra que cambia: 10K → 50K → 100K → 250K. La primera se ve sin JS y con movimiento reducido.
 const CIFRAS = ["10K", "50K", "100K", "250K"];
 
-// referentes: sin fotos autorizadas todavía, van las iniciales (nunca retratos inventados). Ver MATERIALES-PENDIENTES.
-const REFERENTES = [
-  { nombre: "So Wei Goh", ini: "SG" },
-  { nombre: "Jeremy Haynes", ini: "JH" },
-  { nombre: "Nik Setting", ini: "NS" },
-  { nombre: "Jeremy Miner", ini: "JM" },
+// referentes: fotos reales que pasó el dueño (2026-12-02), recortadas a 128 px en public/img/referentes/.
+// Si falta una foto, se ven las iniciales (nunca retratos inventados).
+const REFERENTES: { nombre: string; ini: string; foto?: string }[] = [
+  { nombre: "So Wei Goh", ini: "SG", foto: "/img/referentes/sg.webp" },
+  { nombre: "Jeremy Haynes", ini: "JH", foto: "/img/referentes/jh.webp" },
+  { nombre: "Nik Setting", ini: "NS", foto: "/img/referentes/ns.webp" },
+  { nombre: "Jeremy Miner", ini: "JM", foto: "/img/referentes/jm.webp" },
 ];
 
 const PREGUNTAS: [string, string][] = [
@@ -144,7 +145,7 @@ export function Paneles() {
             <li className="nodo nodo--dinero">
               <button type="button" className="nodo-btn" data-accion="panel:conocimiento" data-cta="nodo-referentes">
                 <span className="nodo-marca nodo-caras" aria-hidden="true">
-                  {REFERENTES.map((r) => <i key={r.ini} title={r.nombre}>{r.ini}</i>)}
+                  {REFERENTES.map((r) => <i key={r.ini} title={r.nombre}>{r.foto ? <img src={r.foto} alt="" width={64} height={64} decoding="async" loading="lazy" /> : r.ini}</i>)}
                 </span>
                 <span className="nodo-datos">
                   <span className="nodo-cifra">+<span className="mon">US$</span>285K</span>
