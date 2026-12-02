@@ -27,7 +27,12 @@ const FUENTE = (() => {
 
 export function crearMaquina(lienzoInicial, opciones) {
   let lienzo = lienzoInicial
-  const { oscuro = false, movil = false, quieto = false, alElegir = () => {}, alPasar = () => {} } = opciones
+  const { oscuro = false, movil = false, quieto = false, alElegir = () => {}, alPasar = () => {}, vista = 'lateral', tactil = false, alAviso = () => {}, conScroll = false, carteles: cartelesIniciales = false } = opciones
+  // Los carteles de las estaciones están plegados salvo que los pidas ("Nombres"); igual aparece el de la estación que
+  // tenés bajo el mouse o elegida (pedido del dueño, 01/12).
+  let verCarteles = Boolean(cartelesIniciales)
+  // la vista con la que abre (por defecto "De costado", pedido del dueño 01/12) y a la que vuelve al rearmarse o girar la pantalla
+  const vistaBase = vista
   let temaOscuro = oscuro
 
   // ---------- nitidez ----------
@@ -58,6 +63,20 @@ export function crearMaquina(lienzoInicial, opciones) {
   const camara = new THREE.PerspectiveCamera(34, 1, 0.1, 240)
   const controles = new OrbitControls(camara, renderer.domElement)
   Object.assign(controles, { enableDamping: !quieto, dampingFactor: 0.08, minDistance: 3, maxDistance: 70, maxPolarAngle: Math.PI * 0.47, screenSpacePanning: true })
+  // Si la máquina está en una página que se desplaza (conScroll), la rueda sola mueve la página y la cámara se acerca con
+  // Ctrl + rueda (o pellizcando el trackpad), y en el celular (tactil) el dedo desplaza la página hasta tocar "Mover".
+  // Desde el 01/12 el Tablero no se desplaza: la rueda y el dedo mueven la cámara directo.
+  controles.enableZoom = !conScroll
+  const alRueda = (ev) => {
+    if (!conScroll) return
+    controles.enableZoom = ev.ctrlKey || ev.metaKey || (tactil && controles.enabled)
+    if (!controles.enableZoom) alAviso('Para acercar o alejar: Ctrl + rueda')
+  }
+  renderer.domElement.addEventListener('wheel', alRueda, { capture: true, passive: true })
+  if (tactil) {
+    controles.enabled = false
+    renderer.domElement.style.touchAction = 'pan-y'
+  }
 
   // ---------- luz ----------
   const hemi = new THREE.HemisphereLight(0xfff6ea, 0x2c2724, 0.6)
@@ -161,6 +180,89 @@ export function crearMaquina(lienzoInicial, opciones) {
     holo: new THREE.PlaneGeometry(0.46, 0.28),
     particula: new THREE.SphereGeometry(0.05, 12, 8),
     elegido: new THREE.TorusGeometry(0.34, 0.018, 8, 48),
+    // pulido (01/12): las formas de los detalles
+    pulso: new THREE.CapsuleGeometry(0.032, 0.11, 4, 8),
+    sobre: new RoundedBoxGeometry(0.32, 0.24, 0.05, 2, 0.02),
+    orbe: new THREE.IcosahedronGeometry(0.12, 2),
+    pata: new THREE.CylinderGeometry(0.028, 0.028, Y_CINTA, 8),
+    pie: new THREE.CylinderGeometry(0.085, 0.1, 0.04, 16),
+    tira: new THREE.BoxGeometry(0.58, 0.035, 0.012),
+    teclado: new RoundedBoxGeometry(0.26, 0.016, 0.09, 1, 0.006),
+    casillero: new RoundedBoxGeometry(0.36, 0.01, 0.36, 1, 0.04),
+    sombra: new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+    bandera: new THREE.PlaneGeometry(0.34, 0.22),
+  }
+  // Sombras de contacto: una mancha suave bajo cada figura (y bajo cada estación en el celular, que no tiene sombras).
+  const texSombra = (() => {
+    const c = document.createElement('canvas')
+    c.width = c.height = 128
+    const x = c.getContext('2d')
+    const g = x.createRadialGradient(64, 64, 0, 64, 64, 64)
+    g.addColorStop(0, 'rgba(0,0,0,0.42)')
+    g.addColorStop(0.5, 'rgba(0,0,0,0.16)')
+    g.addColorStop(1, 'rgba(0,0,0,0)')
+    x.fillStyle = g
+    x.fillRect(0, 0, 128, 128)
+    const t = new THREE.CanvasTexture(c)
+    texturas.push(t)
+    return t
+  })()
+  const matSombra = new THREE.MeshBasicMaterial({ map: texSombra, transparent: true, depthWrite: false, toneMapped: false })
+  // la zona pintada en el piso bajo cada estación (las áreas, en su color)
+  const matZona = new THREE.MeshBasicMaterial({ color: 0x8a857d, transparent: true, opacity: 0.1, depthWrite: false, toneMapped: false })
+  // el aro al pasar el mouse (el rojo queda para lo elegido)
+  const matAroEncima = new THREE.MeshBasicMaterial({ color: 0x8a857d, transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false })
+  function rectRedondeado(w, d, r) {
+    const s = new THREE.Shape()
+    const x = -w / 2
+    const y = -d / 2
+    s.moveTo(x + r, y)
+    s.lineTo(x + w - r, y)
+    s.quadraticCurveTo(x + w, y, x + w, y + r)
+    s.lineTo(x + w, y + d - r)
+    s.quadraticCurveTo(x + w, y + d, x + w - r, y + d)
+    s.lineTo(x + r, y + d)
+    s.quadraticCurveTo(x, y + d, x, y + d - r)
+    s.lineTo(x, y + r)
+    s.quadraticCurveTo(x, y, x + r, y)
+    const g = new THREE.ShapeGeometry(s, 8)
+    g.rotateX(-Math.PI / 2)
+    return g
+  }
+  // Pantallas con un número grande (Tu OK, Entregas): se redibujan solo cuando cambia lo que muestran.
+  function pantallaNumero(ancho, alto) {
+    const c = document.createElement('canvas')
+    c.width = 384
+    c.height = Math.round((384 * alto) / ancho)
+    const tex = new THREE.CanvasTexture(c)
+    tex.colorSpace = THREE.SRGBColorSpace
+    tex.anisotropy = anisotropia
+    texturas.push(tex)
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(ancho, alto), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }))
+    let firma = ''
+    m.userData.dibujar = (n, texto, alerta) => {
+      const f = `${n}|${texto}|${alerta}`
+      if (f === firma) return
+      firma = f
+      const x = c.getContext('2d')
+      const W = c.width
+      const H = c.height
+      const g = x.createLinearGradient(0, 0, 0, H)
+      g.addColorStop(0, alerta ? '#3a1410' : '#2a2826')
+      g.addColorStop(1, alerta ? '#220a08' : '#171615')
+      x.fillStyle = g
+      x.fillRect(0, 0, W, H)
+      x.textAlign = 'center'
+      x.textBaseline = 'middle'
+      x.fillStyle = alerta ? '#ff6b55' : '#f3efe6'
+      x.font = `700 ${Math.round(H * 0.5)}px ${FUENTE}`
+      x.fillText(String(n), W / 2, H * 0.42)
+      x.fillStyle = alerta ? 'rgba(255, 200, 190, 0.85)' : 'rgba(243, 239, 230, 0.62)'
+      x.font = `600 ${Math.round(H * 0.15)}px ${FUENTE}`
+      x.fillText(texto, W / 2, H * 0.8)
+      tex.needsUpdate = true
+    }
+    return m
   }
   const engranajeGeo = new Map()
   const carcasas = [] // lo que se oculta en la vista interna
@@ -301,7 +403,22 @@ export function crearMaquina(lienzoInicial, opciones) {
     const lista = [...carteles].filter((s) => s.userData.quiere !== false && (!s.parent || visibleDeVerdad(s.parent)))
     lista.sort((a, b) => (b.userData.prioridad ?? 0) - (a.userData.prioridad ?? 0))
     const ocupados = []
-    const choca = (r) => ocupados.some((o) => r.x < o.x + o.w + 3 && r.x + r.w + 3 > o.x && r.y < o.y + o.h + 3 && r.y + r.h + 3 > o.y)
+    // Los íconos de las estaciones ocupan su lugar (en PC; en el celular, con tan poco lugar, pesa más que se lean los
+    // carteles). Se toman en su lugar fijo, sin el vaivén: antes, al subir y bajar, cambiaban qué chocaba y los carteles
+    // saltaban de un lado a otro (lo marcó el dueño, 01/12).
+    for (const e of movil ? [] : estaciones.values()) {
+      const ico = e.piezas.icono
+      if (!ico || !visibleDeVerdad(ico)) continue
+      ico.getWorldPosition(pc)
+      pc.y -= ico.position.y - ico.userData.flota.y
+      const arriba = pc.clone().add(new THREE.Vector3(0, ico.scale.y / 2, 0)).project(camara)
+      pc.project(camara)
+      if (pc.z > 1) continue
+      const r = Math.abs(arriba.y - pc.y) * (H / 2)
+      ocupados.push({ x: ((pc.x + 1) / 2) * W - r, y: ((1 - pc.y) / 2) * H - r, w: 2 * r, h: 2 * r, de: e.id })
+    }
+    // en su lugar de siempre, el cartel de una estación no se corre por su propio ícono (sí, si lo tapara al correrse)
+    const choca = (r, de, enSuLugar) => ocupados.some((o) => !(enSuLugar && o.de && o.de === de) && r.x < o.x + o.w + 3 && r.x + r.w + 3 > o.x && r.y < o.y + o.h + 3 && r.y + r.h + 3 > o.y)
     // abajo queda la barra de controles: un cartel corrido no va debajo de ella
     const adentro = (r) => r.x >= 4 && r.y >= 4 && r.x + r.w <= W - 4 && r.y + r.h <= H - 70
     for (const s of lista) {
@@ -320,10 +437,15 @@ export function crearMaquina(lienzoInicial, opciones) {
           : s.userData.corrimiento === 'fila'
             ? [[0, 0], [w * 0.35, 0], [-w * 0.35, 0], [0, afuera * m], [w * 0.6, 0], [-w * 0.6, 0], [w * 0.35, afuera * m], [-w * 0.35, afuera * m], [0, afuera * (h + 4)], [0, -afuera * m], [w * 0.6, afuera * m], [-w * 0.6, afuera * m], [w * 0.35, -afuera * (h + 4)], [-w * 0.35, -afuera * (h + 4)], [-w * 0.6, -afuera * (h + 4)], [w * 0.6, -afuera * (h + 4)]]
             : [[0, 0], [0, h + 6], [0, -(h + 6)], [w * 0.55 + 6, 0], [-(w * 0.55 + 6), 0], [w * 0.55 + 6, h + 6], [-(w * 0.55 + 6), h + 6], [0, 2 * (h + 6)]]
-      const rects = lugares.map(([dx, dy]) => ({ dx, dy, x: x0 + dx, y: y0 + dy, w, h }))
-      const elegido = pc.z > 1 ? null : rects.find((r) => !choca(r) && adentro(r)) ?? (choca(rects[0]) ? null : rects[0])
+      const rects = lugares.map(([dx, dy], i) => ({ i, dx, dy, x: x0 + dx, y: y0 + dy, w, h }))
+      const de = s.userData.estacion
+      const sirve = (r) => !choca(r, de, r.i === 0) && adentro(r)
+      // Se queda donde estaba mientras le sirva: solo se mueve si ahí ahora choca (así no salta de un lado a otro).
+      const antes = rects[s.userData.lugarIdx ?? 0]
+      const elegido = pc.z > 1 ? null : (antes && sirve(antes) ? antes : null) ?? rects.find(sirve) ?? (choca(rects[0], de, true) ? null : rects[0])
       s.userData.tapado = !elegido
       if (!elegido) continue
+      s.userData.lugarIdx = elegido.i
       s.center.set(base.x - elegido.dx / w, base.y + elegido.dy / h)
       ocupados.push(elegido)
     }
@@ -360,8 +482,59 @@ export function crearMaquina(lienzoInicial, opciones) {
     return porColor.get(k)
   }
   const blanco = new THREE.Color(0xffffff)
+  // El ícono de cada estación (pedido del dueño, 01/12): un azulejo como los de la app (degradé claro arriba y oscuro
+  // abajo, filo de luz, sombra) con el trazo en blanco. Se dibuja una vez por ícono y color, a 256 px (nítido de cerca).
+  const azulejos = new Map()
+  function texturaIcono(icono) {
+    const clave = `${icono.nombre}|${icono.color}`
+    if (azulejos.has(clave)) return azulejos.get(clave)
+    const c = document.createElement('canvas')
+    c.width = c.height = 256
+    const tex = new THREE.CanvasTexture(c)
+    tex.colorSpace = THREE.SRGBColorSpace
+    tex.anisotropy = anisotropia
+    texturas.push(tex)
+    azulejos.set(clave, tex)
+    const x = c.getContext('2d')
+    const base = new THREE.Color(icono.color)
+    const g = x.createLinearGradient(70, 20, 186, 236)
+    g.addColorStop(0, base.clone().lerp(blanco, 0.3).getStyle())
+    g.addColorStop(0.46, base.getStyle())
+    g.addColorStop(1, base.clone().lerp(new THREE.Color(0x000000), 0.35).getStyle())
+    x.save()
+    x.shadowColor = 'rgba(20, 12, 8, 0.38)'
+    x.shadowBlur = 22
+    x.shadowOffsetY = 10
+    x.fillStyle = g
+    x.beginPath()
+    x.roundRect(28, 22, 200, 200, 56)
+    x.fill()
+    x.restore()
+    // el filo de luz de arriba y la sombra de abajo, como el "volumen" de los íconos de la app
+    x.save()
+    x.beginPath()
+    x.roundRect(28, 22, 200, 200, 56)
+    x.clip()
+    x.strokeStyle = 'rgba(255, 255, 255, 0.5)'
+    x.lineWidth = 5
+    x.beginPath()
+    x.roundRect(30, 24, 196, 196, 54)
+    x.stroke()
+    x.fillStyle = 'rgba(0, 0, 0, 0.16)'
+    x.fillRect(28, 210, 200, 12)
+    x.restore()
+    tex.needsUpdate = true
+    const img = new Image()
+    img.onload = () => {
+      x.drawImage(img, 66, 60, 124, 124)
+      tex.needsUpdate = true
+    }
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="124" height="124" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icono.svg}</svg>`)}`
+    return tex
+  }
   // La placa de color de un área: el color del Tablero, apenas apagado hacia el grafito y mate (que no parezca plástico).
-  const placaDe = (c) => new THREE.MeshStandardMaterial({ color: c.clone().lerp(new THREE.Color(C.grafito), 0.14), roughness: 0.58, metalness: 0.05 })
+  // (con su color como brillo, que se enciende suave mientras el área trabaja)
+  const placaDe = (c) => new THREE.MeshStandardMaterial({ color: c.clone().lerp(new THREE.Color(C.grafito), 0.14), roughness: 0.58, metalness: 0.05, emissive: c, emissiveIntensity: 0 })
   function holograma(hex) {
     const h = new THREE.Group()
     const marco = new THREE.Mesh(geo.holo, hex ? matColor('marco', hex, (c) => new THREE.MeshBasicMaterial({ color: c.clone().lerp(blanco, 0.4), transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, toneMapped: false })) : matHoloMarco)
@@ -427,6 +600,12 @@ export function crearMaquina(lienzoInicial, opciones) {
     nombre.userData.esc = escala
     nombre.userData.dibujar({ titulo: ag.nombre })
     g.add(nombre)
+    // su sombra de contacto (asienta la figura en la mesa, también en el celular)
+    const sombra = new THREE.Mesh(geo.sombra, matSombra)
+    sombra.scale.setScalar(0.62)
+    sombra.position.y = 0.006
+    sombra.renderOrder = -1
+    g.add(sombra)
     const elegidoAro = malla(geo.elegido, mat.rojo, 0, 0.02, 0)
     elegidoAro.rotation.x = Math.PI / 2
     elegidoAro.visible = false
@@ -597,7 +776,10 @@ export function crearMaquina(lienzoInicial, opciones) {
       const hex = e.color || ''
       g.add(plataforma(ancho, fondo))
       // la placa de arriba lleva el color del área, como en el Tablero (Marketing violeta, Ventas verde…)
-      if (hex) g.add(malla(new RoundedBoxGeometry(ancho - 0.14, 0.05, fondo - 0.14, 3, 0.022), matColor('placa', hex, placaDe), 0, 0.3, 0))
+      if (hex) {
+        piezas.placaMat = matColor('placa', hex, placaDe)
+        g.add(malla(new RoundedBoxGeometry(ancho - 0.14, 0.05, fondo - 0.14, 3, 0.022), piezas.placaMat, 0, 0.3, 0))
+      }
       const vidrio = malla(new RoundedBoxGeometry(ancho - 0.2, 1.3, 0.05, 2, 0.02), hex ? matColor('vidrio', hex, (c) => new THREE.MeshPhysicalMaterial({ color: c.clone().lerp(blanco, 0.25), roughness: 0.06, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false, clearcoat: 1 })) : mat.vidrio, 0, 0.95, -fondo / 2 + 0.12)
       vidrio.castShadow = false
       carcasas.push(vidrio)
@@ -616,6 +798,15 @@ export function crearMaquina(lienzoInicial, opciones) {
         holo.position.set(x, 0.9, z + 0.42)
         holo.rotation.x = -0.3
         g.add(malla(geo.escritorio, mat.hueso, x, 0.62, z + 0.32), malla(geo.pataEsc, mat.acero, x, 0.37, z + 0.32), holo)
+        // el puesto: el teclado y, en el canto del escritorio, una franja del color del área
+        const teclado = malla(geo.teclado, mat.oscuro, x - 0.06, 0.653, z + 0.25)
+        teclado.castShadow = false
+        g.add(teclado)
+        if (hex) {
+          const tira = malla(geo.tira, matColor('tira', hex, (c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.3, roughness: 0.4 })), x, 0.62, z + 0.32 + 0.172)
+          tira.castShadow = false
+          g.add(tira)
+        }
         const f = crearFigura(a, 1, hex)
         f.g.position.set(x, 0.325, z)
         f.holo = holo
@@ -649,9 +840,16 @@ export function crearMaquina(lienzoInicial, opciones) {
       })()
       barrera.add(malla(new RoundedBoxGeometry(0.12, 0.12, 2.0, 2, 0.04), new THREE.MeshStandardMaterial({ map: rayas, roughness: 0.4 }), 0, 0, 1.0))
       const balizaMat = new THREE.MeshStandardMaterial({ color: C.rojo, emissive: 0xff3b2a, emissiveIntensity: 0, toneMapped: false })
-      const pantalla = malla(new THREE.PlaneGeometry(0.52, 0.34), mat.luz, 0.95, 0.92, 0.81)
-      pantalla.castShadow = false
+      // la terminal muestra cuántas cosas esperan tu OK; delante de la barrera, los casilleros de la fila
+      const pantalla = pantallaNumero(0.56, 0.38)
+      pantalla.position.set(0.95, 0.94, 0.805)
+      piezas.pantalla = pantalla
       g.add(malla(poste(), mat.base2, 0.3, 0.95, -1.0), malla(poste(), mat.base2, 0.3, 0.95, 1.0), barrera, malla(new THREE.SphereGeometry(0.11, 24, 16), balizaMat, 0.3, 1.7, 1.0), malla(new RoundedBoxGeometry(0.7, 0.9, 0.4, 3, 0.06), mat.base2, 0.95, 0.75, 0.6), pantalla)
+      for (let i = 0; i < 5; i++) {
+        const casillero = malla(geo.casillero, mat.base2, -0.35, 0.303, -0.84 + i * 0.42)
+        casillero.castShadow = false
+        g.add(casillero)
+      }
       piezas.abierta = 0
       alturaCartel = 2.1
       animar = (dt, t) => {
@@ -666,6 +864,13 @@ export function crearMaquina(lienzoInicial, opciones) {
       g.add(malla(new RoundedBoxGeometry(2.0, 0.12, 1.7, 3, 0.04), mat.base2, 0, 0.62, 0))
       const pata = new THREE.CylinderGeometry(0.05, 0.05, 0.3, 12)
       for (const [x, z] of [[-0.85, -0.7], [0.85, -0.7], [-0.85, 0.7], [0.85, 0.7]]) g.add(malla(pata, mat.acero, x, 0.45, z))
+      // el pizarrón de atrás: cuántas cosas se entregaron hoy
+      const parante = new THREE.CylinderGeometry(0.03, 0.03, 0.62, 10)
+      g.add(malla(parante, mat.acero, -0.45, 0.6, -0.98), malla(parante, mat.acero, 0.45, 0.6, -0.98), malla(new RoundedBoxGeometry(1.04, 0.62, 0.06, 2, 0.03), mat.base2, 0, 1.15, -0.98))
+      const tablero = pantallaNumero(0.94, 0.52)
+      tablero.position.set(0, 1.15, -0.948)
+      piezas.tablero = tablero
+      g.add(tablero)
       medio = 1.25
       alturaCartel = 1.5
     } else if (e.tipo === 'roadmap') {
@@ -693,10 +898,40 @@ export function crearMaquina(lienzoInicial, opciones) {
           return a
         })
       }
+      // arriba de la torre, una bandera: el proyecto que está en marcha
+      const bandera = malla(geo.bandera, new THREE.MeshStandardMaterial({ color: C.rojo, emissive: C.rojo, emissiveIntensity: 0.25, roughness: 0.5, side: THREE.DoubleSide }), -0.25 + 0.17, 3.47, 0)
+      bandera.castShadow = false
+      g.add(bandera)
+      piezas.bandera = bandera
+      animar = (dt, t) => {
+        bandera.rotation.y = Math.sin(t * 2.1) * 0.22
+        bandera.scale.x = 1 + Math.sin(t * 3.3) * 0.04
+      }
       medio = 1.2
       alturaCartel = 3.7
     }
+    // el ícono flota sobre la estación: en un área, sobre la plataforma (detrás de los puestos); en las demás, entre la
+    // estación y su cartel (el cartel sube para dejarle lugar). Juan no lleva: ya tiene su logo flotando.
+    if (e.icono?.svg && e.tipo !== 'juan') {
+      const ico = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturaIcono(e.icono), transparent: true, depthWrite: false, toneMapped: false }))
+      ico.scale.setScalar(0.72)
+      // en un área va sobre la esquina de adelante a la derecha de su mesa (arriba de los engranajes) y bajo: flotando en
+      // el fondo, desde la cámara caía sobre el área de atrás
+      // en el celular, las demás estaciones lo llevan sobre su propio cuerpo (bajo y siempre a la vista) y su cartel no se
+      // mueve: subirlo lo metía en la franja de los carteles de las áreas y alguno se ocultaba
+      const sobre = movil && e.tipo !== 'area'
+      const y = e.tipo === 'area' ? 1.05 : sobre ? 0.95 : alturaCartel + 0.42
+      if (e.tipo === 'area') ico.position.set(1.45 - 0.08, y, (piezas.fondo ?? 2.1) / 2 - 0.3)
+      else ico.position.set(sobre && e.tipo === 'coord' ? 1.0 : 0, y, 0)
+      if (sobre) ico.material.depthTest = false
+      ico.renderOrder = sobre ? 4 : 2
+      ico.userData.flota = { y, fase: (e.id.length * 1.3) % 6.28 }
+      if (e.tipo !== 'area' && !sobre) alturaCartel += 0.86
+      g.add(ico)
+      piezas.icono = ico
+    }
     const cartelE = cartel('estacion')
+    cartelE.userData.estacion = e.id
     cartelE.position.set(0, alturaCartel, 0)
     g.add(cartelE)
     const aro = malla(new THREE.TorusGeometry(medio + 0.45, 0.03, 8, 96), mat.rojo, 0, 0.03, 0)
@@ -704,6 +939,18 @@ export function crearMaquina(lienzoInicial, opciones) {
     aro.visible = false
     aro.castShadow = false
     g.add(aro)
+    // la zona pintada en el piso (las áreas en su color) y, en el celular, una sombra de contacto bajo la base
+    const zonaDe = { juan: [3.2, 3.2], area: [2.9 + 0.7, (piezas.fondo ?? 2.1) + 0.7], control: [3.3, 3.3], salida: [3.2, 3.0], roadmap: [3.1, 3.1] }[e.tipo]
+    const zona = new THREE.Mesh(e.tipo === 'coord' ? new THREE.CircleGeometry(1.8, 64).rotateX(-Math.PI / 2) : rectRedondeado(zonaDe[0], zonaDe[1], 0.45), e.tipo === 'area' && e.color ? matColor('zona', e.color, (c) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.13, depthWrite: false, toneMapped: false })) : matZona)
+    zona.position.y = 0.006
+    zona.renderOrder = -1
+    g.add(zona)
+    if (movil) {
+      const s = new THREE.Mesh(geo.sombra, matSombra)
+      s.scale.set((zonaDe?.[0] ?? 3.6) + 0.6, 1, (zonaDe?.[1] ?? 3.6) + 0.6)
+      s.position.y = 0.01
+      g.add(s)
+    }
     marcarClicable(g, { tipo: 'estacion', id: e.id })
     grupo.add(g)
     const est = { id: e.id, tipo: e.tipo, grupo: g, piezas, cartel: cartelE, aro, animar, datos: e, medio }
@@ -791,8 +1038,23 @@ export function crearMaquina(lienzoInicial, opciones) {
     texturas.push(tex)
     const banda = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75, side: THREE.DoubleSide }))
     banda.receiveShadow = true
-    const riel = malla(new THREE.TubeGeometry(curva, 80, 0.035, 8), mat.acero)
-    riel.position.y = -0.05
+    // la estructura: dos barandas a los costados y patas cada tanto, como una cinta de verdad
+    const riel = new THREE.Group()
+    for (const lado of [1, -1]) {
+      const pts = []
+      for (let i = 0; i <= 40; i++) {
+        const t = i / 40
+        const p = curva.getPointAt(t)
+        const l = new THREE.Vector3().crossVectors(curva.getTangentAt(t), arriba).normalize().multiplyScalar(0.2 * lado)
+        pts.push(new THREE.Vector3(p.x + l.x, p.y + 0.025, p.z + l.z))
+      }
+      riel.add(malla(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 0.022, 6), mat.acero))
+    }
+    const patas = Math.max(2, Math.round(largo / 1.8))
+    for (let i = 0; i < patas; i++) {
+      const p = curva.getPointAt((i + 0.5) / patas)
+      riel.add(malla(geo.pata, mat.acero, p.x, Y_CINTA / 2 - 0.02, p.z), malla(geo.pie, mat.base2, p.x, 0.02, p.z))
+    }
     grupo.add(banda, riel)
     cintas.set(`${de}>${a}`, { curva, largo, banda, riel, tex, flujo: 0, viaje: 0 })
   }
@@ -824,7 +1086,8 @@ export function crearMaquina(lienzoInicial, opciones) {
   // Pulsos de luz por las cintas con trabajo (una sola malla instanciada para todos).
   const MAX_PULSOS = movil ? 120 : 220
   // Cada pulso toma el color del área por la que pasa (luz cálida si no es de un área).
-  const pulsos = new THREE.InstancedMesh(geo.particula, new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), MAX_PULSOS)
+  // cápsulas de luz orientadas hacia donde van (antes eran puntos)
+  const pulsos = new THREE.InstancedMesh(geo.pulso, new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), MAX_PULSOS)
   const luzPulso = new THREE.Color(0xfff1dc)
   pulsos.setColorAt(0, luzPulso)
   pulsos.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
@@ -863,8 +1126,18 @@ export function crearMaquina(lienzoInicial, opciones) {
     unir('entregas', 'roadmap')
     encuadrar()
     modoA(modo)
-    camaraA('general', null, true)
+    // la primera vez, una toma de presentación: de arriba y lejos hasta la vista elegida
+    const destino = vistaActual ?? vistaBase
+    if (!presentada && !quieto) {
+      presentada = true
+      camaraA('arriba', null, true)
+      camara.position.add(camara.position.clone().sub(controles.target).multiplyScalar(0.3))
+      controles.update()
+      camaraA(destino)
+      vuelo.lento = true
+    } else camaraA(destino, null, true)
   }
+  let presentada = false
   function desarmar() {
     for (const p of paquetes.values()) grupo.remove(p.malla)
     paquetes.clear()
@@ -873,7 +1146,9 @@ export function crearMaquina(lienzoInicial, opciones) {
       grupo.remove(c.banda, c.riel)
       c.banda.geometry.dispose()
       c.banda.material.dispose()
-      c.riel.geometry.dispose()
+      c.riel.traverse((o) => {
+        if (o.isMesh && o.geometry !== geo.pata && o.geometry !== geo.pie) o.geometry.dispose()
+      })
     }
     estaciones.clear()
     cintas.clear()
@@ -918,6 +1193,14 @@ export function crearMaquina(lienzoInicial, opciones) {
   }
 
   let primera = true
+  // ¿hay algo moviéndose de verdad? (trabajo, flujos o Juan pensando): si no, la máquina dibuja más despacio
+  let movimiento = false
+  let interactuando = false
+  let ultimoDibujo = 0
+  const hayViajes = () => {
+    for (const p of paquetes.values()) if (p.viaje || p.saliendo) return true
+    return false
+  }
   function actualizar(modelo) {
     const firma = modelo.estaciones.map((e) => `${e.id}:${(e.agentes ?? []).map((a) => a.id).join(',')}:${e.agente?.id ?? ''}`).join('|')
     if (firma !== firmaEstaciones) {
@@ -933,6 +1216,8 @@ export function crearMaquina(lienzoInicial, opciones) {
       est.piezas.objetivo = e.activa ? 1 : 0
       est.cartel.userData.dibujar({ ...e.pantalla, color: e.color || '' })
       est.cartel.userData.prioridad = e.pantalla.alerta ? 5 : e.tipo === 'area' ? (e.activa ? 3 : 2) : 4
+      est.piezas.pantalla?.userData.dibujar(e.pantalla.numero ?? 0, Number(e.pantalla.numero) === 1 ? 'espera tu OK' : 'esperan tu OK', Boolean(e.pantalla.alerta))
+      est.piezas.tablero?.userData.dibujar(e.pantalla.numero ?? 0, Number(e.pantalla.numero) === 1 ? 'entrega hoy' : 'entregas hoy', false)
       for (const a of [...(e.agentes ?? []), ...(e.agente ? [e.agente] : [])]) {
         const f = figuras.get(a.id)
         if (!f) continue
@@ -972,7 +1257,8 @@ export function crearMaquina(lienzoInicial, opciones) {
     for (const q of modelo.paquetes) {
       vistos.add(q.id)
       let p = paquetes.get(q.id)
-      const forma = q.estacion === 'entregas' ? geo.hoja : q.ref?.tipo === 'agente' && q.estacion.startsWith('area:') ? geo.tarea : geo.paquete
+      // la forma dice qué es: hoja = entregado, tarea = lo que hace un agente, tarjeta = espera tu OK, esfera = consulta a Juan
+      const forma = q.estacion === 'entregas' ? geo.hoja : q.ref?.tipo === 'agente' && q.estacion.startsWith('area:') ? geo.tarea : q.ref?.tipo === 'juan' ? geo.orbe : q.estado === 'espera' || q.estado === 'rechazado' ? geo.sobre : geo.paquete
       if (!p) {
         const m = new THREE.Mesh(forma, matPaquete[q.estado] ?? matPaquete.trabaja)
         m.castShadow = !movil
@@ -1002,6 +1288,7 @@ export function crearMaquina(lienzoInicial, opciones) {
     }
     for (const [id, p] of paquetes) if (!vistos.has(id)) p.saliendo = true
     primera = false
+    movimiento = Boolean(modelo.flujos?.length || modelo.pensando || modelo.paquetes.some((p) => p.estado === 'trabaja'))
   }
 
   // ---------- elegir, pasar el mouse, seguir ----------
@@ -1034,21 +1321,39 @@ export function crearMaquina(lienzoInicial, opciones) {
     ultimoPaso = performance.now()
     const d = tocado(ev)
     encima = d?.tipo === 'agente' ? d.id : null
+    const est = d?.tipo === 'estacion' ? d.id : null
+    if (est !== encimaEst) {
+      encimaEst = est
+      pintarAros()
+    }
     renderer.domElement.style.cursor = d ? 'pointer' : ''
     const r = renderer.domElement.getBoundingClientRect()
     alPasar(d, ((ev.clientX - r.left) / r.width) * lienzo.clientWidth, ((ev.clientY - r.top) / r.height) * lienzo.clientHeight)
   }
   const alSalir = () => {
     encima = null
+    encimaEst = null
+    pintarAros()
     alPasar(null)
   }
   renderer.domElement.addEventListener('pointerdown', alBajar)
   renderer.domElement.addEventListener('pointerup', alSoltar)
   renderer.domElement.addEventListener('pointermove', alMover)
   renderer.domElement.addEventListener('pointerleave', alSalir)
+  // el aro bajo la estación: gris al pasar el mouse, rojo si está elegida
+  let encimaEst = null
+  // la estación que marca la guía "Cómo leerla" al pasar el mouse por ella
+  let resaltadoEst = null
+  function pintarAros() {
+    for (const e of estaciones.values()) {
+      const sel = elegido?.tipo === 'estacion' && elegido.id === e.id
+      e.aro.visible = sel || encimaEst === e.id || resaltadoEst === e.id
+      e.aro.material = sel ? mat.rojo : matAroEncima
+    }
+  }
   function elegir(sel) {
     elegido = sel
-    for (const e of estaciones.values()) e.aro.visible = sel?.tipo === 'estacion' && sel.id === e.id
+    pintarAros()
     for (const f of figuras.values()) f.elegidoAro.visible = sel?.tipo === 'agente' && sel.id === f.id
     for (const p of paquetes.values()) p.malla.scale.setScalar(sel?.tipo === 'paquete' && sel.id === p.id ? 1.4 : 1)
   }
@@ -1077,6 +1382,8 @@ export function crearMaquina(lienzoInicial, opciones) {
       for (let i = 0; i < 8; i++) puntosEncaje.push(new THREE.Vector3(i & 1 ? suya.max.x : suya.min.x, i & 2 ? suya.max.y : suya.min.y, i & 4 ? suya.max.z : suya.min.z))
     }
     for (const c of cintas.values()) for (let i = 0; i <= 10; i++) puntosEncaje.push(c.curva.getPointAt(i / 10).applyMatrix4(grupo.matrixWorld))
+    // los íconos flotantes también tienen que entrar en cuadro
+    for (const e of estaciones.values()) if (e.piezas.icono) puntosEncaje.push(e.piezas.icono.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.42, 0)))
     if (!caja.isEmpty()) caja.getCenter(centro)
   }
   // Encaje: la distancia y el punto de mira que hacen entrar toda la máquina en el lienzo, sea cual sea su forma
@@ -1132,12 +1439,14 @@ export function crearMaquina(lienzoInicial, opciones) {
     arriba: () => new THREE.Vector3(0.001, 1, 0.1),
   }
   // Si la persona no movió la cámara, al cambiar el tamaño del lienzo se vuelve a encajar la vista elegida.
-  let vistaActual = 'general'
+  let vistaActual = vistaBase
   let usuarioMovio = false
   controles.addEventListener('start', () => {
     usuarioMovio = true
+    interactuando = true
     vuelo = null
   })
+  controles.addEventListener('end', () => (interactuando = false))
   function camaraA(nombre, id, instantaneo = false) {
     vistaActual = nombre === 'estacion' ? null : nombre
     usuarioMovio = false
@@ -1204,8 +1513,8 @@ export function crearMaquina(lienzoInicial, opciones) {
       grupo.rotation.y = retrato ? -Math.PI / 2 : 0
       for (const e of estaciones.values()) ubicarCartel(e)
       encuadrar()
-      camaraA('general', null, true)
-    } else if (vistaActual && !usuarioMovio) camaraA(vistaActual, null, true)
+      camaraA(vistaActual ?? vistaBase, null, true)
+    } else if (vistaActual && !usuarioMovio && !vuelo) camaraA(vistaActual, null, true)
   }
   const obs = new ResizeObserver(() => redimensionar())
   obs.observe(lienzo)
@@ -1220,10 +1529,17 @@ export function crearMaquina(lienzoInicial, opciones) {
   const q0 = new THREE.Quaternion()
   const s1 = new THREE.Vector3(1, 1, 1)
   const pf = new THREE.Vector3()
+  const tanP = new THREE.Vector3()
+  const qP = new THREE.Quaternion()
+  const EJE_Y = new THREE.Vector3(0, 1, 0)
   let cuadroCarteles = 0
   function bucle(ahora) {
     if (!corriendo) return
     cuadro = requestAnimationFrame(bucle)
+    // Sin nada en movimiento (nadie trabaja, ni viajes, ni la cámara), 30 cuadros por segundo alcanzan: la máquina
+    // está siempre abierta en el Tablero y así gasta menos (la pantalla no se nota distinta).
+    if (!vuelo && !interactuando && !movimiento && !hayViajes() && ahora - ultimoDibujo < 32) return
+    ultimoDibujo = ahora
     const antesVuelo = anterior
     const dt = Math.min(0.05, (ahora - anterior) / 1000)
     anterior = ahora
@@ -1234,6 +1550,9 @@ export function crearMaquina(lienzoInicial, opciones) {
       if (e.destino) e.grupo.position.lerp(e.destino, quieto ? 1 : Math.min(1, dt * 4))
       for (const [gr, vel] of e.piezas.gira) gr.rotation.z += dtm * vel * (0.15 + e.piezas.activa * 0.85)
       e.animar(dtm, t)
+      if (e.piezas.placaMat) e.piezas.placaMat.emissiveIntensity = e.piezas.activa * (0.12 + 0.06 * Math.sin(t * 2.2))
+      const ico = e.piezas.icono
+      if (ico) ico.position.y = ico.userData.flota.y + Math.sin(t * 1.6 + ico.userData.flota.fase) * 0.05
     }
     // figuras; el nombre se ve de cerca, al pasar el mouse, si está elegida o si te necesita
     const lejos = movil ? 9 : 12
@@ -1243,7 +1562,16 @@ export function crearMaquina(lienzoInicial, opciones) {
       f.nombre.userData.prioridad = destacada ? 6 : 1
       f.nombre.userData.quiere = !f.sinNombre && ( encima === f.id || (elegido?.tipo === 'agente' && elegido.id === f.id) || camara.position.distanceTo(f.g.getWorldPosition(pf)) < lejos)
     }
-    if (++cuadroCarteles % 6 === 1) acomodarCarteles()
+    // el cartel de cada estación: si pediste ver los nombres, o si es la que tenés bajo el mouse o elegida
+    let cambioCarteles = false
+    for (const e of estaciones.values()) {
+      const quiere = verCarteles || encimaEst === e.id || resaltadoEst === e.id || (elegido?.tipo === 'estacion' && elegido.id === e.id)
+      if (quiere !== e.cartel.userData.quiere) {
+        e.cartel.userData.quiere = quiere
+        cambioCarteles = true
+      }
+    }
+    if (cambioCarteles || ++cuadroCarteles % 6 === 1) acomodarCarteles()
     for (const s of carteles) s.visible = s.userData.quiere !== false && !s.userData.tapado
     holoTex.offset.y -= dtm * 0.35
     matPaquete.espera.emissiveIntensity = 0.45 + (quieto ? 0 : 0.35 * (1 + Math.sin(t * 3)))
@@ -1258,8 +1586,10 @@ export function crearMaquina(lienzoInicial, opciones) {
       for (let i = 0; i < cuantos; i++) {
         const u = ((((t * vel) / c.largo + i / cuantos) % 1) + 1) % 1
         c.curva.getPointAt(u, tmp)
-        const s = (0.8 + 0.9 * Math.sin(u * Math.PI)) * (movil ? 1.2 : 1)
-        m4.compose(tmp.setY(tmp.y + 0.07), q0, s1.set(s, s, s))
+        c.curva.getTangentAt(u, tanP)
+        qP.setFromUnitVectors(EJE_Y, tanP)
+        const s = (0.8 + 0.7 * Math.sin(u * Math.PI)) * (movil ? 1.25 : 1)
+        m4.compose(tmp.setY(tmp.y + 0.07), qP, s1.set(s, s, s))
         pulsos.setColorAt(n, c.color ?? luzPulso)
         pulsos.setMatrixAt(n++, m4)
       }
@@ -1298,12 +1628,14 @@ export function crearMaquina(lienzoInicial, opciones) {
           p.malla.rotation.y += dtm * 1.2
         }
         p.malla.position.lerp(l, quieto ? 1 : Math.min(1, dt * 6))
+        // las tarjetas que esperan tu OK hacen fila paradas, apenas inclinadas, mirando a la barrera
+        if (p.malla.geometry === geo.sobre) p.malla.rotation.set(-0.22, 0, 0)
       }
       if (p.malla.scale.x < 1 && !(elegido?.tipo === 'paquete' && elegido.id === id)) p.malla.scale.setScalar(Math.min(1, p.malla.scale.x + dt * 4))
     }
     // cámara
     if (vuelo) {
-      vuelo.t = Math.min(1, vuelo.t + Math.min(0.25, (ahora - antesVuelo) / 1000) * 1.6)
+      vuelo.t = Math.min(1, vuelo.t + Math.min(0.25, (ahora - antesVuelo) / 1000) * (vuelo.lento ? 0.62 : 1.6))
       const k = 1 - Math.pow(1 - vuelo.t, 3)
       camara.position.lerpVectors(vuelo.desdePos, vuelo.pos, k)
       controles.target.lerpVectors(vuelo.desdeMira, vuelo.mira, k)
@@ -1350,6 +1682,7 @@ export function crearMaquina(lienzoInicial, opciones) {
     renderer.domElement.removeEventListener('pointermove', alMover)
     renderer.domElement.removeEventListener('pointerleave', alSalir)
     renderer.domElement.removeEventListener('webglcontextlost', perdido)
+    renderer.domElement.removeEventListener('wheel', alRueda, { capture: true })
     controles.dispose()
     escena.traverse((o) => {
       if (o.geometry) o.geometry.dispose()
@@ -1359,7 +1692,7 @@ export function crearMaquina(lienzoInicial, opciones) {
         m.dispose()
       }
     })
-    for (const m of [...Object.values(mat), ...Object.values(matPaquete), matHolo, matHoloMarco, ...porColor.values()]) m.dispose()
+    for (const m of [...Object.values(mat), ...Object.values(matPaquete), matHolo, matHoloMarco, matSombra, matZona, matAroEncima, ...porColor.values()]) m.dispose()
     for (const g of [...Object.values(geo), ...engranajeGeo.values()]) g.dispose()
     for (const x of texturas) x.dispose()
     entorno.dispose()
@@ -1377,6 +1710,19 @@ export function crearMaquina(lienzoInicial, opciones) {
     camara: camaraA,
     modo: modoA,
     pausar: (si) => (pausado = si),
+    // "Nombres": desplegar o plegar los carteles de todas las estaciones
+    carteles: (si) => (verCarteles = Boolean(si)),
+    // marcar una estación desde afuera (la guía): aro gris y su cartel
+    resaltar(id) {
+      resaltadoEst = id || null
+      pintarAros()
+    },
+    // celular: "Mover" deja que el dedo gire y acerque la cámara (si no, el dedo desplaza la página)
+    explorar(si) {
+      if (!tactil) return
+      controles.enabled = controles.enableZoom = Boolean(si)
+      renderer.domElement.style.touchAction = si ? 'none' : 'pan-y'
+    },
     tema,
     redimensionar,
     // La vista se repintó: el canvas pasa al lienzo nuevo y los observadores lo siguen a él.

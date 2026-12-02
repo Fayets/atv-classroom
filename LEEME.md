@@ -9,7 +9,7 @@ Solo la interfaz de la app (HTML, CSS y JavaScript sin frameworks). No trae el s
   - `00-base.js`: lo común (íconos, textos, llamadas).
   - `01-paneles-y-tablero.js`: Tablero.
   - `02-chats-juan-roadmap.js`: chats con el equipo, Juan IA y Roadmap.
-  - `02-m-maquina.js`: la Máquina de trabajo del Roadmap (lee el estado y lo pasa a la escena 3D de `ui/maquina/escena.js`, que usa Three.js de `ui/vendor/three/` y se carga solo al abrirla; estilos en `ui/ds-maquina.css`).
+  - `02-m-maquina.js`: la Máquina de trabajo, que desde el 01/12 es el Tablero (debajo de "¿Qué necesitás hoy?") (lee el estado y lo pasa a la escena 3D de `ui/maquina/escena.js`, que usa Three.js de `ui/vendor/three/` y se carga solo al abrirla; estilos en `ui/ds-maquina.css`).
   - `03-bandeja.js`: Bandeja.
   - `04-onboarding-carpeta-equipo.js`: primeros pasos, carpetas y Equipo.
   - `05-ajustes.js`: Ajustes y Conexiones.

@@ -21,7 +21,9 @@ const MV_DIBUJO = {
 	cel: { w: 1000, h: 1520, centro: [500, 740], isla: [480, 470], lugares: [[252, 245], [748, 245], [252, 1275], [748, 1275]] },
 };
 // La vista: zoom (z) y corrimiento (x, y, en fracciones del tamaño del mapa). pos: dónde dejaste cada isla, por dibujo.
-const mv = { z: 0.96, x: 0.02, y: 0.02, full: false, pos: stored("mv-pos", {}), tomada: "" };
+// La vista de siempre (pedido del dueño, 01/12): al 80 % y centrada, al cargar la app y cada vez que volvés al Tablero.
+const MV_ZOOM_INICIAL = 0.8;
+const mv = { z: MV_ZOOM_INICIAL, x: (1 - MV_ZOOM_INICIAL) / 2, y: (1 - MV_ZOOM_INICIAL) / 2, full: false, pos: stored("mv-pos", {}), tomada: "", centrar: true };
 let mvGesto = null;
 let mvTragarClick = false;
 const mvPunteros = new Map();
@@ -183,7 +185,7 @@ function mvZoom(factor, px, py) {
 	mvAplicar();
 }
 
-/** Que entre todo, centrado, con un poco de aire. */
+/** Que entre todo, centrado, con aire. En el Tablero es la vista de siempre: al 80 % (MV_ZOOM_INICIAL). */
 function mvEncuadrar() {
 	const mapa = mvRaiz().querySelector(".mv-mapa");
 	const mundo = mapa?.querySelector(".mv-mundo");
@@ -192,7 +194,8 @@ function mvEncuadrar() {
 	const ch = mapa.clientHeight;
 	const mw = mundo.offsetWidth || 1;
 	const mh = mundo.offsetHeight || 1;
-	mv.z = Math.min(cw / mw, ch / mh) * (mv.full ? 0.9 : 0.96);
+	// en el celular el mapa no se explora (se ve quieto): ahí sigue ocupando casi todo el ancho
+	mv.z = Math.min(cw / mw, ch / mh) * (mv.full ? 0.9 : mvInteractivo() ? MV_ZOOM_INICIAL : 0.96);
 	mv.x = (cw - mw * mv.z) / 2 / mw;
 	mv.y = (ch - mh * mv.z) / 2 / mh;
 	mvAplicar();
@@ -215,6 +218,14 @@ function mvMoverIsla(dep, cx, cy) {
 	const punta = via.querySelector(".mv-via__punta");
 	punta?.setAttribute("cx", ex.toFixed(0));
 	punta?.setAttribute("cy", ey.toFixed(0));
+}
+
+/** Después de pintar el Tablero: si hay que volver a la vista de siempre (recién cargada la app, recién vuelto al
+ * Tablero), se centra al 80 % con las medidas reales del mapa. Lo llama renderBody (11-pintar). */
+function mvTrasPintar() {
+	if (!mv.centrar || mv.full || view.type !== "tablero" || !document.querySelector(".mv-mapa .mv-mundo")) return;
+	mv.centrar = false;
+	mvEncuadrar();
 }
 
 function mvPantallaCompleta(si) {

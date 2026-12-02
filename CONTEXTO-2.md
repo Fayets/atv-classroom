@@ -97,6 +97,159 @@ cámaras, vista interna, por áreas, seguir una tarea, pausa). No hay código de
 - ⚠ **AgenticFactory3D**: no llegó el código; la máquina es propia. Si aparece, no hace falta reemplazarla.
 - Pendiente posible: limitar más la cantidad de cintas que se cruzan cuando haya muchas áreas.
 
+### T.5 Tablero al 80 % y Juan IA v3 🟡 a medio probar (01/12, cortado por límite de uso)
+- **Tablero**: el mapa del equipo arranca al 80 % y centrado al cargar, al volver al Tablero desde otra sección, al salir
+  de pantalla completa y con "Encuadrar" (`MV_ZOOM_INICIAL`, `mv.centrar`, `mvTrasPintar` en `01-b-mapa-vivo.js`; la
+  marca la pone `go()` en `11-pintar.js`). En el celular (mapa quieto) sigue al 96 %. Probado en 1440: 80 %, centrado (0/0 px),
+  al volver y al recargar.
+- **Juan IA inicio**: saludo arriba a la izquierda, historial arriba a la derecha, sugerencias en tarjetas de a dos justo
+  encima de la caja y la caja siempre abajo (`.jx-cab`, `.jx-medio`, `.jx-abajo`); la "Mirada" abre hacia arriba.
+- **Juan IA charla**: barra de arriba y caja de vidrio flotando sobre el hilo; respuestas de Juan en tarjeta con firma,
+  "N acciones", listas numeradas con cuadritos de tinta y botón Copiar (`data-copy`); tus mensajes en burbuja de tinta;
+  "Juan pensando" como píldora de vidrio. Estilos: bloque "Juan IA v3" al final de `ds-juan.css`.
+- **Sugerencias solo en el inicio** (pedido del dueño): una vez que mandás tu primer mensaje no aparecen más (se sacó el
+  "Seguí con" del pie de la charla, JS y CSS).
+- **Máquina: abre siempre "De costado"** (pedido del dueño): `maq.camara` arranca y se reinicia en `"lateral"` al abrirla;
+  la escena recibe `vista` y vuelve a esa vista al rearmarse o girar la pantalla (`vistaBase` en `escena.js`).
+- ⚠ Estos dos últimos cambios **no se probaron**: el disco C: se llenó (0 MB libres) y el navegador headless no tiene
+  dónde escribir. Solo se revisó la sintaxis.
+- **Probado**: 1440×900 claro (inicio, pensando, respuesta). **Falta revisar**: capturas en oscuro, 1280/1024, celular
+  390/320, riel de conversaciones abierto, y anotar las fuentes en DISENO.md (UXPin, Smashing, Cloudscape, Siemens iX,
+  Telerik, LogRocket/Frontend Masters sobre vidrio). Nada commiteado.
+
+### T.12 Bandeja: una sola tarjeta para aprobar cada pedido ✅ probado en el mock (01/12)
+Pedido del dueño (con captura): al pedirle algo a un agente salían **dos tarjetas iguales para aprobar**.
+- Causa: cuando un agente deja algo esperando tu OK, además del **pedido** (`state.requests`) manda a #ceo un **reporte
+  "Te necesito"** sobre ese mismo pedido (`story.pedido`). La charla del agente en la Bandeja (`eventosDe` en
+  `03-bandeja.js`) mostraba las dos cosas: la tarjeta del pedido y la del reporte (`okCard`, con su propio "Aprobar").
+- Arreglo: `reporteRepetido(p)` (un reporte con `story.pedido` de un pedido de ese mismo agente). En la charla del agente,
+  en la lista de chats (no suma como "sin leer") y en la lista de la Bandeja fuera de "canales" queda **solo la tarjeta del
+  pedido**, que es la completa (Aprobar, Responder, Rechazar y la nota). En #ceo el reporte sigue (ahí no se ve el pedido).
+- Probado: charla de Valentina con "Plan: Hazme un resumen de la semana" → 1 sola tarjeta y 1 solo "Aprobar" para ese
+  pedido. Vale igual para la app real si el servidor manda pedido + reporte.
+
+### T.11 Guía "Cómo leer la máquina" v2 y pantalla completa 🟡 probado en el mock (01/12)
+Pedido del dueño: "que el Tablero explique mejor esa información, y que se pueda poner en pantalla completa la máquina".
+- **Guía** (`maqLeyendaHtml` en `02-m-maquina.js`, estilos "guía v2" en `ds-maquina.css`): una tarjeta con cabecera
+  ("El trabajo va de izquierda a derecha…") y dos columnas. **Las estaciones**, armadas con las estaciones reales del
+  modelo y con el mismo ícono y color que en la máquina (Juan IA, Asistente, las áreas con un chip por área, Tu OK,
+  Entregas, Roadmap) y una frase de qué es y cómo se lee cada una (`MAQ_QUE_ES`); pasar el mouse por una la marca en la
+  máquina (aro y cartel: `escena.resaltar(id)`) y tocarla cierra la guía y vuela hasta ella. **Los agentes**, con caritas
+  como las de las figuras (ojos cálidos, rojos, grises o apagados). **Lo que se mueve** (luces de las cintas, tarjeta roja,
+  hoja, esfera de luz). Al pie, qué son los números de arriba y cómo usarla. Se desplaza por dentro si no entra; en el
+  celular va en una columna y termina antes de la barra de controles.
+- **Pantalla completa**: botón al final de la barra de controles (ícono propio de esquinas, distinto del de "Vista
+  general"). La máquina, con su cabecera y los contadores, ocupa toda la ventana (`.maq.pantalla-completa`) y además se pide
+  pantalla completa al navegador (`requestFullscreen` del documento: si no lo deja, igual queda la ventana entera). Se sale
+  con "Salir" (arriba a la derecha), con el mismo botón o con Esc; salir del Tablero también sale. Detalle: `.main` arma su
+  propia capa (`isolation`, ds-vivo.css) y dejaba la máquina debajo de la barra lateral: en pantalla completa sube con
+  `html.maq-pantalla .main { z-index: 500 }`.
+- **Probado** (headless): 1440×900 claro (guía, hover de Tu OK), 1440×900 oscuro (pantalla completa, Salir, Esc), 390×844
+  (guía que no tapa la barra, pantalla completa). La pantalla completa "de verdad" del navegador no se puede probar
+  headless (necesita un clic real): se probó la de la ventana.
+
+### T.10 Carteles de la máquina: sin saltos y plegables 🟡 probado en el mock (01/12)
+Pedido del dueño (con capturas): "estas cosas se mueven medias bugueadas, arreglalo, que se puedan desplegar si quiero y
+que al apretar un botón salga la info de qué es cada cosa".
+- **Los saltos** (`acomodarCarteles` en `escena.js`): los íconos flotan subiendo y bajando, y como contaban como
+  ocupados en su posición del momento, cambiaba qué chocaba y los carteles saltaban de lugar varias veces por segundo.
+  Ahora: los íconos cuentan en su lugar fijo (sin el vaivén); un cartel **se queda donde estaba mientras le sirva**
+  (`lugarIdx`) y solo se mueve si ahí choca; y en su lugar de siempre no se corre por su propio ícono. Probado: dos
+  capturas con 2,5 s de diferencia dan los carteles en el mismo lugar.
+- **Plegados por defecto**: los carteles de las estaciones no se ven (quedan los íconos y la máquina limpia). El botón
+  **"Nombres"** (primero en la barra de controles, así en el celular está siempre a la vista) los despliega todos; se
+  recuerda en este navegador (`maq-nombres`). Al **pasar el mouse** por una estación o al **tocarla/elegirla** aparece su
+  cartel (con el aro gris de hover); el globito de texto quedó para agentes y tareas. "Cómo leerla" lo explica.
+- API nueva: `escena.carteles(si)`; opción `carteles` en `crearMaquina`.
+- Probado: 1440×900 oscuro (plegados, desplegados, estabilidad), 1440×900 claro (hover sobre Tu OK), 390×844 (plegados y
+  desplegados con "Nombres"). Sin scroll ni errores.
+
+### T.9 Tablero sin scroll 🟡 probado en el mock (01/12)
+Pedido del dueño: "que no haya scroll en el Tablero".
+- El Tablero pasó a ser una **pantalla fija** como la Bandeja (`dsModo` en `00-z-ds.js`: "tablero" en la lista `fija`):
+  la página no se desplaza y la máquina llena exactamente lo que queda (`ds-maquina.css` → "Tablero sin scroll": #body y
+  `.tb3` en columna flex; la escena con `min-height: 0`).
+- **PC**: "¿Qué necesitás hoy?" en la misma fila que el buscador (≥1100 px); "Cómo leerla" abajo a la derecha (≥1200 px;
+  arriba a la izquierda tapaba el cartel de Juan IA). Como ya no hay página que desplazar, **la rueda acerca directo** y en
+  el celular **el dedo mueve la cámara** sin el botón "Mover" (`crearMaquina` acepta `conScroll`/`tactil` por si algún día
+  vuelve a estar en una página que se desplaza).
+- **Celular**: sin la fecha; el título "¿Qué necesitás hoy?" pasa a ser el texto de la caja ("¿Qué necesitás?" en ≤370 px)
+  y la caja va en una fila (la cara de a quién, el texto, micrófono y enviar); la máquina sin la frase con nombres. En
+  celulares bajitos (≤700 px de alto) tampoco el saludo ni el título de la máquina (quedan los contadores) y "Cómo leerla"
+  queda solo con el ícono. La lista de "a quién le escribís" se abre encima de la máquina.
+- **Probado** (sin scroll del documento ni de la caja en las seis): 1440×900 (escena 534 px), 1280×720 (354), 1024×768
+  (349), 390×844 (478), 390×664 (339), 320×568 (211).
+- **No probado**: el teclado del celular abierto (la app fija mide el área visible, como en la Bandeja), Electron.
+- **Cabecera sin saludo** (pedido del dueño, con captura): se sacó "Buenas noches, Franco." y la fecha y la empresa
+  ("Martes, 1 de diciembre · Escala Digital") pasaron a la derecha, en la fila del título, antes del botón de Info y la
+  cápsula. Si no entran: hasta 1240 px se va la empresa y hasta 1080 px la fecha (nunca en dos renglones); en el celular
+  no se muestran. La escena ganó ~20 px. Probado en 1440 (oscuro), 1280, 1024 y 390: sin scroll.
+
+### T.8 El Tablero ES la máquina + pulido a detalle 🟡 probado en el mock (01/12)
+Pedido del dueño: "cambiar el diseño del Tablero por el de la Máquina, sacar la Máquina del Roadmap; en el Tablero solo
+ese diseño + el buscador ¿Qué necesitás hoy?", y después "mejorar muchísimo, a detalle, el diseño de la máquina".
+- **Tablero** (`tableroHtml` en `01-paneles-y-tablero.js`): cabecera de siempre (saludo, Info sobre entregas y la
+  cápsula Hoy/Programados/Historial, que se dejaron para no perder esas vistas), el buscador "¿Qué necesitás hoy?" y la
+  máquina (`maquinaHtml()`), que llena lo que queda de la pantalla. Se sacaron el "En vivo" con cifras, el mapa del equipo
+  (`01-b-mapa-vivo.js` queda sin usar) y las listas "Esperan tu OK" y "Métricas propuestas": lo que espera tu OK se ve y
+  se decide en la estación Tu OK (detalle → Revisar y decidir) y en la Bandeja.
+- **Roadmap**: sin botón "Máquina" ni vista de máquina (`rmMaquina` y `maquinaBoton` borrados; migas y reseteos limpios).
+- **Cabecera de la máquina**: "EN VIVO · Tu equipo, trabajando", una frase con nombres ("Valentina y Sofía están
+  trabajando · Juan IA está analizando", `maqLinea`) y los contadores: "esperan tu OK" lleva a la Bandeja y "entregas hoy"
+  a Info sobre entregas. Bug arreglado: la frase no se actualizaba al rearmar la vista (caché de `setHtml` con texto inicial).
+- **En una página que se desplaza**: la rueda mueve la página; la cámara se acerca con Ctrl + rueda (aviso "Para acercar
+  o alejar: Ctrl + rueda", como en los mapas). En el celular el dedo desplaza la página (`touch-action: pan-y`) y la cámara
+  se mueve recién con el botón "Mover" (`maq.explorar`, `escena.explorar()`); tocar una estación anda siempre.
+- **Al entrar al Tablero**: vista "De costado", nada elegido, y la primera vez una toma de presentación desde arriba.
+- **Pulido de la escena** (`escena.js`): zona pintada en el piso bajo cada estación (las áreas en su color); sombras de
+  contacto bajo cada figura (y bajo las estaciones en el celular); cintas con dos barandas y patas; pulsos como cápsulas de
+  luz orientadas hacia donde van; paquetes con forma según qué son (tarjeta roja parada = espera tu OK, esfera = consulta a
+  Juan, hoja = entregado, cubito = tarea de un agente); Tu OK con una pantalla con el número que espera y casilleros
+  pintados para la fila; Entregas con un pizarrón con las entregas del día; bandera roja arriba de la torre del Roadmap;
+  escritorios con teclado y una franja del color del área; aro gris al pasar el mouse por una estación (rojo si está
+  elegida); la placa de un área brilla suave mientras alguien trabaja; sin movimiento dibuja a 30 cuadros por segundo.
+- **"Cómo leerla"**: botón arriba a la izquierda de la escena con una guía corta (estados de las figuras, luces de las
+  cintas, tarjeta roja, hoja). Se recuerda abierta o cerrada.
+- **Probado** (headless, carpeta temporal en D: porque C: está lleno): 1440×900 claro (Tablero entero, guía abierta, Tu OK
+  de cerca), 1440×900 oscuro (Ventas de cerca), 390×844 (página que se desplaza, "Mover", todos los carteles). Sin errores.
+- **No probado**: 1280×720 y 1024×768 del Tablero nuevo (la escena tiene un mínimo de 420 px: la página baja un poco),
+  320 px, el gesto real de Ctrl + rueda y del pellizco, la app de Electron.
+
+### T.7 Máquina: un ícono por estación 🟡 probado en el mock (01/12)
+Pedido del dueño: "un ícono identificador a cada estación, ej. a Marketing, arriba de la mesa".
+- **Qué ícono**: los mismos del Tablero (`VV_IC`): Marketing megáfono, Ventas globo de charla, Contenido claqueta, Ops y
+  Sistemas chip, Asistente chispas; y de la app: Tu OK mano, Entregas tilde, Roadmap ruta. Juan no lleva (ya tiene su
+  logo flotando). `maqIcono()` en `02-m-maquina.js` toma el trazo (Lucide, `IV_SVG` o el sprite de index.html).
+- **Cómo se ve** (`texturaIcono` en `escena.js`): un azulejo como los de la app (degradé claro arriba y oscuro abajo,
+  filo de luz y sombra) con el trazo en blanco; color del área (el del Tablero) o el rojo de los íconos (`--ic-rojo`).
+  Flota con un vaivén leve; tocarlo elige la estación.
+- **Dónde**: en un área, sobre la esquina de adelante a la derecha de su mesa (arriba de los engranajes). Flotando en el
+  fondo quedaba, desde la cámara, sobre el área de atrás. En las demás, entre la estación y su cartel (el cartel sube).
+  Los carteles esquivan los íconos (en PC). En el celular las demás estaciones lo llevan sobre su propio cuerpo y los
+  carteles no se mueven: si no, alguno se ocultaba.
+- **Probado** (headless, carpeta temporal en D:): 1280×720 claro "De costado", 1440×900 oscuro General y de cerca, 390×844.
+- Además en esta tanda: la máquina **abre siempre "De costado"** y Juan IA **no muestra sugerencias** una vez que mandaste
+  tu primer mensaje (ver T.5), probados también acá.
+
+### T.6 Juan trabajando v2: animaciones por etapa 🟡 probado en el mock (01/12)
+Pedido del dueño: animaciones "que tengan que ver con el tema y que cambien a medida que avanza la respuesta".
+- **Tarjeta de vidrio** (`juanProcesando` en `02-chats-juan-roadmap.js`): arriba "Juan IA · lo que hace" (Recibiendo,
+  Leyendo, Mirando tus números, Armando, Usando una herramienta, Ejecutando, Escribiendo) y el **tiempo** que lleva
+  (`juanTiempos()`: lo escribe cada segundo sin tocar el HTML, así no se repinta la charla); abajo una **mini escena por
+  etapa** y el texto de la etapa con un **brillo** que lo recorre; debajo, los pasos ya hechos con una **tilde** que se dibuja.
+- **Escenas** (CSS, prefijo `jxa-`, bloque "Juan trabajando v2" al final de `ds-juan.css`): recibe (tu mensaje viaja y
+  entra en el logo), leer (una hoja con una línea roja que la escanea), buscar (barras que crecen y una curva roja: tus
+  números), editar (una lista que se escribe y se tilda), herramienta (los engranajes de la app), comando (una terminal
+  que tipea), prepara (renglones que se escriben con una pluma roja). La etapa sale del último paso real
+  (`st.juanPasos`), nada inventado. 11-pintar mantiene las animaciones `jxa-*` al repintar.
+- **La respuesta llega de a partes**: solo la recién llegada (`juanNueva` / `juanContados`, 2,5 s) entra bloque por
+  bloque (párrafos e ítems, con un leve desenfoque que se aclara); tu mensaje recién mandado sube. Antes, cada repintado
+  volvía a animar todos los mensajes: arreglado.
+- `prefers-reduced-motion`: escenas quietas, sin brillo ni entradas.
+- **Probado** (Edge headless silenciado, mock; con C: lleno se usó una carpeta temporal en D: que después se borró):
+  1280×720 claro (prepara → leer → editar con 2 tildes → respuesta armándose) y 390×844 oscuro (escribiendo). Sin desborde.
+- **No probado**: herramienta y comando (el mock no los genera), 320 px, la app de Electron.
+
 ### T.4 Máquina v2: agentes como figuras, proceso en movimiento, nitidez, colores por área 🟡 probada en el mock
 Pedidos del dueño (01/12, con capturas): "los agentes como figuras 3D de IA", "que haya movimiento, un proceso pasando",
 "se ve pixelado", "innová en esta sección"; después: color por área como en el Tablero (Marketing violeta…), la vista

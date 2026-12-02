@@ -129,8 +129,7 @@ function migasHtml() {
 	const niveles = [grupo?.[0], item?.[2]];
 	if (view.type === "agent") niveles.push(activeAgent()?.name);
 	if (view.type === "ceo") niveles.push("#ceo");
-	if (view.type === "roadmap" && rmMaquina) niveles.push("Máquina de trabajo");
-	else if (view.type === "roadmap" && rmProyecto) niveles.push(rmProyectos().find(r => r.id === rmProyecto)?.titulo.split(" · ")[0]);
+	if (view.type === "roadmap" && rmProyecto) niveles.push(rmProyectos().find(r => r.id === rmProyecto)?.titulo.split(" · ")[0]);
 	if (view.type === "historial") niveles.push(histTab === "info" ? "Info sobre entregas" : histTab === "hist" ? "Historial" : "Programados");
 	if (view.type === "bandeja" && bwAbierto && bandejaChat) niveles.push(bandejaChat === "ceo" ? "#ceo" : state.agents.find(a => a.id === bandejaChat)?.name);
 	const lista = niveles.filter(Boolean);
@@ -597,9 +596,6 @@ function tableroHtml(info = false) {
 	const entregas = state.requests.filter(r => r.kind === "entrega" && hoyEs(r.at) && r.state !== "reemplazado").sort((a, b) => b.at.localeCompare(a.at));
 	const rutinas = (extra.routines ?? []).filter(r => r.prendida).map(r => ({ r, cuando: proximaVez(r) })).filter(x => x.cuando).sort((a, b) => a.cuando - b.cuando);
 	const ahora = new Date();
-	const h = ahora.getHours();
-	const saludo = h < 6 || h >= 20 ? "Buenas noches" : h < 13 ? "Buen día" : "Buenas tardes";
-	const primerNombre = (state.settings?.owner?.name ?? "").split(/\s+/)[0];
 	const empresa = state.carpeta?.nombre ?? state.settings?.owner?.company ?? "";
 	const quien = id => state.agents.find(a => a.id === id);
 	const tipo = r => ({ ok: "Pide tu OK", accion: "Quiere hacer esto", entrega: "Entrega para revisar" })[r.kind] ?? "Pide tu OK";
@@ -639,7 +635,7 @@ function tableroHtml(info = false) {
 	const sec = (clave, titulo, n, cuerpo, extraCab = "") => `<section class="tb2-sec tb2-${clave}" aria-label="${titulo}"><header class="tb2-sec__cab"><h2>${titulo}</h2>${n ? `<span class="tb2-n">${n}</span>` : ""}<span class="sp"></span>${extraCab}</header>${cuerpo}</section>`;
 	const cifra = (n, texto, cls = "") => `<div class="tb2-cifra ${cls}"><b>${n}</b><small>${texto}</small></div>`;
 	const d = tbDestino();
-	const pedido = `<form class="tbpedido tb2-pedido" id="tb-form">${tbParaHtml()}<label class="tbcampo"><span class="tbvh">Pedido para ${esc(d?.name ?? "tu equipo")}</span><textarea id="tb-input" rows="1" autocomplete="off" placeholder="${d?.role === "asistente" ? (sbCelular.matches ? "Ej.: el reporte de la semana" : "Pedí algo: armame el reporte de la semana para mañana…") : sbCelular.matches ? "Contale qué necesitás…" : "¿Qué necesitás?"}"></textarea></label>${botonVoz("tb-input")}<button class="send" aria-label="Enviar el pedido">${ic("arrow-up")}</button></form>`;
+	const pedido = `<form class="tbpedido tb2-pedido" id="tb-form">${tbParaHtml()}<label class="tbcampo"><span class="tbvh">Pedido para ${esc(d?.name ?? "tu equipo")}</span><textarea id="tb-input" rows="1" autocomplete="off" placeholder="${sbCelular.matches ? (innerWidth < 370 ? "¿Qué necesitás?" : "¿Qué necesitás hoy?") : d?.role === "asistente" ? "Pedí algo: armame el reporte de la semana para mañana…" : "¿Qué necesitás?"}"></textarea></label>${botonVoz("tb-input")}<button class="send" aria-label="Enviar el pedido">${ic("arrow-up")}</button></form>`;
 	// Lo que es solo para mirar (entregas, quién trabaja, lo que viene) vive en su propia ventana: "Info sobre entregas".
 	const hechoHoy = sec("hecho", "Entregado hoy", entregas.length, entregas.length ? `<div class="tb2-entregas">${entregas.slice(0, 6).map(entregaCard).join("")}</div>${entregas.length > 6 ? `<button class="tb2-link" data-view="historial" data-hist-tab="hist">Ver las otras ${entregas.length - 6} ${ic("chevron-right")}</button>` : ""}` : vacio("Todavía no hay entregas hoy", "Lo que el equipo termine va a quedar acá, listo para abrir."));
 	const trabajando = sec("vivo", "Trabajando ahora", enCurso.length, enCurso.length ? `<div class="tb2-lista">${enCurso.map(cursoCard).join("")}</div>` : vacio("Nadie está trabajando", `Escribile a ${esc(d?.name ?? "tu equipo")} desde el Tablero y lo pone en marcha.`));
@@ -649,29 +645,16 @@ function tableroHtml(info = false) {
 	${cabDs("Info sobre entregas", `Qué se entregó hoy, quién está trabajando y qué viene. ${fechaLarga(ahora)}`, `<button class="b" data-view="tablero">${ic("chevron-left")}Volver al Tablero</button>`)}
 	<div class="tb-info3">${hechoHoy}${trabajando}${viene}</div>
 </div>`;
-	const activos = enCurso.filter(a => a.busy).length;
-	const resumen = `${entregas.length} ${entregas.length === 1 ? "entrega" : "entregas"} hoy, ${activos} trabajando`;
-	// "En vivo": el equipo trabajando de un vistazo. Es lo primero que se ve y lo que Juan muestra en una historia:
-	// quién está haciendo qué ahora, cuántos te esperan y el resto del equipo con su estado.
-	const trabajan = state.agents.filter(a => a.busy);
-	const cifraV = (emo, n, texto, cls = "", destino = "") => `<${destino ? "button" : "div"} class="vv-cifra ${cls}" ${destino}><span class="vv-cifra__ic">${icv(emo)}</span><span><b>${n}</b><small>${texto}</small></span></${destino ? "button" : "div"}>`;
-	const vivo = state.agents.length
-		? `<section class="vv-vivo" aria-label="Tu equipo en vivo">
-		<header class="vv-vivo__cab"><h2><span class="vv-envivo"><i class="vv-anim" aria-hidden="true"></i>En vivo</span>Tu equipo ahora</h2><small>${trabajan.length ? `${trabajan.length} de ${state.agents.length} agentes trabajando` : `${state.agents.length} agentes listos para lo que pidas`}</small></header>
-		<div class="vv-cifras">${cifraV("zap", trabajan.length, trabajan.length === 1 ? "trabajando" : "trabajando")}${cifraV("hand", okReq.length, "esperan tu OK", okReq.length ? "is-rojo" : "", 'data-view="bandeja"')}${cifraV("circle-check", entregas.length, entregas.length === 1 ? "entrega hoy" : "entregas hoy", "", 'data-view="historial" data-hist-tab="info"')}${cifraV("calendar-clock", agenda.length, "programadas", "", 'data-view="historial" data-hist-tab="prog"')}</div>
-		${mapaVivo(okReq)}
-	</section>`
-		: "";
-	const botonInfo = `<button class="tb-info" data-view="historial" data-hist-tab="info" aria-label="Info sobre entregas: ${resumen}" data-tip="Info sobre entregas">${ic("activity")}${activos ? '<i aria-hidden="true"></i>' : ""}</button>`;
-	return `<div class="tablero tb2">
-	${cabDs("Tablero", `<span class="tb-hola">${saludo}${primerNombre ? `, ${esc(primerNombre)}` : ""}.</span> <span class="tb-fecha">${fechaLarga(ahora)}${empresa ? ` · ${esc(empresa)}` : ""}</span>`, botonInfo + tbCapsula())}
-	${vivo}
+	// El Tablero (pedido del dueño, 01/12): solo el buscador "¿Qué necesitás hoy?" y la máquina de trabajo en 3D, que pasó
+	// del Roadmap a acá y reemplaza el "En vivo", el mapa del equipo (01-b-mapa-vivo.js, que queda sin usar) y las listas:
+	// lo que espera tu OK se ve y se decide desde la estación "Tu OK" de la máquina y en la Bandeja. La cabecera y la
+	// cápsula Hoy/Programados/Historial siguen. (okCard, kpiCard: quedan para "Info sobre entregas" si se suman ahí.)
+	void [okCard, kpiCard, okKpi, okReq];
+	const botonInfo = `<button class="tb-info" data-view="historial" data-hist-tab="info" aria-label="Info sobre entregas" data-tip="Info sobre entregas">${ic("activity")}</button>`;
+	return `<div class="tablero tb2 tb3">
+	${cabDs("Tablero", "", `<span class="tb-fecha"><span>${fechaLarga(ahora)}</span>${empresa ? `<span class="tb-empresa"> · ${esc(empresa)}</span>` : ""}</span>` + botonInfo + tbCapsula())}
 	<section class="tablero-pedir" aria-labelledby="pedir-t"><h2 id="pedir-t">¿Qué necesitás hoy?</h2>${pedido}</section>
-	<div class="tb2-grilla ${okKpi.length ? "" : "una"}">
-		<div class="tb2-col">
-		${sec("ok", "Esperan tu OK", okReq.length, okReq.length ? `<div class="tb2-lista">${okReq.map(okCard).join("")}</div>` : vacio("Nada espera tu OK", "Cuando alguien del equipo te pida algo, aparece acá."), okReq.length ? `<button class="tb2-link" data-view="bandeja">Ir a la Bandeja ${ic("chevron-right")}</button>` : "")}
-		</div>${okKpi.length ? `<div class="tb2-col">${sec("kpis", "Métricas propuestas", okKpi.length, `<div class="tb2-lista">${okKpi.map(kpiCard).join("")}</div>`)}</div>` : ""}
-	</div>
+	${maquinaHtml()}
 </div>`;
 }
 

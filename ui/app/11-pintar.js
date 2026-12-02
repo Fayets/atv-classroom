@@ -171,9 +171,14 @@ function renderBody() {
 	}
 	// El riel del roadmap arranca con el hito elegido a la vista (en el celular, el riel se desliza de costado).
 	// El indicador de Juan sigue el reloj de la página: repintar (llega un paso nuevo) no hace arrancar de nuevo el aro.
-	for (const a of el.querySelector(".jx-proc")?.getAnimations({ subtree: true }) ?? []) if (["jx-gira", "jx-respira", "jx-cruza"].includes(a.animationName)) a.startTime = 0;
+	// Las escenas de "Juan trabajando" (jxa-*) también: un repintado en la misma etapa no las hace saltar al principio.
+	for (const a of el.querySelector(".jx-proc")?.getAnimations({ subtree: true }) ?? []) if (["jx-gira", "jx-respira", "jx-cruza"].includes(a.animationName) || a.animationName?.startsWith("jxa-")) a.startTime = 0;
+	if (typeof juanTiempos === "function") juanTiempos();
+	// La respuesta que acaba de llegar se arma de a partes: cada bloque (párrafo, ítem de lista) entra un poco después.
+	for (const [k, b] of [...el.querySelectorAll(".jx-resp.is-nueva :is(.jx-el__txt > :not(ol, ul), .jx-el__txt li, .jx-resp__pie)")].entries()) b.style.setProperty("--i", String(k));
 	// La máquina del Roadmap vuelve a su lugar si la vista se repintó (02-m-maquina.js).
 	if (typeof maquinaTrasPintar === "function") maquinaTrasPintar(el);
+	if (typeof mvTrasPintar === "function") mvTrasPintar();
 	const riel = el.querySelector(".rm2-riel");
 	const hitoOn = riel?.querySelector(".rm2-hito.on");
 	if (hitoOn && riel.scrollWidth > riel.clientWidth) riel.scrollLeft = hitoOn.offsetLeft - (riel.clientWidth - hitoOn.offsetWidth) / 2;
@@ -317,6 +322,8 @@ function go(next) {
 	if (next.type === "agent" && next.id) marcarChatLeido(next.id);
 	if (next.type === "ceo") marcarChatLeido("ceo");
 	if (view.type !== next.type || view.id !== next.id) vistaAnterior = view;
+	// Volver al Tablero desde otra sección: el mapa del equipo vuelve a su vista de siempre (80 %, centrado).
+	if (next.type === "tablero" && view.type !== "tablero" && typeof mv === "object") mv.centrar = true;
 	// El navegador sigue abierto al salir del Classroom, pero vuelve a su ancho de siempre.
 	if (next.type !== "classroom") {
 		document.getElementById("dock")?.classList.remove("ancho");

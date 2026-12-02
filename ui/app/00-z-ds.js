@@ -11,7 +11,8 @@ function dsModo() {
 	const app = document.querySelector(".app");
 	if (!app) return;
 	// La mensajería del Classroom (Consultas y Responder) también es fija en pantallas grandes: se deslizan la lista y la charla.
-	const fija = ["bandeja", "agent", "ceo", "ajustes", "carpeta", "onboarding"].includes(view.type) || (view.type === "juan" && Boolean(juanAbierto || juanEnviando)) || (clsMensajeria() && !matchMedia("(max-width:760px)").matches);
+	// El Tablero también (01/12): es el buscador y la máquina, que llena lo que queda; la página no se desplaza.
+	const fija = ["bandeja", "agent", "ceo", "ajustes", "carpeta", "onboarding", "tablero"].includes(view.type) || (view.type === "juan" && Boolean(juanAbierto || juanEnviando)) || (clsMensajeria() && !matchMedia("(max-width:760px)").matches);
 	app.classList.toggle("pagina", !fija);
 	// Qué clase de pantalla es, en el mismo momento en que se pinta. Antes esto lo hacía solo renderSide, que en la
 	// Bandeja corre recién con la próxima actualización de datos: la pantalla cambiaba sola 1 o 2 s después de abrir

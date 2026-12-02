@@ -134,3 +134,175 @@ html .app .maq-cab__t h1 { overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 380px) { .maq-resumen { flex-wrap: wrap; overflow: visible; } .maq-chip { height: 28px; padding: 0 10px; } }
 /* celular: la barra de controles se desplaza de costado; mientras quede algo a la derecha, se desvanece en vez de cortarse en seco */
 .maq-ctrl.con-mas { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+
+/* ======================================================================
+   En el Tablero (01/12): debajo de "¿Qué necesitás hoy?". La cabecera de la máquina es una fila liviana (En vivo, quién
+   trabaja y los contadores); la escena llena lo que queda de la pantalla, con un mínimo.
+   ====================================================================== */
+html .app .tb3 { display: flex; flex-direction: column; gap: 6px; }
+html .app .maq.maq--tablero { height: auto; min-height: 0; grid-template-rows: auto auto; gap: 0; }
+html .app .maq--tablero .maq-cab { padding: 4px 2px 12px; }
+html .app .maq--tablero .maq-cab__t h2 { display: flex; align-items: center; gap: 10px; margin: 0; font: 700 17px/1.25 var(--logo, inherit); letter-spacing: -0.02em; white-space: nowrap; }
+html .app .maq--tablero .maq-cab__t p { min-height: 1.4em; margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* la escena llena lo que queda de la pantalla debajo del buscador (cabecera + buscador + esta fila ≈ 410 px) */
+html .app .maq--tablero .maq-escena { margin: 0; height: clamp(420px, calc(100dvh / var(--zoom, 1) - 410px), 920px); border-radius: 22px; }
+/* los contadores que llevan a algún lado son botones */
+html .app button.maq-chip { cursor: pointer; transition: background-color 140ms ease, box-shadow 140ms ease; }
+html .app button.maq-chip:hover { box-shadow: inset 0 0 0 1px var(--line2); }
+html .app button.maq-chip.rojo:hover { background: rgba(192, 57, 43, 0.16); }
+/* "Para acercar: Ctrl + rueda": aparece un momento en el centro, como en los mapas */
+.maq-aviso-flot { position: absolute; left: 50%; top: 50%; z-index: 5; padding: 10px 16px; border-radius: 999px; background: rgba(28, 27, 25, 0.86); color: #f3efe6; font-size: 13.5px; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-50%, -50%) scale(0.96); transition: opacity 180ms ease, transform 180ms ease; }
+.maq-aviso-flot.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.maq-aviso-flot:empty { display: none; }
+/* "Cómo leerla": arriba a la izquierda de la escena, de vidrio como la barra de controles */
+.maq-leyenda { position: absolute; left: 12px; top: 12px; z-index: 3; display: grid; justify-items: start; gap: 8px; max-width: min(340px, calc(100% - 24px)); }
+.maq-leyenda:empty { display: none; }
+.maq-leyenda__b { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px 0 11px; border-radius: 999px; background: color-mix(in srgb, var(--sheet) 82%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px var(--borde), 0 10px 24px -16px rgba(30, 24, 18, 0.55); color: var(--fg); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.maq-leyenda__b .i { width: 15px; height: 15px; }
+.maq-leyenda__b:hover, .maq-leyenda__b.on { background: var(--sheet); }
+.maq-leyenda__c { padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--sheet) 90%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 0 0 1px var(--borde), 0 18px 36px -22px rgba(30, 24, 18, 0.6); font-size: 12.5px; line-height: 1.45; color: var(--fg2); animation: maq-ley-entra 200ms ease both; }
+.maq-leyenda__c ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.maq-leyenda__c li { display: flex; align-items: center; gap: 10px; }
+.maq-leyenda__c b { color: var(--fg); font-weight: 600; }
+.maq-leyenda__c p { margin: 10px 0 0; padding-top: 9px; border-top: 1px solid var(--line); }
+.maq-ley { position: relative; width: 22px; height: 16px; flex: none; }
+.maq-ley--trabaja { border-radius: 8px; background: #1b1a18; box-shadow: inset 0 0 0 1px var(--line2); }
+.maq-ley--trabaja::before, .maq-ley--trabaja::after { content: ""; position: absolute; top: 6px; width: 5px; height: 3px; border-radius: 2px; background: #ffe7c4; }
+.maq-ley--trabaja::before { left: 5px; } .maq-ley--trabaja::after { right: 5px; }
+.maq-ley--pide::before { content: ""; position: absolute; left: 6px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: #ff4a36; box-shadow: 0 0 8px rgba(255, 74, 54, 0.8); }
+.maq-ley--fila::before { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 10px; border-radius: 5px; background: var(--fg2); opacity: 0.45; }
+.maq-ley--pulso::before { content: ""; position: absolute; left: 1px; top: 6px; width: 20px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, transparent, #7c5cff 35%, #7c5cff 65%, transparent); }
+.maq-ley--sobre::before { content: ""; position: absolute; left: 4px; top: 1px; width: 14px; height: 14px; border-radius: 3px; background: var(--rojo); }
+.maq-ley--hoja::before { content: ""; position: absolute; left: 5px; top: 0; width: 12px; height: 16px; border-radius: 2px; background: #fbf9f4; box-shadow: 0 0 0 1px var(--line2); }
+@keyframes maq-ley-entra { from { opacity: 0; transform: translateY(-4px); } }
+
+/* ---------- guía v2 (01/12): estaciones, agentes, lo que se mueve, los números y cómo usarla ---------- */
+.maq-leyenda { max-width: calc(100% - 24px); max-height: calc(100% - 24px); }
+.maq-leyenda__c { box-sizing: border-box; width: min(740px, 100%); min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 14px 16px 12px; }
+@media (min-width: 1200px) { .maq-leyenda { grid-template-rows: minmax(0, 1fr) auto; } }
+/* arriba a la izquierda (pantallas más angostas): termina antes de la barra de controles, que queda usable */
+@media (max-width: 1199px) { .maq-leyenda { grid-template-rows: auto minmax(0, 1fr); max-height: calc(100% - 92px); } }
+@media (min-width: 1200px) { .maq-leyenda { z-index: 4; } }
+.maq-ley-cab { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; align-items: start; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.maq-ley-cab b { font-size: 14.5px; letter-spacing: -0.01em; color: var(--fg); }
+.maq-ley-cab span { grid-column: 1; font-size: 12.5px; line-height: 1.45; color: var(--fg2); }
+.maq-ley-x { grid-row: 1 / span 2; grid-column: 2; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 999px; color: var(--fg2); }
+.maq-ley-x:hover { background: var(--suave); color: var(--fg); }
+.maq-ley-x .i { width: 15px; height: 15px; }
+.maq-ley-cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 6px 22px; }
+.maq-ley-cols h3 { margin: 0 0 6px; font: 600 11px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg2); }
+.maq-ley-cols section > ul + h3 { margin-top: 14px; }
+.maq-leyenda__c .maq-ley-ests { gap: 2px; }
+.maq-leyenda__c .maq-ley-ests > li { display: block; }
+.maq-ley-est { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 6px; border-radius: 10px; text-align: left; color: inherit; font: inherit; }
+.maq-ley-est:hover, .maq-ley-est:focus-visible { background: var(--suave); }
+.maq-ley-est b, .maq-ley-areas b { display: block; font-size: 13px; }
+.maq-ley-est small, .maq-ley-areas small { display: block; margin-top: 1px; font-size: 12px; line-height: 1.4; color: var(--fg2); }
+.maq-ley-ic { position: relative; width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 8px; color: #fff; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 70%, #fff) 0%, var(--c) 46%, color-mix(in srgb, var(--c) 68%, #000) 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 3px 8px -4px rgba(0, 0, 0, 0.5); }
+.maq-ley-ic .i { width: 15px; height: 15px; }
+.maq-ley-ic.is-juan { overflow: hidden; background: none; box-shadow: none; }
+.maq-ley-ic.is-juan .jx-logo { width: 100%; height: 100%; border-radius: 22%; }
+.maq-leyenda__c li.maq-ley-areas { display: flex; align-items: flex-start; gap: 10px; padding: 6px; }
+.maq-ley-areas__ic { display: grid; grid-template-columns: repeat(2, 12px); gap: 2px; width: 26px; flex: none; }
+.maq-ley-areas__ic .maq-ley-ic { width: 12px; height: 12px; border-radius: 4px; }
+.maq-ley-areas__ic .maq-ley-ic .i { width: 8px; height: 8px; }
+.maq-ley-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.maq-ley-chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--suave); font-size: 12px; color: var(--fg); white-space: nowrap; }
+.maq-ley-chip i { width: 7px; height: 7px; border-radius: 50%; }
+.maq-ley-chip:hover { box-shadow: inset 0 0 0 1px var(--line2); }
+.maq-leyenda__c li { align-items: flex-start; }
+.maq-leyenda__c li > i { margin-top: 1px; }
+.maq-ley-pie { display: grid; gap: 4px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.45; color: var(--fg2); }
+/* las caritas de los agentes: como la cara de vidrio negro de las figuras, con los ojos del estado */
+.maq-cara { position: relative; width: 22px; height: 16px; flex: none; border-radius: 8px; background: #1b1a18; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.maq-cara::before, .maq-cara::after { content: ""; position: absolute; top: 6px; width: 5px; height: 3px; border-radius: 2px; background: var(--ojo); }
+.maq-cara::before { left: 5px; }
+.maq-cara::after { right: 5px; }
+.maq-cara--trabaja { --ojo: #ffe7c4; }
+.maq-cara--pide { --ojo: #ff4a36; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 8px rgba(255, 74, 54, 0.55); }
+.maq-cara--fila { --ojo: #b9b2a6; }
+.maq-cara--duerme { --ojo: #6d665d; }
+.maq-cara--duerme::before, .maq-cara--duerme::after { top: 7px; height: 1.5px; }
+.maq-ley--orbe::before { content: ""; position: absolute; left: 4px; top: 1px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff6e8, #ffd9a8 55%, rgba(255, 200, 140, 0.2)); box-shadow: 0 0 8px rgba(255, 210, 150, 0.8); }
+@media (max-width: 640px) {
+  .maq-ley-cols { grid-template-columns: minmax(0, 1fr); }
+  .maq-leyenda__c { padding: 12px 12px 10px; }
+}
+
+/* ---------- pantalla completa (01/12): la máquina, con su cabecera y contadores, ocupa toda la pantalla ---------- */
+.maq-full-salir { display: none; }
+/* .main arma su propia capa (isolation): en pantalla completa sube por encima de la barra lateral y la de arriba */
+html.maq-pantalla .app .main { position: relative; z-index: 500; }
+html .app .tb3 .maq.maq--tablero.pantalla-completa { position: fixed; inset: 0; z-index: 300; height: auto; margin: 0; padding: 16px 18px 18px; background: var(--bg); display: grid; grid-template-rows: auto minmax(0, 1fr); }
+html .app .tb3 .maq.pantalla-completa .maq-escena { height: auto; min-height: 0; }
+html .app .maq.pantalla-completa .maq-cab { padding: 0 2px 12px; }
+html .app .maq.pantalla-completa .maq-full-salir { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px 0 11px; border-radius: 999px; background: var(--suave); box-shadow: inset 0 0 0 1px var(--borde); color: var(--fg); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+html .app .maq.pantalla-completa .maq-full-salir:hover { background: var(--sheet); }
+html .app .maq.pantalla-completa .maq-full-salir .i { width: 15px; height: 15px; }
+@media (max-width: 760px) {
+  html .app .tb3 .maq.maq--tablero.pantalla-completa { padding: calc(10px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  html .app .maq.pantalla-completa .maq-full-salir { order: 2; height: 36px; }
+  html .app .tb3 .maq.pantalla-completa .maq-cab__t { display: block; }
+}
+@media (max-width: 760px) { .maq-leyenda { left: 8px; top: 8px; } .maq-leyenda__b { height: 36px; } }
+/* en PC ancha va abajo a la derecha (arriba a la izquierda tapaba el cartel de Juan IA) y la guía se abre hacia arriba;
+   más angosto, la barra de controles ocupa ese lugar y queda arriba a la izquierda */
+@media (min-width: 1200px) {
+  .maq-leyenda { left: auto; right: 12px; top: auto; bottom: 12px; justify-items: end; }
+  .maq-leyenda__c { order: -1; }
+  .maq.con-panel .maq-leyenda { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .maq-leyenda__c { animation: none; } }
+/* ---------- Tablero sin scroll (01/12): pantalla fija; la máquina llena exactamente lo que queda ---------- */
+html .app:not(.pagina) #body:has(> .tb3) { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+html .app:not(.pagina) #body:has(> .tb3) { padding-bottom: 16px; }
+html .app #body > .tb3 { flex: 1 1 auto; min-height: 0; height: auto; display: flex; flex-direction: column; gap: 10px; }
+html .app .tb3 > :not(.maq) { flex: none; }
+/* sin saludo (pedido del dueño, 01/12): la fecha y la empresa van a la derecha, en la fila del título, antes de los
+   botones; si no entran, primero se va la empresa y después la fecha (nunca en dos renglones) */
+html .app .tb3 > .ds-cab { align-items: center; }
+html .app .tb3 .ds-cab__acc .tb-fecha { margin-right: 8px; font-size: 13px; color: var(--fg2); white-space: nowrap; }
+@media (max-width: 1240px) { html .app .tb3 .tb-empresa { display: none; } }
+@media (max-width: 1080px) { html .app .tb3 .ds-cab__acc .tb-fecha { display: none; } }
+/* la lista de "a quién le escribís" se abre encima de la máquina */
+html .app .tb3 .tablero-pedir { position: relative; z-index: 6; }
+html .app .tb3 > .ds-cab, html .app .tb3 > header { margin-bottom: 0; }
+html .app .tb3 .maq.maq--tablero { flex: 1 1 auto; min-height: 0; height: auto; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+html .app .tb3 .maq--tablero .maq-escena { height: auto; min-height: 0; }
+html .app .tb3 .maq--tablero .maq-cab { padding: 0 2px 8px; }
+/* en PC, "¿Qué necesitás hoy?" va en la misma fila que el buscador: así la máquina gana alto */
+@media (min-width: 1100px) {
+  html .app .tb3 .tablero-pedir { flex-direction: row; align-items: center; gap: 18px; margin: 0; padding: 10px 12px 10px 20px; }
+  html .app .tb3 .tablero-pedir h2 { flex: none; margin: 0; white-space: nowrap; }
+  html .app .tb3 .tablero-pedir > form { flex: 1 1 auto; min-width: 0; }
+}
+/* celular: lo de arriba se compacta para que la máquina tenga alto (sin scroll) */
+@media (max-width: 760px) {
+  html .app .tb3 { gap: 8px; }
+  html .app .tb3 .tb-fecha { display: none; }
+  /* "¿Qué necesitás hoy?" pasa a ser el texto de la caja, y la caja va en una sola fila: a quién (su cara), el texto,
+     el micrófono y enviar */
+  html .app .tb3 .tablero-pedir h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html .app .tb3 .tablero-pedir { margin: 0; }
+  html .app .tb3 .tablero-pedir .tbpedido { flex-wrap: nowrap; align-items: center; gap: 4px; padding: 6px 6px 6px 6px; }
+  html .app .tb3 .tablero-pedir .tbpedido > .tbcampo { order: 0; flex: 1 1 auto; min-width: 0; }
+  html .app .tb3 .tablero-pedir .tb2-para { flex: none; }
+  html .app .tb3 .tablero-pedir .tb2-para__btn b { display: none; }
+  html .app .tb3 .tablero-pedir .tbpedido textarea { min-height: 40px; padding: 9px 4px; }
+  /* la cabecera de la máquina: En vivo y los contadores (la frase con nombres se ve en PC) */
+  html .app .tb3 .maq--tablero .maq-cab__t p { display: none; }
+  html .app .tb3 .maq--tablero .maq-cab { padding: 0 0 8px; gap: 8px; }
+}
+/* celulares bajitos (iPhone SE y parecidos): sin el saludo ni el título de la máquina, quedan los contadores */
+@media (max-width: 760px) and (max-height: 700px) {
+  html .app .tb3 > .ds-cab .ds-cab__t p { display: none; }
+  html .app .tb3 .maq--tablero .maq-cab__t { display: none; }
+  /* "Cómo leerla", solo el ícono: con el texto tapaba los carteles */
+  .maq-leyenda__b { width: 36px; padding: 0; justify-content: center; }
+  .maq-leyenda__b span { display: none; }
+}
+@media (max-width: 760px) {
+  html .app .maq.maq--tablero { height: auto; min-height: 0; }
+  html .app .maq--tablero .maq-cab { padding: 2px 0 10px; }
+  html .app .maq--tablero .maq-escena { margin: 0; height: clamp(380px, 68dvh, 640px); border-radius: 18px; }
+}

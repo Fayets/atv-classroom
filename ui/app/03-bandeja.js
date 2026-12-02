@@ -52,9 +52,13 @@ function eventosDe(id) {
 	for (const s of bwEnviando.filter(s => s.chat === id)) ev.push({ at: s.at, tipo: "yo", texto: s.text, enviando: true });
 	for (const r of state.requests.filter(r => r.agentId === id)) ev.push({ at: r.at, tipo: "pedido", r });
 	for (const k of state.kpis.filter(k => k.agentId === id)) ev.push({ at: k.at, tipo: "kpi", k });
-	for (const p of state.ceo.filter(p => p.agentId === id)) ev.push({ at: p.at, tipo: "reporte", p });
+	for (const p of state.ceo.filter(p => p.agentId === id && !reporteRepetido(p))) ev.push({ at: p.at, tipo: "reporte", p });
 	return ev.filter(e => e.at).sort((a, b) => a.at.localeCompare(b.at));
 }
+/** Un reporte "Te necesito" sobre un pedido de ese mismo agente es el mismo pedido dicho dos veces: en su charla salían
+ * dos tarjetas para aprobar lo mismo (lo marcó el dueño, 01/12). Ahí queda solo la tarjeta del pedido, que es la completa
+ * (Aprobar, Responder, Rechazar y la nota); en #ceo el reporte sigue, porque ahí no se ve el pedido. */
+const reporteRepetido = p => Boolean(p.story?.pedido && state.requests.some(r => r.id === p.story.pedido && r.agentId === p.agentId));
 
 /** Cada chat de la lista: quién, lo último, cuándo y cuánto espera de vos. */
 function chatsBandeja() {
@@ -69,7 +73,8 @@ function chatsBandeja() {
 			const suyos = [...pending().filter(r => r.agentId === a.id), ...proposed().filter(k => k.agentId === a.id)];
 			const piden = suyos.length;
 			const pidenNuevos = suyos.filter(x => nuevo(a.id, x.at)).length;
-			const reportes = state.ceo.filter(p => p.agentId === a.id);
+			// (sin los reportes que repiten un pedido suyo: el pedido ya cuenta en "piden")
+			const reportes = state.ceo.filter(p => p.agentId === a.id && !reporteRepetido(p));
 			const sinLeer = reportes.filter(p => unread(p) && nuevo(a.id, p.at)).length;
 			// Lo último que le escribiste o que le pasó a otro agente: así la vista previa muestra la charla de hoy.
 			const charla = (state.comms ?? []).filter(c => (c.from === "dueno" && c.to === a.id) || c.from === a.id).at(-1);
@@ -252,7 +257,8 @@ function bandejaLista() {
 	const fresh = x => (x.at ?? "") > inboxReadAt;
 	const toDecide = f === "canales" ? [] : [...proposed().filter(fresh).map(kpiRow), ...pending().filter(fresh).map(reqRow)];
 	const stillOpen = f === "canales" ? [] : [...proposed().filter(x => !fresh(x)).map(kpiRow), ...pending().filter(x => !fresh(x)).map(reqRow)];
-	const posts = f === "aprobar" ? [] : state.ceo.filter(p => p.agentId !== "dueno" && p.agentId !== "sistema").slice(-12).reverse();
+	// (fuera de "canales", sin los reportes que repiten un pedido: el pedido ya está en la lista para decidir)
+	const posts = f === "aprobar" ? [] : state.ceo.filter(p => p.agentId !== "dueno" && p.agentId !== "sistema" && (f === "canales" || !reporteRepetido(p))).slice(-12).reverse();
 	const reportesNuevos = posts.filter(p => p.at > ceoReadAt).map(reporteRow);
 	const reportesLeidos = posts.filter(p => p.at <= ceoReadAt).slice(0, f === "canales" ? 12 : 4).map(reporteRow);
 	const channels = reportesNuevos.join("");

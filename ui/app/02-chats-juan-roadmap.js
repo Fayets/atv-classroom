@@ -296,6 +296,9 @@ function jeremyVisor(p) {
 let juanAbierto = null;
 /** La nota de voz que se está pasando a texto: ya se ve en la charla. */
 let juanEnviando = null;
+// La última respuesta de Juan que llegó mientras mirabas la charla (para animar solo esa) y cuántos mensajes tenía cada charla.
+let juanNueva = null;
+const juanContados = new Map();
 let juanTema = "para-vos";
 /** De qué cliente se habla en un chat nuevo. Vacío es una charla general. */
 let juanProyecto = null;
@@ -363,17 +366,40 @@ const JUAN_MARCA = `<span class="jx-marca" aria-hidden="true">${juanLogo()}</spa
  * Las etapas salen de lo que informa el servicio (st.juanPasos[chat]): antes de que el servidor confirme, "Recibiendo tu
  * consulta"; sin pasos todavía, "Preparando la respuesta"; con pasos, el último, con su ícono. No hay etapas inventadas,
  * ni razonamiento privado, ni demoras para lucirse: si la respuesta llega rápido, el indicador se va. */
-const JUAN_ETAPA_ICONO = { leer: "file-text", buscar: "gauge", editar: "pencil", herramienta: "wrench", comando: "terminal" };
+// v2 (01/12, pedido del dueño: "animaciones que tengan que ver con el tema y que cambien a medida que avanza"): una tarjeta
+// con una mini escena distinta por etapa (recibe tu mensaje, lee el SOP, mira tus números, arma el plan, usa una
+// herramienta, ejecuta, escribe la respuesta), el texto de la etapa con un brillo que lo recorre, el tiempo que va
+// pasando y los pasos ya hechos tildados debajo. Animaciones en ds-juan.css ("Juan trabajando", prefijo jxa-).
+const JUAN_ESCENA = {
+	recibe: () => `<span class="jxa jxa-recibe"><i class="jxa-burbuja"></i><i class="jxa-p"></i><i class="jxa-p"></i><i class="jxa-p"></i><span class="jxa-nucleo">${juanLogo()}</span></span>`,
+	leer: () => `<span class="jxa jxa-leer"><span class="jxa-hoja"><i></i><i></i><i></i><i></i><i></i></span><i class="jxa-scan"></i></span>`,
+	buscar: () => `<span class="jxa jxa-buscar"><span class="jxa-barras"><i></i><i></i><i></i><i></i><i></i></span><svg class="jxa-curva" viewBox="0 0 64 40" aria-hidden="true"><polyline points="3,33 15,25 27,28 39,15 51,18 61,6"/></svg></span>`,
+	editar: () => `<span class="jxa jxa-editar"><span class="jxa-lista"><i><b></b><s></s></i><i><b></b><s></s></i><i><b></b><s></s></i></span></span>`,
+	herramienta: () => `<span class="jxa jxa-herramienta">${MAQ_ICONO}</span>`,
+	comando: () => `<span class="jxa jxa-comando"><span class="jxa-term"><b>›</b><span class="jxa-tipeo"></span><i class="jxa-cursor"></i></span></span>`,
+	prepara: () => `<span class="jxa jxa-prepara"><i></i><i></i><i></i><b class="jxa-pluma"></b></span>`,
+};
+const JUAN_HACE = { recibe: "Recibiendo", leer: "Leyendo", buscar: "Mirando tus números", editar: "Armando", herramienta: "Usando una herramienta", comando: "Ejecutando", prepara: "Escribiendo" };
+const JUAN_TILDE = '<svg class="jx-proc__tilde" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
 function juanProcesando(chat, pasos, enviando) {
 	const n = pasos.length;
 	const ultimo = pasos.at(-1);
-	const etapa = enviando ? { clave: "recibe", ico: "inbox", texto: "Recibiendo tu consulta" } : !n ? { clave: "prepara", ico: "", texto: "Preparando la respuesta" } : { clave: `p${n}`, ico: JUAN_ETAPA_ICONO[ultimo.kind] ?? "sparkles", texto: pasoLegible(ultimo) };
-	const clave = `${chat.id || "nuevo"}-vivo`;
-	const abiertos = juanPlegados.has(clave);
-	const rastro = n > 1 ? `<button class="jx-proc__rastro" data-juan-plegar="${esc(clave)}" aria-expanded="${abiertos}" aria-label="${abiertos ? "Ocultar" : "Ver"} los ${n} pasos">${pasos.map((_, i) => `<i class="${i === n - 1 ? "ahora" : "hecho"}"></i>`).join("")}</button>` : "";
-	const lista = abiertos && n ? `<ol class="jx-proc__pasos">${pasos.map((p, i) => `<li class="${i === n - 1 ? "ahora" : ""}">${esc(pasoLegible(p))}</li>`).join("")}</ol>` : "";
-	return `<div class="jx-el jx-proc" role="status" aria-live="polite"><span class="jx-proc__logo">${juanLogo()}<i class="jx-proc__aro" aria-hidden="true"></i><i class="jx-proc__brillo" aria-hidden="true"></i></span><div class="jx-proc__txt"><p class="jx-proc__etapa" data-etapa="${etapa.clave}">${etapa.ico ? `<span class="jx-proc__ico" aria-hidden="true">${ic(etapa.ico)}</span>` : ""}<span>${esc(etapa.texto)}…</span>${rastro}</p>${lista}</div></div>`;
+	const tipo = enviando ? "recibe" : !n ? "prepara" : JUAN_ESCENA[ultimo.kind] ? ultimo.kind : "prepara";
+	const etapa = enviando ? { clave: "recibe", texto: "Recibiendo tu consulta" } : !n ? { clave: "prepara", texto: "Preparando la respuesta" } : { clave: `p${n}`, texto: pasoLegible(ultimo) };
+	// el reloj: desde que mandaste el mensaje (lo llena juanTiempos(), así repintar no cambia el HTML)
+	const desde = enviando ? (juanEnviando ? (juanEnviando.desde ??= Date.now()) : 0) : Date.parse(chat.at ?? "") || 0;
+	const hechos = pasos.slice(0, -1).map(pasoLegible).filter((t, i, todos) => t !== todos[i - 1]);
+	const lista = hechos.length ? `<ul class="jx-proc__hechos">${hechos.slice(-3).map(t => `<li>${JUAN_TILDE}<span>${esc(t)}</span></li>`).join("")}${hechos.length > 3 ? `<li class="mas">y ${hechos.length - 3} más</li>` : ""}</ul>` : "";
+	return `<div class="jx-el jx-proc" role="status" aria-live="polite" data-tipo="${tipo}"><div class="jx-proc__cab"><span class="jx-proc__logo">${juanLogo()}<i class="jx-proc__aro" aria-hidden="true"></i><i class="jx-proc__brillo" aria-hidden="true"></i></span><b>Juan IA</b><span class="jx-proc__hace">${JUAN_HACE[tipo]}</span>${desde ? `<span class="jx-proc__tiempo" data-desde="${desde}"></span>` : ""}</div><div class="jx-proc__cuerpo"><span class="jx-proc__escena" data-etapa="${etapa.clave}" aria-hidden="true">${JUAN_ESCENA[tipo]()}</span><div class="jx-proc__txt"><p class="jx-proc__etapa" data-etapa="${etapa.clave}"><span class="jx-proc__brilla">${esc(etapa.texto)}…</span></p>${lista}</div></div></div>`;
 }
+/** El tiempo que lleva Juan con tu consulta: se escribe acá cada segundo (no en el HTML, para no repintar la charla). */
+function juanTiempos() {
+	for (const t of document.querySelectorAll(".jx-proc__tiempo[data-desde]")) {
+		const s = Math.max(0, Math.round((Date.now() - Number(t.dataset.desde)) / 1000));
+		t.textContent = s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`;
+	}
+}
+setInterval(juanTiempos, 1000);
 /** Si el mensaje no salió: se dice en simple y se puede reintentar con el mismo texto. */
 let juanFallo = null;
 const juanFalloHtml = () => `<div class="jx-el jx-proc is-error" role="alert"><span class="jx-proc__logo">${juanLogo()}</span><div class="jx-proc__txt"><p class="jx-proc__etapa"><span>No se pudo completar la respuesta.</span> <button class="jx-proc__reintentar" data-juan-reintentar>Reintentar</button></p>${juanFallo?.error ? `<p class="jx-proc__det">${esc(juanFallo.error)}</p>` : ""}</div></div>`;
@@ -402,25 +428,48 @@ function juanHtml() {
 	const botonHistorial = `<button class="jx-icono jx-abrir" data-jx-historial aria-expanded="${verRiel}" aria-label="${verRiel ? "Guardar las conversaciones" : "Ver las conversaciones"}" data-tip="Conversaciones">${ICONO_HISTORIAL}</button>`;
 	const marco = (clase, contenido) => `<div class="jx ${clase} ${verRiel ? "con-riel" : ""}">${verRiel ? juanRiel(chats) : ""}<section class="jx-main">${contenido}</section></div>`;
 
+	const tema = JUAN_TEMAS.find(t => t[0] === juanTema) ?? JUAN_TEMAS[0];
+
+	// La charla (rediseño 01/12): barra y caja de vidrio flotando sobre el hilo; cada respuesta de Juan es una tarjeta
+	// con su firma, lo que consultó, el texto y "Copiar". Las sugerencias quedan solo en el inicio: una vez que mandaste tu
+	// primer mensaje no aparecen más (pedido del dueño, 01/12).
 	if (chat) {
-		const burbujas = chat.mensajes.map((m, i) => (m.rol === "yo" ? `<div class="jx-yo">${md(m.texto)}</div>` : `<div class="jx-el">${JUAN_MARCA}<div class="jx-el__txt">${accionesHtml(m.pasos, `${chat.id}-${i}`, false)}${m.frenado ? `<p class="jx-pensando">${esc(m.texto)}</p>` : `${md(textoDeJuan(m.texto))}${archivosDe(m.texto).map(r => fileCard(r)).join("")}`}</div></div>`)).join("");
+		// La respuesta que acaba de llegar se arma de a partes (solo esa y solo un momento: si la charla se repinta, lo
+		// demás no vuelve a animarse). Se nota comparando cuántos mensajes tenía esta charla la vez anterior.
+		if (abierto) {
+			const antes = juanContados.get(abierto.id);
+			if (antes !== undefined && abierto.mensajes.length > antes && abierto.mensajes.at(-1)?.rol === "juan") juanNueva = { chat: abierto.id, i: abierto.mensajes.length - 1, hasta: Date.now() + 2500 };
+			juanContados.set(abierto.id, abierto.mensajes.length);
+		}
+		const esNueva = i => juanNueva && juanNueva.chat === chat.id && juanNueva.i === i && Date.now() < juanNueva.hasta;
+		const respuesta = (m, i) => {
+			const texto = m.frenado ? "" : textoDeJuan(m.texto);
+			const copiar = texto ? (copies.set(`juan-${chat.id}-${i}`, texto), `<button class="jx-accion" data-copy="juan-${esc(chat.id)}-${i}" aria-label="Copiar la respuesta">${ic("copy")}<span>Copiar</span></button>`) : "";
+			return `<article class="jx-el jx-resp${m.frenado ? " is-frenada" : ""}${esNueva(i) ? " is-nueva" : ""}"><header class="jx-resp__cab">${JUAN_MARCA}<b>Juan IA</b>${accionesHtml(m.pasos, `${chat.id}-${i}`, false)}</header><div class="jx-el__txt">${m.frenado ? `<p class="jx-pensando">${esc(m.texto)}</p>` : `${md(texto)}${archivosDe(m.texto).map(r => fileCard(r)).join("")}`}</div>${copiar ? `<footer class="jx-resp__pie">${copiar}</footer>` : ""}</article>`;
+		};
+		// tu mensaje recién mandado (el que todavía no confirmó el servidor) sube; los demás quedan quietos
+		const burbujas = chat.mensajes.map((m, i) => (m.rol === "yo" ? `<div class="jx-yo${m === hablando ? " is-nueva" : ""}">${md(m.texto)}</div>` : respuesta(m, i))).join("");
 		const vivos = chat.esperando ? (state.juanPasos?.[chat.id] ?? []) : [];
 		const espera = chat.esperando ? juanProcesando(chat, vivos, Boolean(hablando)) : juanFallo && (juanFallo.chat ?? null) === (juanAbierto ?? null) ? juanFalloHtml() : "";
-		return marco("jx-charla", `<header class="jx-barra">${botonHistorial}<button class="jx-boton" data-juan-nuevo>${ic("chevron-left")}<span>Inicio</span></button><b class="jx-titulo">${esc(chat.titulo || "Chat nuevo")}</b></header><div class="jmsgs jx-hilo" data-charla="${chat.id}:${chat.mensajes.length}"><div class="jx-col">${burbujas}${espera}</div></div><div class="jx-abajo">${juanCaja(chat, true)}</div>`);
+		const n = chat.mensajes.length;
+		const sub = `${esc(nombreProyecto(chat.proyecto) ?? "General")} · ${n} ${n === 1 ? "mensaje" : "mensajes"}`;
+		return marco("jx-charla", `<header class="jx-barra"><button class="jx-boton" data-juan-nuevo>${ic("chevron-left")}<span>Inicio</span></button><div class="jx-barra__t"><b class="jx-titulo">${esc(chat.titulo || "Chat nuevo")}</b><small>${sub}</small></div>${botonHistorial}</header><div class="jmsgs jx-hilo" data-charla="${chat.id}:${chat.mensajes.length}"><div class="jx-col">${burbujas}${espera}</div></div><div class="jx-abajo">${juanCaja(chat, true)}</div>`);
 	}
 
-	const tema = JUAN_TEMAS.find(t => t[0] === juanTema) ?? JUAN_TEMAS[0];
 	// Juan habla primero: las preguntas salen de lo que está pasando en tu negocio. Tocar una la deja escrita en la caja
 	// (data-juan-idea), lista para mandar o para cambiarla.
 	const preguntas = preguntasDeJuan(tema);
 	const primero = (state.settings?.owner?.name ?? "").split(/\s+/)[0];
 	const de = nombreProyecto(proyectoElegido());
 	const filas = preguntas.map(p => `<li><button data-juan-idea="${esc(p.texto)}"><span class="jx-dato"><b>${esc(p.dato)}</b><small>${esc(p.de)}</small></span><span class="jx-preg">${esc(p.texto)}</span>${ic("arrow-up-right")}</button></li>`).join("");
-	return marco("jx-inicio", `<div class="jx-arriba">${botonHistorial}</div><div class="jx-centro">
-		<header class="jx-saludo"><p class="jx-quien">${JUAN_MARCA}<span>Juan IA <i>·</i> asesor del método ATV</span></p><h1>¿Qué destrabamos hoy${primero ? `, ${esc(primero)}` : ""}?</h1><p class="jx-bajada">${de ? `Estoy mirando <b>${esc(de)}</b>.` : "Conozco tu roadmap, tus pendientes y tus métricas."}</p></header>
-		${juanCaja(null, false)}
-		${filas ? `<section class="jx-lecturas" aria-labelledby="jx-lec"><h2 id="jx-lec">${tema[0] === "para-vos" ? "Lo que yo miraría" : `Desde ${tema[1].toLowerCase()}`}</h2><ul>${filas}</ul></section>` : ""}
-	</div>`);
+	// El inicio (pedido del dueño, 01/12): el saludo arriba a la izquierda, las conversaciones arriba a la derecha, las
+	// sugerencias justo encima de la caja y la caja siempre abajo, como en la charla.
+	return marco("jx-inicio", `<header class="jx-cab">
+		<div class="jx-saludo"><p class="jx-quien">${JUAN_MARCA}<span>Juan IA <i>·</i> asesor del método ATV</span></p><h1>¿Qué destrabamos hoy${primero ? `, ${esc(primero)}` : ""}?</h1><p class="jx-bajada">${de ? `Estoy mirando <b>${esc(de)}</b>.` : "Conozco tu roadmap, tus pendientes y tus métricas."}</p></div>
+		${botonHistorial}
+	</header>
+	<div class="jx-medio">${filas ? `<section class="jx-lecturas" aria-labelledby="jx-lec"><h2 id="jx-lec">${tema[0] === "para-vos" ? "Lo que yo miraría" : `Desde ${tema[1].toLowerCase()}`}</h2><ul>${filas}</ul></section>` : ""}</div>
+	<div class="jx-abajo">${juanCaja(null, false)}</div>`);
 }
 
 /** Las preguntas con las que Juan abre la charla: salen del estado real (roadmap, lo que espera tu OK, KPIs, reportes).
@@ -837,8 +886,7 @@ const rmTerminado = r => r.pasos.length > 0 && r.pasos.every(p => p.estado === "
 function roadmapHtml() {
 	const lista = rmProyectos();
 	const abierto = lista.find(r => r.id === rmProyecto);
-	// La máquina de trabajo es otra forma de ver el Roadmap: al volver, el proyecto y el hito elegidos siguen igual.
-	if (rmMaquina) return maquinaHtml();
+	// (La máquina de trabajo ya no vive acá: desde el 01/12 es el Tablero. 02-m-maquina.js)
 	if (abierto) return proyectoHtml(abierto);
 	rmProyecto = null;
 	const enMarcha = lista.filter(r => !rmTerminado(r));
@@ -869,7 +917,7 @@ function roadmapHtml() {
 		? `<form class="rm3-nuevo" id="rm-nuevo"><b>Proyecto nuevo</b><label>Nombre<input id="rm-nuevo-titulo" maxlength="80" placeholder="Ej.: Lanzamiento del curso de marzo" autocomplete="off" required></label><label>Meta <small>(opcional)</small><input id="rm-nuevo-meta" maxlength="120" placeholder="Ej.: 50 alumnos antes del 31 de marzo" autocomplete="off"></label><div class="rm3-nuevo__bots"><button type="button" class="b" data-rm-nuevo-no>Cancelar</button><button class="b go">Crear proyecto</button></div><small class="rm3-nota">Arranca con un primer hito vacío: Juan te arma las tareas o las sumás vos.</small></form>`
 		: "";
 	return `<div class="rm2 rm3" id="rm2">
-	${cabDs("Roadmap", enMarcha.length ? `${enMarcha.length} ${enMarcha.length === 1 ? "proyecto" : "proyectos"} en marcha · ${terminados.length} terminado${terminados.length === 1 ? "" : "s"}` : "Ningún proyecto en marcha", rmNuevo ? maquinaBoton() : `${maquinaBoton()}<button class="b go rm3-crear" data-rm-nuevo>${ic("plus")}Nuevo proyecto</button>`)}
+	${cabDs("Roadmap", enMarcha.length ? `${enMarcha.length} ${enMarcha.length === 1 ? "proyecto" : "proyectos"} en marcha · ${terminados.length} terminado${terminados.length === 1 ? "" : "s"}` : "Ningún proyecto en marcha", rmNuevo ? "" : `<button class="b go rm3-crear" data-rm-nuevo>${ic("plus")}Nuevo proyecto</button>`)}
 	${nuevo}
 	${enMarcha.length ? `<ul class="rm3-lista">${enMarcha.map(ficha).join("")}</ul>` : `<div class="tb2-vacio"><b>No hay proyectos en marcha</b><span>Creá uno, o pedile al Asistente un plan de varios pasos y aparece acá.</span></div>`}
 	${terminados.length ? `<section class="rm3-hechos"><h2>Terminados<span>${terminados.length}</span></h2><ul class="rm3-lista">${terminados.map(ficha).join("")}</ul></section>` : ""}
@@ -944,7 +992,7 @@ function proyectoHtml(r) {
 	const otros = rmProyectos().filter(x => x.id !== r.id && !rmTerminado(x)).length;
 	const banner = fin ? `<section class="rm3-fin"><span class="rm3-fin__sello">${ic("check")}</span><div><small>Proyecto terminado${r.terminadoAt ? ` · ${new Date(r.terminadoAt).toLocaleDateString("es-AR", { day: "numeric", month: "long" })}` : ""}</small><b>Se aprobaron los ${r.pasos.length} hitos y las ${total} tareas.</b>${r.pasos.at(-1)?.resultado ? `<p>${esc(r.pasos.at(-1).resultado)}</p>` : ""}</div><span class="sp"></span><button class="b" data-rm-proyecto="">${otros === 1 ? "Ver el otro en marcha" : otros ? `Ver los otros ${otros} en marcha` : "Volver a tus proyectos"}</button><button class="b go" data-rm-nuevo data-rm-proyecto="">${ic("plus")}Nuevo proyecto</button></section>` : "";
 	return `<div class="rm2" id="rm2">
-	<div class="rm3-arriba"><button class="rm3-volver" data-rm-proyecto="">${ic("chevron-left")}Tus proyectos</button>${maquinaBoton()}</div>
+	<div class="rm3-arriba"><button class="rm3-volver" data-rm-proyecto="">${ic("chevron-left")}Tus proyectos</button></div>
 	${banner}
 	<header class="rm2-cab">
 		<div class="rm2-titulo"><p class="tb2-ojo">Proyecto · ${actual ? `hito ${actual.n} de ${r.pasos.length}` : fin ? "terminado" : "sin arrancar"}</p><h1>${esc(r.titulo)}</h1>${r.meta ? `<p class="rm2-meta">${ic("route")}<span>Meta: <b>${esc(r.meta)}</b></span></p>` : ""}</div>
@@ -973,7 +1021,6 @@ document.addEventListener("click", e => {
 	if (e.target.closest("[data-view=roadmap]")) {
 		rmProyecto = null;
 		rmNuevo = false;
-		rmMaquina = false;
 		return;
 	}
 	const nuevo = e.target.closest("[data-rm-nuevo],[data-rm-nuevo-no]");

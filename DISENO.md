@@ -54,6 +54,19 @@ descripciones y resúmenes (no se copió código ni modelos: las figuras y la es
 | [Simulador de conferencia multi-agente (dev.to)](https://dev.to/harishkotra/building-a-3d-multi-agent-ai-conference-simulator-with-react-threejs-zustand-and-local-llms-3m2h) | Three.js + estado de la app como única fuente de verdad de la escena |
 | [Robot compañero estilizado (CGTrader)](https://www.cgtrader.com/3d-models/various/various-models/futuristic-stylized-companion-bot) · [AI friendly face robot (Sketchfab)](https://www.sketchfab.com/3d-models/ai-friendly-face-robot-1ace59414e304cce9431b2d2ca3c9e7b) | El lenguaje de "figura de IA": cuerpo claro y brillante, cara de vidrio oscuro con ojos de luz |
 
+### Juan IA v3 y "Juan trabajando" (01/12)
+| Fuente | Qué se tomó |
+|---|---|
+| [UXPin: chat UI 2026](https://www.uxpin.com/studio/blog/chat-user-interface-design/) · [Smashing: patrones de interfaces de IA](https://www.smashingmagazine.com/2025/07/design-patterns-ai-interfaces/) | Chat para lo abierto y controles para lo concreto; el estado vacío enseña qué preguntar |
+| [Cloudscape: chat de IA generativa](https://cloudscape.design/patterns/genai/generative-AI-chat/) · [Siemens iX: AI message](https://ix.siemens.io/docs/components/ai-message/guide) | Acciones del mensaje pocas y discretas (Copiar); cada respuesta como bloque propio |
+| [LogRocket](https://blog.logrocket.com/how-create-liquid-glass-effects-css-and-svg/) · [Frontend Masters](https://frontendmasters.com/blog/?p=6644): vidrio en la web | Vidrio = translúcido + `backdrop-filter` + filo de luz; CSS no refracta; cuidar el contraste del texto |
+| [assistant-ui: thinking indicator](https://www.assistant-ui.com/elements/thinking-indicator) · [Tabler: text shimmer](https://docs.tabler.io/ui/components/text-shimmer.md) | La línea de estado con brillo, el nombre de la etapa y el tiempo que pasa |
+| [Smashing: transparencia de la IA (2026)](https://smashingmagazine.com/2026/05/practical-interface-patterns-ai-transparency/) | Lista de pasos que se va tildando en vez de una barra de progreso |
+| [Patrones de UI de agentes (DEV)](https://dev.to/khiem_nguyen_cb052493dab2/8-agent-ui-patterns-52d) · [LangChain frontend](https://docs.langchain.com/oss/javascript/langchain/frontend/overview) | Herramientas visibles con su estado; respuesta sin saltos de diseño; respetar "reducir movimiento" |
+
+Lo propio de Juan: una escena distinta por etapa real (leer el SOP, mirar tus números, armar el plan, escribir) en
+la tinta de la app, con el rojo solo en lo activo.
+
 Lo propio de ATV: los estados salen del `state` real (nada se mueve si no hay trabajo), el rojo queda solo para "te
 necesita" (luz arriba de la figura, Tu OK), y cada área lleva su color del Tablero.
 

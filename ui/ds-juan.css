@@ -278,3 +278,264 @@ html .app .jx-proc__det { margin: 4px 0 0; font-size: var(--t-meta, 12.5px); col
   html .app :is(.jx-proc__logo .jx-logo, .jx-proc__brillo::after, .jx-proc__etapa) { animation: none; }
   html .app .jx-proc__brillo::after { display: none; }
 }
+
+/* ======================================================================
+   Juan IA v3 (01/12, pedido del dueño): el inicio con la caja siempre abajo y la charla con vidrio.
+   - Inicio: el saludo arriba a la izquierda, las conversaciones arriba a la derecha, las sugerencias encima de la caja.
+   - Charla: la barra de arriba y la caja flotan, de vidrio esmerilado (translúcido + desenfoque + un filo de luz arriba;
+     sin refracción, que CSS no hace), y el hilo pasa por debajo. Cada respuesta de Juan es una tarjeta; lo que escribís
+     vos, una burbuja de tinta. El rojo sigue siendo solo para lo que importa (enviar, el filo de la caja).
+   Investigación y fuentes: DISENO.md → "Juan IA v3".
+   ====================================================================== */
+html .app .jx {
+  --jx-vidrio: color-mix(in srgb, var(--sheet) 66%, transparent);
+  --jx-brillo: rgba(255, 255, 255, 0.7);
+  --jx-sombra: 0 18px 44px -26px rgba(40, 30, 20, 0.5);
+  background: radial-gradient(900px 420px at 50% -10%, color-mix(in srgb, var(--rojo) 7%, transparent), transparent 70%), var(--sheet);
+}
+html[data-theme="dark"] .app .jx { --jx-vidrio: color-mix(in srgb, #34312d 60%, transparent); --jx-brillo: rgba(255, 255, 255, 0.1); --jx-sombra: 0 20px 44px -22px rgba(0, 0, 0, 0.75); }
+/* el vidrio */
+html .app :is(.jx-charla .jx-barra, .jx .jx-caja, .jx-cab > [data-jx-historial], .jx-el.jx-proc) {
+  background: var(--jx-vidrio);
+  -webkit-backdrop-filter: blur(20px) saturate(1.7);
+  backdrop-filter: blur(20px) saturate(1.7);
+  box-shadow: inset 0 1px 0 var(--jx-brillo), 0 0 0 1px var(--line2), var(--jx-sombra);
+}
+html .app .jx .jx-caja:focus-within { box-shadow: inset 0 1px 0 var(--jx-brillo), 0 0 0 1px var(--fg), var(--jx-sombra); }
+html[data-theme="dark"] .app .jx .jx-caja { background: var(--jx-vidrio); }
+
+/* ---------- inicio ---------- */
+html .app .jx.jx-inicio { height: 100%; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+html .app .jx-inicio .jx-main { min-height: 0; }
+html .app .jx-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 26px 8px; }
+html .app .jx-cab .jx-saludo { min-width: 0; gap: 8px; }
+html .app .jx-cab .jx-saludo h1 { margin: 2px 0 0; font-size: clamp(24px, 2.4vw, 34px); }
+html .app .jx-cab > [data-jx-historial] { width: 42px; height: 42px; min-width: 42px; color: var(--fg); }
+html .app .jx-medio { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; width: 100%; max-width: 832px; margin: 0 auto; box-sizing: border-box; padding: 12px 24px 6px; scrollbar-width: thin; }
+html .app .jx-medio > .jx-lecturas { margin-top: auto; }
+html .app .jx-inicio .jx-abajo { max-width: 832px; padding: 8px 24px 20px; }
+/* las sugerencias: tarjetas de a dos, justo encima de la caja */
+html .app .jx-lecturas h2 { margin: 0 0 10px 4px; }
+html .app .jx-lecturas ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+html .app .jx-lecturas li + li { border-top: 0; }
+html .app .jx-lecturas button { height: 100%; min-height: 0; grid-template-columns: minmax(0, 1fr) 16px; grid-template-rows: auto 1fr; align-items: start; gap: 6px 10px; padding: 13px 14px 14px 16px; border-radius: 18px; background: color-mix(in srgb, var(--sheet) 55%, transparent); box-shadow: inset 0 1px 0 var(--jx-brillo), 0 0 0 1px var(--line); transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms var(--ease); }
+html .app .jx-lecturas button:hover, html .app .jx-lecturas button:focus-visible { background: var(--sheet); box-shadow: inset 0 1px 0 var(--jx-brillo), 0 0 0 1px var(--line2), var(--jx-sombra); transform: translateY(-1px); }
+html .app .jx-lecturas .jx-dato { grid-row: 1; grid-column: 1; flex-direction: row; align-items: baseline; gap: 8px; }
+html .app .jx-lecturas .jx-dato b { font-size: 19px; }
+html .app .jx-lecturas .jx-dato small { font-size: 12px; }
+html .app .jx-lecturas .jx-preg { grid-row: 2; grid-column: 1 / -1; font-size: 13.5px; line-height: 1.45; color: var(--fg2); }
+html .app .jx-lecturas button:hover .jx-preg { color: var(--fg); }
+html .app .jx-lecturas button > .i { grid-row: 1; grid-column: 2; margin-top: 4px; }
+/* la mirada abre hacia arriba: la caja está abajo */
+@media (min-width: 761px) { html .app .jx-pie .ds-menu__caja { top: auto; bottom: calc(100% + 8px); } }
+@media (min-width: 1100px) { html .app .jx.con-riel .jx-cab > [data-jx-historial] { visibility: hidden; } }
+
+/* ---------- charla ---------- */
+html .app .jx.jx-charla { background: radial-gradient(900px 420px at 50% -10%, color-mix(in srgb, var(--rojo) 6%, transparent), transparent 70%), color-mix(in srgb, var(--fg) 2.5%, var(--sheet)); }
+html .app .jx-charla .jx-main { position: relative; }
+/* la barra: una cápsula flotante; el hilo pasa por debajo */
+html .app .jx-charla .jx-barra { position: absolute; z-index: 3; top: 12px; left: 50%; transform: translateX(-50%); width: min(832px, calc(100% - 24px)); box-sizing: border-box; gap: 6px; padding: 5px; border: 0; border-radius: 999px; }
+html .app .jx-barra__t { flex: 1; min-width: 0; display: grid; justify-items: center; line-height: 1.25; }
+html .app .jx-barra__t .jx-titulo { max-width: 100%; font-size: 14px; font-weight: 650; }
+html .app .jx-barra__t small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--fg2); }
+html .app .jx-charla .jx-barra > [data-jx-historial] { order: 0; }
+html .app .jx-charla .jx-barra .jx-boton { min-height: 40px; }
+html .app .jmsgs.jx-hilo { padding: 84px 24px 96px; scroll-padding-top: 84px; scrollbar-width: thin; }
+html .app .jx-col { max-width: 784px; gap: 18px; }
+/* la caja flota sobre el final del hilo */
+html .app .jx-charla .jx-abajo { position: relative; z-index: 3; max-width: 832px; margin-top: -88px; padding: 0 24px 18px; pointer-events: none; }
+html .app .jx-charla .jx-abajo > * { pointer-events: auto; }
+/* lo que escribís vos: tinta */
+html .app .jx-yo { padding: 11px 16px; border-radius: 22px 22px 6px 22px; background: var(--fg); color: var(--sheet); box-shadow: 0 12px 26px -20px rgba(0, 0, 0, 0.7); animation: jx-sube 320ms var(--ease) both; }
+html .app .jx-yo :is(a, strong, b) { color: inherit; }
+/* la respuesta de Juan: una tarjeta con su firma */
+html .app .jx-el.jx-resp { display: block; padding: 14px 20px 8px; border-radius: 22px; background: var(--sheet); box-shadow: inset 0 1px 0 var(--jx-brillo), 0 0 0 1px var(--line), 0 18px 40px -30px rgba(40, 30, 20, 0.5); animation: jx-sube 380ms var(--ease) both; }
+html[data-theme="dark"] .app .jx-el.jx-resp { background: color-mix(in srgb, #fff 5%, var(--sheet)); }
+html .app .jx-resp__cab { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 30px; margin-bottom: 10px; }
+html .app .jx-resp__cab > b { font-size: 13.5px; font-weight: 650; letter-spacing: -0.01em; }
+/* "2 acciones": la píldora va a la derecha de la firma y, abierta, la lista baja en su propio renglón */
+html .app .jx-resp__cab .jacc { display: contents; }
+html .app .jx-resp__cab .jacc > button { margin-left: auto; height: 28px; padding: 0 10px 0 12px; border-radius: 999px; background: var(--suave); color: var(--fg2); font-size: 12px; font-weight: 500; }
+html .app .jx-resp__cab .jacc > button:hover { color: var(--fg); }
+html .app .jx-resp__cab .jpasos { flex: 0 0 100%; box-sizing: border-box; margin: 2px 0 2px 36px; max-width: calc(100% - 36px); }
+/* el texto: más aire y jerarquía */
+html .app .jx-resp .jx-el__txt { font-size: 15px; line-height: 1.7; }
+html .app .jx-resp .jx-el__txt p { margin: 0 0 12px; }
+html .app .jx-resp .jx-el__txt strong { font-weight: 650; color: var(--fg); }
+html .app .jx-resp .jx-el__txt h3 { margin: 16px 0 6px; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+html .app .jx-resp .jx-el__txt ol { counter-reset: jx; list-style: none; display: grid; gap: 8px; margin: 4px 0 14px; padding: 0; }
+html .app .jx-resp .jx-el__txt ol > li { counter-increment: jx; position: relative; padding-left: 36px; }
+html .app .jx-resp .jx-el__txt ol > li::before { content: counter(jx); position: absolute; left: 0; top: 2px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 8px; background: var(--fg); color: var(--sheet); font-size: 12px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+html .app .jx-resp .jx-el__txt ul { list-style: none; display: grid; gap: 6px; margin: 4px 0 14px; padding: 0; }
+html .app .jx-resp .jx-el__txt ul > li { position: relative; padding-left: 20px; }
+html .app .jx-resp .jx-el__txt ul > li::before { content: ""; position: absolute; left: 6px; top: 0.72em; width: 6px; height: 6px; border-radius: 50%; background: var(--fg2); }
+html .app .jx-resp .jx-el__txt blockquote { margin: 0 0 12px; padding: 4px 0 4px 14px; border-left: 3px solid var(--rojo); color: var(--fg2); }
+html .app .jx-resp .jx-el__txt code { padding: 1px 6px; border-radius: 6px; background: var(--suave); font: 500 13px var(--mono); }
+html .app .jx-resp .jx-el__txt > :last-child { margin-bottom: 4px; }
+html .app .jx-resp__pie { display: flex; gap: 2px; margin: 6px -8px 0; padding-top: 6px; border-top: 1px solid var(--line); }
+html .app .jx-accion { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 999px; color: var(--fg2); font-size: 12.5px; font-weight: 500; }
+html .app .jx-accion:hover { background: var(--suave); color: var(--fg); }
+html .app .jx-accion .i { width: 14px; height: 14px; }
+html .app .jx-accion.done { color: var(--green); }
+html .app .jx-accion.done span { display: none; }
+html .app .jx-accion.done::after { content: "Copiado"; }
+html .app .jx-el.jx-resp.is-frenada { background: transparent; box-shadow: inset 0 1px 0 var(--jx-brillo), 0 0 0 1px var(--line); }
+/* Juan pensando: una píldora de vidrio */
+html .app .jx-el.jx-proc { align-self: flex-start; display: inline-flex; gap: 12px; max-width: 100%; box-sizing: border-box; padding: 8px 16px 8px 10px; border-radius: 999px; animation: jx-sube 320ms var(--ease) both; }
+html .app .jx-el.jx-proc:has(.jx-proc__pasos) { border-radius: 20px; align-items: flex-start; }
+@keyframes jx-sube { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---------- celular ---------- */
+@media (max-width: 760px) {
+  html .app .jx-cab { padding: 14px 16px 4px; }
+  html .app .jx-cab .jx-quien { padding-right: 0; min-height: 0; }
+  html .app .jx-cab > [data-jx-historial] { width: 44px; height: 44px; min-width: 44px; }
+  html .app .jx-medio { padding: 8px 14px 4px; }
+  html .app .jx-inicio .jx-abajo { padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  /* las sugerencias, en lista: el dato a la izquierda y la pregunta al lado */
+  html .app .jx-lecturas ul { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  html .app .jx-lecturas button { grid-template-columns: 64px minmax(0, 1fr) 16px; grid-template-rows: auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; }
+  html .app .jx-lecturas .jx-dato { grid-row: auto; grid-column: 1; flex-direction: column; align-items: flex-start; gap: 0; }
+  html .app .jx-lecturas .jx-dato b { font-size: 17px; }
+  html .app .jx-lecturas .jx-dato small { font-size: 11px; }
+  html .app .jx-lecturas .jx-preg { grid-row: auto; grid-column: 2; font-size: 13px; }
+  html .app .jx-lecturas button > .i { grid-row: auto; grid-column: 3; margin: 0; }
+  html .app .jx-charla .jx-barra { top: 8px; width: calc(100% - 16px); }
+  html .app .jx-charla .jx-barra .jx-boton { width: 40px; min-height: 40px; }
+  html .app .jmsgs.jx-hilo { padding: 70px 12px 92px; scroll-padding-top: 70px; }
+  html .app .jx-el.jx-resp { padding: 12px 14px 6px; border-radius: 20px; }
+  html .app .jx-resp .jx-el__txt { font-size: 14.5px; }
+  html .app .jx-charla .jx-abajo { margin-top: -84px; padding: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html .app :is(.jx-yo, .jx-el.jx-resp, .jx-el.jx-proc) { animation: none; }
+  html .app .jx-lecturas button:hover { transform: none; }
+}
+
+/* ======================================================================
+   Juan trabajando v2 (01/12, pedido del dueño: animaciones que tengan que ver con lo que hace y que cambien a medida
+   que avanza). Una tarjeta de vidrio: arriba "Juan IA · lo que hace" y el tiempo; abajo una mini escena por etapa y el
+   texto de la etapa con un brillo que lo recorre (como el "Thinking…" de otras IA); debajo, los pasos ya hechos se
+   tildan. Escenas (prefijo jxa-, 11-pintar las mantiene al repintar): recibe (tu mensaje entra a Juan), leer (una hoja
+   que se escanea), buscar (barras y una curva: tus números), editar (una lista que se escribe y se tilda), herramienta
+   (engranajes), comando (una terminal que tipea), prepara (renglones que se escriben). El rojo, solo en lo activo.
+   La respuesta que llega se arma de a partes (bloque por bloque); lo ya leído no se vuelve a animar.
+   ====================================================================== */
+html .app .jx-el.jx-proc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-self: flex-start; width: min(100%, 540px); box-sizing: border-box; padding: 12px 16px 14px 12px; border-radius: 20px; animation: none; }
+html .app .jx-proc__cab { display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 2px; }
+html .app .jx-proc__cab > b { font-size: 13px; font-weight: 650; white-space: nowrap; }
+html .app .jx-proc__hace { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 var(--t-rot)/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg2); }
+html .app .jx-proc__hace::before { content: "·"; margin-right: 8px; color: var(--rojo); }
+html .app .jx-proc__tiempo { margin-left: auto; padding-left: 8px; font-size: 12px; color: var(--mut); font-variant-numeric: tabular-nums; white-space: nowrap; }
+html .app .jx-proc__cuerpo { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 14px; }
+html .app .jx-proc__escena { position: relative; width: 76px; height: 60px; display: grid; place-items: center; overflow: hidden; border-radius: 14px; background: var(--suave); box-shadow: inset 0 0 0 1px var(--line); animation: jx-escena-entra 420ms var(--ease) both; }
+html .app .jx-proc .jx-proc__etapa { font-size: 14.5px; }
+html .app .jx-proc__brilla { background: linear-gradient(100deg, var(--fg2) 0 36%, var(--fg) 47%, var(--fg2) 58% 100%); background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: jxa-brillo 2.4s linear infinite; }
+html .app .jx-proc__hechos { display: grid; gap: 3px; margin: 6px 0 0; padding: 0; list-style: none; }
+html .app .jx-proc__hechos li { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12.5px; line-height: 1.45; color: var(--fg2); }
+html .app .jx-proc__hechos li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .app .jx-proc__hechos li.mas { padding-left: 20px; color: var(--mut); }
+html .app .jx-proc__tilde { width: 14px; height: 14px; flex: none; fill: none; stroke: var(--green, #1f8a4c); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 16; animation: jx-tilda 460ms var(--ease) both; }
+
+/* recibe: tu mensaje viaja y entra en Juan */
+html .app .jxa-recibe { position: relative; width: 100%; height: 100%; }
+html .app .jxa-burbuja { position: absolute; left: 9px; top: 22px; width: 22px; height: 14px; border-radius: 7px 7px 2px 7px; background: var(--fg); animation: jxa-viaja 1.5s var(--ease) infinite; }
+html .app .jxa-recibe .jxa-p { position: absolute; top: 28px; left: 34px; width: 4px; height: 4px; border-radius: 50%; background: var(--rojo); opacity: 0; animation: jxa-puntos 1.5s linear infinite; }
+html .app .jxa-recibe .jxa-p:nth-of-type(3) { animation-delay: 0.12s; }
+html .app .jxa-recibe .jxa-p:nth-of-type(4) { animation-delay: 0.24s; }
+html .app .jxa-nucleo { position: absolute; right: 10px; top: 18px; width: 24px; height: 24px; overflow: hidden; border-radius: 7px; animation: jxa-late 1.5s ease-in-out infinite; }
+html .app .jxa-nucleo .jx-logo { width: 100%; height: 100%; }
+/* leer: una hoja y una línea roja que la recorre; cada renglón se marca al pasar */
+html .app .jxa-leer { position: relative; width: 44px; height: 50px; }
+html .app .jxa-hoja { position: absolute; inset: 0; display: grid; align-content: start; gap: 5px; padding: 8px 7px; border-radius: 6px; background: var(--sheet); box-shadow: 0 0 0 1px var(--line2), 0 6px 14px -10px rgba(0, 0, 0, 0.5); }
+html .app .jxa-hoja i { display: block; height: 3px; border-radius: 2px; background: var(--line2); animation: jxa-lee 2s linear infinite; }
+html .app .jxa-hoja i:nth-child(2) { width: 80%; animation-delay: 0.28s; }
+html .app .jxa-hoja i:nth-child(3) { animation-delay: 0.56s; }
+html .app .jxa-hoja i:nth-child(4) { width: 64%; animation-delay: 0.84s; }
+html .app .jxa-hoja i:nth-child(5) { width: 44%; animation-delay: 1.12s; }
+html .app .jxa-scan { position: absolute; left: -5px; right: -5px; top: 6px; height: 2px; border-radius: 2px; background: var(--rojo); box-shadow: 0 0 8px var(--rojo); animation: jxa-escanea 2s ease-in-out infinite; }
+/* buscar: tus números, barras que crecen y una curva que se dibuja */
+html .app .jxa-buscar { position: relative; width: 60px; height: 44px; }
+html .app .jxa-barras { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 4px; padding: 0 3px; border-bottom: 1.5px solid var(--line2); }
+html .app .jxa-barras i { flex: 1; height: 50%; border-radius: 3px 3px 0 0; background: var(--fg); opacity: 0.82; transform-origin: bottom; animation: jxa-barra 1.8s var(--ease) infinite; }
+html .app .jxa-barras i:nth-child(1) { height: 38%; }
+html .app .jxa-barras i:nth-child(2) { height: 62%; animation-delay: 0.12s; }
+html .app .jxa-barras i:nth-child(3) { height: 48%; animation-delay: 0.24s; }
+html .app .jxa-barras i:nth-child(4) { height: 84%; animation-delay: 0.36s; }
+html .app .jxa-barras i:nth-child(5) { height: 70%; animation-delay: 0.48s; }
+html .app .jxa-curva { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+html .app .jxa-curva polyline { fill: none; stroke: var(--rojo); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 80; animation: jxa-traza 1.8s ease-in-out infinite; }
+/* editar: una lista que se escribe renglón por renglón y se va tildando */
+html .app .jxa-editar { width: 58px; }
+html .app .jxa-lista { display: grid; gap: 6px; padding: 8px; border-radius: 7px; background: var(--sheet); box-shadow: 0 0 0 1px var(--line2), 0 6px 14px -10px rgba(0, 0, 0, 0.5); }
+html .app .jxa-lista i { display: flex; align-items: center; gap: 5px; }
+html .app .jxa-lista b { width: 8px; height: 8px; flex: none; border-radius: 2.5px; box-shadow: inset 0 0 0 1.5px var(--fg2); }
+html .app .jxa-lista s { flex: 1; height: 3px; border-radius: 2px; background: var(--fg); transform-origin: left; text-decoration: none; }
+html .app .jxa-lista i:nth-child(1) s { animation: jxa-linea1 2.6s var(--ease) infinite; }
+html .app .jxa-lista i:nth-child(2) s { width: 80%; flex: none; animation: jxa-linea2 2.6s var(--ease) infinite; }
+html .app .jxa-lista i:nth-child(3) s { animation: jxa-linea3 2.6s var(--ease) infinite; }
+html .app .jxa-lista i:nth-child(1) b { animation: jxa-tilde1 2.6s steps(1) infinite; }
+html .app .jxa-lista i:nth-child(2) b { animation: jxa-tilde2 2.6s steps(1) infinite; }
+html .app .jxa-lista i:nth-child(3) b { animation: jxa-tilde3 2.6s steps(1) infinite; }
+/* herramienta: los engranajes de la app, girando */
+html .app .jxa-herramienta .maq-ico { width: 46px; height: 46px; color: var(--fg); }
+html .app .jxa-herramienta :is(.maq-ico__a, .maq-ico__b) { transform-box: fill-box; transform-origin: center; }
+html .app .jxa-herramienta .maq-ico__a { animation: jxa-gira 3s linear infinite; }
+html .app .jxa-herramienta .maq-ico__b { color: var(--rojo); animation: jxa-gira 2s linear infinite reverse; }
+/* comando: una terminal que tipea */
+html .app .jxa-term { display: flex; align-items: center; gap: 4px; width: 60px; height: 38px; box-sizing: border-box; padding: 0 7px; border-radius: 7px; background: #1d1d1f; box-shadow: 0 0 0 1px var(--line2); color: #f3f0e9; font: 700 12px var(--mono); }
+html .app .jxa-term b { color: #ff6b55; }
+html .app .jxa-tipeo { width: 0; height: 3px; border-radius: 2px; background: #f3f0e9; animation: jxa-tipea 2.2s steps(6) infinite; }
+html .app .jxa-cursor { width: 5px; height: 11px; background: #f3f0e9; animation: jxa-titila 0.9s steps(1) infinite; }
+/* prepara: escribiendo la respuesta, renglón por renglón, con la pluma roja */
+html .app .jxa-prepara { position: relative; width: 54px; display: grid; gap: 6px; }
+html .app .jxa-prepara i { display: block; height: 4px; border-radius: 2px; background: var(--fg); transform-origin: left; }
+html .app .jxa-prepara i:nth-child(1) { animation: jxa-linea1 2.6s var(--ease) infinite; }
+html .app .jxa-prepara i:nth-child(2) { width: 85%; animation: jxa-linea2 2.6s var(--ease) infinite; }
+html .app .jxa-prepara i:nth-child(3) { width: 60%; animation: jxa-linea3 2.6s var(--ease) infinite; }
+html .app .jxa-pluma { position: absolute; left: 0; top: -4px; width: 2px; height: 12px; border-radius: 1px; background: var(--rojo); animation: jxa-pluma 2.6s var(--ease) infinite; }
+
+/* la respuesta: ya no se anima todo en cada repintado; solo lo que acaba de llegar */
+html .app :is(.jx-yo, .jx-el.jx-resp) { animation: none; }
+html .app .jx-yo.is-nueva { animation: jx-sube 320ms var(--ease) both; }
+html .app .jx-el.jx-resp.is-nueva { animation: jx-aparece 380ms var(--ease) both; }
+html .app .jx-resp.is-nueva :is(.jx-el__txt > :not(ol, ul), .jx-el__txt li, .jx-resp__pie) { animation: jx-revela 560ms var(--ease) both; animation-delay: calc(140ms + var(--i, 0) * 130ms); }
+
+@keyframes jx-escena-entra { from { opacity: 0; transform: scale(0.88); } }
+@keyframes jx-tilda { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+@keyframes jx-aparece { from { opacity: 0; transform: translateY(10px) scale(0.99); } }
+@keyframes jx-revela { from { opacity: 0; transform: translateY(6px); filter: blur(4px); } }
+@keyframes jxa-brillo { from { background-position: 120% 0; } to { background-position: -30% 0; } }
+@keyframes jxa-viaja { 0% { opacity: 1; transform: translateX(0) scale(1); } 55% { opacity: 0; transform: translateX(30px) scale(0.4); } 100% { opacity: 0; transform: translateX(30px) scale(0.4); } }
+@keyframes jxa-puntos { 0% { opacity: 0; transform: translateX(0); } 25% { opacity: 1; } 60% { opacity: 0; transform: translateX(16px); } 100% { opacity: 0; transform: translateX(16px); } }
+@keyframes jxa-late { 0%, 40%, 100% { transform: scale(1); } 55% { transform: scale(1.14); } }
+@keyframes jxa-lee { 0%, 6% { background: var(--line2); } 12%, 42% { background: var(--fg); } 62%, 100% { background: var(--line2); } }
+@keyframes jxa-escanea { 0% { opacity: 0; transform: translateY(0); } 10% { opacity: 1; } 80% { opacity: 1; transform: translateY(36px); } 100% { opacity: 0; transform: translateY(38px); } }
+@keyframes jxa-barra { 0% { transform: scaleY(0.2); } 45%, 80% { transform: scaleY(1); } 100% { transform: scaleY(0.2); } }
+@keyframes jxa-traza { 0% { stroke-dashoffset: 80; opacity: 1; } 55%, 82% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes jxa-linea1 { 0% { transform: scaleX(0); } 18%, 88% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+@keyframes jxa-linea2 { 0%, 20% { transform: scaleX(0); } 38%, 88% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+@keyframes jxa-linea3 { 0%, 40% { transform: scaleX(0); } 58%, 88% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+@keyframes jxa-tilde1 { 0% { background: transparent; } 18% { background: var(--rojo); } 92% { background: transparent; } }
+@keyframes jxa-tilde2 { 0% { background: transparent; } 38% { background: var(--rojo); } 92% { background: transparent; } }
+@keyframes jxa-tilde3 { 0% { background: transparent; } 58% { background: var(--rojo); } 92% { background: transparent; } }
+@keyframes jxa-gira { to { transform: rotate(360deg); } }
+@keyframes jxa-tipea { 0% { width: 0; } 70%, 100% { width: 28px; } }
+@keyframes jxa-titila { 50% { opacity: 0; } }
+@keyframes jxa-pluma { 0% { opacity: 1; transform: translate(0, 0); } 18% { transform: translate(54px, 0); } 20% { transform: translate(0, 10px); } 38% { transform: translate(46px, 10px); } 40% { transform: translate(0, 20px); } 58%, 88% { opacity: 1; transform: translate(32px, 20px); } 100% { opacity: 0; transform: translate(32px, 20px); } }
+
+@media (max-width: 760px) {
+  html .app .jx-el.jx-proc { width: 100%; padding: 10px 12px 12px 10px; }
+  html .app .jx-proc__cuerpo { grid-template-columns: 64px minmax(0, 1fr); gap: 12px; }
+  html .app .jx-proc__escena { width: 64px; height: 52px; border-radius: 12px; }
+  html .app .jxa :is(.jxa-hoja, .jxa-lista, .jxa-term) { transform: scale(0.88); }
+  html .app .jx-proc .jx-proc__etapa { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html .app .jx-proc :is(.jxa, .jxa *, .jx-proc__escena, .jx-proc__tilde) { animation: none !important; }
+  html .app .jx-proc__brilla { animation: none; background: none; color: var(--fg); }
+  html .app .jxa :is(.jxa-lista s, .jxa-prepara i) { transform: none; }
+  html .app .jxa-tipeo { width: 20px; }
+  html .app .jxa-burbuja, html .app .jxa-scan { opacity: 1; }
+  html .app :is(.jx-yo.is-nueva, .jx-el.jx-resp.is-nueva, .jx-resp.is-nueva *) { animation: none !important; }
+}
