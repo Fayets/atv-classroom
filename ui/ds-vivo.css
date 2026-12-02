@@ -342,6 +342,10 @@ svg.iv > * { transform-box: fill-box; transform-origin: center; }
 :is(button, a, label, h1, .vt-tit, .cab-ic, .vv-cifra, .op-kpi):hover svg.iv[data-fx="salta"] { animation: iv-salta 600ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 @keyframes iv-salta { 30% { transform: translateY(-4px) scale(1.06, 0.94); } 55% { transform: translateY(0) scale(0.96, 1.05); } 75% { transform: translateY(-1px); } }
 
+:root {
+  --rojo-azulejo: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.03) 50%, transparent 50%), linear-gradient(165deg, #ff6b55 0%, #e2412f 46%, #a01c12 100%);
+  --rojo-volumen: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1.5px 0 rgba(90, 10, 4, 0.35), 0 1px 1px rgba(110, 14, 6, 0.3), 0 4px 10px -4px rgba(190, 40, 24, 0.6);
+}
 /* ---------- 8. tinta y rojo con volumen (pedido del dueño, 2026-12-01): el mismo degradé de los íconos, en gris ----------
    Todo lo que era negro plano (botón principal, pestaña activa, píldora de la barra) pasa a un degradé claro arriba /
    oscuro abajo con un filo de luz: se lee como una pieza, no como un rectángulo. En modo oscuro esas piezas son claras:
@@ -373,7 +377,7 @@ html body .app.chat .me .bub { background: var(--tinta-azulejo); box-shadow: ins
 /* lo rojo, con el mismo volumen */
 html body .tb2 .tbpedido .send, html body .bwcaja .send, html body .app.chat .send, html body .tnew .b.go, html body .cls-resp-acc .b.go,
 html body .sb-cuenta, html body .vv-envivo, html body .sb-espacio .carp .cini {
-  background: var(--ic-azulejo); border-color: transparent; box-shadow: var(--ic-volumen);
+  background: var(--rojo-azulejo); border-color: transparent; box-shadow: var(--rojo-volumen);
 }
 html body .app.chat .box:has(textarea:placeholder-shown) .send { background: var(--suave); box-shadow: none; }
 html body :is(.tb2 .tbpedido .send, .bwcaja .send, .app.chat .send, .tnew .b.go, .cls-resp-acc .b.go):hover { filter: brightness(1.08); }
@@ -386,7 +390,7 @@ html .sb-espacio .carps > .carp-campana { position: absolute; top: 13px; right: 
   background: none; color: var(--ic-rojo); cursor: pointer; transition: background-color 140ms ease; }
 html .sb-espacio .carps > .carp-campana:hover, html .sb-espacio .carps > .carp-campana.on { background: var(--sb-hover, color-mix(in srgb, var(--fg) 7%, transparent)); }
 html .sb-espacio .carps > .carp-campana > svg.i { width: 17px; height: 17px; stroke-width: 2; }
-html .sb-espacio .carps > .carp-campana > b { background: var(--ic-azulejo); box-shadow: 0 0 0 2px var(--sb-fondo, var(--bg)); }
+html .sb-espacio .carps > .carp-campana > b { background: var(--rojo-azulejo); box-shadow: 0 0 0 2px var(--sb-fondo, var(--bg)); }
 .sb.is-riel .sb-espacio .carps.con-avisos .carp .ct { margin-right: 0; }
 html .sb.is-riel .sb-espacio .carps > .carp-campana { top: 2px; right: 2px; width: 20px; height: 20px; }
 html .sb.is-riel .sb-espacio .carps > .carp-campana > svg.i { display: none; }
@@ -537,6 +541,65 @@ html[data-theme="dark"] .cte-todos.on small, html[data-theme="dark"] .cte-paso.o
   .cte-flechas { order: 3; flex-basis: 100%; overflow-x: auto; grid-template-columns: repeat(6, minmax(96px, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .hf-paso, .cte-paso { transition: none; } }
+
+/* ---------- 12. íconos duotono (02/12: "no nos gustó el rojo ni la librería") ----------
+   Phosphor duotono: la línea en grafito y el fondo suave del ícono en el color de su sección (apagado, no chillón).
+   Fuera los azulejos rojos: en la barra el ícono va suelto; en cabeceras y cifras, sobre una pieza clara con volumen.
+   Esto pisa las secciones 1–3 y lo que usaba --ic-azulejo (rojo) más arriba. */
+:root {
+  --ic-azulejo: linear-gradient(180deg, #ffffff 0%, #f4f1ec 55%, #e9e4dc 100%);
+  --ic-volumen: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(29, 29, 31, 0.08), 0 2px 5px -2px rgba(40, 30, 20, 0.25);
+  --ic-tinta: #34312e;
+  --ic-acc: #8a847c;
+}
+html[data-theme="dark"] {
+  --ic-azulejo: linear-gradient(180deg, #403c39 0%, #302d2a 55%, #262321 100%);
+  --ic-volumen: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 2px 5px -2px rgba(0, 0, 0, 0.6);
+  --ic-tinta: #ece7df;
+}
+/* el color de cada sección, apagado */
+.sb .sb-item[data-view="tablero"], #main[data-vista="tablero"], #main[data-vista="historial"] { --ic-acc: #d9772f; }
+.sb .sb-item[data-view="bandeja"], #main[data-vista="bandeja"], #main[data-vista="ceo"], #main[data-vista="agent"] { --ic-acc: #d1503f; }
+.sb .sb-item[data-view="equipo"], #main[data-vista="equipo"] { --ic-acc: #7461d6; }
+.sb .sb-item[data-view="roadmap"], #main[data-vista="roadmap"] { --ic-acc: #c9961c; }
+.sb .sb-item[data-view="dms"], #main[data-vista="dms"], #main[data-vista="auto"] { --ic-acc: #23995a; }
+.sb .sb-item[data-view="contenido"], #main[data-vista="contenido"] { --ic-acc: #cc4f88; }
+.sb .sb-item[data-view="juan"], #main[data-vista="juan"] { --ic-acc: #d1503f; }
+.sb .sb-item[data-view="classroom"], #main[data-vista="classroom"] { --ic-acc: #3b82e6; }
+.sb .sb-item[data-view="biblioteca"], #main[data-vista="biblioteca"] { --ic-acc: #a1703f; }
+
+svg.iv-ph { fill: currentColor !important; stroke: none !important; }
+svg.iv-ph .ph-fondo { fill: var(--ic-acc); opacity: 0.38; }
+html[data-theme="dark"] svg.iv-ph .ph-fondo { opacity: 0.5; }
+
+/* barra: el ícono suelto, sin azulejo; en la sección activa, claro sobre la píldora */
+.sb-tile, .sb .sb-item.is-on .sb-tile { width: 22px; height: 22px; background: none; box-shadow: none; color: var(--sb-t2, #55514c); }
+.sb-tile::before { display: none; }
+.sb-tile > svg.i { width: 19px; height: 19px; filter: none; }
+.sb .sb-item:hover .sb-tile { color: var(--sb-t1, #1d1d1f); }
+.sb .sb-item.is-on .sb-tile { color: var(--sb-sobre-tinta, #fff); }
+.sb .sb-item.is-on .sb-tile svg.iv-ph .ph-fondo { opacity: 0.65; }
+
+/* cabecera, cifras, áreas y Ventas: pieza clara con volumen, línea grafito y fondo del color */
+html .app .cab-ic, .vv-cifra__ic, .vv-emo { color: var(--ic-tinta); background: var(--ic-azulejo); box-shadow: var(--ic-volumen); }
+html .app .cab-ic::before, .vv-cifra__ic::before, .vv-emo::before { display: none; }
+html .app .cab-ic > svg.i, .vv-cifra__ic > svg.i { filter: none; }
+html .app .cab-ic > svg.i { width: 24px; height: 24px; }
+.vv-cifra__ic > svg.i { width: 21px; height: 21px; }
+.vv-emo > svg.i { width: 16px; height: 16px; }
+.vv-cifra:nth-child(1) .vv-cifra__ic { --ic-acc: #d9772f; }
+.vv-cifra:nth-child(2) .vv-cifra__ic { --ic-acc: #d1503f; }
+.vv-cifra:nth-child(3) .vv-cifra__ic { --ic-acc: #23995a; }
+.vv-cifra:nth-child(4) .vv-cifra__ic { --ic-acc: #3b82e6; }
+.vv-emo { --ic-acc: var(--dep, #8a847c); }
+html .app .op-kpi small > svg.i { width: 15px; height: 15px; color: var(--ic-tinta); --ic-acc: #23995a; }
+html .app .op-kpi[data-op-kpi="seguir"] small > svg.i { --ic-acc: #d1503f; }
+.hf-fuga__ic { color: var(--ic-tinta); background: var(--ic-azulejo); box-shadow: var(--ic-volumen); --ic-acc: #d1503f; }
+.hfo-ic, .cte-aviso > svg.i, .cte-novino > svg.i { --ic-acc: currentColor; }
+/* la campanita de cuentas: grafito con el fondo rojo suave (es un aviso) */
+html .sb-espacio .carps > .carp-campana { color: var(--sb-t2, #55514c); --ic-acc: #d1503f; }
+/* el avión del piloto sobre el botón de color: blanco */
+html body .lv-piloto[data-modo="interno"] svg.iv-ph .ph-fondo, html body .lv-piloto[data-modo="todo"] svg.iv-ph .ph-fondo { fill: #fff; opacity: 0.35; }
 
 /* ---------- movimiento reducido: sin latidos, corridas ni micro-animaciones ---------- */
 @media (prefers-reduced-motion: reduce) {

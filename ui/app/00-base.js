@@ -464,6 +464,8 @@ const depDe = a => (a?.role === "asistente" ? "asistente" : a?.department ?? "")
  *  data-fx elige la micro-animación (ds-vivo.css → "íconos vivos"); si no hay una propia, el ícono se vuelve a trazar. */
 const IV_FX = { plane: "despega", bell: "suena", settings: "gira", zap: "chispa", sparkles: "brilla", megaphone: "grita", hand: "saluda", hourglass: "voltea", moon: "mece", eye: "parpadea", flame: "late", brain: "late", "trending-up": "sube", "arrow-right": "sube", send: "sube", "message-circle": "salta", users: "salta", inbox: "salta", clock: "gira", gauge: "mece" };
 const icv = (name, cls = "") => {
+	// 02/12: primero los duotono de Phosphor (00-a-iconos-phosphor.js); si no hay, el de línea de antes.
+	if (IV_PH[name]) return `<svg class="i iv iv-ph${cls ? ` ${cls}` : ""}" viewBox="0 0 256 256" data-fx="${IV_FX[name] ?? "salta"}" aria-hidden="true">${IV_PH[name]}</svg>`;
 	const cuerpo = IV_SVG[name] ?? document.getElementById(`i-${name}`)?.innerHTML.replace(/<(path|circle|rect|line|polyline|polygon|ellipse)\b/g, '<$1 pathLength="1"');
 	if (!cuerpo) return ic(name);
 	return `<svg class="i iv${cls ? ` ${cls}` : ""}" viewBox="0 0 24 24" data-fx="${IV_FX[name] ?? "traza"}" aria-hidden="true">${cuerpo}</svg>`;
