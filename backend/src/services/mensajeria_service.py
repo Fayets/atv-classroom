@@ -1490,7 +1490,7 @@ class MensajeriaServices:
                 for bloque in partes:
                     total += len(bloque)
                     if total > almacen.MAX_BYTES:
-                        raise HTTPException(status_code=413, detail="El archivo pesa más de 25 MB.")
+                        raise HTTPException(status_code=413, detail="El archivo pesa más de 500 MB.")
                     destino.write(bloque)
         except Exception:
             ruta.unlink(missing_ok=True)

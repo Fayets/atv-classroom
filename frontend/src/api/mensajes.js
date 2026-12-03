@@ -80,7 +80,7 @@ export function subirAdjunto(canalId, archivo, alAvanzar, como = null) {
         // respuesta sin JSON (por ejemplo, un 413 del proxy)
       }
       if (xhr.status >= 200 && xhr.status < 300) resolve(data)
-      else if (xhr.status === 413) reject(new Error('El archivo pesa más de 25 MB.'))
+      else if (xhr.status === 413) reject(new Error('El archivo pesa más de 500 MB.'))
       else reject(new Error(typeof data.detail === 'string' ? data.detail : 'No se pudo subir el archivo.'))
     }
     xhr.onerror = () => reject(new Error('Se cortó la conexión al subir el archivo.'))

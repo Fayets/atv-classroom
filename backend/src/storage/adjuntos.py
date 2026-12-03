@@ -13,7 +13,7 @@ from decouple import config
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 ADJUNTOS_DIR = Path(config("ADJUNTOS_DIR", default=str(BACKEND_ROOT / "adjuntos")))
-MAX_BYTES = 25 * 1024 * 1024
+MAX_BYTES = 500 * 1024 * 1024  # 500 MB (Franco, 03-12-2026: recorridos en video)
 VIGENCIA_LINK = 24 * 3600
 
 # Solo tipos seguros, decididos por la extensión (nunca por lo que diga el navegador).
