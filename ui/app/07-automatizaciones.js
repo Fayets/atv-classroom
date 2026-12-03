@@ -601,13 +601,18 @@ function contactosHtml(f) {
 	if (!c) return `<div class="acont"><div class="dmvacio">Cargando…</div></div>`;
 	if (c.error) return `<div class="acont"><div class="dmaviso">${esc(c.error)}</div></div>`;
 	const cuenta = estado => c.corridas.filter(x => estado.includes(x.estado)).length;
-	const tiles = [["Entraron", c.total], ["Esperando", cuenta(["waiting", "running"])], ["Terminaron", cuenta(["completed"])], ["Se cortaron", cuenta(["exited", "failed"])]];
+	const tiles = [["Esperando", cuenta(["waiting", "running"])], ["Se cortaron", cuenta(["exited", "failed"])]];
+	// el recorrido del flujo como embudo: entraron → respondieron → tocaron el link → terminaron (lo que haya medido)
+	const e = f.estadisticas;
+	const pasosFc = [["Entraron", c.total], ["Respondieron", e?.respondieron], ["Tocaron el link", e?.clics], ["Terminaron", cuenta(["completed"])]].filter(([, v]) => v != null);
+	const fc = c.total ? embudoCapas(pasosFc.map(([nombre, valor]) => ({ nombre, valor })), { clase: "fc-auto", nombre: "Recorrido de la automatización" }) : "";
 	const filas = c.corridas.map(x => {
 		const quien = x.nombre || x.usuario || "Usuario de Instagram";
 		const espera = x.estado === "waiting" ? (x.esperando === "reply" ? "esperando que responda" : "esperando el tiempo") : ESTADO_CORRIDA[x.estado] ?? x.estado;
 		return `<tr><td><span class="acont-quien">${x.foto ? `<img class="dmcara chica" src="${esc(x.foto)}" alt="" referrerpolicy="no-referrer" data-inicial="${esc(quien.charAt(0).toUpperCase())}">` : `<span class="dmcara letra chica">${esc(quien.charAt(0).toUpperCase())}</span>`}<span class="dmtx"><b>${esc(quien)}</b>${x.usuario ? `<small>@${esc(x.usuario.replace(/^@/, ""))}</small>` : ""}</span></span></td><td>${x.empezo ? esc(haceDm(x.empezo)) : ""}</td><td>${esc(x.paso ?? "")}</td><td><span class="acont-estado e-${esc(x.estado)}">${esc(espera)}</span>${x.error ? `<small class="acont-error" title="${esc(x.error)}">${esc(x.error.slice(0, 60))}</small>` : ""}</td><td>${x.conversacion ? `<button class="lnk" data-auto-chat="${esc(x.conversacion)}" data-nombre="${esc(quien)}" data-usuario="${esc(x.usuario ?? "")}">Ver chat</button>` : ""}</td></tr>`;
 	}).join("");
 	return `<div class="acont">
+		${fc}
 		<div class="acont-tiles">${tiles.map(([n, v]) => `<div class="cls-tile"><b>${v}</b><small>${n}</small></div>`).join("")}</div>
 		<div class="acont-cab"><span>Cada persona queda en tus contactos con la etiqueta <b>${esc(f.disparo?.etiqueta ?? "")}</b>${c.contactos ? ` · ${c.contactos} con la etiqueta` : ""}</span>${c.corridas.length ? `<button class="b" data-auto-csv>Descargar CSV</button>` : ""}</div>
 		${c.corridas.length ? `<div class="acont-tabla"><table><thead><tr><th>Persona</th><th>Entró</th><th>Va en</th><th>Estado</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>` : `<div class="dmvacio grande">${ic("users")}<b>Todavía no entró nadie</b><span>Cuando alguien responda la palabra con la automatización prendida, aparece acá.</span></div>`}

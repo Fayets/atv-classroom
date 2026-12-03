@@ -96,6 +96,21 @@ function resumenOp(todas) {
 	return `<div class="op-resumen" role="group" aria-label="Resumen comercial">${kpis.map(([id, v, t, cls = ""]) => `<button class="op-kpi ${cls} ${op.kpi === id ? "on" : ""}" data-op-kpi="${id}" aria-pressed="${op.kpi === id}"><b>${v}</b><small>${icv(OP_KPI_IC[id])}${t}</small></button>`).join("")}<div class="op-kpi conv" title="Ventas sobre todas las oportunidades"><b>${conv}<i>%</i></b><small>${icv("trending-up")}Conversión</small></div></div>`;
 }
 
+/** El pipeline como embudo: cuántas oportunidades llegaron (o pasaron) por cada paso. */
+function embudoOp(todas) {
+	if (!todas.length) return "";
+	const RANGO = { nuevo: 0, conversando: 1, propuesta: 2, llamada: 3, cliente: 5 };
+	const RANGO_PASO = { chat: 0, conversacion: 1, pitch: 2, agenda: 3, show: 4, cierre: 5 };
+	const llego = o => {
+		if (o.etapa === "perdido") return RANGO_PASO[o.ct?.paso] ?? 0;
+		const r = RANGO[o.etapa] ?? 0;
+		return r === 3 && ["vino", "cerro"].includes(o.llamada) ? 4 : r;
+	};
+	const n = k => todas.filter(o => llego(o) >= k).length;
+	const pasos = [["Oportunidades", 0], ["Con charla", 1], ["Propuesta", 2], ["Agendaron", 3], ["Asistieron", 4], ["Compraron", 5]];
+	return `<section class="op-fc" aria-label="Pipeline en embudo">${embudoCapas(pasos.map(([nombre, k]) => ({ nombre, valor: n(k) })), { clase: "fc-op", nombre: "Pipeline en embudo" })}</section>`;
+}
+
 function filtrosOp() {
 	const activos = [...(dms.pestana !== "todos" ? [["pestana", PESTANAS_DM.find(([id]) => id === dms.pestana)?.[1]]] : []), ...[...op.canal].map(c => ["canal:" + c, CANAL_OP[c][0]]), ...(op.kpi ? [["kpi", { activas: "Activas", seguir: "Para seguir hoy", agendadas: "Agendadas", asistieron: "Asistieron", ventas: "Ventas" }[op.kpi]]] : [])];
 	const menu = op.filtrosAbiertos ? `<div class="op-menu" role="dialog" aria-label="Filtros">
@@ -153,6 +168,7 @@ function oportunidadesHtml() {
 	const filas = `<div class="op-tabla" role="table"><div class="op-fila cab" role="row"><span>Persona</span><span>Etapa</span><span>Llamada</span><span>Última interacción</span><span>Próxima acción</span></div>${lista.map(o => `<button class="op-fila ${dms.abierto === o.id ? "on" : ""}" role="row" data-op="${esc(o.id)}"><span class="op-fila__q">${o.atencion ? `<i class="op-punto" title="${esc(o.atencion)}"></i>` : ""}${caraDm(o.c, "chica")}<b>${esc(o.nombre)}</b>${canalOp(o)}</span><span>${esc(ETAPAS_OP.find(([id]) => id === o.etapa)?.[1] ?? "")}</span><span>${llamadaOp(o) || "—"}</span><span>${esc(cuandoOp(o.ultimo.fecha))}</span><span class="op-fila__acc">${esc(o.accion)}</span></button>`).join("") || `<p class="op-vacio">No hay oportunidades con estos filtros.</p>`}</div>`;
 	return `<div class="op ${abierta ? "con-det" : ""}">
 		${resumenOp(todas)}
+		${embudoOp(todas)}
 		<div class="op-barra"><label class="dmbusca op-busca">${ic("search")}<input id="dm-busca" type="search" placeholder="Buscar por nombre o @" value="${esc(dms.busca)}" autocomplete="off" spellcheck="false"></label>${filtrosOp()}<span class="sp"></span><span class="op-cuenta">${lista.length} de ${todas.length}</span><div class="op-vista" role="group" aria-label="Vista"><button class="${op.vista === "pipeline" ? "on" : ""}" data-op-vista="pipeline">Pipeline</button><button class="${op.vista === "lista" ? "on" : ""}" data-op-vista="lista">Lista</button></div></div>
 		<div class="op-cuerpo">${cargando ? `<p class="op-vacio">Cargando oportunidades…</p>` : dms.error ? `<p class="op-vacio">${esc(dms.error)}</p>` : op.vista === "lista" ? filas : pipeline}${detalleOp(abierta)}</div>
 	</div>`;

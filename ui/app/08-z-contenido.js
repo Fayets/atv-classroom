@@ -99,7 +99,9 @@ const CTN_PASOS = [["vistas", "Vistas"], ["chats", "Chats"], ["conversaciones", 
 function ctnVentas() {
 	const v = ctn.datos.ventas;
 	const o = ctn.datos.origenes ?? {};
-	return `<button class="ctn-ven" data-ctn-ventas title="Ver el reporte en Ventas">${CTN_PASOS.map(([id, n]) => `<span><small>${n}</small><b class="${v[id] ? "" : "cero"}">${num(v[id])}</b>${id === "chats" ? `<em>${num(o.historias)} historias, ${num(o.reels)} reels, ${num(o.otros)} otros</em>` : id === "vistas" && v.chats ? `<em>${(v.chats / Math.max(1, v.vistas) * 1000).toFixed(1).replace(".", ",")} chats cada 1.000</em>` : ""}</span>`).join("")}</button>`;
+	const sub = { vistas: v.chats ? `${(v.chats / Math.max(1, v.vistas) * 1000).toFixed(1).replace(".", ",")} chats cada 1.000` : "", chats: `${num(o.historias)} historias, ${num(o.reels)} reels, ${num(o.otros)} otros` };
+	// las vistas son miles y los cierres unos pocos: escala logarítmica para que se vean todos los pasos
+	return `<div class="ctn-fc">${embudoCapas(CTN_PASOS.map(([id, n]) => ({ nombre: n, valor: v[id] ?? 0, sub: sub[id] })), { clase: "fc-ctn", escala: "log", pct: "previo", nombre: "Embudo del contenido" })}<button class="lnk ctn-fc__ver" data-ctn-ventas>Ver el reporte en Ventas ${ic("chevron-right")}</button></div>`;
 }
 
 function ctnTira(x, max) {

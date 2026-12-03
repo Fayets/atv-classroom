@@ -446,19 +446,8 @@ html body .lv-piloto[data-modo].is-on::after { width: 7px; height: 7px; margin-l
 .hf { --hf-a: #2a2826; --hf-b: #6b3a2f; --hf-c: #e2412f; display: grid; gap: 14px; max-width: 1180px; padding: 18px 18px 16px; border-radius: 20px;
   background: var(--sheet); box-shadow: inset 0 0 0 1px var(--borde), 0 18px 40px -30px rgba(0, 0, 0, 0.35); }
 html[data-theme="dark"] .hf { --hf-a: #4a4643; --hf-b: #7a3b2e; --hf-c: #ff5a45; }
-.hf-pasos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.hf-paso { display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 6px 4px; border-radius: 12px; text-align: center; color: var(--fg); transition: background-color 0.15s; }
-.hf-paso:hover { background: color-mix(in srgb, var(--fg) 5%, transparent); }
-.hf-paso.on { background: color-mix(in srgb, #e2412f 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, #e2412f 40%, transparent); }
-.hf-paso small { font: 700 10.5px/1.3 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--fg2); }
-.hf-paso b { font: 700 clamp(22px, 2.4vw, 30px)/1.05 var(--logo); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.hf-paso i { max-width: 100%; overflow: hidden; font-size: 11.5px; font-style: normal; color: var(--fg2); white-space: nowrap; text-overflow: ellipsis; }
-.hf-paso:last-child b { color: #e2412f; }
-.hf-dibujo { position: relative; }
-.hf-cinta { display: block; width: 100%; height: clamp(96px, 12vw, 150px); filter: drop-shadow(0 10px 18px rgba(120, 30, 18, 0.18)); }
-.hf-corte { stroke: var(--sheet); stroke-width: 2; vector-effect: non-scaling-stroke; opacity: 0.9; }
-/* cada salto se para sobre el corte entre dos pasos: columna de 2 de 12 centrada en ese corte */
-.hf-saltos { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); pointer-events: none; }
+/* cada salto se para debajo del corte entre dos pasos: columna de 2 de 12 centrada en ese corte */
+.hf-saltos { position: relative; margin-top: -6px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); pointer-events: none; }
 .hf-salto { grid-row: 1; grid-column: calc(var(--i) * 2 + 2) / span 2; align-self: center; justify-self: center; display: grid; justify-items: center; gap: 1px; padding: 5px 9px; border-radius: 10px;
   background: var(--sheet); box-shadow: 0 0 0 1px var(--borde), 0 6px 14px -8px rgba(0, 0, 0, 0.35); pointer-events: auto; }
 .hf-salto b { font: 700 14px/1.1 var(--logo); font-variant-numeric: tabular-nums; }
@@ -533,14 +522,14 @@ html[data-theme="dark"] .cte-todos.on small, html[data-theme="dark"] .cte-paso.o
 
 @media (max-width: 760px) {
   .hf { padding: 14px 10px; overflow-x: auto; }
-  .hf-pasos, .hf-dibujo { min-width: 600px; }
+  .fc-hf, .hf-saltos { min-width: 600px; }
   .hf-fuga { min-width: 0; flex-wrap: wrap; }
   .hfo-fila { grid-template-columns: 1fr 70px; }
   .hfo-barras { grid-column: 1 / -1; grid-row: 2; }
   .cte { flex-wrap: wrap; }
   .cte-flechas { order: 3; flex-basis: 100%; overflow-x: auto; grid-template-columns: repeat(6, minmax(96px, 1fr)); }
 }
-@media (prefers-reduced-motion: reduce) { .hf-paso, .cte-paso { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cte-paso { transition: none; } }
 
 /* ---------- 12. íconos duotono (02/12: "no nos gustó el rojo ni la librería") ----------
    Phosphor duotono: la línea en grafito y el fondo suave del ícono en el color de su sección (apagado, no chillón).
@@ -604,4 +593,63 @@ html body .lv-piloto[data-modo="interno"] svg.iv-ph .ph-fondo, html body .lv-pil
 /* ---------- movimiento reducido: sin latidos, corridas ni micro-animaciones ---------- */
 @media (prefers-reduced-motion: reduce) {
   html .app .av.vivo, .vv-envivo i, .vv-puntos i, svg.iv, svg.iv > *, .mv-mapa *, .mv-isla::after { animation: none !important; }
+}
+
+/* ---------- 13. embudo en capas (app/08-d-embudo-capas.js, pedido del 03/12: "más embudos") ----------
+   El FunnelChart de referencia sin React: 3 capas por tramo (la de adentro con el degradé grafito → borgoña → rojo de
+   la marca), el número arriba, el % del primer paso en una píldora y el nombre abajo. Crece de izquierda a derecha la
+   primera vez; al pasar el mouse las capas de adentro se inflan con rebote y los otros pasos se apagan. */
+.fc { --fc-a: #2a2826; --fc-b: #6b3a2f; --fc-c: #e2412f; --fc-alto: clamp(104px, 12vw, 160px);
+  display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; min-width: 0; }
+html[data-theme="dark"] .fc { --fc-a: #5b5652; --fc-b: #8a4434; --fc-c: #ff5a45; }
+.fc-seg { position: relative; display: grid; grid-template-rows: auto var(--fc-alto) auto; justify-items: center; align-content: start; gap: 5px; min-width: 0;
+  padding: 8px 0 9px; border-radius: 14px; color: var(--fg); text-align: center; transition: opacity 0.3s, background-color 0.2s, box-shadow 0.2s; }
+.fc-seg:nth-child(odd) { background: color-mix(in srgb, var(--fg) 2.5%, transparent); }
+button.fc-seg { cursor: pointer; }
+button.fc-seg:hover { background: color-mix(in srgb, var(--fg) 5%, transparent); }
+.fc:has(.fc-seg:hover) .fc-seg:not(:hover) { opacity: 0.4; }
+.fc-seg.on { background: color-mix(in srgb, #e2412f 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, #e2412f 38%, transparent); }
+html .app .fc .fc-v { font: 700 clamp(20px, 2.2vw, 28px)/1.05 var(--logo); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.fc-seg:last-child .fc-v { color: var(--fc-c); }
+.fc-seg.cero .fc-v { color: var(--fg2); }
+.fc-dib { position: relative; display: grid; place-items: center; width: 100%; height: 100%; }
+.fc-dib svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform-origin: left center; filter: drop-shadow(0 10px 14px rgba(120, 30, 18, 0.16)); }
+.fc-r { transform-box: fill-box; transform-origin: center; transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.fc-r0 { opacity: 0.18; }
+.fc-r1 { opacity: 0.5; transition-duration: 0.55s; }
+.fc-r2 { opacity: 0.94; transition-duration: 0.7s; }
+.fc-seg:hover .fc-r1 { transform: scaleY(1.06); }
+.fc-seg:hover .fc-r2 { transform: scaleY(1.12); }
+.fc-pct { position: relative; padding: 3px 10px; border-radius: 999px; background: var(--fg); color: var(--sheet); font: 700 11.5px/1.3 var(--logo); font-style: normal;
+  font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.45); }
+.fc-seg.on .fc-pct { background: var(--fc-c); color: #fff; }
+.fc-n { max-width: 100%; padding: 0 4px; overflow: hidden; font: 700 10.5px/1.3 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--fg2); white-space: nowrap; text-overflow: ellipsis; }
+.fc-sub { max-width: 100%; margin-top: -3px; padding: 0 4px; overflow: hidden; font-size: 11px; font-style: normal; color: var(--fg2); white-space: nowrap; text-overflow: ellipsis; }
+/* entrada: cada tramo crece desde su borde izquierdo, uno detrás del otro; los textos aparecen después */
+.fc:not(.ya) .fc-dib svg { animation: fc-crece 0.75s cubic-bezier(0.34, 1.3, 0.64, 1) both; animation-delay: calc(var(--i) * 120ms); }
+.fc:not(.ya) :is(.fc-v, .fc-pct, .fc-n, .fc-sub) { animation: fc-aparece 0.35s ease-out both; animation-delay: calc(var(--i) * 120ms + 250ms); }
+@keyframes fc-crece { from { transform: scale(0, 0); } }
+@keyframes fc-aparece { from { opacity: 0; } }
+
+/* dónde vive cada uno */
+.ctn-fc { display: grid; gap: 4px; padding: 14px 16px 12px; border-bottom: 1px solid var(--line); }
+.fc-ctn { --fc-alto: clamp(88px, 10vw, 128px); }
+.ctn-fc__ver { justify-self: end; display: inline-flex; align-items: center; gap: 2px; font-size: 13px; }
+.ctn-fc__ver > svg.i { width: 14px; height: 14px; }
+.op-fc { margin: 2px 0 12px; padding: 8px 10px; border-radius: 16px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--borde); }
+.fc-op { --fc-alto: 64px; }
+.fc-op .fc-seg { gap: 3px; padding: 6px 0 7px; }
+.fc-op .fc-v { font-size: 19px; }
+.fc-op .fc-pct { padding: 2px 8px; font-size: 10.5px; }
+.fc-auto { --fc-alto: 92px; max-width: 720px; margin-bottom: 12px; }
+.acont-tiles:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 160px)); }
+
+@container main (max-width: 760px) {
+  .fc { --fc-alto: 86px; grid-template-columns: repeat(var(--n), minmax(86px, 1fr)); overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+  .fc-op { --fc-alto: 56px; }
+  .fc-v { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fc:not(.ya) .fc-dib svg, .fc:not(.ya) :is(.fc-v, .fc-pct, .fc-n, .fc-sub) { animation: none; }
+  .fc-r, .fc-seg { transition: none; }
 }

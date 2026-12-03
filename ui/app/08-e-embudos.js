@@ -1,6 +1,6 @@
 /* Embudos de Ventas (pedido de Juan y su equipo, 02/12): "no pusiste los embudos… pusiste el mismo gráfico que hay en
    otro sistema". Reemplazan al embudo vertical (trapecios) del Reporte y suman uno en Contactos:
-   - Reporte: un embudo HORIZONTAL que se angosta de izquierda a derecha, con cuánto pasa y cuánto se pierde en cada
+   - Reporte: un embudo HORIZONTAL en capas (08-d-embudo-capas.js) que se angosta de izquierda a derecha, con cuánto pasa y cuánto se pierde en cada
      salto; "tu mayor fuga" (dónde se va la plata, con lo que valdría arreglarla: el FOMO); y un embudo por origen
      (historias, reels, otros) para ver qué trae gente que compra y qué trae solo volumen.
    - Contactos: el filtro de pasos como un embudo en flechas (cuántos hay en cada paso; tocar filtra) y un aviso de
@@ -11,43 +11,6 @@
 const EMB_SANO = { conversaciones: 60, pitches: 30, calendlys: 60, shows: 80, cierres: 25 };
 const EMB_SALTO = { conversaciones: "Tasa de conversación", pitches: "Pitch rate", calendlys: "Link enviado", shows: "Show rate", cierres: "Close rate" };
 const EMB_PERDIDA = { conversaciones: "no siguieron la charla", pitches: "sin pitch", calendlys: "sin link", shows: "no llegaron a la llamada", cierres: "sin cierre" };
-
-/** La cinta del embudo: un SVG que se angosta según los números, con una meseta por paso y curvas entre pasos. */
-function cintaEmbudo(valores) {
-	const W = 1000;
-	const H = 150;
-	const n = valores.length;
-	const max = Math.max(1, valores[0]);
-	const col = W / n;
-	// raíz cuadrada: los pasos chicos (shows, cierres) siguen viéndose al lado de los chats
-	const alto = v => Math.max(12, Math.sqrt(v / max) * (H - 8));
-	const arriba = [];
-	const abajo = [];
-	valores.forEach((v, i) => {
-		const x0 = i * col + col * 0.2;
-		const x1 = i * col + col * 0.8;
-		const y = (H - alto(v)) / 2;
-		arriba.push([x0, y], [x1, y]);
-		abajo.push([x0, H - y], [x1, H - y]);
-	});
-	const tramo = pts => pts.map(([x, y], k) => {
-		if (k === 0) return `M${x.toFixed(1)} ${y.toFixed(1)}`;
-		if (k % 2 === 1) return `L${x.toFixed(1)} ${y.toFixed(1)}`;
-		const [px, py] = pts[k - 1];
-		const m = (x - px) / 2;
-		return `C${(px + m).toFixed(1)} ${py.toFixed(1)} ${(x - m).toFixed(1)} ${y.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
-	}).join(" ");
-	const ida = tramo(arriba);
-	const vuelta = tramo(abajo.slice().reverse()).replace(/^M/, "L");
-	// también los bordes: de x=0 a la primera meseta y de la última a W
-	const d = `M0 ${arriba[0][1].toFixed(1)} L${ida.slice(1)} L${W} ${arriba.at(-1)[1].toFixed(1)} L${W} ${abajo.at(-1)[1].toFixed(1)} ${vuelta} L0 ${abajo[0][1].toFixed(1)} Z`;
-	return `<svg class="hf-cinta" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-		<defs><linearGradient id="hf-g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="var(--hf-a)"/><stop offset="0.65" stop-color="var(--hf-b)"/><stop offset="1" stop-color="var(--hf-c)"/></linearGradient>
-		<linearGradient id="hf-brillo" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.22"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-		<path d="${d}" fill="url(#hf-g)"/><path d="${d}" fill="url(#hf-brillo)"/>
-		${valores.slice(1).map((_, i) => `<line x1="${((i + 1) * col).toFixed(1)}" x2="${((i + 1) * col).toFixed(1)}" y1="0" y2="${H}" class="hf-corte"/>`).join("")}
-	</svg>`;
-}
 
 /** Dónde se va más gente comparado con lo sano, y cuánto valdría arreglarlo (con las tasas de hoy hacia adelante). */
 function fugaEmbudo(r) {
@@ -80,7 +43,7 @@ const ORIGEN_ICONO = { historia: "instagram", reel: "video", otro: "inbox", anun
 function embudoReporteHtml(r) {
 	const valores = PASOS_EMBUDO.map(([id]) => r[id] ?? 0);
 	const sub = { chats: r.origenes ? repartoChats(r) : "", calendlys: r.agendas ? `${num(r.agendas)} agendaron` : "", shows: r.noShows ? `${num(r.noShows)} no vinieron` : "" };
-	const pasos = PASOS_EMBUDO.map(([id, n], i) => `<button class="hf-paso ${dms.repPaso === id ? "on" : ""}" data-rep-paso="${id}" aria-pressed="${dms.repPaso === id}" style="--i:${i}"><small>${id === "calendlys" ? "Calendlys" : n}</small><b>${num(r[id] ?? 0)}</b>${sub[id] ? `<i>${esc(sub[id])}</i>` : `<i class="hf-pct">${i ? `${pctRep(r[id] ?? 0, valores[0]) ?? 0} % del total` : "el 100 %"}</i>`}</button>`).join("");
+	const pasos = embudoCapas(PASOS_EMBUDO.map(([id, n]) => ({ nombre: id === "calendlys" ? "Calendlys" : n, valor: r[id] ?? 0, sub: sub[id], attrs: `data-rep-paso="${id}"`, on: dms.repPaso === id })), { clase: "fc-hf", nombre: "Embudo de ventas" });
 	const saltos = PASOS_EMBUDO.slice(1).map(([id], k) => {
 		const antes = valores[k];
 		const ahora = valores[k + 1];
@@ -98,8 +61,8 @@ function embudoReporteHtml(r) {
 		</aside>`
 		: `<aside class="hf-fuga is-bien"><span class="hf-fuga__ic">${icv("trending-up")}</span><div class="hf-fuga__tx"><small>Sin fugas</small><b>Todos los saltos están en rango sano.</b></div></aside>`;
 	return `<section class="hf" aria-label="Embudo de ventas">
-		<div class="hf-pasos">${pasos}</div>
-		<div class="hf-dibujo">${cintaEmbudo(valores)}<div class="hf-saltos">${saltos}</div></div>
+		${pasos}
+		<div class="hf-saltos">${saltos}</div>
 		${fugaHtml}
 	</section>`;
 }
