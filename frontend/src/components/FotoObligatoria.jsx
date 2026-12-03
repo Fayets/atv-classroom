@@ -101,7 +101,7 @@ function Pantalla() {
               <circle cx="12" cy="12.8" r="3.4" />
             </svg>
           )}
-          <input type="file" accept="image/*" onChange={elegir} disabled={subiendo} aria-label={elegida ? 'Cambiar la foto' : 'Elegir una foto'} />
+          <input type="file" accept="image/*,.heic,.heif" onChange={elegir} disabled={subiendo} aria-label={elegida ? 'Cambiar la foto' : 'Elegir una foto'} />
         </label>
         <p className="fo-ayuda">Que se te vea la cara, de frente y con buena luz.</p>
 
@@ -114,13 +114,13 @@ function Pantalla() {
             </button>
             <label className="fo-otra">
               Elegir otra
-              <input type="file" accept="image/*" onChange={elegir} disabled={subiendo} />
+              <input type="file" accept="image/*,.heic,.heif" onChange={elegir} disabled={subiendo} />
             </label>
           </>
         ) : (
           <label className="fo-boton">
             Elegir foto
-            <input type="file" accept="image/*" onChange={elegir} />
+            <input type="file" accept="image/*,.heic,.heif" onChange={elegir} />
           </label>
         )}
 

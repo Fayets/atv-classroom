@@ -15,7 +15,27 @@ export function quitarFoto() {
 }
 
 /** Recorta al centro y achica a 512×512 en el navegador: sube rápido y siempre queda cuadrada. */
-export function prepararFoto(archivo, lado = 512) {
+const esHeic = (a) => /image\/hei[cf]/i.test(a.type || '') || /\.hei[cf]$/i.test(a.name || '')
+
+// Chrome y Firefox no abren HEIC (fotos del iPhone): si el navegador no puede, se pasa a JPEG antes de recortar.
+export async function prepararFoto(archivo, lado = 512) {
+  try {
+    return await recortarFoto(archivo, lado)
+  } catch (e) {
+    if (!esHeic(archivo)) throw e
+    let jpeg
+    try {
+      const { default: heic2any } = await import('heic2any')
+      const r = await heic2any({ blob: archivo, toType: 'image/jpeg', quality: 0.9 })
+      jpeg = Array.isArray(r) ? r[0] : r
+    } catch {
+      throw new Error('No pudimos abrir esa foto del iPhone. Probá con una captura o una foto en JPG.')
+    }
+    return recortarFoto(jpeg, lado)
+  }
+}
+
+function recortarFoto(archivo, lado) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(archivo)
     const img = new Image()
