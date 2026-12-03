@@ -14,7 +14,9 @@
     "cerebro": "node scripts/generar-cerebro.mjs",
     "qa:visual": "node scripts/revisar-visual.mjs",
     "format": "prettier --write src tests scripts",
-    "format:check": "prettier --check src tests scripts"
+    "format:check": "prettier --check src tests scripts",
+    "qa:ajustes": "node scripts/revisar-ajustes.mjs",
+    "integridad:ajustes": "node scripts/auditar-origenes.mjs --etapa ajustes-visuales --verificar"
   },
   "dependencies": {
     "next": "16.2.11",

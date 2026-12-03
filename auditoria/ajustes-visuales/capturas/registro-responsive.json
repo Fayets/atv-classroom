@@ -1,0 +1,535 @@
+[
+  {
+    "width": 320,
+    "height": 568,
+    "ancho": 320,
+    "contenido": 305,
+    "imagenesRotas": [],
+    "partes": [
+      {
+        "nombre": "conocimiento-visual",
+        "ancho": 265,
+        "contenido": 271,
+        "alto": 527
+      },
+      {
+        "nombre": "cinta-contenedor",
+        "ancho": 305,
+        "contenido": 318,
+        "alto": 86
+      },
+      {
+        "nombre": "seccion entregables",
+        "ancho": 305,
+        "contenido": 305,
+        "alto": 934
+      },
+      {
+        "nombre": "seccion juan-final juan-final--editorial oscura",
+        "ancho": 305,
+        "contenido": 305,
+        "alto": 853
+      },
+      {
+        "nombre": "pie",
+        "ancho": 305,
+        "contenido": 305,
+        "alto": 211
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 360,
+    "height": 740,
+    "ancho": 360,
+    "contenido": 345,
+    "imagenesRotas": [],
+    "partes": [
+      {
+        "nombre": "conocimiento-visual",
+        "ancho": 305,
+        "contenido": 311,
+        "alto": 515
+      },
+      {
+        "nombre": "cinta-contenedor",
+        "ancho": 345,
+        "contenido": 360,
+        "alto": 86
+      },
+      {
+        "nombre": "seccion entregables",
+        "ancho": 345,
+        "contenido": 345,
+        "alto": 974
+      },
+      {
+        "nombre": "seccion juan-final juan-final--editorial oscura",
+        "ancho": 345,
+        "contenido": 345,
+        "alto": 836
+      },
+      {
+        "nombre": "pie",
+        "ancho": 345,
+        "contenido": 345,
+        "alto": 190
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "ancho": 375,
+    "contenido": 360,
+    "imagenesRotas": [],
+    "partes": [
+      {
+        "nombre": "conocimiento-visual",
+        "ancho": 320,
+        "contenido": 326,
+        "alto": 515
+      },
+      {
+        "nombre": "cinta-contenedor",
+        "ancho": 360,
+        "contenido": 375,
+        "alto": 86
+      },
+      {
+        "nombre": "seccion entregables",
+        "ancho": 360,
+        "contenido": 360,
+        "alto": 989
+      },
+      {
+        "nombre": "seccion juan-final juan-final--editorial oscura",
+        "ancho": 360,
+        "contenido": 360,
+        "alto": 838
+      },
+      {
+        "nombre": "pie",
+        "ancho": 360,
+        "contenido": 360,
+        "alto": 190
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "ancho": 390,
+    "contenido": 375,
+    "imagenesRotas": [],
+    "partes": [
+      {
+        "nombre": "conocimiento-visual",
+        "ancho": 335,
+        "contenido": 341,
+        "alto": 505
+      },
+      {
+        "nombre": "cinta-contenedor",
+        "ancho": 375,
+        "contenido": 391,
+        "alto": 86
+      },
+      {
+        "nombre": "seccion entregables",
+        "ancho": 375,
+        "contenido": 375,
+        "alto": 939
+      },
+      {
+        "nombre": "seccion juan-final juan-final--editorial oscura",
+        "ancho": 375,
+        "contenido": 375,
+        "alto": 830
+      },
+      {
+        "nombre": "pie",
+        "ancho": 375,
+        "contenido": 375,
+        "alto": 190
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "ancho": 430,
+    "contenido": 415,
+    "imagenesRotas": [],
+    "partes": [
+      {
+        "nombre": "conocimiento-visual",
+        "ancho": 367,
+        "contenido": 373,
+        "alto": 555
+      },
+      {
+        "nombre": "cinta-contenedor",
+        "ancho": 415,
+        "contenido": 432,
+        "alto": 86
+      },
+      {
+        "nombre": "seccion entregables",
+        "ancho": 415,
+        "contenido": 415,
+        "alto": 952
+      },
+      {
+        "nombre": "seccion juan-final juan-final--editorial oscura",
+        "ancho": 415,
+        "contenido": 415,
+        "alto": 818
+      },
+      {
+        "nombre": "pie",
+        "ancho": 415,
+        "contenido": 415,
+        "alto": 190
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "ancho": 768,
+    "contenido": 753,
+    "imagenesRotas": [],
+    "partes": [
+      {
+        "nombre": "conocimiento-visual",
+        "ancho": 311,
+        "contenido": 317,
+        "alto": 490
+      },
+      {
+        "nombre": "cinta-contenedor",
+        "ancho": 753,
+        "contenido": 784,
+        "alto": 103
+      },
+      {
+        "nombre": "seccion entregables",
+        "ancho": 753,
+        "contenido": 753,
+        "alto": 1455
+      },
+      {
+        "nombre": "seccion juan-final juan-final--editorial oscura",
+        "ancho": 753,
+        "contenido": 753,
+        "alto": 700
+      },
+      {
+        "nombre": "pie",
+        "ancho": 753,
+        "contenido": 753,
+        "alto": 116
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "ancho": 1024,
+    "contenido": 1009,
+    "imagenesRotas": [],
+    "partes": [
+      {
+        "nombre": "conocimiento-visual",
+        "ancho": 383,
+        "contenido": 389,
+        "alto": 480
+      },
+      {
+        "nombre": "cinta-contenedor",
+        "ancho": 1009,
+        "contenido": 1050,
+        "alto": 111
+      },
+      {
+        "nombre": "seccion entregables",
+        "ancho": 1009,
+        "contenido": 1009,
+        "alto": 929
+      },
+      {
+        "nombre": "seccion juan-final juan-final--editorial oscura",
+        "ancho": 1009,
+        "contenido": 1009,
+        "alto": 681
+      },
+      {
+        "nombre": "pie",
+        "ancho": 1009,
+        "contenido": 1009,
+        "alto": 116
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "ancho": 1280,
+    "contenido": 1265,
+    "imagenesRotas": [],
+    "partes": [
+      {
+        "nombre": "conocimiento-visual",
+        "ancho": 481,
+        "contenido": 487,
+        "alto": 524
+      },
+      {
+        "nombre": "cinta-contenedor",
+        "ancho": 1265,
+        "contenido": 1316,
+        "alto": 119
+      },
+      {
+        "nombre": "seccion entregables",
+        "ancho": 1265,
+        "contenido": 1265,
+        "alto": 1079
+      },
+      {
+        "nombre": "seccion juan-final juan-final--editorial oscura",
+        "ancho": 1265,
+        "contenido": 1265,
+        "alto": 692
+      },
+      {
+        "nombre": "pie",
+        "ancho": 1265,
+        "contenido": 1265,
+        "alto": 116
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "ancho": 1440,
+    "contenido": 1425,
+    "imagenesRotas": [],
+    "partes": [
+      {
+        "nombre": "conocimiento-visual",
+        "ancho": 513,
+        "contenido": 519,
+        "alto": 567
+      },
+      {
+        "nombre": "cinta-contenedor",
+        "ancho": 1425,
+        "contenido": 1483,
+        "alto": 124
+      },
+      {
+        "nombre": "seccion entregables",
+        "ancho": 1425,
+        "contenido": 1425,
+        "alto": 1146
+      },
+      {
+        "nombre": "seccion juan-final juan-final--editorial oscura",
+        "ancho": 1425,
+        "contenido": 1425,
+        "alto": 692
+      },
+      {
+        "nombre": "pie",
+        "ancho": 1425,
+        "contenido": 1425,
+        "alto": 116
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "ancho": 1920,
+    "contenido": 1905,
+    "imagenesRotas": [],
+    "partes": [
+      {
+        "nombre": "conocimiento-visual",
+        "ancho": 560,
+        "contenido": 566,
+        "alto": 608
+      },
+      {
+        "nombre": "cinta-contenedor",
+        "ancho": 1905,
+        "contenido": 1982,
+        "alto": 139
+      },
+      {
+        "nombre": "seccion entregables",
+        "ancho": 1905,
+        "contenido": 1905,
+        "alto": 1206
+      },
+      {
+        "nombre": "seccion juan-final juan-final--editorial oscura",
+        "ancho": 1905,
+        "contenido": 1905,
+        "alto": 692
+      },
+      {
+        "nombre": "pie",
+        "ancho": 1905,
+        "contenido": 1905,
+        "alto": 116
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "ancho": 844,
+    "contenido": 829,
+    "imagenesRotas": [],
+    "partes": [
+      {
+        "nombre": "conocimiento-visual",
+        "ancho": 344,
+        "contenido": 350,
+        "alto": 474
+      },
+      {
+        "nombre": "cinta-contenedor",
+        "ancho": 829,
+        "contenido": 863,
+        "alto": 105
+      },
+      {
+        "nombre": "seccion entregables",
+        "ancho": 829,
+        "contenido": 829,
+        "alto": 1490
+      },
+      {
+        "nombre": "seccion juan-final juan-final--editorial oscura",
+        "ancho": 829,
+        "contenido": 829,
+        "alto": 681
+      },
+      {
+        "nombre": "pie",
+        "ancho": 829,
+        "contenido": 829,
+        "alto": 116
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 1280,
+    "height": 600,
+    "ancho": 1280,
+    "contenido": 1265,
+    "imagenesRotas": [],
+    "partes": [
+      {
+        "nombre": "conocimiento-visual",
+        "ancho": 481,
+        "contenido": 487,
+        "alto": 524
+      },
+      {
+        "nombre": "cinta-contenedor",
+        "ancho": 1265,
+        "contenido": 1316,
+        "alto": 119
+      },
+      {
+        "nombre": "seccion entregables",
+        "ancho": 1265,
+        "contenido": 1265,
+        "alto": 1079
+      },
+      {
+        "nombre": "seccion juan-final juan-final--editorial oscura",
+        "ancho": 1265,
+        "contenido": 1265,
+        "alto": 692
+      },
+      {
+        "nombre": "pie",
+        "ancho": 1265,
+        "contenido": 1265,
+        "alto": 116
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 2560,
+    "height": 1080,
+    "ancho": 2560,
+    "contenido": 2545,
+    "imagenesRotas": [],
+    "partes": [
+      {
+        "nombre": "conocimiento-visual",
+        "ancho": 631,
+        "contenido": 637,
+        "alto": 642
+      },
+      {
+        "nombre": "cinta-contenedor",
+        "ancho": 2545,
+        "contenido": 2647,
+        "alto": 160
+      },
+      {
+        "nombre": "seccion entregables",
+        "ancho": 2545,
+        "contenido": 2545,
+        "alto": 1273
+      },
+      {
+        "nombre": "seccion juan-final juan-final--editorial oscura",
+        "ancho": 2545,
+        "contenido": 2545,
+        "alto": 692
+      },
+      {
+        "nombre": "pie",
+        "ancho": 2545,
+        "contenido": 2545,
+        "alto": 116
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  }
+]

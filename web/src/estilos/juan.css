@@ -491,13 +491,6 @@ img.marca-j {
   color: var(--rojo-texto);
   transform: rotate(-45deg);
 }
-@media (hover: hover) {
-  .fuentes-indice button:hover {
-    background: rgb(255 255 255 / 35%);
-    padding-left: 6px;
-    padding-right: 6px;
-  }
-}
 .proceso-banda {
   border-top: 1px solid var(--linea);
   border-bottom: 1px solid var(--linea);

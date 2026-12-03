@@ -1,17 +1,13 @@
 import { CIFRAS, PORTADAS, PREGUNTAS } from "@/contenido/juan";
 import { Cerebro } from "./Cerebro";
+import { CintaProceso } from "./CintaProceso";
+import { RoadmapVisual } from "./RoadmapVisual";
 import { Capitulo, Cta, Flecha, Isotipo, MarcaJ } from "./piezas";
 
 export function Hero() {
   return (
     <section className="juan-hero" id="inicio" aria-labelledby="hero-titulo">
       <div className="env">
-        <div className="hero-ficha rotulo">
-          <span>
-            <i className="vivo" /> <b>Juan IA</b> · Powered by ATV
-          </span>
-          <span>Roadmap + entregables</span>
-        </div>
         <div className="juan-hero-grilla">
           <div className="juan-promesa">
             <h1 id="hero-titulo">
@@ -53,24 +49,7 @@ export function Hero() {
           <Cerebro />
         </div>
       </div>
-      <div className="proceso-banda">
-        <div className="env proceso">
-          <span>Tu negocio</span>
-          <i aria-hidden="true">
-            <Flecha />
-          </i>
-          <span className="proceso-juan">
-            <MarcaJ />
-            Juan IA
-          </span>
-          <i aria-hidden="true">
-            <Flecha />
-          </i>
-          <span>
-            Roadmap <span className="proceso-mas">+</span> entregables
-          </span>
-        </div>
-      </div>
+      <CintaProceso />
     </section>
   );
 }
@@ -136,10 +115,7 @@ function Portada({
           <b>{String(indice + 1).padStart(2, "0")}</b>{" "}
           {p.id === "roadmap" ? "Tu Roadmap" : p.titulo.join(" ")}
         </span>
-        <span className="libro-abrir">
-          <span id={`libro-${p.id}-accion`}>Ver ejemplo</span>
-          <Flecha />
-        </span>
+        <span className="libro-ejemplo">Ejemplo</span>
       </button>
     </article>
   );
@@ -181,18 +157,6 @@ export function Entregables() {
           </div>
         </div>
         <div className="entregables-pie">
-          <p>
-            Ejemplos ilustrativos.
-            <br />
-            <span>Los tuyos se arman con tu negocio.</span>
-          </p>
-          <button
-            className="enlace"
-            type="button"
-            data-accion="entregable:roadmap"
-          >
-            Explorar los ejemplos <Flecha />
-          </button>
           <Cta ubicacion="entregables" />
         </div>
       </div>
@@ -240,46 +204,36 @@ export function Preguntas() {
 export function Final() {
   return (
     <section
-      className="seccion juan-final oscura"
+      className="seccion juan-final juan-final--editorial oscura"
       id="tu-roadmap"
       aria-labelledby="final-titulo"
     >
       <div className="env">
         <Capitulo numero="03">Tu Roadmap</Capitulo>
-        <div className="final-composicion">
-          <h2 id="final-titulo">
-            Tu Roadmap.
-            <br />
-            <span>Tus entregables.</span>
-          </h2>
-          <div className="final-accion">
+        <div className="roadmap-cierre">
+          <div className="roadmap-cierre-copy">
+            <h2 id="final-titulo">
+              Tu Roadmap.
+              <br />
+              <span>Tus entregables.</span>
+            </h2>
+            <p>Personalizados para escalar tu negocio.</p>
+            <Cta ubicacion="final" claro />
             <svg
-              className="final-flecha"
+              className="roadmap-trazo"
               viewBox="0 0 180 110"
               fill="none"
               aria-hidden="true"
             >
               <path d="M10 20c60 3 52 72 147 60M135 62l25 18-25 20" />
             </svg>
-            <p>
-              Personalizados para
-              <br />
-              escalar tu negocio.
-            </p>
-            <Cta ubicacion="final" claro />
           </div>
+          <RoadmapVisual />
         </div>
         <p className="sin-js">
           Para pedir tu Roadmap necesitás tener JavaScript activado en tu
           navegador.
         </p>
-        <div className="final-firma">
-          <span>
-            <MarcaJ />
-            Juan IA
-          </span>
-          <span>Powered by ATV</span>
-        </div>
       </div>
     </section>
   );
@@ -287,21 +241,28 @@ export function Final() {
 
 export function Pie() {
   return (
-    <footer className="juan-pie">
+    <footer className="pie">
       <div className="env">
-        <a href="#inicio" aria-label="Aumenta tu valor, volver al inicio">
+        <a
+          className="pie-logo"
+          href="#inicio"
+          aria-label="Aumenta tu valor, volver al inicio"
+        >
           <img
             src="/logo/aumenta-tu-valor-negro.svg"
             alt="Aumenta tu valor"
-            width={86}
-            height={30}
+            width={132}
+            height={44}
             loading="lazy"
           />
         </a>
-        <span>Juan IA · ATV</span>
-        <a href="/terminos/">
-          Términos y privacidad <span aria-hidden="true">↗</span>
-        </a>
+        <div className="pie-medio">
+          <b>JUAN IA</b> · Hecho por el equipo de ATV · 2026
+        </div>
+        <nav aria-label="Pie">
+          <a href="#tu-roadmap">Contacto</a>
+          <a href="/terminos/">Términos y privacidad</a>
+        </nav>
       </div>
     </footer>
   );

@@ -1,5 +1,7 @@
 # Juan IA · Alternativa B
 
+**Actualización vigente, 03/12/2026:** completados los seis ajustes visuales solicitados y la miniatura de reunión en la tercera fuente del cerebro. Export local actualizado en `http://localhost:5195`. Ver [el registro de esta actualización](#ajustes-visuales-y-miniatura-de-clientes--03122026). El contexto y las evidencias de la entrega inicial se conservan a continuación como historial.
+
 Trabajo realizado el 3 de diciembre de 2026. **Estado: alternativa B implementada, exportada y verificada localmente. No publicada.** La dirección visual se tomó de `ATV-LANDING 01`, según la aclaración de Bruno; el resultado vive en `ATV-LANDING 0`. **Al cierre se detectaron dos cambios concurrentes en A, documentados en `auditoria/CAMBIOS-CONCURRENTES-A.md`; ninguna escritura de esta tarea se dirigió a A.**
 
 ## Ubicaciones y autorización
@@ -145,3 +147,84 @@ Se entrega `web/out/` como artefacto generado, excluido de Git y reproducible. N
 Pruebas en Chrome de Windows, con tamaños y eventos táctiles emulados. No se probaron teléfonos físicos, Safari, Firefox ni lectores de pantalla reales. Las revisiones automáticas y las capturas no sustituyen esas comprobaciones. No hay materiales reales nuevos ni endpoint productivo con el que validar entrega efectiva de un Roadmap. Esas limitaciones no se marcaron como resueltas.
 
 La [comparativa](COMPARATIVA-LANDINGS.md) enlaza las capturas antes/después y detalla lo que distingue ambos diseños sin atribuir mejores conversiones a ninguno.
+
+## Ajustes visuales y miniatura de clientes · 03/12/2026
+
+Esta actualización continúa la alternativa B; mantiene oferta, formulario, muestras y arquitectura. Todas las escrituras se hicieron en `ATV-LANDING 0`. El checkpoint anterior es el tag `respaldo/antes-ajustes-visuales-2026-12-03`, sobre `fc679a4`. Se leyeron ambos proyectos y se conservaron capturas previas en `auditoria/ajustes-visuales/capturas/`.
+
+Punto de entrega de esta actualización: tag Git `entrega/ajustes-visuales-2026-12-03`.
+
+### Seis correcciones implementadas
+
+1. **Cinta infinita.** Se reutilizó la estructura real `.cinta > .marquesina > .pista` de `01/web/src/components/secciones/Hero.tsx` y sus reglas de `hero.css` / `base.css`: fondo carbón, inclinación −1,4°, escala horizontal 1,08, espaciado, texto y separadores rojos. Dos pistas idénticas repiten «Tu negocio · Juan IA · Roadmap» con movimiento lineal. La duración se calcula por longitud a 50 px/s; cada pista cubre el ancho disponible y la segunda ocupa el lugar de la primera sin hueco. No hay controles ni pausa al pasar el puntero. Se pausa fuera de pantalla o con pestaña oculta. Movimiento reducido muestra una única secuencia estática y legible.
+2. **Biblioteca simplificada.** Se retiraron el párrafo «Ejemplos ilustrativos. Los tuyos se arman con tu negocio.», «Explorar los ejemplos» y «Ver ejemplo» de las cuatro portadas. Quedan título, índice y etiqueta discreta «Ejemplo». La portada completa continúa abriendo el visor con un botón accesible por teclado. Se reequilibraron los pies y se conserva la CTA principal. `contenido/muestras.ts` y las cuatro ilustraciones no cambiaron.
+3. **Footer de 01.** Se tomó el footer de `01/web/src/components/secciones/Pie.tsx`, con las medidas de `.pie` en `cierre.css`: logo, columnas, tipografía, espaciado y distribución móvil. La línea central dice «JUAN IA · Hecho por el equipo de ATV · 2026», con énfasis en JUAN IA. Contacto lleva al cierre de conversión; «Términos y privacidad» conserva `/terminos/`. No se migraron enlaces de productos anteriores.
+4. **Cierre Tu Roadmap.** Se recompuso solamente `#tu-roadmap`: mensaje y CTA a la izquierda, una presentación de hojas superpuestas a la derecha. El extracto usa directamente el Roadmap existente: horizonte, dos semanas, focos, días y casillas; no inventa etapas ni resultados. La etiqueta «Ejemplo» y el pie «Ejemplo ilustrativo» explicitan su carácter de muestra. Toda la pieza abre el visor. En móvil el orden es título, bajada, documento y CTA; se omiten las microcasillas y se adapta el ancho del papel para mantener legibles los focos. El mensaje comercial permanece igual.
+5. **Cerebro automático.** Se conservan geometría, proyección, órbitas, cruces, movimiento, profundidad, colores y radios del efecto original. El ciclo activa marca personal → formación → clientes, con el mapeo original de regiones `[0, 2, 1]`. Lista y dibujo comparten un controlador. Funciona también en móvil sin hover.
+6. **Hero sin eyebrow.** Se eliminó completa la fila de identificación, incluido su rótulo duplicado y adorno. Se ajustó el espacio superior de la composición; la marca oficial del encabezado continúa presente.
+
+### Miniatura solicitada para «03 — Resultados con clientes»
+
+Se reemplazó únicamente el icono circular de la tercera fuente, junto a +US$20M, por la imagen que indicó Bruno:
+
+`C:\Users\Bruno\Desktop\ATV-LANDING\web\public\captura-llamadas\2026-11-16 Meet (Juan) - min 30.jpg`
+
+El original se leyó sin modificarlo. Se generó `web/public/img/clientes-llamada.webp`, de **240×135 px / 6.996 bytes**, conservando íntegramente el encuadre 1280×720 de origen, sin recorte. Se muestra como rectángulo 16:9 con radio de 6 px y `object-fit: contain`: ancho de 76 px en escritorio/tablet, 72 px en móvil y 64 px en pantallas de hasta 400 px. Se adaptó exclusivamente la grilla y el texto de esta tercera fila cuando hace falta. La reunión permanece reconocible y sin deformación.
+
+Los retratos, estructura de contenido y recursos de las otras dos fuentes permanecen iguales. El texto de la tercera, las acciones del drawer y la selección automática/manual conservan su comportamiento. Las capturas enfocadas en [320 px](auditoria/ajustes-visuales/capturas/clientes-320.png), [390 px](auditoria/ajustes-visuales/capturas/clientes-390.png), [tablet](auditoria/ajustes-visuales/capturas/clientes-768.png) y [escritorio](auditoria/ajustes-visuales/capturas/clientes-1440.png) muestran el resultado real.
+
+### Control del cerebro y rendimiento
+
+`cicloCerebro.ts` es la única fuente de estado y tiempo. Un `requestAnimationFrame` acumula tiempo visible y dibuja a un máximo aproximado de 20 fps. Cada fuente dura **3.600 ms**; el mismo cambio de índice publica el estado de la lista y la región objetivo de las partículas. Se interpola el color y radio originales durante **450 ms**. No hay intervalos independientes para lista y cerebro.
+
+El foco de teclado o pointerdown permite seleccionar una fuente; el ciclo continúa con la siguiente tras **8.000 ms de tiempo visible**. El click/tap mantiene la apertura del panel. Hover no modifica el controlador, evitando dos fuentes activas en conflicto.
+
+`IntersectionObserver` pausa cuando el dibujo sale de pantalla; `visibilitychange` detiene el trabajo con la pestaña oculta. Se conserva el tiempo acumulado sin saltar fuentes al volver. El desmontaje cancela RAF/carga pendiente y desconecta observadores y listeners. Con movimiento reducido o ahorro de datos queda una vista estática seleccionable. El respaldo SVG sigue disponible si no carga la geometría o no hay Canvas.
+
+Para reducir trabajo se recorren las partículas una sola vez por cuadro y se agrupan en nueve trazados según región y profundidad. Se mantienen 6.500 puntos en escritorio y 3.300 en móvil. No se añadieron dependencias de producción.
+
+Esta sección reemplaza la decisión de la entrega inicial que dejaba el cerebro estático en móvil: ahora el móvil reproduce el ciclo completo salvo preferencia de movimiento reducido o ahorro de datos.
+
+### Archivos de la actualización
+
+| Archivo | Cambio |
+|---|---|
+| `web/src/components/juan/Secciones.tsx` | Hero, biblioteca, cierre y footer solicitados. |
+| `web/src/components/juan/CintaProceso.tsx` | Adaptación de las dos pistas de 01, velocidad y pausas. |
+| `web/src/components/juan/RoadmapVisual.tsx` | Extracto visual del material ya existente y apertura del visor. |
+| `web/src/components/juan/Cerebro.tsx` | Conexión del índice al controlador y miniatura de la tercera fuente. |
+| `web/src/components/juan/cicloCerebro.ts` | Ciclo único, dibujo, selección manual, pausa y limpieza. |
+| `web/public/img/clientes-llamada.webp` | Versión local optimizada de la imagen indicada por Bruno. |
+| `web/src/estilos/ajustes.css` | Composición responsive de los elementos solicitados. |
+| `web/src/estilos/juan.css` | Retiro del fondo de hover para evitar conflicto con la selección automática. |
+| `web/src/app/layout.tsx` | Importación de los estilos puntuales. |
+| `web/tests/ajustes.spec.ts` | Doce comprobaciones de las correcciones y la miniatura. |
+| `web/playwright.config.ts` | Evidencias de esta etapa en una carpeta propia. |
+| `web/scripts/capturar-ajustes-antes.mjs`, `revisar-ajustes.mjs` | Capturas y matriz visual. |
+| `web/scripts/auditar-origenes.mjs`, `medir-produccion.mjs` | Opción `--etapa` para conservar los registros históricos. |
+| `web/package.json` | Comandos `qa:ajustes` e `integridad:ajustes`. |
+
+Se verificó con Git que no hay diferencias respecto al checkpoint en los materiales de muestra, contrato comercial, formulario, ilustraciones de portadas, avatar de Juan ni retratos de referentes.
+
+### Verificación de esta versión
+
+- **35/35 pruebas aprobadas**, sin omitidas ni inestables: las 23 anteriores y 12 nuevas. [Resultado](auditoria/ajustes-visuales/pruebas/resultado.json).
+- Se observaron las tres regiones reales del Canvas y su coincidencia con la fila activa, retorno al principio, independencia del hover, selección por teclado y reanudación. El caso táctil reproduce el ciclo en móvil sin intervención. Capturas `cerebro-1440-fuente-1/2/3.png` y `cerebro-390-fuente-1/2/3.png`.
+- Pausa fuera de pantalla y reanudación comprobadas con el contador de cuadros. El evento de pestaña oculta se probó emulando `document.hidden` y `visibilitychange`; no es una prueba de cambio de pestaña del sistema operativo. Movimiento reducido conserva cerebro estático y cinta legible.
+- La prueba de la cinta comprueba igualdad de pistas, cobertura, velocidad de 50 px/s y coincidencia geométrica del fin/inicio con diferencia menor de 0,5 px.
+- Miniatura verificada en 1440, 768, 390 y 320 px: carga correcta, relación 16:9, imagen completa, texto y otras dos fuentes conservados. También se comprobó que su centro está visible y sin otra capa por delante. [Registro](auditoria/ajustes-visuales/miniatura-clientes.json).
+- **13 tamaños del export**: 320×568, 360×740, 375×667, 390×844, 430×932, 768×1024, 1024×768, 1280×720, 1440×900, 1920×1080, 844×390, 1280×600 y 2560×1080. Sin desborde horizontal de página, errores de consola, recursos fallidos ni imágenes rotas. [Registro responsive](auditoria/ajustes-visuales/capturas/registro-responsive.json).
+- Capturas de los componentes modificados en escritorio y móvil revisadas, además de 320 px y tablet. Se corrigió el ancho de los numerales del documento para impedir superposición con el texto. En viewports bajos, las capturas completas de elementos más altos pueden incluir el encabezado sticky o zonas fuera del viewport; las capturas de la tarjeta individual corroboran su visualización real.
+- `npm run build`, `npm run typecheck`, `npm run lint` y `npm run format:check`: aprobados. Export de `/` y `/terminos/` actualizado; `npm start` sirve esta versión en 5195.
+- Formulario del export recorrido hasta confirmación de prueba en escritorio y móvil, sin solicitudes POST. Visor, navegación entre documentos, cierre, términos y vuelta al inicio comprobados sobre el export. Las pruebas con endpoint siguen interceptadas localmente; no se enviaron leads.
+- Integridad de referencia: **319 archivos, cero diferencias**. En A se detectaron **cinco diferencias concurrentes** contra la línea de base de esta etapa (314 → 315 archivos). Se mantienen ambos manifiestos iniciales y los de esta etapa sin reemplazarlos. `npm run integridad:ajustes` informa código 1 por esas diferencias externas; ninguna escritura de este trabajo se dirigió a A. [Registro detallado](auditoria/ajustes-visuales/CAMBIOS-CONCURRENTES-A.md).
+
+**Medición del export actualizado:** 86 archivos / 2.195.762 bytes; JavaScript total 685.017 bytes / 208.359 gzip; CSS 58.084 bytes / 12.656 gzip. JavaScript inicial observado: 147.746 bytes comprimidos, aumento de 804 bytes frente a la medición inicial. Escritorio local: FCP/LCP 1.368 ms, CLS 0. Móvil con CPU ×4, 1,6 Mbps y 100 ms: FCP 1.420 ms, LCP 1.696 ms, CLS 0. Es una ejecución de laboratorio por perfil, sin datos de campo; no demuestra diferencias de conversión. [Medición y condiciones](auditoria/ajustes-visuales/rendimiento-produccion.json).
+
+### Evidencias y límites vigentes
+
+Las capturas anteriores y posteriores están separadas en `auditoria/ajustes-visuales/capturas/`. Los prefijos `b-antes-` y `referencia-antes-` conservan la situación inicial; `despues-` registra los componentes actuales; `clientes-` muestra la tarjeta solicitada. Se preservaron los resultados de la entrega inicial en `auditoria/`.
+
+Las comprobaciones se hicieron en Chrome de Windows, con tamaños y tacto emulados. Continúan pendientes la revisión en dispositivos físicos, Safari/Firefox y lectores de pantalla reales. El navegador integrado siguió sin estar disponible por el error de metadatos `sandboxPolicy`; se usó Chrome local con Playwright.
+
+No se desplegó. No se configuraron endpoint, píxeles ni integraciones productivas. Los materiales siguen siendo ilustrativos y los pendientes comerciales/legales anteriores siguen abiertos. La nueva miniatura autorizada no altera el contenido del panel ni agrega resultados o testimonios.

@@ -6,10 +6,13 @@ export default defineConfig({
   workers: 1,
   timeout: 45000,
   expect: { timeout: 10000 },
-  outputDir: "../auditoria/pruebas/artefactos",
+  outputDir: "../auditoria/ajustes-visuales/pruebas/artefactos",
   reporter: [
     ["list"],
-    ["json", { outputFile: "../auditoria/pruebas/resultado.json" }],
+    [
+      "json",
+      { outputFile: "../auditoria/ajustes-visuales/pruebas/resultado.json" },
+    ],
   ],
   use: {
     baseURL: "http://127.0.0.1:5197",

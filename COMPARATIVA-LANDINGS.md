@@ -2,6 +2,8 @@
 
 Fecha: 3 de diciembre de 2026. Ambas comunican la oferta vigente de Juan IA. No se publicó ninguna versión durante este trabajo.
 
+**Historial de la entrega inicial.** Esta comparativa y sus métricas conservan aquella versión. La actualización posterior incorpora la cinta de 01, footer adaptado, biblioteca simplificada, cierre editorial, ciclo automático del cerebro también en móvil, hero sin eyebrow y miniatura de reunión en la tercera fuente. El estado vigente, 35 pruebas y nuevas capturas se registran en [CONTEXTO.md](CONTEXTO.md#ajustes-visuales-y-miniatura-de-clientes--03122026).
+
 ## Qué proyecto es cada uno
 
 | Función | Carpeta | Tratamiento |

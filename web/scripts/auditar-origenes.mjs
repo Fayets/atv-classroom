@@ -4,7 +4,11 @@ import { resolve, relative, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const destino = resolve(fileURLToPath(new URL("../..", import.meta.url)));
-const salida = join(destino, "auditoria");
+const opcionEtapa = process.argv.indexOf("--etapa");
+const etapa = opcionEtapa >= 0 ? process.argv[opcionEtapa + 1] : "";
+if (etapa && !/^[a-z0-9-]+$/.test(etapa))
+  throw new Error("Nombre de etapa inválido.");
+const salida = join(destino, "auditoria", etapa || "");
 const ignorados = new Set([
   ".git",
   "node_modules",

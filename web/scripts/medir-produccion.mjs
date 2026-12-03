@@ -3,7 +3,17 @@ import { mkdir, writeFile, readdir, stat, readFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { join, extname } from "node:path";
-const auditoria = fileURLToPath(new URL("../../auditoria/", import.meta.url));
+const posicionEtapa = process.argv.indexOf("--etapa");
+const etapa = posicionEtapa < 0 ? "" : process.argv[posicionEtapa + 1];
+if (posicionEtapa >= 0 && (!etapa || !/^[a-z0-9-]+$/.test(etapa)))
+  throw new Error(
+    "La etapa debe contener solo letras minúsculas, números y guiones.",
+  );
+const auditoria = join(
+  fileURLToPath(new URL("../../auditoria/", import.meta.url)),
+  etapa,
+);
+await mkdir(join(auditoria, "capturas"), { recursive: true });
 const salida = fileURLToPath(new URL("../out/", import.meta.url));
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const resultados = [];

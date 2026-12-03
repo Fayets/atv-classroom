@@ -1,0 +1,50 @@
+[
+  {
+    "width": 320,
+    "height": 568,
+    "miniatura": {
+      "ancho": 64,
+      "alto": 36,
+      "arriba": 311.90625,
+      "abajo": 347.90625
+    },
+    "visible": true,
+    "texto": "03+US$20MGenerados para clientes · +225 negocios"
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "miniatura": {
+      "ancho": 64,
+      "alto": 36,
+      "arriba": 449.5,
+      "abajo": 485.5
+    },
+    "visible": true,
+    "texto": "03+US$20MGenerados para clientes · +225 negocios"
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "miniatura": {
+      "ancho": 76,
+      "alto": 42.75,
+      "arriba": 539.375,
+      "abajo": 582.125
+    },
+    "visible": true,
+    "texto": "03+US$20MGenerados para clientes · +225 negocios"
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "miniatura": {
+      "ancho": 76,
+      "alto": 42.75,
+      "arriba": 634.8125,
+      "abajo": 677.5625
+    },
+    "visible": true,
+    "texto": "03+US$20MGenerados para clientes · +225 negocios"
+  }
+]
