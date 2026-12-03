@@ -16,8 +16,8 @@
   --error: #e05555;
   --radius: 8px;
   --radius-lg: 10px;
-  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: 'Playfair Display', 'Times New Roman', Georgia, serif;
+  --font: var(--atv-sans);
+  --font-serif: var(--atv-caracter);
 }
 
 html,
@@ -312,7 +312,7 @@ input {
   font-size: clamp(2rem, 5vw, 2.75rem);
   font-weight: 400;
   line-height: 1.15;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.018em;
   color: #f8f8f6;
 }
 
@@ -1033,31 +1033,12 @@ html .app-header--cliente .app-header__right { grid-area: yo; justify-self: end;
 .cliente-nav a:focus-visible { outline: 2px solid #ff2518; outline-offset: 2px; }
 .cliente-nav .msj-cuenta { display: inline-grid; place-items: center; height: 18px; min-width: 18px; padding: 0 5px; border-radius: 999px; background: #ff2518; color: #fff; font-size: 10.5px; font-weight: 700; }
 html .app-header--cliente .app-header__avatar { background: #242321; color: #f3f0e9; border-color: transparent; }
-/* Menú de abajo del cliente: solo en el celular. */
-.cliente-tabs { display: none; }
+/* Celular: una sola fila arriba (menú hamburguesa e isotipo). Las secciones, Mi cuenta, el modo y cerrar sesión
+   viven en el menú hamburguesa (la barra lateral), así que no hay barra de abajo ni avatar. */
 @media (max-width: 720px) {
-  /* celular: una sola fila arriba (isotipo y avatar); el menú baja a la barra de abajo */
   html .app-header.app-header--cliente { grid-template-columns: 1fr auto; grid-template-areas: "marca yo"; padding: 10px 18px; }
   .cliente-nav { display: none; }
-  .cliente-tabs {
-    position: fixed; z-index: 60; left: 0; right: 0; bottom: 0;
-    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
-    padding: 7px 8px calc(8px + env(safe-area-inset-bottom, 0px));
-    background: #faf8f4; border-top: 1px solid rgba(36, 35, 33, 0.1);
-  }
-  .cliente-tabs a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 3px 0; font-size: 10.5px; font-weight: 500; color: #8a847c; text-decoration: none; -webkit-tap-highlight-color: transparent; }
-  .cliente-tabs a.is-on { color: #242321; }
-  .cliente-tabs svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .cliente-tabs a.is-on svg { stroke-width: 2; }
-  .cliente-tabs__cuenta { position: absolute; top: -2px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: #ff2518; color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; }
-  /* que nada quede tapado por la barra */
-  body:has(.cliente-tabs) { padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
-  /* el alto mínimo de la página ya descuenta la barra: si no, se desplazaba de más con poco contenido */
-  body:has(.cliente-tabs) .app-shell { min-height: calc(100dvh - 66px - env(safe-area-inset-bottom, 0px)); }
-  body:has(.cliente-tabs) #root { min-height: 0; }
-  body:has(.cliente-tabs) .im-root, body:has(.cliente-tabs) .cuenta-root { min-height: calc(100dvh - 66px - env(safe-area-inset-bottom, 0px)); }
-  body:has(.cliente-tabs) .rm-root { height: calc(100dvh - 66px - env(safe-area-inset-bottom, 0px)); }
-  body:has(.cliente-tabs) .msj-root { height: calc(100dvh - 66px - env(safe-area-inset-bottom, 0px)); min-height: 0; }
+  /* el perfil y el modo siguen arriba a la derecha (Mi cuenta y cerrar sesión, en el menú del perfil) */
 }
 
 /* iPhone: un campo con letra menor a 16px hace zoom al tocarlo; en la app anclada eso desarma la pantalla. */
@@ -1088,3 +1069,18 @@ html { -webkit-text-size-adjust: 100%; }
 .app-header__modo > div { display: flex; gap: 2px; padding: 3px; border-radius: 9px; background: rgba(var(--m-osc, 0, 0, 0), 0.07); }
 .app-header__modo button { border: 0; padding: 5px 12px; border-radius: 7px; background: transparent; color: var(--m-t3, #6e6e73); font: inherit; font-size: 12.5px; cursor: pointer; }
 .app-header__modo button.is-on { background: var(--m-tarjeta, #fff); color: var(--m-t1, #1d1d1f); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15); }
+
+/* Contador de Mensajes sin menciones (components/Contador.jsx): un punto rojo chico y sólido en vez del número. */
+.sb-cuenta.is-punto,
+.mac-nav__cuenta.is-punto,
+.msj-cuenta.is-punto,
+.sb.is-riel .sb-cuenta.is-punto {
+  min-width: 0;
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border-radius: 50%;
+  background: #e0493a;
+}
+.sb-cuenta.is-punto { margin-right: 6px; }
+.sb.is-riel .sb-cuenta.is-punto { top: 8px; right: 8px; margin: 0; }

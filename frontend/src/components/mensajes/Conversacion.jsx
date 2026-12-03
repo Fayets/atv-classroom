@@ -1,5 +1,7 @@
 import { createPortal } from 'react-dom'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import EquipoApilado from './EquipoApilado'
+import { ordenarEquipo } from '../../utils/equipo'
 import { borrarMensaje, buscarEnCanal, editarMensaje, reaccionar, enviarMensaje, fetchEnviarComo, fetchEquipoChat, fetchMensajes, fetchParticipantes, marcarLeido, marcarSugerenciaEnviada, marcarSugerenciaUsada, pedirSugerencia, subirAdjunto, tildarMensaje } from '../../api/mensajes'
 import { fetchVoz } from '../../api/cuenta'
 import { useAuth } from '../../context/AuthContext'
@@ -9,6 +11,8 @@ import { ACEPTA_ADJUNTOS, ES_EVERYONE, claveAutor, claveGrupo, colorPersona, col
 import Adjuntos from './Adjuntos'
 import Alerta from './Alerta'
 import Avatar from './Avatar'
+import { esCanalWins, nombreVisible } from '../../utils/canales'
+import IconoCanal from './IconoCanal'
 import Enlaces from './Enlaces'
 import GrabarAudio, { puedeGrabar } from './GrabarAudio'
 import SelectorEmojis from './SelectorEmojis'
@@ -196,8 +200,8 @@ function SugerenciasCanal({ sugerencias, onElegir }) {
               onElegir(c)
             }}
           >
-            <span className="msj-canal-sug" aria-hidden="true">#</span>
-            <b>{c.nombre}</b>
+            <span className="msj-canal-sug" aria-hidden="true"><IconoCanal nombre={c.nombre} className="msj-canal-sug__icono" /></span>
+            <b>{nombreVisible(c.nombre)}</b>
             <span className="msj-sug-slug">{c.etiqueta}</span>
           </button>
         </li>
@@ -262,7 +266,12 @@ function leerComo() {
   }
 }
 
-export default function Conversacion({ canalId, item, onVolver, oculta = false, perfilDe, canales, onAbrirCanal, alPensar }) {
+
+// "Leído hasta el último mensaje", para un canal que se abre sin mensajes a la vista: el servidor lo recorta
+// al id más alto que existe en el canal. Entra en un entero de 32 bits (la columna de la lectura).
+const LEIDO_HASTA_EL_FINAL = 2147483647
+
+export default function Conversacion({ canalId, item, onVolver, oculta = false, perfilDe, canales, onAbrirCanal, alPensar, alAbrirPerfil, extraBarra = null }) {
   const { user, isEquipo, isAdmin } = useAuth()
   const { suscribir, avisarEscribiendo, conectado, avisarLeido, canalAbierto } = useMensajeria()
   const [datos, setDatos] = useState(null)
@@ -285,6 +294,14 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
   const [aBorrar, setABorrar] = useState(null)
   const [vistoPor, setVistoPor] = useState(null) // id del mensaje del que alguien del equipo mira quién lo leyó
   const [equipo, setEquipo] = useState([])
+  // Unread when the channel opened: the "New" divider goes before the first of them and stays put.
+  // Opened from a link before the channel list loaded: the count is taken from the first item that arrives.
+  const sinLeerAlAbrir = useRef(item ? item.no_leidos || 0 : null)
+  if (sinLeerAlAbrir.current == null && item) sinLeerAlAbrir.current = item.no_leidos || 0
+  const nuevosListos = useRef(false)
+  const [primerNuevo, setPrimerNuevo] = useState(null)
+  const saltoANuevos = useRef(false)
+  const idInicial = useRef(null) // last id of the first load: anything above it arrived live
   const [sugerencias, setSugerencias] = useState(null) // { lista, indice, desde }
   const [atajos, setAtajos] = useState(null) // ":fu" → { lista, indice, desde }, como en Discord
   const [verEmojis, setVerEmojis] = useState(false)
@@ -370,9 +387,14 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
     lejosRef.current = false
     setLejos(false)
     setNuevosAbajo(0)
+    setPrimerNuevo(null)
+    saltoANuevos.current = false
+    nuevosListos.current = false
+    idInicial.current = null
     fetchMensajes(canalId)
       .then((r) => {
         if (!vivo) return
+        idInicial.current = r.mensajes[r.mensajes.length - 1]?.id ?? 0
         setDatos(r)
         setMensajes(r.mensajes)
       })
@@ -381,6 +403,15 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
       vivo = false
     }
   }, [canalId])
+
+  // The "New" divider, once both the first page of messages and the unread count are known.
+  useEffect(() => {
+    if (nuevosListos.current || !datos || sinLeerAlAbrir.current == null) return
+    nuevosListos.current = true
+    const recibidos = datos.mensajes.filter((m) => claveAutor(m.autor) !== yo)
+    const n = sinLeerAlAbrir.current
+    if (n > 0 && recibidos.length) setPrimerNuevo(recibidos[Math.max(0, recibidos.length - n)].id)
+  }, [datos, item, yo])
 
   useEffect(() => {
     fetchEquipoChat()
@@ -491,6 +522,19 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
     altoPrevio.current = el.scrollHeight
   }, [mensajes, pendientes, datos])
 
+  // Opening a channel with more unread than fits: start at the "New" divider, not at the bottom.
+  useLayoutEffect(() => {
+    const el = lista.current
+    if (!el || !primerNuevo || saltoANuevos.current) return
+    const marca = el.querySelector('.msj-nuevos')
+    if (!marca) return
+    saltoANuevos.current = true
+    const arriba = marca.getBoundingClientRect().top - el.getBoundingClientRect().top
+    if (arriba >= 0) return
+    el.scrollTop += arriba - 12
+    pegadoAbajo.current = -el.scrollTop < 80
+  }, [primerNuevo, mensajes])
+
   // Lo que llega a este canal mientras está a la vista no suma al contador de no leídos.
   useEffect(() => {
     if (oculta) return undefined
@@ -512,8 +556,22 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
     return () => document.removeEventListener('visibilitychange', anotar)
   }, [])
   const marcar = useCallback(() => {
+    if (oculta || document.hidden) return
     const ultimo = mensajes[mensajes.length - 1]
-    if (!ultimo || oculta || document.hidden || ultimo.id <= leidoEnviado.current) return
+    // Canal abierto sin mensajes a la vista pero marcado "sin leer" (lo nuevo se borró, o un canal recién
+    // creado): igual se marca leído hasta el final, y el punto rojo se va. El servidor lo recorta al último
+    // mensaje que existe (min(ultimo_id, tope)). Antes, sin un último mensaje no se marcaba nunca.
+    if (!ultimo) {
+      if (!datos || leidoEnviado.current !== 0) return
+      leidoEnviado.current = -1
+      marcarLeido(canalId, LEIDO_HASTA_EL_FINAL)
+        .then(() => avisarLeido(canalId))
+        .catch(() => {
+          leidoEnviado.current = 0
+        })
+      return
+    }
+    if (ultimo.id <= leidoEnviado.current) return
     const avisar = leidoEnviado.current === 0 || estuvoOculta.current
     estuvoOculta.current = false
     leidoEnviado.current = ultimo.id
@@ -522,7 +580,7 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
       .catch(() => {
         leidoEnviado.current = 0
       })
-  }, [mensajes, canalId, oculta, avisarLeido])
+  }, [mensajes, datos, canalId, oculta, avisarLeido])
 
   useEffect(() => {
     marcar()
@@ -1154,6 +1212,15 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
   // dm: alguien del equipo con un cliente, solo ellos dos.
   const conCliente = canal.tipo === 'dm'
   const esDirecto = canal.tipo === 'directo' || entreClientes || conCliente
+  // El nombre del canal a la vista: los de grupo se guardan con emoji y separador ("👋┊presentación") y se
+  // muestran limpios, con su ícono de línea, igual que en la barra lateral.
+  const nombreCanal = esDirecto || esPrivado ? canal.nombre : nombreVisible(canal.nombre)
+  // A quién le escribís, para el texto de la caja: el cliente, la persona o el canal (sin su emoji).
+  const destinatario = esDirecto
+    ? canal.nombre.split(' ')[0]
+    : esPrivado
+      ? isEquipo ? item?.cliente?.nombre || canal.nombre : 'el equipo de ATV'
+      : `#${nombreVisible(canal.nombre)}`
   const tipoDelOtro = entreClientes ? 'cliente' : conCliente ? item?.con?.tipo || (isEquipo ? 'cliente' : 'equipo') : 'equipo'
   // "Visto": hasta dónde leyó el otro lado, sobre mi último mensaje.
   const leidoPorElOtro = isEquipo ? datos.lecturas.cliente : datos.lecturas.equipo
@@ -1167,11 +1234,25 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
   // Al cliente (no recibe etiquetas guardadas), por su nombre.
   const meNombra = (m) =>
     isEquipo ? (m.menciones || []).includes(user?.usuario_id) : Boolean(miPrimerNombre && normal(m.texto || '').includes(`@${normal(miPrimerNombre)}`))
+  // The client's own channel: who on the team is actually answering here, most recent first.
+  const conElEquipo = esPrivado && !isEquipo
+  const quienesResponden = conElEquipo
+    ? [...new Set([...mensajes].reverse().filter((m) => m.autor?.tipo === 'equipo' && m.autor?.nombre).map((m) => m.autor.nombre))]
+    : []
+  const carasEquipo = conElEquipo
+    ? quienesResponden.length
+      ? quienesResponden.map((n) => equipo.find((p) => normal(p.nombre) === normal(n)) || { nombre: n })
+      : ordenarEquipo(equipo)
+    : []
+  const nombresQueResponden = quienesResponden.slice(0, 3).map(primerNombre)
+  const subtituloEquipo = nombresQueResponden.length
+    ? `Con ${nombresQueResponden.length > 1 ? `${nombresQueResponden.slice(0, -1).join(', ')} y ${nombresQueResponden.at(-1)}` : nombresQueResponden[0]} del equipo de ATV`
+    : 'Tu canal privado con el equipo de ATV'
 
   return (
     <section
       className={`msj-conv${arrastrando ? ' is-arrastrando' : ''}`}
-      aria-label={`Canal ${canal.nombre}`}
+      aria-label={`Canal ${nombreCanal}`}
       onDragOver={(e) => {
         if (!datos.puede_escribir || !e.dataTransfer?.types?.includes('Files')) return
         e.preventDefault()
@@ -1196,15 +1277,38 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
         ) : null}
         {esDirecto ? (
           <Avatar persona={{ tipo: tipoDelOtro, nombre: canal.nombre, foto_url: item?.con?.foto_url }} size={30} />
+        ) : alAbrirPerfil ? null : carasEquipo.length ? (
+          <EquipoApilado personas={carasEquipo} size={30} />
         ) : (
           <span className="msj-hash" aria-hidden="true">
-            #
+            <IconoCanal nombre={canal.nombre} className="msj-hash__icono" />
           </span>
         )}
-        <div className="msj-conv__titulo">
-          <b>{canal.nombre}</b>
+        {/* En el chat de un cliente, su nombre abre el perfil: datos, contexto y acciones. */}
+        <div
+          className={`msj-conv__titulo${alAbrirPerfil ? ' is-perfil' : ''}`}
+          {...(alAbrirPerfil
+            ? {
+                role: 'button',
+                tabIndex: 0,
+                title: 'Ver datos y acciones del cliente',
+                onClick: alAbrirPerfil,
+                onKeyDown: (e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    alAbrirPerfil()
+                  }
+                },
+              }
+            : {})}
+        >
+          {alAbrirPerfil ? <Avatar persona={{ tipo: 'cliente', nombre: item?.cliente?.nombre || canal.nombre }} size={32} /> : null}
+          <span className="msj-conv__titulo-texto">
+          <b>{conElEquipo ? 'Mi canal' : nombreCanal}</b>
           <span>
-            {entreClientes || conCliente
+            {conElEquipo
+              ? subtituloEquipo
+              : entreClientes || conCliente
               ? 'Mensaje privado · solo lo ven ustedes dos'
               : esDirecto
               ? 'Mensaje directo · solo lo ven ustedes dos'
@@ -1218,10 +1322,12 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
                   ? `Archivo de Discord · Inactivos ${item.archivo || ''}`.trim()
                   : canal.descripcion || 'Solo publica el equipo de ATV'}
           </span>
+          </span>
         </div>
         {iaActiva && piloto.datos ? (
           <SelectorPiloto modo={piloto.datos.modo} onCambio={(modo) => piloto.setDatos((d) => (d ? { ...d, modo } : d))} />
         ) : null}
+        {extraBarra}
         <BuscadorCanal key={canalId} canalId={canalId} angosto={angosto} onIr={irAlMensaje} />
       </header>
 
@@ -1237,9 +1343,9 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
             {esDirecto ? (
               <Avatar persona={{ tipo: tipoDelOtro, nombre: canal.nombre, foto_url: item?.con?.foto_url }} size={56} />
             ) : (
-              <span className="msj-inicio__hash">#</span>
+              <span className={`msj-inicio__hash${esCanalWins(canal.nombre) ? ' is-wins' : ''}`}><IconoCanal nombre={canal.nombre} className="msj-inicio__icono" /></span>
             )}
-            <b>{esDirecto ? `Este es el comienzo de tu conversación con ${canal.nombre}` : `Este es el comienzo de #${canal.nombre}`}</b>
+            <b>{esDirecto ? `Este es el comienzo de tu conversación con ${canal.nombre}` : `Este es el comienzo de #${nombreCanal}`}</b>
             <span>
               {conCliente
                 ? isEquipo
@@ -1256,7 +1362,9 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
                 : esGrupo
                   ? isEquipo
                     ? `Canal grupal. Lo ven: ${(item?.roles || []).map(nombreRol).join(', ') || 'el equipo'}.`
-                    : 'Un espacio para hablar con el equipo y con otros clientes de ATV.'
+                    : esCanalWins(canal.nombre)
+                      ? 'Acá se festeja. Una venta, una llamada agendada, un primer paso: contá tu win.'
+                      : 'Un espacio para hablar con el equipo y con otros clientes de ATV.'
                   : item?.tipo === 'archivo'
                     ? 'Chat de un cliente que pasó a inactivos en Discord. Lo ve solo el equipo de ATV.'
                     : 'Novedades del equipo de ATV para todos los clientes.'}
@@ -1285,6 +1393,11 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
                   <span>{etiquetaDia(m.creado_en)}</span>
                 </div>
               ) : null}
+              {m.id === primerNuevo ? (
+                <div className="msj-nuevos" role="separator">
+                  <span>Nuevos</span>
+                </div>
+              ) : null}
               <article
                 data-mid={m.id}
                 onTouchStart={real && !m.borrado ? () => empezarPresion(m) : undefined}
@@ -1292,7 +1405,7 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
                 onTouchEnd={soltarPresion}
                 onTouchCancel={soltarPresion}
                 onContextMenu={TACTIL ? (e) => e.preventDefault() : undefined}
-                className={`msj-m${resaltado === m.id ? ' is-resaltado' : ''}${eligiendo === m.id ? ' is-eligiendo' : ''}${agrupado ? ' is-agrupado' : ''}${par ? ' is-par' : ''}${m.enviando ? ' is-enviando' : ''}${m.fallo ? ' is-fallo' : ''}${
+                className={`msj-m${resaltado === m.id ? ' is-resaltado' : ''}${eligiendo === m.id ? ' is-eligiendo' : ''}${agrupado ? ' is-agrupado' : ''}${par ? ' is-par' : ''}${m.enviando ? ' is-enviando' : ''}${m.fallo ? ' is-fallo' : ''}${!mio && real && idInicial.current != null && m.id > idInicial.current ? ' is-entra' : ''}${
                   !mio && m.texto && (meNombra(m) || ((m.autor?.tipo === 'equipo' || esGrupo) && ES_EVERYONE.test(m.texto))) ? ' is-mencion' : ''
                 }`}
               >
@@ -1616,7 +1729,7 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
               </svg>
             </button>
             <label htmlFor="msj-texto" className="sr-only">
-              Mensaje para #{canal.nombre}
+              Mensaje para #{nombreCanal}
             </label>
             <div className="msj-campo" ref={campo}>
               <div className="msj-fantasma" aria-hidden="true">
@@ -1634,7 +1747,7 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
                 onKeyDown={teclas}
                 onPaste={alPegar}
                 onClick={(e) => e.target.selectionStart !== texto.length && setFantasma(null)}
-                placeholder={fantasma ? '' : solo1a1 ? 'Pedí tu sesión 1 a 1' : esDirecto ? `Escribile a ${canal.nombre.split(' ')[0]}` : angosto ? `Escribí en #${canal.nombre}` : `Escribí en #${canal.nombre} · @ para etiquetar`}
+                placeholder={fantasma ? '' : solo1a1 ? 'Pedí tu sesión 1 a 1' : esCanalWins(canal.nombre) ? 'Contá tu win: ¿qué lograste hoy?' : `Escribí un mensaje para ${destinatario}…`}
                 maxLength={10000}
               />
             </div>

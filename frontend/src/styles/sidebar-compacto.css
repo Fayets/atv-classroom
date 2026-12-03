@@ -1,0 +1,100 @@
+/* ======================================================================
+   Barra lateral más compacta y con volumen, como en ATV Leverage (pedido del dueño, 2026-12-02: "siento que está
+   gigante"). No cambia la estructura del Classroom (bandejas con pestaña, píldora con la luz roja, Mensajes aparte):
+   achica alturas y letra, y pasa los colores planos a degradés con un filo de luz (claro arriba, oscuro abajo).
+   Se carga después de lanzamiento.css (main.jsx); por eso los selectores llevan `html .sb`.
+   ====================================================================== */
+
+.sb {
+  /* tinta: lo negro (la píldora activa, el logo). En modo oscuro es claro: degradé de blanco a gris. */
+  --sb-tinta-azulejo: linear-gradient(180deg, #4b4844 0%, #2b2927 46%, #151413 100%);
+  --sb-tinta-volumen: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 16px -10px rgba(0, 0, 0, 0.55);
+  /* rojo: el ícono activo, Mensajes, los contadores. Con un brillo de vidrio en la mitad de arriba. */
+  --sb-rojo-azulejo: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.04) 50%, transparent 50%), linear-gradient(165deg, #ff6b55 0%, #e2412f 46%, #a01c12 100%);
+  --sb-rojo-volumen: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1.5px 0 rgba(90, 10, 4, 0.35), 0 1px 1px rgba(110, 14, 6, 0.3), 0 4px 10px -4px rgba(190, 40, 24, 0.6);
+  /* gris: los cuadraditos de las carpetas */
+  --sb-gris-azulejo: linear-gradient(180deg, #ffffff 0%, #f1ede7 55%, #e3ded6 100%);
+  --sb-gris-volumen: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(29, 29, 31, 0.07), 0 2px 4px -2px rgba(40, 30, 20, 0.3);
+  --sb-pestana: 22px;
+  padding: 12px 10px 10px;
+}
+html[data-modo="azul"] .sb {
+  --sb-tinta-azulejo: linear-gradient(180deg, #ffffff 0%, #eeeae4 48%, #cfc9c0 100%);
+  --sb-tinta-volumen: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 16px -10px rgba(0, 0, 0, 0.7);
+  --sb-gris-azulejo: linear-gradient(180deg, #46423e 0%, #35322f 55%, #2a2725 100%);
+  --sb-gris-volumen: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- la credencial ---------- */
+html .sb .sb-cab { padding-bottom: 6px; }
+html .sb .sb-cred { gap: 9px; padding: 4px; }
+html .sb .sb-cred__logo { width: 32px; height: 32px; border-radius: 9px; background: var(--sb-tinta-azulejo); box-shadow: var(--sb-tinta-volumen); }
+html .sb .sb-cred__iso { width: 14px; }
+html .sb .sb-cred__txt b { font-size: 13.5px; }
+html .sb .sb-plegar { width: 28px; height: 28px; border-radius: 8px; }
+html .sb .sb-plegar svg { width: 16px; height: 16px; }
+
+/* ---------- el buscador ---------- */
+html .sb .sb-buscar { height: 34px; margin-bottom: 6px; padding: 0 6px 0 10px; gap: 8px; border-radius: 10px; font-size: 13px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.7)); box-shadow: inset 0 0 0 1px var(--sb-linea), 0 1px 2px rgba(40, 30, 20, 0.06); }
+html[data-modo="azul"] .sb .sb-buscar { background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px var(--sb-linea); }
+html .sb .sb-buscar svg { width: 16px; height: 16px; }
+html .sb .sb-buscar kbd { padding: 1px 5px; font-size: 10.5px; }
+
+/* ---------- las bandejas y sus pestañas ---------- */
+html .sb .sb-nav { gap: 10px; }
+html .sb .sb-grupo, html .sb .sb-arbol { padding-bottom: 5px; }
+html .sb .sb-grupo--carpetas, html .sb .sb-arbol { margin-top: 10px; }
+html .sb .sb-grupo > .sb-etq, html .sb .sb-arbol > .sb-arbol__cab { padding: 6px 10px 0; font-size: 10px; line-height: 14px; }
+html .sb .sb-grupo > .sb-etq + .sb-item { margin-top: 5px; }
+html .sb .sb-grupo > .sb-item { margin-inline: 5px; }
+
+/* ---------- las secciones: filas de 32 px, ícono de 17 ---------- */
+html .sb .sb-item { height: 32px; gap: 10px; padding: 0 8px; border-radius: 9px; font-size: 13.5px; }
+html .sb .sb-item > svg { width: 17px; height: 17px; }
+/* la píldora activa: tinta con volumen; conserva la luz roja del borde izquierdo */
+html .sb .sb-pildora { border-radius: 9px; background: var(--sb-tinta-azulejo); box-shadow: var(--sb-tinta-volumen); }
+html .sb .sb-pildora::before { top: 8px; bottom: 8px; }
+/* el ícono de la sección activa: azulejo rojo de 22 px, con aire arriba y abajo dentro de la píldora */
+html .sb .sb-item.is-on > svg { width: 22px; height: 22px; margin: 0 -2px 0 -3px; padding: 4px; border-radius: 7px; background: var(--sb-rojo-azulejo); box-shadow: var(--sb-rojo-volumen); filter: drop-shadow(0 0.5px 0 rgba(80, 8, 2, 0.3)); }
+html .sb .sb-cuenta { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; font-size: 10.5px; background: var(--sb-rojo-azulejo); box-shadow: var(--sb-rojo-volumen); }
+
+/* Mensajes: sigue aparte, pero más bajo; prendido, rojo con volumen */
+html .sb .sb-grupo > .sb-item.sb-item--mensajes { height: 38px; margin-block: 6px; border-radius: 10px; }
+html .sb .sb-item.sb-item--mensajes > svg { width: 18px; height: 18px; }
+html .sb .sb-grupo > .sb-item.sb-item--mensajes.is-on { background: var(--sb-rojo-azulejo); box-shadow: var(--sb-rojo-volumen), 0 8px 18px -10px rgba(192, 57, 43, 0.7); }
+html .sb .sb-item.sb-item--mensajes.is-on > svg { width: 18px; height: 18px; margin: 0; padding: 0; background: none; box-shadow: none; filter: none; }
+html .sb .sb-item--mensajes .sb-cuenta { min-width: 21px; height: 21px; border-radius: 11px; font-size: 11.5px; }
+html .sb .sb-item--mensajes.is-on .sb-cuenta { background: #fff; box-shadow: 0 1px 2px rgba(90, 10, 4, 0.3); }
+
+/* las carpetas: cuadradito gris con volumen; "crear", rojo con volumen */
+html .sb .sb-item--carpeta { font-size: 13.5px; }
+html .sb .sb-item--carpeta .sb-carpeta { width: 20px; height: 20px; border-radius: 6px; background: var(--sb-gris-azulejo); box-shadow: var(--sb-gris-volumen); }
+html .sb .sb-item--carpeta .sb-carpeta svg { width: 13px; height: 13px; }
+html .sb .sb-item--carpeta.is-crear .sb-carpeta { background: var(--sb-rojo-azulejo); box-shadow: var(--sb-rojo-volumen); color: #fff; }
+
+/* ---------- Tu material (el árbol) ---------- */
+html .sb .sb-mod { min-height: 28px; gap: 8px; font-size: 12.5px; border-radius: 8px; }
+html .sb .sb-mod__ico { width: 16px; height: 16px; }
+html .sb .sb-folder { height: 110px; }
+
+/* ---------- tu cuenta, abajo ---------- */
+html .sb .sb-pie { padding-top: 8px; gap: 4px; }
+html .sb .sb-yo { gap: 9px; padding: 5px; border-radius: 10px; }
+html .sb .sb-yo__av { width: 30px; height: 30px; font-size: 11px; background: var(--sb-rojo-azulejo); box-shadow: var(--sb-rojo-volumen); }
+html .sb .sb-yo__txt b { font-size: 13px; }
+html .sb .sb-accion { height: 30px; border-radius: 9px; }
+html .sb .sb-accion svg { width: 16px; height: 16px; }
+
+/* ---------- plegada (riel) ---------- */
+html .sb.is-riel .sb-item { height: 34px; }
+html .sb.is-riel .sb-grupo > .sb-item.sb-item--mensajes { height: 38px; }
+html .sb.is-riel .sb-item.is-on > svg { margin: 0; }
+
+/* ---------- celular: el cajón se toca con el dedo, filas un poco más altas ---------- */
+@media (max-width: 720px) {
+  html .sb .sb-item { height: 40px; font-size: 14.5px; }
+  html .sb .sb-grupo > .sb-item.sb-item--mensajes { height: 44px; }
+  html .sb .sb-buscar { height: 40px; }
+  html .sb .sb-mod { min-height: 34px; font-size: 13.5px; }
+}

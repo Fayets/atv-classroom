@@ -1,0 +1,394 @@
+/* ======================================================================
+   Barra lateral de la app (components/Sidebar.jsx), rediseño 2026-11.
+   Papel un tono más hondo que la página, letra Helvetica Now Display (styles/fuentes.css), píldora de tinta para la sección activa y el rojo
+   ATV de acento. Oscuro: carbón cálido. La página se corre a la derecha lo que mide la barra (--sb-w).
+   ====================================================================== */
+
+.sb {
+  --sb-fondo: #efebe4;
+  --sb-linea: rgba(29, 29, 31, 0.09);
+  --sb-t1: #1d1d1f;
+  --sb-t2: #4a4744;
+  --sb-t3: #8a857d;
+  --sb-hover: rgba(29, 29, 31, 0.05);
+  --sb-tinta: #1d1d1f;
+  --sb-sobre-tinta: #f6f1e9;
+  --sb-rojo: #c0392b;
+  position: fixed; z-index: 70; top: 0; bottom: 0; left: 0; width: 264px;
+  display: flex; flex-direction: column; gap: 6px; padding: 14px 12px 12px; box-sizing: border-box;
+  background: var(--sb-fondo); border-right: 1px solid var(--sb-linea);
+  font-family: var(--atv-sans); color: var(--sb-t1);
+  overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
+  transition: width 220ms cubic-bezier(0.23, 1, 0.32, 1), transform 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sb::-webkit-scrollbar { display: none; }
+html[data-modo="azul"] .sb {
+  --sb-fondo: #171615;
+  --sb-linea: rgba(255, 255, 255, 0.07);
+  --sb-t1: #f2eee8;
+  --sb-t2: #cfc8be;
+  --sb-t3: #8e867c;
+  --sb-hover: rgba(255, 255, 255, 0.05);
+  --sb-tinta: #f2eee8;
+  --sb-sobre-tinta: #1b1a19;
+  --sb-rojo: #dd5245;
+}
+.sb svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.sb :focus-visible { outline: 2px solid var(--sb-rojo); outline-offset: 2px; }
+
+/* ---------- la credencial: ATV, tu programa y los días ---------- */
+.sb-cab { display: flex; align-items: center; gap: 6px; padding: 2px 0 8px; }
+.sb-cred { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 12px; }
+.sb-cred__logo { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--sb-tinta); color: var(--sb-sobre-tinta); }
+.sb-cred__iso { width: 16px; height: auto; }
+.sb-cred__txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.sb-cred__txt b { font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+.sb-cred__txt small { font-size: 12px; color: var(--sb-t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-cred__txt small .is-poco { color: var(--sb-rojo); font-weight: 600; }
+.sb-plegar { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 9px; background: none; color: var(--sb-t3); cursor: pointer; }
+.sb-plegar:hover { background: var(--sb-hover); color: var(--sb-t1); }
+.sb-plegar svg { width: 18px; height: 18px; }
+
+/* ---------- buscador (lleva a la guía del inicio) ---------- */
+.sb-buscar {
+  display: flex; align-items: center; gap: 10px; height: 40px; margin: 0 0 8px; padding: 0 8px 0 12px; border: 0; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.75); box-shadow: inset 0 0 0 1px var(--sb-linea); color: var(--sb-t3);
+  font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; transition: box-shadow 160ms ease, color 160ms ease;
+}
+html[data-modo="azul"] .sb-buscar { background: rgba(255, 255, 255, 0.04); }
+.sb-buscar span { flex: 1; white-space: nowrap; }
+.sb-buscar kbd { padding: 2px 6px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--sb-linea); font: inherit; font-size: 11px; color: var(--sb-t3); }
+.sb-buscar:hover { color: var(--sb-t1); box-shadow: inset 0 0 0 1px var(--sb-t3); }
+
+/* ---------- secciones, con la píldora que se desliza a la activa ---------- */
+.sb-nav { position: relative; display: flex; flex-direction: column; gap: 10px; }
+.sb-pildora {
+  position: absolute; left: 0; right: 0; top: 0; height: 40px; border-radius: 12px; background: var(--sb-tinta); pointer-events: none;
+  box-shadow: 0 6px 16px -8px rgba(29, 29, 31, 0.55); opacity: 0;
+  transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1), height 300ms cubic-bezier(0.23, 1, 0.32, 1), opacity 160ms ease;
+}
+.sb-pildora::before { content: ''; position: absolute; left: -12px; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--sb-rojo); }
+.sb-grupo { display: flex; flex-direction: column; gap: 2px; }
+.sb-etq { margin: 4px 0 2px; padding: 0 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sb-t3); white-space: nowrap; }
+.sb-item {
+  position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; border-radius: 12px;
+  color: var(--sb-t2); font-size: 14.5px; font-weight: 500; text-decoration: none; white-space: nowrap;
+  transition: color 200ms ease, background-color 160ms ease;
+}
+.sb-item:hover:not(.is-on) { background: var(--sb-hover); color: var(--sb-t1); }
+.sb-item.is-on { color: var(--sb-sobre-tinta); font-weight: 600; }
+.sb-item__txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sb-cuenta { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center; background: var(--sb-rojo); color: #fff; font-size: 11px; font-weight: 700; }
+
+/* ---------- Tu material: el árbol de módulos ---------- */
+.sb-arbol { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--sb-linea); }
+.sb-arbol__cab { display: flex; align-items: center; gap: 4px; width: 100%; margin: 0 0 4px; padding: 4px 6px; border: 0; background: none; cursor: pointer; font-family: inherit; text-align: left; }
+.sb-arbol__cab:hover { color: var(--sb-t1); }
+.sb-arbol__flecha { display: grid; place-items: center; transition: transform 200ms ease; }
+.sb-arbol__flecha svg { width: 14px; height: 14px; }
+.sb-arbol__flecha.is-abierto { transform: rotate(90deg); }
+.sb-arbol ul { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 1px solid var(--sb-linea); margin-left: 15px; display: flex; flex-direction: column; gap: 1px; }
+.sb-mod { display: flex; align-items: center; gap: 9px; min-height: 32px; padding: 0 8px; border-radius: 9px; color: var(--sb-t2); font-size: 13px; text-decoration: none; }
+.sb-mod:hover:not(.is-cerrado) { background: var(--sb-hover); color: var(--sb-t1); }
+.sb-mod.is-on { background: var(--sb-hover); color: var(--sb-t1); font-weight: 600; }
+.sb-mod.is-cerrado { color: var(--sb-t3); cursor: default; }
+.sb-mod__txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-mod__n { font-size: 11.5px; color: var(--sb-t3); }
+.sb .sb-mod__ico { width: 18px; height: 18px; }
+.sb-mod__ico.is-cerrado { display: grid; place-items: center; }
+.sb-mod__ico.is-cerrado svg { width: 14px; height: 14px; }
+.sb-mod__pista { fill: none; stroke: var(--sb-linea); stroke-width: 2.6; }
+.sb-mod__arco { fill: none; stroke: var(--sb-rojo); stroke-width: 2.6; stroke-linecap: round; }
+.sb-mod__ico.is-completo .sb-mod__arco { stroke: #1f8a4c; }
+
+/* ---------- tu cuenta, abajo ---------- */
+.sb-pie { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--sb-linea); display: flex; flex-direction: column; gap: 6px; }
+.sb-yo { display: flex; align-items: center; gap: 10px; padding: 7px; border-radius: 12px; color: var(--sb-t1); text-decoration: none; }
+.sb-yo:hover, .sb-yo.is-on { background: var(--sb-hover); }
+.sb-yo__av { width: 34px; height: 34px; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--sb-rojo); color: #fff; font-size: 12px; font-weight: 700; }
+.sb-yo__av img { width: 100%; height: 100%; object-fit: cover; }
+.sb-yo__txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.sb-yo__txt b { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-yo__txt small { font-size: 11.5px; color: var(--sb-t3); white-space: nowrap; }
+.sb-acciones { display: flex; gap: 4px; padding: 0 4px; }
+.sb-accion { position: relative; flex: 1; height: 34px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--sb-t3); cursor: pointer; }
+.sb-accion:hover { background: var(--sb-hover); color: var(--sb-t1); }
+.sb-accion svg { width: 18px; height: 18px; }
+.sb-accion__punto { position: absolute; top: 6px; right: calc(50% - 13px); width: 7px; height: 7px; border-radius: 50%; background: var(--sb-rojo); }
+
+/* ---------- riel (plegada): solo íconos ---------- */
+.sb.is-riel { width: 76px; padding-inline: 10px; }
+.sb.is-riel :is(.sb-cred__txt, .sb-buscar span, .sb-buscar kbd, .sb-etq, .sb-item__txt, .sb-arbol, .sb-yo__txt) { display: none; }
+.sb.is-riel .sb-cab { flex-direction: column; gap: 8px; }
+.sb.is-riel .sb-cred { padding: 4px 0; justify-content: center; }
+.sb.is-riel .sb-buscar { justify-content: center; padding: 0; }
+.sb.is-riel .sb-item { justify-content: center; padding: 0; }
+.sb.is-riel .sb-cuenta { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; font-size: 9.5px; padding: 0 4px; }
+.sb.is-riel .sb-grupo + .sb-grupo { padding-top: 8px; border-top: 1px solid var(--sb-linea); }
+.sb.is-riel .sb-yo { justify-content: center; padding: 6px 0; }
+.sb.is-riel .sb-acciones { flex-direction: column; padding: 0; }
+
+/* ---------- la página se corre a la derecha (PC y tablet) ---------- */
+@media (min-width: 721px) {
+  body:has(> .sb) { --sb-w: 264px; padding-left: var(--sb-w); }
+  body:has(> .sb.is-riel) { --sb-w: 76px; }
+  body:has(> .sb) { transition: padding-left 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .sb-fondo { display: none; }
+  /* El encabezado de arriba queda como "migas" (ATV › sección): el menú y la cuenta ya están en la barra. */
+  body:has(> .sb) .app-header :is(.cliente-nav, .mac-nav, .app-header__logo, .mac-semaforo, .safari-url, .mac-titulo-movil, .app-menu) { display: none; }
+  body:has(> .sb) .app-header.app-header--cliente { display: flex; align-items: center; }
+  body:has(> .sb) .app-header.app-header--mac { display: flex; align-items: center; }
+  body:has(> .sb) .app-migas { display: flex; }
+  body:has(> .sb) .app-header { min-height: 56px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
+  /* el inicio calcula su primera pantalla con el alto de esta barra */
+  body:has(> .sb) .in-root.im-root { --in-barra: 56px; }
+}
+/* El ancho de la vista sin la barra: lo usan los bloques de borde a borde (la banda roja del inicio). */
+body { --vista: calc(100vw - var(--sb-w, 0px)); }
+
+/* las migas del encabezado */
+.app-migas { display: none; align-items: center; gap: 8px; font-size: 14px; color: #8a857d; white-space: nowrap; }
+.app-migas b { color: #1d1d1f; font-weight: 600; }
+html[data-modo="azul"] .app-migas b { color: #f2eee8; }
+.app-migas svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- celular: cajón desde la izquierda ---------- */
+.app-menu { display: none; }
+@media (max-width: 720px) {
+  .sb { width: min(300px, 86vw); padding-inline: 12px; transform: translateX(-102%); box-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+  .sb.is-cajon { transform: none; box-shadow: 20px 0 60px -20px rgba(0, 0, 0, 0.45); }
+  /* Mi cuenta, el modo y cerrar sesión viven solo acá en el celular, así que el pie va ANCLADO abajo de la
+     pantalla (fijo, del ancho del cajón) y el resto del cajón scrollea por encima, con lugar reservado para el pie.
+     El cajón usa el alto visible real (dvh): en el iPhone las barras de Safari cambian el alto de la pantalla. */
+  .sb { bottom: auto; height: 100vh; height: 100dvh; overscroll-behavior: contain; }
+  /* el pie (Mi cuenta, modo, salir) se fue arriba a la derecha: la bandeja de Tu espacio llega hasta abajo */
+  .sb.is-cajon { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .sb.is-cajon .sb-pie {
+    position: fixed; left: 0; bottom: 0; z-index: 3; box-sizing: border-box; width: min(300px, 86vw);
+    margin: 0; padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--sb-fondo); border-right: 1px solid var(--sb-linea);
+  }
+  /* con el cajón abierto, lo de atrás no se mueve: ni la página ni el fondo oscuro */
+  html:has(.sb.is-cajon), html:has(.sb.is-cajon) body { overflow: hidden; overscroll-behavior: none; }
+  .sb-fondo { touch-action: none; }
+  /* con el cajón abierto, el aviso del cierre de mes no tapa el pie */
+  body:has(.sb.is-cajon) .cm-aviso { display: none; }
+  .sb-buscar kbd { display: none; }
+  .sb-fondo { position: fixed; inset: 0; z-index: 69; background: rgba(20, 16, 12, 0.35); opacity: 0; pointer-events: none; transition: opacity 220ms ease; }
+  .sb-fondo.is-abierto { opacity: 1; pointer-events: auto; }
+  .app-menu { display: grid; place-items: center; width: 38px; height: 38px; margin-left: -8px; border: 0; border-radius: 10px; background: none; color: inherit; cursor: pointer; }
+  .app-menu svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  /* La barra de arriba, pegada al borde aunque se scrollee rápido. En el iPhone, Safari estira la página al llegar
+     a un borde (el rebote) y la barra, que es sticky, se separaba: por el hueco se veía la página. Dos arreglos:
+     sin rebote en la página, y la barra con una extensión de su mismo color hacia arriba que tapa cualquier hueco. */
+  html, body { overscroll-behavior-y: none; }
+  html .app-header::before {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 100vh;
+    background: inherit; pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb, .sb-pildora, .sb-fondo, .sb-arbol__flecha, body:has(> .sb) { transition: none; }
+}
+
+/* ---------- carpetas del equipo (components/mac/HerramientasEquipo.jsx) ----------
+   Las ventanas de Clientes, Biblioteca, etc. flotan sobre la página, a la derecha de la barra lateral. La capa no
+   toma clics; solo las ventanas abiertas y los modales. */
+.eq-herr {
+  --mac-font: var(--atv-sans);
+  position: fixed; z-index: 60; top: 0; right: 0; bottom: 0; left: var(--sb-w, 0px); pointer-events: none; font-family: var(--mac-font);
+}
+.eq-herr > :not(.fd-ventana) { pointer-events: auto; }
+/* las carpetas en la barra lateral: botones, con el ícono en un cuadradito de color */
+.sb-item--carpeta { width: 100%; border: 0; background: none; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.sb-item--carpeta .sb-carpeta { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 7px; background: var(--sb-hover); color: var(--sb-t2); }
+.sb-item--carpeta .sb-carpeta svg { width: 15px; height: 15px; }
+.sb-item--carpeta.is-crear .sb-carpeta { background: var(--sb-rojo); color: #fff; }
+
+/* ---------- grupos como bandejas con pestaña (rediseño de la separación) ----------
+   Cada grupo (General, Equipo y admin, Carpetas, Tu material) es una bandeja un tono más clara que la barra,
+   con su nombre como pestaña de carpeta arriba a la izquierda, igual que las pestañas de las hojas de SOPs de
+   Material. La bandeja se dibuja con ::before (debajo de la pestaña) para que la píldora activa quede encima. */
+.sb { --sb-bandeja: rgba(255, 255, 255, 0.62); --sb-pestana: 26px; gap: 0; }
+html[data-modo="azul"] .sb { --sb-bandeja: rgba(255, 255, 255, 0.045); }
+.sb-nav { gap: 14px; }
+.sb-grupo, .sb-arbol { position: relative; display: flex; flex-direction: column; gap: 2px; padding-bottom: 6px; }
+.sb-grupo--carpetas, .sb-arbol { margin-top: 14px; }
+.sb-arbol { padding-top: 0; border-top: 0; }
+.sb-grupo::before, .sb-arbol::before {
+  content: ''; position: absolute; z-index: 0; left: 0; right: 0; top: var(--sb-pestana); bottom: 0;
+  border-radius: 0 14px 14px 14px; background: var(--sb-bandeja);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 1px 2px rgba(60, 48, 40, 0.06);
+}
+html[data-modo="azul"] .sb-grupo::before, html[data-modo="azul"] .sb-arbol::before { box-shadow: none; }
+/* la pestaña */
+.sb-grupo > .sb-etq, .sb-arbol > .sb-arbol__cab {
+  position: relative; z-index: 1; align-self: flex-start; box-sizing: border-box; height: var(--sb-pestana); margin: 0;
+  padding: 7px 12px 0; border-radius: 9px 9px 0 0; background: var(--sb-bandeja); line-height: 16px;
+}
+.sb-arbol > .sb-arbol__cab { width: auto; padding-left: 8px; }
+.sb-pildora { z-index: 1; right: auto; }
+.sb-grupo > .sb-item { position: relative; z-index: 2; margin-inline: 6px; }
+.sb-grupo > .sb-etq + .sb-item { margin-top: 6px; }
+.sb-arbol > ul { position: relative; z-index: 1; margin-top: 8px; margin-right: 6px; }
+/* riel: sin pestañas, las bandejas siguen separando */
+.sb.is-riel { --sb-pestana: 0px; }
+.sb.is-riel .sb-grupo + .sb-grupo { padding-top: 0; border-top: 0; }
+.sb.is-riel .sb-grupo > .sb-item:first-of-type { margin-top: 6px; }
+.sb.is-riel .sb-grupo::before { border-radius: 14px; }
+.sb.is-riel .sb-grupo > .sb-item { margin-inline: 4px; }
+
+/* ---------- "Tu material" cerrado: una carpeta entera ----------
+   Atrás la tapa con su pestaña, dos hojas que asoman y el frente con el nombre y el resumen. Al pasar el mouse
+   el frente se inclina hacia adelante y las hojas suben (como abrir la carpeta). Tocarla la abre en el árbol. */
+.sb-folder {
+  --f-atras: #d6cfc3; --f-frente-1: #f4f0ea; --f-frente-2: #e4ddd2; --f-texto: #1d1d1f; --f-sub: #6b6863; --f-hoja: #fdfbf7;
+  position: relative; display: block; width: 100%; height: 124px; margin-top: 14px; padding: 0; border: 0; background: none;
+  font-family: inherit; text-align: left; cursor: pointer; perspective: 600px;
+}
+html[data-modo="azul"] .sb-folder {
+  --f-atras: #2e2b29; --f-frente-1: #4d4946; --f-frente-2: #3b3835; --f-texto: #f2eee8; --f-sub: #b0a89d; --f-hoja: #e9e4dc;
+}
+.sb-folder__atras { position: absolute; left: 0; right: 0; top: 14px; bottom: 0; border-radius: 4px 14px 14px 14px; background: var(--f-atras); }
+.sb-folder__atras::before { content: ''; position: absolute; left: 0; top: -12px; width: 44%; height: 24px; border-radius: 10px 12px 0 0; background: var(--f-atras); }
+.sb-folder__hojas i {
+  position: absolute; left: 14%; right: 14%; top: 22px; height: 64px; border-radius: 6px; background: var(--f-hoja);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sb-folder__hojas i:first-child { transform: rotate(-4deg) translateY(4px); }
+.sb-folder__hojas i:last-child { left: 20%; right: 10%; transform: rotate(3deg); }
+/* renglones en la hoja de adelante */
+.sb-folder__hojas i:last-child::before { content: ''; position: absolute; left: 12px; right: 30%; top: 12px; height: 3px; border-radius: 2px; background: rgba(192, 57, 43, 0.55); box-shadow: 0 8px 0 rgba(29, 29, 31, 0.12), 0 16px 0 rgba(29, 29, 31, 0.12); }
+.sb-folder__frente {
+  position: absolute; left: 0; right: 0; bottom: 0; top: 38px; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px;
+  padding: 12px 16px 14px; border-radius: 14px; background: linear-gradient(180deg, var(--f-frente-1), var(--f-frente-2));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 20px -12px rgba(40, 30, 20, 0.45);
+  transform-origin: 50% 100%; transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+html[data-modo="azul"] .sb-folder__frente { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 22px -12px rgba(0, 0, 0, 0.7); }
+.sb-folder__frente b { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; color: var(--f-texto); }
+.sb-folder__frente small { font-size: 12px; color: var(--f-sub); }
+.sb-folder:hover .sb-folder__frente, .sb-folder:focus-visible .sb-folder__frente { transform: rotateX(-16deg); }
+.sb-folder:hover .sb-folder__hojas i:first-child, .sb-folder:focus-visible .sb-folder__hojas i:first-child { transform: rotate(-6deg) translateY(-8px); }
+.sb-folder:hover .sb-folder__hojas i:last-child, .sb-folder:focus-visible .sb-folder__hojas i:last-child { transform: rotate(4deg) translateY(-12px); }
+.sb-folder:active .sb-folder__frente { transform: rotateX(-8deg) scale(0.98); }
+.sb.is-riel .sb-folder { display: none; }
+@media (prefers-reduced-motion: reduce) { .sb-folder__frente, .sb-folder__hojas i { transition: none; } }
+/* la barra es una columna con scroll: nada se aplasta (la carpeta solo tiene hijos absolutos y quedaba en 0px) */
+.sb > * { flex-shrink: 0; }
+.sb > .sb-pie { flex-shrink: 0; }
+
+/* ======================================================================
+   Feedback del superior (noviembre 2026)
+   ====================================================================== */
+
+/* ---------- arriba a la derecha: modo (íconos) y el perfil ---------- */
+.app-header__right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.app-modo { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(29, 29, 31, 0.06); }
+html[data-modo="azul"] .app-modo { background: rgba(255, 255, 255, 0.07); }
+.app-modo button { width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: #8a857d; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
+.app-modo button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.app-modo button:hover { color: #1d1d1f; }
+.app-modo button.is-on { background: #ffffff; color: #1d1d1f; box-shadow: 0 1px 3px rgba(29, 29, 31, 0.18); }
+html[data-modo="azul"] .app-modo button:hover { color: #f2eee8; }
+html[data-modo="azul"] .app-modo button.is-on { background: #3a3734; color: #f2eee8; box-shadow: none; }
+.app-modo button:focus-visible { outline: 2px solid #c0392b; outline-offset: 2px; }
+@media (min-width: 721px) {
+  body:has(> .sb) .app-header .app-header__right { display: flex; }
+  body:has(> .sb) .app-migas { flex: 1; min-width: 0; }
+}
+/* el menú del perfil abre hacia abajo, alineado a la derecha, sin hueco entre el avatar y el menú (para el hover) */
+.app-header__user { position: relative; }
+.app-header__user::after { content: ''; position: absolute; left: -10px; right: -10px; top: 100%; height: 12px; }
+
+/* ---------- migas: cada nivel es un link ---------- */
+.app-migas { overflow: hidden; }
+.app-migas a { color: inherit; text-decoration: none; border-radius: 6px; padding: 2px 4px; margin: 0 -4px; transition: color 140ms ease, background-color 140ms ease; }
+.app-migas a:hover { color: #1d1d1f; background: rgba(29, 29, 31, 0.06); }
+html[data-modo="azul"] .app-migas a:hover { color: #f2eee8; background: rgba(255, 255, 255, 0.07); }
+.app-migas a:focus-visible { outline: 2px solid #c0392b; outline-offset: 1px; }
+.app-migas b { overflow: hidden; text-overflow: ellipsis; }
+.app-migas svg { flex: none; }
+
+/* ---------- la sección activa: luz roja por dentro, pegada al borde izquierdo ---------- */
+.sb-pildora { overflow: hidden; }
+.sb-pildora::before {
+  left: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--sb-rojo);
+  box-shadow: 0 0 8px 1px rgba(255, 69, 50, 0.75), 0 0 22px 6px rgba(255, 69, 50, 0.32);
+}
+.sb-pildora::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(120% 140% at 0% 50%, rgba(255, 69, 50, 0.26), transparent 55%);
+}
+
+/* ---------- cliente: "Tu material" adentro de la bandeja de "Tu espacio", que llega hasta abajo ---------- */
+.sb:not(.is-equipo) .sb-nav { flex: 1 0 auto; }
+.sb-grupo--espacio { flex: 1 0 auto; }
+.sb-grupo--espacio > .sb-folder { width: auto; margin: 14px 8px 4px; }
+.sb-grupo--espacio > .sb-arbol { position: relative; z-index: 2; margin: 12px 6px 0; padding-bottom: 0; }
+.sb-grupo--espacio > .sb-arbol::before { display: none; }
+.sb-grupo--espacio > .sb-arbol > .sb-arbol__cab { background: none; padding-left: 6px; }
+/* la carpeta va sobre la bandeja: sus colores un tono más hondos para que se lea como objeto */
+.sb-grupo--espacio > .sb-folder { position: relative; z-index: 2; }
+
+/* ---------- buscador de la barra: panel con sugerencias ---------- */
+.sb-buscar span { text-align: left; }
+.bq-fondo { position: fixed; inset: 0; z-index: 9000; }
+.bq-panel {
+  --bq-fondo: #fbfaf7; --bq-t1: #1d1d1f; --bq-t3: #8a857d; --bq-linea: rgba(29, 29, 31, 0.1); --bq-sel: rgba(29, 29, 31, 0.06);
+  position: fixed; z-index: 9001; max-height: min(520px, calc(100vh - 32px)); display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 14px; background: var(--bq-fondo); color: var(--bq-t1); font-family: inherit;
+  box-shadow: 0 0 0 1px var(--bq-linea), 0 24px 60px -18px rgba(40, 30, 20, 0.45);
+  animation: bq-entra 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+html[data-modo="azul"] .bq-panel { --bq-fondo: #1f1d1c; --bq-t1: #f2eee8; --bq-t3: #8e867c; --bq-linea: rgba(255, 255, 255, 0.1); --bq-sel: rgba(255, 255, 255, 0.07); }
+@keyframes bq-entra { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
+.bq-panel svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.bq-campo { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 12px; border-bottom: 1px solid var(--bq-linea); color: var(--bq-t3); }
+.bq-campo input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--bq-t1); font: inherit; font-size: 15px; }
+.bq-campo input::placeholder { color: var(--bq-t3); }
+.bq-campo kbd { padding: 2px 6px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--bq-linea); font: inherit; font-size: 11px; }
+.bq-lista { list-style: none; margin: 0; padding: 6px; overflow-y: auto; }
+.bq-grupo { margin: 8px 8px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--bq-t3); }
+.bq-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.bq-item.is-sel { background: var(--bq-sel); }
+.bq-item__ico { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--bq-sel); color: var(--bq-t3); }
+.bq-item.is-sel .bq-item__ico { background: #c0392b; color: #fff; }
+.bq-item__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bq-item__txt b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bq-item__txt small { font-size: 12px; color: var(--bq-t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bq-item__ir { color: var(--bq-t3); opacity: 0; font-size: 13px; }
+.bq-item.is-sel .bq-item__ir { opacity: 1; }
+.bq-vacio { padding: 18px 12px; font-size: 13.5px; color: var(--bq-t3); }
+@media (prefers-reduced-motion: reduce) { .bq-panel { animation: none; } }
+
+/* "Tu material" con la barra plegada: un ícono de carpeta, separado de las secciones por una línea */
+.sb-material-riel { position: relative; z-index: 2; width: auto; margin: 10px 4px 0; border: 0; background: none; font: inherit; cursor: pointer; justify-content: center; padding: 0; }
+.sb-material-riel::before { content: ''; position: absolute; left: 10px; right: 10px; top: -6px; height: 1px; background: var(--sb-linea); }
+.sb.is-equipo .sb-material-riel { margin: 14px 10px 0; background: var(--sb-bandeja); }
+
+/* ---------- el rango en la credencial: sello con borde que brilla ----------
+   Borde de gradiente que gira despacio (rojo ATV → ámbar → crema) y letra en mayúsculas. Sin estrella (pedido del dueño, 2026-12-02). */
+.sb-cred__txt small { display: flex; align-items: center; gap: 6px; margin-top: 3px; overflow: visible; }
+.sb-rango {
+  --rango-giro: 0deg;
+  position: relative; display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #7a2a20; white-space: nowrap;
+  background:
+    linear-gradient(#fbf3e8, #f3e4d2) padding-box,
+    conic-gradient(from var(--rango-giro), #c0392b, #e6a82d, #fff3dc, #e6a82d, #c0392b) border-box;
+  border: 1.5px solid transparent;
+  box-shadow: 0 2px 8px -3px rgba(192, 57, 43, 0.5);
+  animation: sb-rango-gira 5s linear infinite;
+}
+html[data-modo="azul"] .sb-rango {
+  color: #ffd9a8;
+  background:
+    linear-gradient(#2a211c, #1f1915) padding-box,
+    conic-gradient(from var(--rango-giro), #dd5245, #e6a82d, #fff3dc, #e6a82d, #dd5245) border-box;
+}
+@property --rango-giro { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes sb-rango-gira { to { --rango-giro: 360deg; } }
+.sb-dias { color: var(--sb-t3); white-space: nowrap; }
+.sb-dias.is-poco { color: var(--sb-rojo); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .sb-rango { animation: none; } }
