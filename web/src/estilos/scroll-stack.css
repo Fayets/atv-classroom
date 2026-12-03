@@ -1,0 +1,41 @@
+/* =====================================================================
+   ScrollStack (React Bits, variante JS + CSS) con la estética de la landing. Solo se arma en el celular parado, en la
+   escena 02: las portadas se apilan al scrollear, la pila queda centrada en su lugar y la invitación va fija abajo.
+   ===================================================================== */
+.scroll-stack { position: relative; width: 100%; }
+.scroll-stack--contained { height: 100%; overflow-x: hidden; overflow-y: auto; }
+.scroll-stack__inner { position: relative; }
+.scroll-stack__slot { position: sticky; }
+/* sombra corta hacia arriba: separa la portada que entra sin dibujar una franja negra sobre la de atrás */
+.scroll-stack-card { position: relative; box-sizing: border-box; width: 100%; border-radius: 6px 18px 18px 18px; transform-origin: 50% 0; will-change: transform; box-shadow: 0 -4px 12px -8px rgba(0, 0, 0, 0.45); }
+.scroll-stack-card__shade { position: absolute; inset: 0; border-radius: inherit; background: #000; opacity: var(--scroll-stack-dim, 0); pointer-events: none; }
+
+/* la mesa como pila: arriba la pila (es la que scrollea, con data-libre para el viaje) y abajo, fija, la invitación */
+.mesa.mesa--pila { display: flex; flex-direction: column; gap: 12px; padding: 0 0 4px; overflow: hidden; }
+/* abajo, las portadas que suben se desvanecen en vez de cortarse en una línea recta (pedido del dueño, 03/12) */
+.mesa--pila .pila { flex: 1 1 0; min-height: 0; height: auto; overscroll-behavior: contain; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent); }
+.mesa--pila .pila::-webkit-scrollbar { display: none; }
+.mesa--pila .scroll-stack__inner { padding-inline: var(--gut); }
+/* la invitación sin caja: el fondo de la escena se ve detrás (antes era una tarjeta de fondo sólido) */
+.mesa--pila > .mesa-pie { flex: none; margin: 0 var(--gut); padding: 0; background: none; box-shadow: none; }
+.mesa--pila > .mesa-pie p { font-size: 17px; text-wrap: balance; }
+.mesa--pila > .mesa-pie .bt-largo { display: none; }
+.mesa--pila > .mesa-pie .bt-corto { display: inline; }
+/* celulares bajos: solo el botón (la pila necesita el alto) */
+@media (max-height: 760px) {
+  .mesa--pila > .mesa-pie p { display: none; }
+}
+
+/* Entrada de la pila (arreglo 03/12): antes aparecía cada portada sola (opacity 0 → 1 al quedar activa la escena) y,
+   mientras tanto, se veían las sombras de la pila sobre tarjetas vacías: bloques negros al volver a la escena. Ahora
+   entra la tarjeta entera (portada + sombra) y la portada adentro no tiene transición propia. */
+html.inmersivo .est--entregables .mesa--pila .portada { opacity: 1; transform: none; transition: none; }
+html.inmersivo .est--entregables .mesa--pila .scroll-stack-card { opacity: 0; transition: opacity 0.3s var(--curva); }
+html.inmersivo .est--entregables.activa .mesa--pila .scroll-stack-card { opacity: 1; transition-duration: 0.6s; }
+html.inmersivo .est--entregables.activa .mesa--pila .scroll-stack__slot:nth-child(2) .scroll-stack-card { transition-delay: 0.15s; }
+html.inmersivo .est--entregables.activa .mesa--pila .scroll-stack__slot:nth-child(3) .scroll-stack-card { transition-delay: 0.3s; }
+html.inmersivo .est--entregables.activa .mesa--pila .scroll-stack__slot:nth-child(4) .scroll-stack-card { transition-delay: 0.45s; }
+/* celular parado: el botón "Quiero mi Roadmap" de la escena 02 va centrado (pedido del dueño, 03/12); vale con pila y
+   sin pila (movimiento reducido) */
+@media (max-aspect-ratio: 85/100) { .est--entregables .mesa-pie .boton { justify-self: center; } }

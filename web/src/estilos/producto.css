@@ -4,51 +4,6 @@
    renglones cada 26 px, radio 6/20/20/20, la firma "Juan" en una pastilla roja monoespaciada.
    ===================================================================== */
 
-/* ---------- La hoja (entregables del capítulo 04) ---------- */
-.hoja {
-  position: relative;
-  padding: 26px clamp(20px, 3vw, 44px) 39px 54px;
-  border-radius: 6px 20px 20px 20px;
-  background-color: var(--hoja);
-  background-image:
-    linear-gradient(90deg, transparent 33px, rgba(192, 57, 43, 0.35) 33px, rgba(192, 57, 43, 0.35) 34.5px, transparent 34.5px),
-    repeating-linear-gradient(180deg, transparent 0 25px, rgba(36, 35, 33, 0.065) 25px 26px);
-  color: var(--carbon);
-  font-size: 15.5px;
-  line-height: 26px;
-  box-shadow: var(--sombra-hoja), inset 0 0 0 1px rgba(70, 52, 32, 0.12);
-  text-shadow: none;
-}
-.hoja::before { content: "Juan"; position: absolute; left: 54px; top: -10px; padding: 1px 9px; border-radius: 999px; background: var(--rojo); color: #fff; font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; line-height: 18px; }
-.hoja * { text-shadow: none !important; }
-.hoja-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 26px; margin-bottom: 26px; }
-.hoja-marca { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--carbon-2); }
-.hoja-marca .marca-j { width: 20px; height: 20px; font-size: 11px; border-radius: 6px; box-shadow: inset 0 -2px 0 var(--rojo); }
-.hoja-muestra { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--piedra); }
-.hoja-muestra::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--kraft); }
-.hoja-titulo { font-size: clamp(21px, 1.7vw, 26px); line-height: 26px; letter-spacing: -0.025em; font-weight: 500; }
-.hoja-para { margin-top: 0; font-size: 14px; color: var(--piedra); }
-@media (max-width: 560px) { .hoja-titulo-b { display: block; } .hoja-titulo-sep { display: none; } }
-.hoja-sec { margin-top: 26px; }
-.hoja-sec h4 { font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: var(--rojo); line-height: 26px; }
-.hoja-sec p { text-wrap: pretty; }
-.hoja-metricas { list-style: none; margin-top: 26px; display: grid; gap: 0; }
-.hoja-metricas li { position: relative; display: flex; justify-content: space-between; align-items: center; height: 26px; padding: 0 10px; font-size: 13.5px; }
-.hoja-metricas li i { position: absolute; left: 0; top: 4px; bottom: 4px; width: calc(var(--v) * 100%); min-width: 6%; border-radius: 3px; background: rgba(36, 35, 33, 0.08); z-index: -0; }
-.hoja-metricas li span, .hoja-metricas li b { position: relative; z-index: 1; }
-.hoja-metricas li b { font-weight: 500; font-variant-numeric: tabular-nums; }
-.hoja-metricas li.alerta i { background: rgba(192, 57, 43, 0.2); }
-.hoja-metricas li.alerta b { color: var(--rojo); }
-.historias { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
-.historias li { position: relative; aspect-ratio: 9 / 16; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 10px 9px; border-radius: 10px; overflow: hidden; background: linear-gradient(180deg, #3a342e, #1c1916); color: #f6f1e8; line-height: 1.25; }
-.historias li::before { content: ""; position: absolute; left: 8px; right: 8px; top: 7px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.9) var(--lleno, 100%), rgba(255, 255, 255, 0.25) 0); }
-.historias li:nth-child(1)::before { --lleno: 25%; }
-.historias li:nth-child(2)::before { --lleno: 50%; }
-.historias li:nth-child(3)::before { --lleno: 75%; }
-.historia-n { position: absolute; top: 14px; right: 9px; font-family: var(--mono); font-size: 9px; opacity: 0.6; }
-.historia-tipo { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: #f0a596; }
-.historia-tx { font-size: 12.5px; font-weight: 500; letter-spacing: -0.01em; }
-
 /* ---------- La interfaz de Juan IA (estación 5 y demo) ---------- */
 
 /* la ventana de la app */

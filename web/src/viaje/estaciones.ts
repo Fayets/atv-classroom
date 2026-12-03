@@ -17,7 +17,7 @@ export type Accion =
   | { tipo: "ir"; estacion: string }
   | { tipo: "panel"; panel: Panel; detalle?: string }
   | { tipo: "formulario" };
-export type Panel = "conocimiento" | "entregables";
+export type Panel = "conocimiento";
 
 export type Estacion = { id: string; cap: number; escena: number; titulo: string; accion: { texto: string; hacer: Accion } | null };
 

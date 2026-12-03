@@ -183,81 +183,62 @@ html.inmersivo [data-libre] { touch-action: pan-y; overscroll-behavior: contain;
 .escena--lista ~ .ui :is(.est--inicio, .est--plan) .zona-3d::before { opacity: 0; }
 .est--plan .zona-3d { position: relative; }
 
-/* ---------- 02 · Entregables: el Roadmap al centro y tres entregables alrededor ---------- */
+/* ---------- 02 · Entregables: la portada del Roadmap al centro y tres portadas alrededor ---------- */
 .est--entregables { justify-content: flex-start; }
 .est--entregables .est-texto { max-width: none; }
 .est--entregables .t-est > span { display: inline; }
 .mesa { flex: 1 1 0; min-height: 0; max-height: 640px; margin-top: clamp(14px, 2.6vh, 26px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "setting roadmap oferta" "perfil roadmap pie"; gap: clamp(12px, 1.4vw, 22px); max-width: 1320px; }
-.roadmap { grid-area: roadmap; }
-.pieza--setting { grid-area: setting; }
-.pieza--oferta { grid-area: oferta; }
-.pieza--perfil { grid-area: perfil; }
+.portada--roadmap { grid-area: roadmap; }
+.portada--setting { grid-area: setting; }
+.portada--oferta { grid-area: oferta; }
+.portada--perfil { grid-area: perfil; }
 .mesa-pie { grid-area: pie; align-self: end; display: grid; gap: 14px; justify-items: start; }
 .mesa-pie p { font-size: clamp(14px, 1.1vw, 16px); line-height: 1.5; max-width: 34ch; }
-.pieza, .roadmap { position: relative; display: flex; flex-direction: column; min-height: 0; padding: 14px 16px 14px; border-radius: 6px 18px 18px 18px; background: var(--hoja); color: var(--carbon); box-shadow: var(--sombra-hoja), inset 0 0 0 1px rgba(70, 52, 32, 0.12); }
-.pieza *, .roadmap * { text-shadow: none !important; }
-.pieza-cab, .roadmap-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.pieza-nombre { font-size: clamp(14.5px, 1.1vw, 16.5px); letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; }
-.pieza-ej { flex: none; display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--piedra); white-space: nowrap; }
-.pieza-ej::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--kraft); }
-/* el cuerpo muestra lo que entra; si no entra todo, se desvanece abajo (el documento completo está en "Ver completo") */
-.pieza-cuerpo { flex: 1 1 auto; min-height: 0; margin-top: 8px; padding-bottom: 14px; overflow: hidden; font-size: 12.5px; line-height: 1.45; -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent); mask-image: linear-gradient(#000 calc(100% - 18px), transparent); }
-.pieza-ver { flex: none; align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; height: 30px; margin-top: 4px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 500; color: var(--carbon); white-space: nowrap; box-shadow: inset 0 0 0 1px var(--linea-clara); transition: background-color 0.2s; }
-.pieza-ver svg { width: 12px; height: 12px; }
-.pieza-ver:hover { background: #f1ebe0; }
-.pieza-rot { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: var(--rojo); }
-.pieza-rot--obj { margin-top: 10px; }
-.pieza-tx { margin-top: 3px; color: var(--carbon-2); }
-.chat-mini { display: grid; gap: 6px; margin-top: 6px; }
-.chat-mini li { max-width: 90%; padding: 7px 10px; border-radius: 14px 14px 14px 4px; background: #ece5da; font-size: 12px; line-height: 1.38; }
-.chat-mini .de-vos { justify-self: end; border-radius: 14px 14px 4px 14px; background: var(--carbon); color: var(--hoja); }
-.chat-mini .escribiendo { display: flex; gap: 4px; padding: 9px 11px; }
-.chat-mini .escribiendo i { width: 6px; height: 6px; border-radius: 50%; background: #a49d92; }
-.pieza--oferta .pieza-cuerpo { display: grid; grid-template-rows: auto auto 1fr; gap: 6px; align-content: start; }
-.antes { padding: 9px 12px; border-radius: 12px; background: #efe9de; color: var(--piedra); }
-.antes .pieza-tx { text-decoration: line-through; text-decoration-color: rgba(192, 57, 43, 0.6); }
-.flecha-oferta { justify-self: center; color: var(--rojo); }
-.flecha-oferta svg { width: 15px; height: 15px; }
-.despues { padding: 9px 12px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px rgba(192, 57, 43, 0.45); }
-.despues ol { margin-top: 4px; display: grid; gap: 3px; padding-left: 16px; list-style: decimal; }
-.perfil-cab { display: flex; align-items: center; gap: 10px; }
-.perfil-avatar { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--carbon); color: var(--hoja); font-family: var(--mono); font-size: 11px; box-shadow: 0 0 0 2px var(--hoja), 0 0 0 3.5px var(--rojo); }
-.perfil-nombre { display: grid; line-height: 1.3; }
-.perfil-nombre b { font-size: 13px; font-weight: 500; }
-.perfil-nombre span { font-size: 11px; color: var(--piedra); }
-.perfil-bio { margin-top: 8px; font-size: 12.5px; line-height: 1.45; }
-.perfil-bio mark { padding: 0 3px; border-radius: 3px; background: rgba(192, 57, 43, 0.1); color: var(--rojo-hondo); }
-.perfil-llamado { margin-top: 4px; font-weight: 500; }
-.perfil-destacados { display: flex; gap: 12px; margin-top: 10px; }
-.perfil-destacados li { display: grid; justify-items: center; gap: 4px; font-size: 10px; line-height: 1.2; color: var(--carbon-2); white-space: nowrap; }
-.perfil-destacados i { width: 30px; height: 30px; border-radius: 50%; background: #f1ebe0; box-shadow: inset 0 0 0 1.5px var(--linea-clara); }
-/* el Roadmap */
-.roadmap { padding: 16px 20px 16px; }
-.roadmap-marca { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
-.roadmap-marca .marca-j { width: 22px; height: 22px; }
-.roadmap-titulo { margin-top: 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: clamp(22px, 1.9vw, 30px); letter-spacing: -0.035em; white-space: nowrap; }
-.roadmap-titulo span { font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--piedra); }
-.roadmap-diag { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: #f1ebe0; font-size: 12.5px; line-height: 1.45; color: var(--carbon-2); }
-.roadmap-diag b { display: block; margin-bottom: 2px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--rojo); }
-.roadmap-etapas { position: relative; flex: 1 1 auto; min-height: 0; margin-top: 12px; display: grid; align-content: start; gap: clamp(8px, 1.4vh, 14px); overflow: hidden; -webkit-mask-image: linear-gradient(#000 calc(100% - 16px), transparent); mask-image: linear-gradient(#000 calc(100% - 16px), transparent); padding-bottom: 12px; }
-.roadmap-etapas::before { content: ""; position: absolute; left: 13.5px; top: 14px; bottom: 26px; width: 1.5px; background: linear-gradient(var(--rojo), rgba(192, 57, 43, 0.12)); }
-.roadmap-etapas li { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; }
-.etapa-n { position: relative; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--hoja); box-shadow: inset 0 0 0 1.5px var(--rojo); font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--rojo); }
-.roadmap-etapas li:first-child .etapa-n { background: var(--rojo); color: #fff; }
-.etapa-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-top: 3px; }
-.etapa-cab b { font-size: 15px; font-weight: 500; letter-spacing: -0.02em; }
-.etapa-cab span { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; color: var(--piedra); white-space: nowrap; }
-.etapa-tarea { margin-top: 2px; font-size: 12.5px; line-height: 1.4; color: var(--carbon-2); }
-.etapa-ent { display: inline-flex; align-items: center; gap: 6px; margin-top: 5px; padding: 2px 8px; border-radius: 6px; background: rgba(192, 57, 43, 0.08); font-size: 11.5px; font-weight: 500; white-space: nowrap; }
-.etapa-ent::before { content: ""; flex: none; width: 8px; height: 10px; border: 1.4px solid var(--rojo); border-radius: 2px; }
-/* al llegar: el Roadmap se escribe de a una etapa y las piezas entran alrededor */
-html.inmersivo .est--entregables :is(.pieza, .roadmap-etapas li) { opacity: 0; transform: translateY(10px); transition: opacity 0.3s var(--curva), transform 0.3s var(--curva); }
-html.inmersivo .est--entregables.activa :is(.pieza, .roadmap-etapas li) { opacity: 1; transform: none; transition-duration: 0.6s, 0.7s; }
-html.inmersivo .est--entregables.activa .roadmap-etapas li { transition-delay: calc(0.25s + var(--i) * 0.14s); }
-html.inmersivo .est--entregables.activa .pieza--setting { transition-delay: 0.45s; }
-html.inmersivo .est--entregables.activa .pieza--oferta { transition-delay: 0.6s; }
-html.inmersivo .est--entregables.activa .pieza--perfil { transition-delay: 0.75s; }
-@media (prefers-reduced-motion: reduce) { html.inmersivo .est--entregables :is(.pieza, .roadmap-etapas li) { opacity: 1; transform: none; transition: none; } }
+/* las portadas: el papel, la marca arriba, la rama (como el "MÓDULO" de las portadas del Classroom) y el nombre a la
+   izquierda, el dibujo de la rama a la derecha, la firma y el isotipo abajo. Todo se mide con el ancho de la portada. */
+.portada {
+  --papel: #e9e5de; --tinta: #1f1e1c; --azul: #0c1438; --gris: #8a867f;
+  position: relative; container-type: inline-size; min-height: 0; min-width: 0; overflow: hidden; display: flex;
+  border-radius: 6px 18px 18px 18px; color: var(--tinta);
+  background: radial-gradient(120% 90% at 25% 15%, #efebe5, transparent 70%), var(--papel);
+  box-shadow: var(--sombra-hoja), inset 0 0 0 1px rgba(70, 52, 32, 0.12);
+}
+/* adentro: los cqi se miden con el ancho de la portada */
+.pt-in {
+  flex: 1 1 auto; min-width: 0; min-height: 0; display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "cab cab" "texto dibujo" "pie pie"; column-gap: 4cqi; padding: 5cqi 5.5cqi 4.6cqi;
+}
+.portada * { text-shadow: none !important; }
+.pt-cab, .pt-pie { display: flex; justify-content: space-between; gap: 12px; font-family: var(--mono); font-size: clamp(7.5px, 2.1cqi, 10.5px); letter-spacing: 0.26em; text-transform: uppercase; color: var(--gris); white-space: nowrap; }
+.pt-cab { grid-area: cab; }
+.pt-pie { grid-area: pie; align-items: flex-end; line-height: 1.65; }
+.pt-pie b { font-weight: 600; color: var(--tinta); }
+.pt-iso { flex: none; width: clamp(12px, 4.4cqi, 24px); height: auto; aspect-ratio: 205 / 281; color: var(--tinta); }
+.pt-texto { grid-area: texto; align-self: center; display: grid; justify-items: start; gap: 2.6cqi; min-width: 0; }
+.pt-rama { display: inline-flex; align-items: center; gap: 0.7em; padding: 0.6em 0.95em 0.55em; border-radius: 3px; background: var(--azul); color: #f4f1ea; font-family: var(--mono); font-size: clamp(7.5px, 2cqi, 10.5px); font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap; }
+.pt-rama-logo { width: 1.9em; height: 1.9em; margin: -0.45em 0 -0.45em -0.45em; border-radius: 22%; }
+.pt-titulo { display: grid; font-size: 6.6cqi; font-weight: 500; letter-spacing: -0.035em; line-height: 0.96; text-transform: uppercase; }
+.pt-titulo span { white-space: nowrap; }
+.pt-dibujo { grid-area: dibujo; position: relative; min-height: 0; }
+/* el dibujo sale de la portada de la rama: recortado, con el papel vuelto transparente */
+.pt-dibujo > img:first-child { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pt-logo { position: absolute; width: clamp(28px, 12cqi, 64px); height: auto; aspect-ratio: 1; border-radius: 23%; box-shadow: 0 8px 16px -8px rgba(40, 28, 18, 0.55); }
+.portada--perfil .pt-logo { right: 0; top: 4%; transform: rotate(7deg); }
+/* el Roadmap, parado y más grande: el nombre arriba y el camino abajo */
+.portada--roadmap .pt-in { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-areas: "cab" "texto" "dibujo" "pie"; row-gap: 3cqi; padding: 4.4cqi 5cqi 4cqi; }
+.portada--roadmap .pt-texto { align-self: start; margin-top: 5cqi; gap: 3cqi; }
+.portada--roadmap .pt-titulo { display: flex; flex-wrap: wrap; column-gap: 0.26em; font-size: 10.5cqi; }
+
+.portada--roadmap .pt-dibujo > img:first-child { top: 3cqi; height: calc(100% - 4cqi); object-position: center bottom; }
+/* al llegar: primero el Roadmap y después las otras portadas alrededor */
+html.inmersivo .est--entregables .portada { opacity: 0; transform: translateY(10px); transition: opacity 0.3s var(--curva), transform 0.3s var(--curva); }
+html.inmersivo .est--entregables.activa .portada { opacity: 1; transform: none; transition-duration: 0.6s, 0.7s; }
+html.inmersivo .est--entregables.activa .portada--roadmap { transition-delay: 0.2s; }
+html.inmersivo .est--entregables.activa .portada--setting { transition-delay: 0.4s; }
+html.inmersivo .est--entregables.activa .portada--oferta { transition-delay: 0.55s; }
+html.inmersivo .est--entregables.activa .portada--perfil { transition-delay: 0.7s; }
+@media (prefers-reduced-motion: reduce) { html.inmersivo .est--entregables .portada { opacity: 1; transform: none; transition: none; } }
 
 /* ---------- 03 · Preguntas frecuentes: la respuesta se abre (una por vez) ---------- */
 .est--preguntas { justify-content: center; }
@@ -303,9 +284,6 @@ html.inmersivo .est--entregables.activa .pieza--perfil { transition-delay: 0.75s
 @media (min-height: 1000px) and (min-aspect-ratio: 85/100) {
   .est--entregables { justify-content: center; }
   .mesa { max-height: 660px; }
-  .pieza-cuerpo, .roadmap-diag, .etapa-tarea { font-size: 13.5px; }
-  .etapa-cab b { font-size: 16px; }
-  .etapa-ent { font-size: 12px; }
 }
 @media (min-width: 1800px) {
   .est { padding-left: calc(var(--riel) + max(var(--gut), (100vw - 1640px) / 2)); padding-right: max(var(--gut), (100vw - 1640px) / 2); }
@@ -317,13 +295,10 @@ html.inmersivo .est--entregables.activa .pieza--perfil { transition-delay: 0.75s
   .nodo-nombres, .hero-proceso { display: none; }
   .nodo-marca:not(.nodo-caras) { width: 38px; height: 38px; }
   .nodo-caras i { width: 26px; height: 26px; font-size: 8.5px; }
-  .roadmap-diag { display: none; }
-  .roadmap-titulo { margin-top: 6px; }
-  .etapa-tarea { display: none; }
 }
 @media (max-width: 1180px) and (min-aspect-ratio: 85/100) { .nodo-nombres { display: none; } }
 
-/* ---------- Celular acostado y pantallas muy bajas: todo más compacto; las piezas de la escena 02 en lista ---------- */
+/* ---------- Celular acostado y pantallas muy bajas: todo más compacto; las portadas de la escena 02 en dos columnas ---------- */
 @media (min-aspect-ratio: 85/100) and (max-height: 520px) {
   :root { --barra: 52px; }
   .est { padding-top: calc(var(--barra) + var(--seg-arriba) + 6px); padding-bottom: calc(70px + var(--seg-abajo)); }
@@ -357,10 +332,14 @@ html.inmersivo .est--entregables.activa .pieza--perfil { transition-delay: 0.75s
   .nodo-tx .nodo-mas { display: none; }
   .t-est { font-size: clamp(22px, 7vh, 34px); }
   .rotulo-est { margin-bottom: 8px; }
-  .mesa { display: flex; flex-direction: column; gap: 12px; max-width: 760px; max-height: none; margin-top: 10px; padding: 2px 6px 18px 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(242, 236, 226, 0.18) transparent; }
-  .mesa > * { flex: none; }
-  .pieza-cuerpo, .roadmap-etapas { overflow: visible; -webkit-mask-image: none; mask-image: none; padding-bottom: 0; }
-  .roadmap-diag, .etapa-tarea { display: block; }
+  .mesa { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 12px; max-width: 760px; max-height: none; margin-top: 10px; padding: 2px 6px 18px 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(242, 236, 226, 0.18) transparent; }
+  .mesa > * { flex: 0 0 calc(50% - 6px); }
+  .mesa > .mesa-pie { flex-basis: 100%; }
+  .portada { aspect-ratio: 1280 / 760; }
+  .portada .pt-in, .portada--roadmap .pt-in { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "cab cab" "texto dibujo" "pie pie"; row-gap: 0; padding: 5cqi 5.5cqi 4.6cqi; }
+  .portada--roadmap .pt-texto { align-self: center; margin-top: 0; gap: 2.6cqi; }
+  .portada--roadmap .pt-titulo { display: grid; font-size: 6.6cqi; }
+  .portada--roadmap .pt-dibujo > img:first-child { inset: 0; height: 100%; object-position: center; }
   .faq { margin-top: 10px; }
   .faq summary { padding: 10px 0; }
   .est--plan { padding-top: calc(var(--barra) + var(--seg-arriba) + 4px); padding-bottom: calc(66px + var(--seg-abajo)); }
@@ -422,9 +401,11 @@ html.inmersivo .est--entregables.activa .pieza--perfil { transition-delay: 0.75s
   .est--entregables .t-est > span { display: block; }
   .mesa { display: flex; flex-direction: column; gap: 14px; max-height: none; margin: 14px calc(-1 * var(--gut)) 0; padding: 4px var(--gut) 24px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
   .mesa > * { flex: none; }
-  .pieza-cuerpo, .roadmap-etapas { overflow: visible; -webkit-mask-image: none; mask-image: none; padding-bottom: 0; }
-  .roadmap-etapas::before { bottom: 14px; }
-  .pieza-ver { margin-top: 12px; }
+  .portada { aspect-ratio: 1280 / 760; }
+  .portada .pt-in, .portada--roadmap .pt-in { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "cab cab" "texto dibujo" "pie pie"; row-gap: 0; padding: 5cqi 5.5cqi 4.6cqi; }
+  .portada--roadmap .pt-texto { align-self: center; margin-top: 0; gap: 2.6cqi; }
+  .portada--roadmap .pt-titulo { display: grid; font-size: 6.6cqi; }
+  .portada--roadmap .pt-dibujo > img:first-child { inset: 0; height: 100%; object-position: center; }
   .mesa-pie { padding-top: 6px; }
 
   /* 03 · el signo arriba (chico), el título y las preguntas */
@@ -445,7 +426,7 @@ html.inmersivo .est--entregables.activa .pieza--perfil { transition-delay: 0.75s
 /* celulares bajos (iPhone con Safari, 375×667, 320×568): las tres fuentes en columna a la izquierda y el cerebro a la
    derecha, así entra entero; en los más bajos, además, sin el sello (la marca ya está arriba en la barra) */
 @media (max-aspect-ratio: 85/100) and (max-height: 620px) { .sello { display: none; } }
-@media (max-aspect-ratio: 85/100) and (max-height: 700px) {
+@media (max-aspect-ratio: 85/100) and (max-height: 600px) {
   .est--inicio .cta-fila { margin-top: 12px; }
   .hero-mapa { margin-top: 10px; }
   .nodos { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: repeat(3, auto); align-content: center; gap: 6px 8px; }
@@ -454,7 +435,8 @@ html.inmersivo .est--entregables.activa .pieza--perfil { transition-delay: 0.75s
   .nodo--dinero { grid-row: 2; }
   .nodo--clientes { grid-row: 3; }
   .nodo-zona { grid-column: 2; grid-row: 1 / span 3; }
-  .nodo-btn, .nodo--dinero .nodo-btn { width: 100%; flex-direction: row; align-items: center; gap: 7px; padding: 4px 10px 4px 4px; border-radius: 12px; }
+  .nodo--yo, .nodo--dinero, .nodo--clientes { display: grid; }
+  .nodo-btn, .nodo--dinero .nodo-btn { flex-direction: row; align-items: center; gap: 7px; padding: 4px 10px 4px 4px; border-radius: 12px; }
   .nodo-marca:not(.nodo-caras) { width: 28px; height: 28px; }
   .nodo-icono svg { width: 15px; height: 15px; }
   .nodo-caras i { width: 20px; height: 20px; margin-left: -2px; font-size: 6.5px; letter-spacing: 0; }
@@ -483,7 +465,7 @@ html.inmersivo .est--entregables.activa .pieza--perfil { transition-delay: 0.75s
   .nodo--dinero .nodo-btn { flex-direction: column; align-items: flex-start; gap: 5px; padding: 7px 10px; }
   .nodo-btn { padding-right: 10px; }
 }
-@media (max-width: 370px) and (max-aspect-ratio: 85/100) and (max-height: 700px) {
+@media (max-width: 370px) and (max-aspect-ratio: 85/100) and (max-height: 600px) {
   .nodo--dinero .nodo-btn { flex-direction: row; align-items: center; gap: 7px; padding: 4px 10px 4px 4px; }
 }
 
@@ -499,7 +481,11 @@ html.inmersivo .est--entregables.activa .pieza--perfil { transition-delay: 0.75s
 :is(html.lectura, html:not(.js)) .nodos { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 :is(html.lectura, html:not(.js)) .mesa { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); grid-template-areas: none; grid-template-rows: none; margin-top: 28px; }
 :is(html.lectura, html:not(.js)) .mesa > * { grid-area: auto; }
-:is(html.lectura, html:not(.js)) :is(.pieza-cuerpo, .roadmap-etapas) { overflow: visible; -webkit-mask-image: none; mask-image: none; }
+:is(html.lectura, html:not(.js)) .portada { aspect-ratio: 1280 / 760; }
+:is(html.lectura, html:not(.js)) .portada .pt-in, :is(html.lectura, html:not(.js)) .portada--roadmap .pt-in { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "cab cab" "texto dibujo" "pie pie"; row-gap: 0; padding: 5cqi 5.5cqi 4.6cqi; }
+:is(html.lectura, html:not(.js)) .portada--roadmap .pt-texto { align-self: center; margin-top: 0; gap: 2.6cqi; }
+:is(html.lectura, html:not(.js)) .portada--roadmap .pt-titulo { display: grid; font-size: 6.6cqi; }
+:is(html.lectura, html:not(.js)) .portada--roadmap .pt-dibujo > img:first-child { inset: 0; height: 100%; object-position: center; }
 :is(html.lectura, html:not(.js)) .faq { max-width: none; max-height: none; }
 :is(html.lectura, html:not(.js)) .est--plan { text-align: center; }
 :is(html.lectura, html:not(.js)) .plan-cta { margin-top: 28px; }
@@ -525,12 +511,22 @@ html.inmersivo .est--entregables.activa .pieza--perfil { transition-delay: 0.75s
 .hero-proceso i::after { animation-name: proceso-flecha; }
 @keyframes proceso-flecha { 0% { transform: translateX(0); opacity: 0; } 20%, 80% { opacity: 1; } 100% { transform: translateX(26px); opacity: 0; } }
 
-/* 02 · "No solo es un plan." acompaña; "Son entregables." es lo que se lee */
-.est--entregables .t-est > .t-est-previo { display: block; margin-bottom: 0.06em; font-size: 0.52em; font-weight: 500; letter-spacing: -0.03em; color: var(--marfil-2); }
-.est--entregables .t-est > .rojo { display: block; }
+/* 02 · "No solo es un plan." acompaña; "Son entregables." es lo que se lee. Más grande y con más contraste (pedido del
+   dueño, 02/12): la primera línea en marfil pleno y el rojo con un halo suave. */
+.est--entregables .t-est { font-size: clamp(30px, min(4.3vw, 7.4vh), 72px); }
+.est--entregables .t-est > .t-est-previo { display: block; margin-bottom: 0.08em; font-size: 0.6em; font-weight: 500; letter-spacing: -0.035em; color: var(--marfil); }
+.est--entregables .t-est > .rojo { display: block; text-shadow: 0 0 0.9em rgba(214, 64, 46, 0.38); }
+@media (max-aspect-ratio: 85/100) {
+  .est--entregables .t-est { font-size: clamp(31px, min(11vw, 5.6vh), 54px); }
+  .est--entregables .t-est > .t-est-previo { text-shadow: 0 0 20px rgba(14, 13, 12, 0.9); }
+  .est--entregables .t-est > .rojo { text-shadow: 0 0 0.8em rgba(214, 64, 46, 0.4), 0 0 20px rgba(14, 13, 12, 0.9); }
+}
+@media (min-aspect-ratio: 85/100) and (max-height: 520px) { .est--entregables .t-est { font-size: clamp(24px, 8vh, 36px); } }
 /* la columna del botón: la frase y el botón juntos, centrados en su lugar (no colgando al fondo) */
 .mesa-pie { align-self: center; gap: 16px; }
 .mesa-pie p { font-size: clamp(19px, 1.5vw, 24px); font-weight: 500; letter-spacing: -0.02em; line-height: 1.25; max-width: 18ch; color: var(--marfil); }
+/* PC angosta: la columna del botón no alcanza para el texto largo; va el corto (no se sale por el borde) */
+@media (max-width: 1180px) and (min-aspect-ratio: 85/100) { .mesa-pie .bt-largo { display: none; } .mesa-pie .bt-corto { display: inline; } }
 
 /* laptops bajas: la píldora del proceso entra, más chica */
 @media (max-height: 800px) and (min-aspect-ratio: 85/100) {
@@ -548,42 +544,84 @@ html.inmersivo .est--entregables.activa .pieza--perfil { transition-delay: 0.75s
 }
 @media (max-aspect-ratio: 85/100) and (max-height: 620px) { .hero-proceso { display: none; } }
 
-/* ---------- 02 · el Roadmap con la forma del real (Loom de Franco, 02/12): embudo, semanas en checklist, libros ---------- */
-.rm-embudo { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 10px 0 8px; padding: 0; }
-.rm-embudo li { position: relative; display: grid; gap: 2px; min-width: 0; padding: 7px 8px 9px; overflow: hidden; border-radius: 8px; background: rgba(70, 52, 32, 0.06); }
-.rm-embudo li::after { content: ""; position: absolute; left: 0; bottom: 0; width: var(--w); height: 4px; border-radius: 0 3px 3px 0; background: linear-gradient(90deg, #3a3633, #c0392b); }
-.rm-embudo b { font-size: 19px; font-weight: 600; letter-spacing: -0.035em; line-height: 1; }
-.rm-embudo span { overflow: hidden; font-size: 10.5px; line-height: 1.2; color: rgba(36, 35, 33, 0.62); white-space: nowrap; text-overflow: ellipsis; }
-.rm-embudo em { font: 700 9.5px/1.2 var(--mono); font-style: normal; letter-spacing: 0.02em; color: #c0392b; white-space: nowrap; }
-.rm-semanas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-height: 0; margin-top: 8px; }
-.rm-semana { min-width: 0; padding: 9px 10px 10px; border-radius: 10px; background: #fffdf9; box-shadow: inset 0 0 0 1px rgba(70, 52, 32, 0.13); }
-.rm-semana-cab { display: grid; gap: 1px; margin-bottom: 7px; }
-.rm-semana-cab b { font-size: 13px; font-weight: 600; }
-.rm-semana-cab span { font-size: 11px; line-height: 1.3; color: rgba(36, 35, 33, 0.62); }
-.rm-semana ul { list-style: none; display: grid; gap: 5px; margin: 0; padding: 0; }
-.rm-semana li { display: grid; grid-template-columns: 13px 28px minmax(0, 1fr); align-items: start; gap: 6px; font-size: 11.5px; line-height: 1.3; }
-.rm-semana li i { position: relative; width: 13px; height: 13px; margin-top: 1px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px rgba(36, 35, 33, 0.32); }
-.rm-semana li.hecho i { background: #2f9e5b; box-shadow: none; }
-.rm-semana li.hecho i::after { content: ""; position: absolute; left: 4px; top: 1.5px; width: 3.5px; height: 7px; border: solid #fff; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
-.rm-semana li.hecho .rm-tarea { color: rgba(36, 35, 33, 0.5); text-decoration: line-through; text-decoration-color: rgba(36, 35, 33, 0.3); }
-.rm-dia { padding-top: 2px; font: 700 9px/1.2 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: #c0392b; }
-.rm-libros { margin-top: 10px; }
-.rm-libros-tit { font: 700 9.5px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: rgba(36, 35, 33, 0.55); }
-/* los entregables como libros parados en un estante */
-.rm-libros ul { list-style: none; display: flex; align-items: flex-end; gap: 6px; margin: 5px 0 0; padding: 0 4px 0; border-bottom: 4px solid rgba(70, 52, 32, 0.28); border-radius: 0 0 2px 2px; }
-.rm-libros li { --libro: #2b2927; flex: 1; min-width: 0; display: flex; align-items: flex-end; height: 62px; padding: 6px 6px 7px 11px; border-radius: 3px 6px 6px 3px; color: #fbf7f0;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0 5px, rgba(255, 255, 255, 0.12) 5px 6px, transparent 6px), linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 40%), var(--libro);
-  box-shadow: 0 5px 10px -6px rgba(0, 0, 0, 0.55); font-size: 10.5px; font-weight: 600; line-height: 1.2; }
-.rm-libros li:nth-child(2) { --libro: #c0392b; height: 70px; }
-.rm-libros li:nth-child(3) { --libro: #6b4a32; height: 58px; }
-.rm-libros li:nth-child(4) { --libro: #3d5a4a; height: 66px; }
-.rm-libros li span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-/* laptops bajas: el diagnóstico ya se ocultaba; los libros más bajos */
-@media (max-height: 800px) and (min-aspect-ratio: 85/100) { .rm-libros li { height: 46px; } .rm-libros li:nth-child(2) { height: 52px; } .rm-semana li:nth-child(3) { display: none; } }
+
+/* 01 en el celular parado (pedido del dueño, 02/12): "Tu negocio → Juan IA → …" debajo de la promesa y el botón al
+   final, debajo del cerebro. En PC sigue como antes (botón debajo de la promesa, el proceso debajo del cerebro). */
+.est--inicio .cta-fila--movil, .est--inicio .hero-proceso--movil { display: none; }
 @media (max-aspect-ratio: 85/100) {
-  .rm-semanas { grid-template-columns: minmax(0, 1fr); }
-  .rm-embudo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .rm-embudo b { font-size: 17px; }
-  .rm-libros ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 8px 8px; padding-bottom: 0; }
-  .rm-libros li, .rm-libros li:nth-child(n) { height: 52px; font-size: 12px; }
+  .est--inicio .cta-fila--pc, .est--inicio .hero-proceso--pc { display: none; }
+  .est--inicio .hero-proceso--movil { display: flex; width: fit-content; margin-top: 14px; }
+  .est--inicio .cta-fila--movil { display: flex; flex: none; justify-content: center; margin-top: 2px; }
+  .est--inicio .hero-mapa { margin-top: 6px; }
+}
+@media (max-aspect-ratio: 85/100) and (max-height: 620px) { .est--inicio .hero-proceso--movil { display: none; } }
+
+/* 01, la píldora "Tu negocio → Juan IA → Roadmap + entregables" en el lugar del sello "Juan IA · Powered by ATV"
+   (pedidos del dueño, 02/12 y 03/12). En el celular parado el sello se va y la píldora queda centrada debajo de la
+   promesa; en PC va arriba del título, donde estaba el sello (antes iba debajo del cerebro). En los dos, animada: se
+   enciende "Tu negocio", una luz recorre la flecha, se enciende "Juan IA", otra luz, y "Roadmap + entregables" brilla
+   en rojo junto con el borde. En modo lectura o sin JS no hay píldora y queda el sello. */
+.est--inicio .hero-proceso { --hp-r: 46px; animation: hp-borde 4.2s ease-in-out infinite 2.6s; }
+.est--inicio .hero-proceso > span, .est--inicio .hero-proceso > b { animation: hp-paso 4.2s ease-in-out infinite; }
+.est--inicio .hero-proceso > .hp-juan { animation-delay: 1.3s; }
+.est--inicio .hero-proceso > b { animation-name: hp-final; animation-delay: 2.6s; }
+.est--inicio .hero-proceso > i::after { display: block; left: -8px; width: 8px; opacity: 0; animation: hp-flecha 4.2s linear infinite 0.5s; }
+.est--inicio .hero-proceso > i + span + i::after { animation-delay: 1.8s; }
+@keyframes hp-paso { 0%, 30%, 100% { color: var(--marfil-2); text-shadow: 0 0 20px rgba(14, 13, 12, 0.9); } 10% { color: #fff; text-shadow: 0 0 8px rgba(255, 250, 240, 0.85), 0 0 18px rgba(255, 250, 240, 0.45); } }
+@keyframes hp-final { 0%, 34%, 100% { text-shadow: 0 0 20px rgba(14, 13, 12, 0.9); } 12% { color: #ff6a55; text-shadow: 0 0 12px rgba(214, 64, 46, 0.75); } }
+@keyframes hp-flecha { 0% { transform: translateX(0); opacity: 0; } 4% { opacity: 1; } 18% { transform: translateX(var(--hp-r)); opacity: 1; } 21%, 100% { transform: translateX(var(--hp-r)); opacity: 0; } }
+@keyframes hp-borde { 0%, 34%, 100% { box-shadow: inset 0 0 0 1px var(--marfil-4); } 12% { box-shadow: inset 0 0 0 1px rgba(214, 64, 46, 0.7), 0 0 18px rgba(214, 64, 46, 0.25); } }
+@media (prefers-reduced-motion: reduce) {
+  .est--inicio .hero-proceso, .est--inicio .hero-proceso > span, .est--inicio .hero-proceso > b { animation: none; }
+  .est--inicio .hero-proceso > i::after { display: none; }
+}
+/* PC: arriba del título, alineada a la izquierda como el texto (en pantallas muy bajas sigue oculta, como el sello) */
+@media (min-aspect-ratio: 85/100) and (min-height: 521px) {
+  html.inmersivo .est--inicio .sello { display: none; }
+  .est--inicio .hero-proceso--pc { display: flex; width: fit-content; margin: 0 0 clamp(18px, 3.4vh, 32px); }
+}
+@media (min-aspect-ratio: 85/100) and (max-height: 800px) { .est--inicio .hero-proceso { --hp-r: 36px; } }
+@media (min-aspect-ratio: 85/100) and (max-height: 520px) { .est--inicio .hero-proceso--pc { display: none; } }
+/* celular parado: sin sello, la píldora centrada debajo de la promesa */
+@media (max-aspect-ratio: 85/100) {
+  .est--inicio .sello { display: none; }
+  .est--inicio .hero-proceso--movil { margin: 14px auto 4px; }
+  .est--inicio .hero-proceso { --hp-r: 26px; }
+}
+
+/* 01 · la tarjeta "+US$20M para clientes" muestra una llamada real con clientes en vez del ícono (pedido del dueño,
+   03/12): una miniatura rectangular con las esquinas redondeadas, en la proporción de la captura (sin deformar), con el
+   mismo borde fino que las tarjetas. El alto acompaña a cada tamaño de pantalla (--llamada-h). */
+.nodo-marca.nodo-llamada { --llamada-h: 46px; position: relative; width: auto; height: var(--llamada-h); aspect-ratio: 240 / 102; border-radius: 8px; overflow: hidden; background: #151311; box-shadow: 0 6px 16px -10px #000; }
+.nodo-llamada img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.85) contrast(1.04); }
+.nodo-llamada::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(242, 236, 226, 0.16); pointer-events: none; }
+@media (max-height: 800px) and (min-aspect-ratio: 85/100) { .nodo-marca.nodo-llamada { --llamada-h: 40px; } }
+@media (min-aspect-ratio: 85/100) and (max-height: 520px) { .nodo-marca.nodo-llamada { --llamada-h: 30px; border-radius: 6px; } }
+@media (max-aspect-ratio: 85/100) { .nodo-marca.nodo-llamada { --llamada-h: clamp(22px, 6.4vw, 34px); border-radius: 7px; } .nodo--clientes .nodo-btn { gap: 8px; padding-right: 10px; } }
+@media (max-aspect-ratio: 85/100) and (max-height: 600px) { .nodo-marca.nodo-llamada { --llamada-h: 28px; border-radius: 6px; } }
+
+/* =====================================================================
+   Ajustes del superior del dueño (03/12/2026).
+   ===================================================================== */
+/* cifras con el formato "+285k USD": el número primero y "USD" chico al lado, en la misma línea (antes "+US$285K") */
+.nodo-cifra .mon.mon--usd, .cifra .mon.mon--usd { margin: 0 0 0 -0.08em; font-size: 0.42em; letter-spacing: 0.02em; vertical-align: baseline; }
+
+/* 01 · la promesa como una frase normal, toda del mismo tamaño; la cifra en rojo y "USD" después */
+.est--inicio .t-hero.t-promesa { font-size: clamp(28px, min(3.3vw, 6vh), 56px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.1; color: var(--marfil); text-wrap: pretty; }
+.t-promesa .hero-cifra { display: inline-block; margin: 0; font-size: 1em; line-height: inherit; letter-spacing: inherit; color: var(--rojo-luz); white-space: nowrap; }
+.t-promesa .gira { display: inline-flex; align-items: baseline; }
+.t-promesa .gira-pista > span, .t-promesa .gira-medida > span { white-space: pre; }
+@media (min-aspect-ratio: 85/100) and (max-height: 520px) { .est--inicio .t-hero.t-promesa { font-size: clamp(20px, 6.2vh, 28px); } }
+@media (max-aspect-ratio: 85/100) { .est--inicio .t-hero.t-promesa { font-size: clamp(24px, 7.4vw, 38px); } }
+@media (max-aspect-ratio: 85/100) and (max-height: 600px) { .est--inicio .t-hero.t-promesa { font-size: clamp(22px, 6.8vw, 30px); } }
+
+/* celular parado: barra solo con la marca de ATV, el menú y un botón chico con la flecha; sin la franja de abajo
+   (botón contextual, "01 / 4" y la línea), y ese lugar pasa al contenido */
+@media (max-aspect-ratio: 85/100) {
+  .barra-sep, .barra-producto { display: none; }
+  .barra-acciones .boton--chico.barra-cta { width: 92px; padding: 0; justify-content: center; gap: 0; }
+  .barra-acciones .barra-cta .boton-tx { display: none; }
+  .barra-acciones .boton--chico.barra-cta .boton-flecha { display: grid; }
+  .pie-ui { display: none; }
+  .est, .est--plan { padding-bottom: calc(20px + var(--seg-abajo)); }
 }

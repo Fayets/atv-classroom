@@ -6,6 +6,7 @@ import "@/estilos/producto.css";
 import "@/estilos/formulario.css";
 import "@/estilos/capas.css";
 import "@/estilos/legal.css";
+import "@/estilos/scroll-stack.css";
 
 export const metadata: Metadata = {
   title: "Juan IA — Tu Roadmap y entregables para escalar tu negocio",
@@ -16,10 +17,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#0e0d0c", width: "device-width", initialScale: 1, viewportFit: "cover", colorScheme: "dark" };
 
-/* Antes de pintar: "js" activa el modo inmersivo (pantalla fija, sin scroll de página). "?lectura" (o haber elegido
-   "Ver todo como página") lo cambia por el modo lectura: las mismas estaciones como una página normal y accesible.
-   Sin JS no se agrega nada y la página queda en modo lectura. */
-const ARRANQUE = `(function(){var h=document.documentElement;h.classList.add('js');var p=location.pathname;if(/[?&]lectura/.test(location.search))h.classList.add('lectura');else if(p==='/'||p==='/index.html')h.classList.add('inmersivo');})();`;
+/* Antes de pintar: "js" activa el modo inmersivo (pantalla fija, sin scroll de página). El modo lectura (las mismas
+   estaciones como una página normal) ya no se puede elegir: no hay "?lectura" ni "Ver todo como página" (pedido del
+   dueño, 03/12). Solo queda si el navegador no corre JS: no se agrega nada y la página se ve como página. */
+const ARRANQUE = `(function(){var h=document.documentElement;h.classList.add('js');var p=location.pathname;if(p==='/'||p==='/index.html')h.classList.add('inmersivo');})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   preload("/fonts/HelveticaNowDisplay-Medium.woff2", { as: "font", type: "font/woff2", crossOrigin: "" });

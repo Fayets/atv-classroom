@@ -17,8 +17,8 @@ import { Flecha, Icono, MarcaJ } from "./piezas";
    - Riel de capítulos (izquierda), "Explorar" (arriba a la derecha), botón contextual (abajo), progreso.
    - Capas enfocadas (paneles y formulario): congelan el viaje, atrapan el foco, Escape cierra y se vuelve al mismo
      lugar.
-   - Modo lectura (?lectura, o sin JS): las mismas estaciones como una página normal, para quien no puede o no quiere
-     usar la experiencia inmersiva. */
+   - Modo lectura: solo sin JS (las mismas estaciones como una página normal). Ya no se puede elegir: se sacaron
+     "?lectura" y los enlaces "Ver todo el contenido como página" (pedido del dueño, 03/12). */
 
 type Capa = { tipo: "panel"; id: IdPanel; detalle?: string } | { tipo: "formulario" } | { tipo: "explorar" } | null;
 
@@ -102,7 +102,7 @@ export function Experiencia({ children }: { children: ReactNode }) {
     });
 
     const paneles = [...(escenario.current?.querySelectorAll<HTMLElement>("[data-est]") ?? [])].map((el) => ({
-      el, k: Number(el.dataset.est), hasta: Number(el.dataset.hasta ?? el.dataset.est),
+      el, k: Number(el.dataset.est), hasta: Number(el.dataset.hasta ?? el.dataset.est), lado: 0,
     }));
     // zonas: dónde tiene que entrar el objeto 3D de cada estación según el layout actual. Una zona escondida (mide 0)
     // también se manda: así el motor sabe que en esa pantalla el objeto no entra y no lo dibuja detrás del texto.
@@ -125,9 +125,18 @@ export function Experiencia({ children }: { children: ReactNode }) {
     let conFuentes = false;
 
     const dom = (p: number) => {
-      for (const { el, k, hasta } of paneles) {
+      for (const panel of paneles) {
+        const { el, k, hasta } = panel;
         const d = p < k ? k - p : p > hasta ? p - hasta : 0;
         const vis = 1 - suave((d - 0.08) / 0.26);
+        // las listas con scroll propio (la pila de entregables) se acomodan cuando la escena deja de verse: si quedó
+        // arriba del viaje vuelven al principio, si quedó abajo, al final. Así, al volver bajando se arranca de cero y
+        // al volver subiendo se sigue desde el final (antes quedaban donde se habían dejado, p. ej. ya apiladas).
+        const lado = vis >= 0.003 ? 0 : p < k ? -1 : 1;
+        if (lado !== panel.lado) {
+          panel.lado = lado;
+          if (lado) for (const s of el.querySelectorAll<HTMLElement>("[data-libre]")) s.scrollTop = lado < 0 ? 0 : s.scrollHeight;
+        }
         if (Math.abs(vis - previo[k]) > 0.002) {
           previo[k] = vis;
           el.style.setProperty("--v", vis.toFixed(3));
@@ -255,7 +264,6 @@ export function Experiencia({ children }: { children: ReactNode }) {
       </div>
 
       <div className="ui" inert={abierta || undefined}>
-        <a className="saltar" href="?lectura">Ver todo el contenido como página</a>
         <header className="barra">
           <Link className="barra-marca" href="/" aria-label="Juan IA, volver al inicio" onClick={(e) => { if (viaje.current) { e.preventDefault(); irA(0, true); } }}>
             <img src="/logo/aumenta-tu-valor-blanco.svg" alt="Aumenta tu valor" width="72" height="24" />
@@ -267,7 +275,7 @@ export function Experiencia({ children }: { children: ReactNode }) {
               <span className="explorar-ico" aria-hidden="true"><i /><i /><i /></span>
             </button>
             {/* en "Tu Roadmap" la invitación ya está en la escena: el botón de la barra se esconde (sin mover nada) */}
-            <button type="button" className={`boton boton--chico barra-cta${estacion === N - 1 ? " barra-cta--oculto" : ""}`} data-accion="formulario" data-cta="barra" aria-hidden={estacion === N - 1 || undefined} tabIndex={estacion === N - 1 ? -1 : undefined}>
+            <button type="button" className={`boton boton--chico barra-cta${estacion === N - 1 ? " barra-cta--oculto" : ""}`} data-accion="formulario" data-cta="barra" aria-label="Quiero mi Roadmap" aria-hidden={estacion === N - 1 || undefined} tabIndex={estacion === N - 1 ? -1 : undefined}>
               <span className="boton-tx"><span className="bt-largo">Quiero mi Roadmap</span><span className="bt-corto">Mi Roadmap</span></span><span className="boton-flecha"><Flecha /></span>
             </button>
           </div>
@@ -320,7 +328,7 @@ export function Experiencia({ children }: { children: ReactNode }) {
             )}
             {/* el formulario trae su propio encabezado (con el cierre) y la hoja de Juan IA */}
             {capa.tipo === "formulario" && <Formulario alCerrar={cerrar} />}
-            {capa.tipo === "panel" && <ContenidoPanel id={capa.id} detalle={capa.detalle} />}
+            {capa.tipo === "panel" && <ContenidoPanel id={capa.id} />}
             {capa.tipo === "explorar" && (
               <div className="pn-cuerpo">
                 <ol className="mapa">
@@ -338,7 +346,6 @@ export function Experiencia({ children }: { children: ReactNode }) {
                   <button type="button" className="boton" onClick={() => setCapa({ tipo: "formulario" })} data-cta="explorar">
                     <span className="boton-tx"><span className="bt-largo">Quiero mi Roadmap y entregables</span><span className="bt-corto">Quiero mi Roadmap</span></span><span className="boton-flecha"><Flecha /></span>
                   </button>
-                  <a className="enlace" href="?lectura">Ver todo el contenido como página</a>
                 </div>
               </div>
             )}
