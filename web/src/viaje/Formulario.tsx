@@ -24,6 +24,10 @@ const CLAVE = "atv-plan-v1";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // los renglones de la hoja: uno por pregunta, en el mismo orden
 const RENGLONES = ["Lo que vendés", "Lo que facturás hoy", "A dónde querés llegar", "Lo que te frena", "Te lo enviamos a"];
+// la hoja muestra de a 5 renglones (pedido del dueño, 03/12): con más preguntas hay más hojas (6 → 5 + 1, 20 → 4 de 5).
+// Al frente va la hoja de la pregunta actual; con las flechas de abajo se miran las otras. Con 5 preguntas, una sola hoja.
+const POR_HOJA = 5;
+const HOJAS = Math.ceil(RENGLONES.length / POR_HOJA);
 
 function validar(paso: number, r: Respuestas): Partial<Record<Campo, string>> {
   const e: Partial<Record<Campo, string>> = {};
@@ -50,6 +54,7 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
   const [errores, setErrores] = useState<Partial<Record<Campo, string>>>({});
   const [estado, setEstado] = useState<"editando" | "enviando" | "ok" | "error">("editando");
   const [resultado, setResultado] = useState<{ segmento: Segmento; prueba: boolean; planUrl?: string; fecha: string } | null>(null);
+  const [vista, setVista] = useState<{ hoja: number; paso: number; fin: boolean } | null>(null); // la hoja que se eligió mirar
   const enviando = useRef(false);
   const empezado = useRef(false);
   const navego = useRef(false); // el foco se mueve solo después de que la persona cambia de paso (nunca al cargar)
@@ -96,12 +101,13 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
 
   const cambiar = <K extends Campo>(k: K, v: Respuestas[K]) => {
     setR((x) => ({ ...x, [k]: v }));
+    setVista(null); // al responder, al frente la hoja de la pregunta: así se ve cómo se anota
     if (errores[k]) setErrores((x) => ({ ...x, [k]: undefined }));
     if (estado === "error") setEstado("editando");
   };
   const empezar = () => { if (!empezado.current) { empezado.current = true; medir("form_inicio", {}, { unaVez: true }); } };
 
-  const ir = (n: number) => { navego.current = true; setErrores({}); setPaso(n); };
+  const ir = (n: number) => { navego.current = true; setErrores({}); setVista(null); setPaso(n); };
   const siguiente = (desde = paso, datos = r) => {
     const e = validar(desde, datos);
     if (Object.keys(e).length) { setErrores(e); raiz.current?.querySelector<HTMLElement>("[aria-invalid='true']")?.focus(); return; }
@@ -205,16 +211,22 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
   ];
   const listas = [r.negocio.trim().length >= 3, !!r.rango, r.objetivo.trim().length >= 3, !!r.freno, nom.length >= 2 && EMAIL.test(mail)];
   const hechas = listas.filter(Boolean).length;
+  const hojaDelPaso = Math.floor((fin ? RENGLONES.length - 1 : paso) / POR_HOJA);
+  const verHoja = vista && vista.paso === paso && vista.fin === !!fin ? vista.hoja : hojaDelPaso;
+  const primero = verHoja * POR_HOJA;
+  const mirar = (h: number) => setVista({ hoja: h, paso, fin: !!fin });
   const hoja = (
     <aside className="fp-mesa" aria-label="Tu Roadmap, con lo que vas respondiendo">
+      <div className={`fp-pila${HOJAS > 1 ? " fp-pila--varias" : ""}`}>
       <div className={`fp-hoja${fin ? " fp-hoja--fin" : ""}`}>
         <div className="fp-hoja-cab">
           <span className="fp-hoja-marca"><MarcaJ />Juan IA</span>
           <span className="fp-hoja-estado">{fin ? "Recibido" : estado === "enviando" ? "Enviando…" : `${hechas} de ${TOTAL} respuestas`}</span>
         </div>
         <p className="fp-hoja-titulo">{nombre ? `El Roadmap de ${nombre}` : "El Roadmap de tu negocio"}</p>
-        <ol className="fp-renglones">
-          {RENGLONES.map((rotulo, i) => {
+        <ol className="fp-renglones" key={verHoja} start={primero + 1}>
+          {RENGLONES.slice(primero, primero + POR_HOJA).map((rotulo, j) => {
+            const i = primero + j;
             const v = valores[i];
             const clase = `fp-renglon${v ? " lleno" : ""}${!fin && i === paso ? " actual" : ""}`;
             const contenido = <><span className="fp-renglon-r">{rotulo}</span><span className="fp-renglon-v">{v}</span></>;
@@ -229,7 +241,15 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
             );
           })}
         </ol>
+        {HOJAS > 1 ? (
+          <div className="fp-hojas">
+            <button type="button" onClick={() => mirar(verHoja - 1)} disabled={verHoja === 0} aria-label="Hoja anterior"><Flecha /></button>
+            <span className="fp-hojas-num" aria-live="polite">Hoja {verHoja + 1} de {HOJAS}</span>
+            <button type="button" onClick={() => mirar(verHoja + 1)} disabled={verHoja === HOJAS - 1} aria-label="Hoja siguiente"><Flecha /></button>
+          </div>
+        ) : null}
         {fin ? <div className="fp-sello" aria-hidden="true"><b>Recibido</b><span>{fin.fecha}</span></div> : null}
+      </div>
       </div>
     </aside>
   );

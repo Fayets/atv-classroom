@@ -1,10 +1,18 @@
-# CONTEXTO · Landing Juan IA (rama `atv-landing`)
+# CONTEXTO · Landing Juan IA (rama `landing-01`, antes `atv-landing`)
 
 La bitácora técnica completa e histórica está en la compu de Bruno: `D:\Landings - Copy\ATV\CONTEXTO.md` (sección R).
 Este archivo vive en el repo para que cualquiera que siga el proyecto (otra cuenta de Claude, otra compu) tenga lo
 último sin depender de esa copia. **No reemplaza** a esa bitácora: suma la sección S.
 
 ---
+
+## S.3 · La hoja del formulario de a 5 renglones (03/12/2026)
+
+Pedido del dueño: la hoja del costado del formulario (donde se van anotando las respuestas) muestra **como mucho 5
+renglones**; con más preguntas hay más hojas (6 → 5 + 1, 20 → 4 de 5), con "‹ Hoja N de M ›" abajo. Al frente va la hoja
+de la pregunta actual. Con las 5 preguntas de hoy hay una sola hoja y **se ve igual que antes**. Código: `POR_HOJA` en
+`web/src/viaje/Formulario.tsx` y `.fp-pila` / `.fp-hojas` en `web/src/estilos/formulario.css`. Detalle y pruebas:
+`D:Landings - CopyATVCONTEXTO.md` §R.19.
 
 ## S · Refinamiento comercial, copy y conversión (02/12/2026)
 

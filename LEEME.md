@@ -1,5 +1,7 @@
 # ATV Landing · Juan IA
 
+Esta versión vive en la rama [`landing-01`](https://github.com/Fayets/atv-classroom/tree/landing-01). La alternativa de `ATV-LANDING 0` se mantiene en [`landing-02`](https://github.com/Fayets/atv-classroom/tree/landing-02) del mismo repositorio.
+
 - `web/`: la landing actual. **Juan IA · experiencia inmersiva a pantalla completa** (Next.js 16 + Three.js).
   La pantalla no scrollea: la rueda, el trackpad, el dedo o el teclado recorren 4 escenas (Inicio, Entregables,
   Preguntas frecuentes, Tu Roadmap) dentro del universo de partículas de Juan IA. Juan IA es el único producto. `npm run dev` en `web/` → http://localhost:5191. Build: `npx next build` → `web/out/`.

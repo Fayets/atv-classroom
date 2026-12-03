@@ -128,8 +128,7 @@ html:not(.js) .form-acciones, html:not(.js) .form-cuerpo { display: none; }
 /* ---------- la mesa y la hoja de Juan IA ---------- */
 .fp-mesa { position: relative; padding: 38px 30px 30px; background: var(--noche); box-shadow: inset 1px 0 0 var(--marfil-5); overflow: clip; }
 .fp-hoja {
-  position: sticky;
-  top: 38px;
+  position: relative;
   padding: 26px 22px 26px 54px;
   border-radius: 6px 20px 20px 20px;
   background-color: var(--hoja);
@@ -170,9 +169,24 @@ html:not(.js) .form-acciones, html:not(.js) .form-cuerpo { display: none; }
 .fp-sello b { font-size: 21px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; line-height: 26px; }
 .fp-sello span { font-size: 11.5px; letter-spacing: 0.06em; line-height: 16px; }
 @keyframes sello { from { opacity: 0; transform: rotate(-6deg) scale(1.5); } 55% { opacity: 1; } }
+/* de a 5 renglones por hoja (pedido del dueño, 03/12). La pila es la que queda fija al bajar (antes lo hacía la hoja).
+   Con más de 5 preguntas: atrás asoma la hoja siguiente y abajo se pasa de hoja. Con 5, una sola hoja y nada de esto. */
+.fp-pila { position: sticky; top: 38px; }
+.fp-pila--varias::before { content: ""; position: absolute; inset: 0; border-radius: 6px 20px 20px 20px; background: #ebe5da; box-shadow: var(--sombra-hoja), inset 0 0 0 1px rgba(70, 52, 32, 0.12); transform: rotate(-1.6deg) translate(-6px, 9px); }
+.fp-pila--varias .fp-renglones { min-height: 260px; animation: hoja-pasa 0.35s var(--curva); }
+@keyframes hoja-pasa { from { opacity: 0; transform: translateY(8px); } }
+.fp-hojas { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; padding-top: 12px; border-top: 1px solid rgba(36, 35, 33, 0.1); }
+.fp-hojas-num { font-size: 12.5px; font-weight: 500; color: var(--piedra); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fp-hojas button { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--carbon); box-shadow: inset 0 0 0 1px rgba(36, 35, 33, 0.2); transition: color 0.2s, box-shadow 0.2s, opacity 0.2s; }
+.fp-hojas button svg { width: 14px; height: 14px; }
+.fp-hojas button:first-child svg { transform: rotate(180deg); }
+.fp-hojas button:hover:not(:disabled) { color: var(--rojo); box-shadow: inset 0 0 0 1px var(--rojo); }
+.fp-hojas button:focus-visible { outline: 2px solid var(--rojo); outline-offset: 2px; }
+.fp-hojas button:disabled { opacity: 0.3; cursor: default; }
 
 @media (prefers-reduced-motion: reduce) {
-  .form-cuerpo, .fp-sello, .fp-renglon.actual .fp-renglon-v:empty::before { animation: none; }
+  .form-cuerpo, .fp-sello, .fp-renglon.actual .fp-renglon-v:empty::before, .fp-pila--varias .fp-renglones { animation: none; }
+  .fp-pila--varias::before { transform: translate(-6px, 9px); }
   .form-linea i { transition: none; }
 }
 
@@ -188,7 +202,7 @@ html:not(.js) .form-acciones, html:not(.js) .form-cuerpo { display: none; }
   .opcion span { min-height: 44px; padding: 8px 14px; font-size: 15px; }
   .form-acciones { margin-top: 20px; }
   .fp-mesa { padding-top: 30px; }
-  .fp-hoja { top: 30px; }
+  .fp-pila { top: 30px; }
   .fp-renglon-v { -webkit-line-clamp: 1; }
   .fp-hoja-pie { display: none; }
 }
@@ -212,7 +226,8 @@ html:not(.js) .form-acciones, html:not(.js) .form-cuerpo { display: none; }
   .fp-hoja-titulo { order: 1; flex: 1; min-width: 0; margin: 0; font-size: 15.5px; }
   .fp-hoja-estado { order: 2; }
   .fp-hoja:not(.fp-hoja--fin) .fp-hoja-estado { display: none; }
-  .fp-renglones, .fp-hoja-pie, .fp-sello { display: none; }
+  .fp-pila { position: static; }
+  .fp-renglones, .fp-hoja-pie, .fp-sello, .fp-hojas, .fp-pila--varias::before { display: none; }
   .form-progreso { margin: 18px 0 24px; }
   .form-preg { font-size: clamp(22px, 6.9vw, 32px); }
   .form-nota { display: block; }
