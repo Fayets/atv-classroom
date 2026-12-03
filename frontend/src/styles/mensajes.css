@@ -735,7 +735,7 @@ html .app-header__menu-logout:hover { background: rgba(215, 0, 21, 0.06); color:
 .alta-pendientes li small { font-size: 12px; color: var(--m-t4, #8e8e93); }
 .alta-pendientes li button { flex: none; border: 0; border-radius: 7px; padding: 6px 10px; background: var(--m-relleno, #f2f2f7); font: inherit; font-size: 12.5px; font-weight: 600; color: var(--m-acento, #c0392b); cursor: pointer; }
 
-.alta-sena { display: grid; gap: 6px; margin-bottom: 12px; padding: 10px 12px; border-radius: 10px; background: #fff8e6; box-shadow: inset 0 0 0 1px #f2d48a; }
+.alta-sena { display: grid; gap: 6px; margin-bottom: 12px; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--m-aviso) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-aviso) 40%, transparent); }
 .alta-sena > b { font-size: 12.5px; color: #8a5a00; }
 .alta-sena__fila { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
 .alta-sena__fila button.is-si { flex: none; border: 0; border-radius: 7px; padding: 5px 10px; background: var(--m-acento, #c0392b); color: #fff; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -776,27 +776,27 @@ html .app-header__menu-logout:hover { background: rgba(215, 0, 21, 0.06); color:
 .msj-grupo { border-radius: 8px; transition: background-color 0.12s, box-shadow 0.12s; }
 .msj-grupo.is-inactivos { margin-top: 14px; padding-top: 6px; border-top: 1px solid rgba(var(--m-osc, 0, 0, 0), 0.06); border-radius: 0; }
 .msj-grupo.is-inactivos .msj-fila__nombre { color: var(--m-t4, #8e8e93); }
-.msj-grupo.is-soltar { background: rgba(10, 100, 214, 0.08); box-shadow: inset 0 0 0 1.5px rgba(10, 100, 214, 0.45); border-radius: 8px; }
+.msj-grupo.is-soltar { background: var(--m-acento-suave); box-shadow: inset 0 0 0 1.5px var(--m-acento); border-radius: 12px; }
 .msj-fila[draggable='true'] { cursor: grab; }
 .msj-fila[draggable='true']:active { cursor: grabbing; }
 
 /* Señas: pagaron la seña y todavía no tienen onboarding (no tienen chat) */
-.msj-sena { display: flex; align-items: baseline; gap: 8px; }
+.msj-sena { display: flex; align-items: center; gap: 8px; }
 .msj-sena .msj-fila__nombre { flex: 1; min-width: 0; }
 .msj-sena__dias { flex: none; font-size: 11px; color: var(--m-t4, #8e8e93); font-variant-numeric: tabular-nums; }
-.msj-sena.is-atrasada .msj-sena__dias { color: #c46a00; font-weight: 600; }
-.msj-sena.is-activo .msj-sena__dias { color: rgba(255, 255, 255, 0.85); }
+.msj-sena.is-atrasada .msj-sena__dias { color: var(--m-aviso); font-weight: 600; }
+.msj-sena.is-activo .msj-sena__dias { color: var(--m-t3); }
 .msj-sena-panel { width: 100%; max-width: 520px; margin: 48px auto; padding: 0 24px; display: grid; gap: 14px; align-content: start; align-self: start; box-sizing: border-box; }
-.msj-sena-panel__eyebrow { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #c46a00; }
+.msj-sena-panel__eyebrow { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--m-aviso); }
 .msj-sena-panel h2 { margin: 0; font-size: 24px; font-weight: 650; letter-spacing: -0.01em; }
 .msj-sena-panel dl { margin: 0; display: grid; border-radius: 12px; background: var(--m-panel, #f5f5f7); overflow: hidden; }
 .msj-sena-panel dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid rgba(var(--m-osc, 0, 0, 0), 0.05); font-size: 13.5px; }
 .msj-sena-panel dl > div:first-child { border-top: 0; }
 .msj-sena-panel dt { color: var(--m-t3, #6e6e73); }
 .msj-sena-panel dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-.msj-sena-panel dd.is-atrasada { color: #c46a00; }
-.msj-sena-panel__notas { padding: 10px 14px; border-radius: 12px; background: #fff8e6; box-shadow: inset 0 0 0 1px #f2d48a; }
-.msj-sena-panel__notas span { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #8a5a00; }
+.msj-sena-panel dd.is-atrasada { color: var(--m-aviso); }
+.msj-sena-panel__notas { padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--m-aviso) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-aviso) 40%, transparent); }
+.msj-sena-panel__notas span { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--m-aviso); }
 .msj-sena-panel__notas p { margin: 4px 0 0; font-size: 13.5px; white-space: pre-wrap; }
 .msj-sena-panel__ayuda { margin: 0; font-size: 13px; color: var(--m-t3, #6e6e73); line-height: 1.5; }
 .msj-sena-panel__boton { justify-self: start; padding: 10px 18px; border: 0; border-radius: 9px; background: var(--m-acento, #c0392b); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -1300,9 +1300,10 @@ html .app-header__menu-logout:hover { background: rgba(215, 0, 21, 0.06); color:
 
 /* #seguimiento (solo Mauri): recordar las clases a nombre de otra cuenta */
 .seg { display: flex; flex-direction: column; height: 100%; min-height: 0; color: var(--m-t1, #1d1d1f); }
-.seg__head { display: flex; align-items: baseline; gap: 10px; padding: 14px 22px; border-bottom: 1px solid var(--m-linea, #ececf0); }
-.seg__head h2 { margin: 0; font-size: 17px; }
-.seg__head span { font-size: 12px; color: var(--m-t4, #8e8e93); }
+/* Cabecera como la de un chat (ícono del canal + nombre + qué es), igual que el resto de Mensajes. */
+.seg__head { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 22px; border-bottom: 1px solid var(--m-linea, #ececf0); }
+.seg__titulo b { font-size: 14px; font-weight: 600; color: var(--m-t1); }
+.seg__titulo > span { font-size: 12px; color: var(--m-t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .seg__volver { display: none; border: 0; background: none; font-size: 22px; color: var(--m-t3, #6e6e73); cursor: pointer; }
 .seg__cuerpo { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 26px; padding: 20px 24px 28px; align-content: start; }
 .seg__col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
@@ -1341,14 +1342,14 @@ html .app-header__menu-logout:hover { background: rgba(215, 0, 21, 0.06); color:
 .seg__pie > span { font-size: 13px; color: var(--m-t3, #6e6e73); }
 .seg__enviar { border: 0; border-radius: 9px; padding: 10px 18px; background: var(--m-acento, #c0392b); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 .seg__enviar:disabled { opacity: .45; cursor: default; }
-.seg__ok { margin: 0; padding: 9px 12px; border-radius: 9px; background: rgba(46, 125, 91, .1); color: var(--m-ok, #2e7d5b); font-size: 13px; font-weight: 600; }
+.seg__ok { margin: 0; padding: 9px 12px; border-radius: 9px; background: color-mix(in srgb, var(--m-ok) 12%, transparent); color: var(--m-ok); font-size: 13px; font-weight: 600; }
 .seg__envios { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .seg__envios li { display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px; border: 1px solid var(--m-linea, #ececf0); border-radius: 9px; background: var(--m-tarjeta, #fff); font-size: 13px; }
 .seg__envio-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .seg__envio-txt small { color: var(--m-t3, #6e6e73); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .seg__envios button { border: 0; background: none; color: var(--m-acento, #c0392b); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
 .seg__estado { flex: none; min-width: 78px; font-size: 12px; font-weight: 700; color: var(--m-t3, #6e6e73); }
-.seg__estado.is-pendiente { color: #b0632e; }
+.seg__estado.is-pendiente { color: var(--m-aviso); }
 .seg__estado.is-enviado { color: var(--m-ok, #2e7d5b); }
 .seg__estado.is-error { color: var(--m-acento, #c0392b); }
 @media (max-width: 899px) {
@@ -1411,8 +1412,13 @@ html .app-header__menu-logout:hover { background: rgba(215, 0, 21, 0.06); color:
 
 /* Área VA: "Enviar como" arriba de la caja de mensaje */
 .msj-como { display: flex; align-items: center; gap: 8px; margin: 0 0 6px 4px; font-size: 12px; color: var(--m-t3, #6e6e73); }
-.msj-como select { border: 1px solid var(--m-borde, #d9d9de); border-radius: 7px; padding: 3px 6px; background: var(--m-campo, #fff); color: var(--m-t1, #1d1d1f); font: inherit; font-size: 12.5px; font-weight: 600; }
-.msj-como.is-otro select { border-color: var(--m-acento, #c0392b); color: var(--m-acento, #c0392b); }
+/* "Enviar como" como las pastillas de cuentas de #seguimiento: la cara de quién manda y su nombre. */
+.msj-como__pastilla { display: inline-flex; align-items: center; gap: 6px; padding: 3px 4px 3px 4px; border: 1px solid var(--m-linea2); border-radius: 999px; background: var(--m-tarjeta); }
+.msj-como select { appearance: none; -webkit-appearance: none; border: 0; padding: 0 18px 0 0; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238e8e93' stroke-width='1.5'/%3E%3C/svg%3E") right 4px center no-repeat; color: var(--m-t1); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.msj-como select:focus-visible { outline: none; }
+.msj-como__pastilla:focus-within { box-shadow: 0 0 0 2px var(--m-acento-suave); }
+.msj-como.is-otro .msj-como__pastilla { border-color: var(--m-acento); background: var(--m-acento-suave); }
+.msj-como.is-otro select { color: var(--m-acento); }
 /* Desplegables (Enviar como, Programar…): en Windows la lista se dibuja con el fondo de la caja, que es
    transparente, y en modo azul quedaba texto claro sobre blanco. Fondo y texto explícitos, del tema. */
 .msj-root select option,
@@ -1459,12 +1465,16 @@ html .app-header__menu-logout:hover { background: rgba(215, 0, 21, 0.06); color:
 .msj-panel__vencido b { font-size: 13px; }
 .msj-panel__vencido span { color: var(--m-t2, #3a3a3c); }
 .msj-panel__datos dd.is-vencido { color: var(--m-acento, #c0392b); font-weight: 600; }
-.msj-panel__vencido.is-gracia { background: rgba(176, 99, 46, .12); color: #b0632e; }
+.msj-panel__vencido.is-gracia { background: color-mix(in srgb, var(--m-aviso) 12%, transparent); color: var(--m-aviso); }
 .msj-panel__gracia { display: flex; align-items: center; gap: 7px; margin-top: 4px; color: var(--m-t1, #1d1d1f); font-weight: 600; cursor: pointer; }
-.msj-panel__gracia input { margin: 0; accent-color: var(--m-acento, #c0392b); }
+.msj-panel__gracia input { margin: 0; width: 15px; height: 15px; accent-color: var(--m-acento, #c0392b); }
 /* "En vivo" abajo del título "Mensajes", como una línea chica con el punto que late. */
 .msj-lateral__marca { flex-wrap: wrap; row-gap: 2px; }
 .msj-lateral__marca > .msj-estado { flex-basis: 100%; }
 .msj-estado.is-on::before { animation: msj-vivo 2s ease-in-out infinite; box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.5); }
 @keyframes msj-vivo { 0% { box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.5); } 70%, 100% { box-shadow: 0 0 0 6px rgba(52, 199, 89, 0); } }
 @media (prefers-reduced-motion: reduce) { .msj-estado.is-on::before { animation: none; } }
+
+/* Casillas y desplegables de #seguimiento con el rojo de la app */
+.seg input[type='checkbox'] { accent-color: var(--m-acento); }
+.seg select { padding: 8px 12px; border: 1px solid var(--m-linea2); border-radius: 10px; background: var(--m-tarjeta); color: var(--m-t1); font: inherit; font-size: 13px; }

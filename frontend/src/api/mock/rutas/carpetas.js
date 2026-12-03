@@ -133,6 +133,20 @@ function fichaDe(c) {
     observaciones: [{ autor: c.cliente.responsable || 'Equipo', texto: 'Arrancó con buen ritmo; revisar la oferta en la próxima llamada.', created_at: iso(1440 * 10) }],
     proximos_pasos: [{ fecha_llamada: dia(-6), mentor: c.cliente.responsable || 'Alejandro', contenido: 'Armar el seguimiento a 24 y 72 horas y medir las agendas semanales.', link: 'https://fathom.video/share/ejemplo-1' }],
     archivos,
+    // Lo que suma la ficha real (clientes_service.ficha): su onboarding, el WhatsApp de la pregunta 1 y sus cierres.
+    onboarding: (() => {
+      const o = onboardings().find((x) => x.cliente_id === id)
+      return o ? { id: o.id, completo: o.pasos.formulario } : null
+    })(),
+    whatsapp: { numero: `+54 9 11 ${String(4000 + id).padStart(4, '0')}-${String(1000 + id * 7).slice(-4)}`, link: `https://wa.me/54911${String(4000 + id).padStart(4, '0')}${String(1000 + id * 7).slice(-4)}` },
+    cierres: [...cierre().envios]
+      .filter((e) => e.destinatarios.includes(id))
+      .sort((a, b) => b.periodo.localeCompare(a.periodo))
+      .map((e) => {
+        const items = cierre().respuestas.filter((r) => r.periodo === e.periodo && r.cliente_id === id)
+          .map((r) => ({ id: r.id, cliente_id: id, nombre: c.cliente.nombre, creador: r.creador || null, plan: c.cliente.plan, completado_en: r.completado_en, respuestas: r.respuestas, tasas: tasas(r.respuestas) }))
+        return { periodo: e.periodo, mes: nombreMes(e.periodo), vence_en: e.vence_en, vencido: new Date(e.vence_en) < new Date(), importado: e.importado, completado_en: items[0]?.completado_en || null, items }
+      }),
     classroom: {
       clases_completadas: 3 + (id % 9),
       ultimas_clases: [

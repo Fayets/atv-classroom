@@ -1627,11 +1627,14 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
           {sePuedeComo ? (
             <label className={`msj-como${cuentaComo ? ' is-otro' : ''}`}>
               <span>Enviar como</span>
+              <span className="msj-como__pastilla">
+              <Avatar persona={{ tipo: 'equipo', nombre: (cuentaComo || cuentasComo.find((c) => c.id === user?.usuario_id) || { nombre: user?.nombre || '' }).nombre }} size={20} />
               <select value={cuentaComo?.id ?? user?.usuario_id ?? ''} onChange={(e) => elegirComo(Number(e.target.value))}>
                 {cuentasComo.map((c) => (
                   <option key={c.id} value={c.id}>{c.id === user?.usuario_id ? `${c.nombre} (vos)` : c.nombre}</option>
                 ))}
               </select>
+              </span>
             </label>
           ) : null}
           {respondiendo ? (

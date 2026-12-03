@@ -325,7 +325,10 @@ function SeccionSenas({ senas, abierta, alAlternar, activa, alAbrir, zona, solta
           onClick={() => alAbrir(x.id)}
           title={`${x.nombre} · ${x.plan || 'sin programa'}${x.monto ? ` · ${usd(x.monto)}` : ''} · seña ${hace(x.dias)}\n\nArrastralo a otro grupo para sacarlo de Señas`}
         >
-          <span className="msj-fila__nombre">{x.nombre}</span>
+          <span className="msj-fila__nombre">
+            <Avatar persona={{ tipo: 'cliente', nombre: x.nombre }} size={20} />
+            <span className="msj-fila__texto">{x.nombre}</span>
+          </span>
           <small className="msj-sena__dias">{x.monto ? `${usd(x.monto)} · ` : ''}{hace(x.dias)}</small>
         </button>
       ))}

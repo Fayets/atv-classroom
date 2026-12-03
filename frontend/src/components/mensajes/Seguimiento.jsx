@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import IconoCanal from './IconoCanal'
 import Avatar from './Avatar'
 import SelectorEmojis from './SelectorEmojis'
 import { CaraMas, SugerenciasMencion } from './Conversacion'
@@ -325,8 +326,11 @@ export default function Seguimiento({ onVolver }) {
     <div className="seg">
       <header className="seg__head">
         <button type="button" className="seg__volver" onClick={onVolver} aria-label="Volver">‹</button>
-        <h2># 📲︙seguimiento</h2>
-        <span>lo ven los admins</span>
+        <span className="msj-hash" aria-hidden="true"><IconoCanal nombre="seguimiento" className="msj-hash__icono" /></span>
+        <span className="msj-conv__titulo-texto seg__titulo">
+          <b>seguimiento</b>
+          <span>Recordatorios de clases a nombre de otra cuenta · lo ven los admins</span>
+        </span>
       </header>
 
       <div className="seg__cuerpo">

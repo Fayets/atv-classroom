@@ -332,16 +332,17 @@ a.fd-boton { text-decoration: none; display: inline-block; }
 .fd-archivo__ok, .fd-archivo__falta { font-size: 10.5px; font-weight: 600; }
 .fd-archivo__ok { color: #1f9d3a; }
 .fd-archivo__falta { color: #8e8e93; }
-.fd-wa { color: #1f9d3a; font-weight: 600; text-decoration: none; }
+.fd-wa { color: var(--cp-rojo, #c0392b); font-weight: 600; text-decoration: none; }
 .fd-wa:hover { text-decoration: underline; }
 .fd-ficha--archivo { max-width: none; height: 100%; padding: 0; display: flex; flex-direction: column; }
 .fd-ficha--archivo > .ob-vista, .fd-ficha--archivo > .fd-cierre { flex: 1; min-height: 0; }
-.fd-volver { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin: 8px 10px; padding: 4px 8px; border: 0; border-radius: 6px; background: none; color: #0a64d8; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-.fd-volver:hover { background: rgba(10, 100, 216, 0.08); }
+.fd-volver { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin: 8px 10px; padding: 4px 8px; border: 0; border-radius: 6px; background: none; color: var(--cp-rojo, #c0392b); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.fd-volver:hover { background: var(--cp-rojo-suave, rgba(192, 57, 43, 0.09)); }
 .fd-volver svg { width: 7px; height: 11px; }
-.fd-cierre { display: flex; flex-direction: column; border-top: 1px solid rgba(0, 0, 0, 0.08); }
+.fd-cierre { display: flex; flex-direction: column; border-top: 1px solid rgba(36, 35, 33, 0.09); }
 .fd-cierre > .ci-vista, .fd-cierre > .ci-lado, .fd-cierre > .ob-vista__vacia { flex: 1; min-height: 0; }
-.fd-cierre__meses { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; border-bottom: 1px solid rgba(0, 0, 0, 0.08); background: #fafafa; }
-.fd-cierre__meses button { padding: 3px 10px; border: 1px solid #d1d1d6; border-radius: 999px; background: #fff; color: #6e6e73; font: inherit; font-size: 12px; cursor: pointer; }
+.fd-cierre__meses { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; border-bottom: 1px solid rgba(36, 35, 33, 0.09); background: transparent; }
+.fd-cierre__meses button { padding: 4px 11px; border: 1px solid rgba(36, 35, 33, 0.14); border-radius: 999px; background: transparent; color: #5f5a53; font: inherit; font-size: 12px; cursor: pointer; }
 .fd-cierre__meses button.is-ok { color: #1f9d3a; }
-.fd-cierre__meses button[aria-selected='true'] { border-color: #0a64d8; background: #0a64d8; color: #fff; }
+.fd-cierre__meses button:hover { background: rgba(36, 35, 33, 0.055); }
+.fd-cierre__meses button[aria-selected='true'] { border-color: var(--cp-rojo, #c0392b); background: var(--cp-rojo, #c0392b); color: #fff; }
