@@ -3,7 +3,8 @@
 
 /** El nombre a la vista: sin el emoji ni el separador del principio ("🏠┊general" → "general"). */
 export function nombreVisible(nombre = '') {
-  const partes = nombre.split(/[┊|│]/)
+  // Separadores que se usan en los nombres reales: ┊ │ | y ︙ (el de "📢︙updates", el más común).
+  const partes = nombre.split(/[┊|│︙⁞┃]/u)
   return partes.length > 1 ? partes.slice(1).join('┊').trim() || nombre : nombre.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '') || nombre
 }
 
