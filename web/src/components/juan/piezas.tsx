@@ -45,13 +45,15 @@ export function Cta({
   corto?: boolean;
   claro?: boolean;
 }) {
+  // todas las CTA llevan a la sección "Tu Roadmap", donde está el formulario: en esta landing no se abre un modal
+  // (pedido del dueño, 03/12). Es un enlace común, así que funciona también sin JavaScript; si se aprieta dentro de un
+  // panel abierto, Experiencia cierra el panel antes de bajar.
   return (
-    <button
-      type="button"
+    <a
+      href="#tu-roadmap"
       className={`boton${claro ? " claro" : ""}`}
-      data-accion="formulario"
+      data-accion="roadmap"
       data-cta={ubicacion}
-      aria-haspopup="dialog"
       aria-label={ubicacion === "barra" ? "Quiero mi Roadmap" : undefined}
     >
       <span>
@@ -72,7 +74,7 @@ export function Cta({
       <span className="flecha">
         <Flecha />
       </span>
-    </button>
+    </a>
   );
 }
 export function Capitulo({

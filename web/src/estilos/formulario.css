@@ -1,72 +1,128 @@
-/* Lógica de A, interfaz de papel y hoja viva adaptada al diseño B. */
+/* =====================================================================
+   El formulario de Juan IA (rediseño 03/12/2026): una sesión de trabajo con Juan IA sobre la noche.
+   A la izquierda, la conversación: una pregunta por vez, grande, con las marcas de los cinco pasos. A la derecha, la hoja
+   del Roadmap que se arma con cada respuesta, unida por el hilo rojo (que avanza solo con respuestas válidas).
+   El mismo CSS sirve para la sección "Tu Roadmap" (.fp--pagina) y para el modal (.fp--capa, sin uso en esta landing
+   desde el 03/12: las CTA llevan a la sección). En el celular no hay hoja: la conversación va sola, a todo el ancho.
+   ===================================================================== */
 .fp {
+  --f-tinta: var(--tiza);
+  --f-suave: rgb(239 234 225 / 68%);
+  --f-tenue: rgb(239 234 225 / 60%);
+  --f-linea: rgb(239 234 225 / 16%);
+  --f-campo: rgb(239 234 225 / 4.5%);
+  --f-rojo: #ff7a6e;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  min-height: min(720px, 88dvh);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  column-gap: clamp(28px, 4.4vw, 72px);
+  color: var(--f-tinta);
+}
+.fp :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 .fp-charla {
-  padding: 34px 36px;
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 .fp-cab {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  min-height: 42px;
+  gap: 4px 12px;
+  min-height: 44px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--f-linea);
 }
 .fp-cab-tx {
   flex: 1;
   min-width: 0;
 }
 .fp-cab .marca-j {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
 }
 .fp-cerrar {
   margin-left: auto;
+  color: var(--f-tinta);
+  border-color: var(--f-linea) !important;
 }
 .form-titulo {
-  font-size: 22px;
+  font-size: 19px;
   line-height: 1.1;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
   font-weight: 500;
+  white-space: nowrap;
+}
+/* el aviso de que las preguntas son de prueba (pedido expreso del dueño, 03/12): chico, pero se lee */
+.form-prueba {
+  flex-basis: 100%;
+  padding-left: 42px;
+  font-size: 13px;
+  line-height: 1.35;
+  text-wrap: pretty;
+  color: var(--f-tenue);
+}
+.form-prueba b {
+  font-weight: 500;
+  color: var(--f-tinta);
 }
 .form {
   display: flex;
   flex-direction: column;
   flex: 1;
-  margin-top: 24px;
+  margin-top: 26px;
 }
+/* el avance: "Paso 2 de 10" y una marca por paso (se reparten el ancho que queda); la actual en rojo */
 .form-progreso {
-  display: grid;
-  gap: 12px;
-  padding-bottom: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: clamp(22px, 2.6vw, 34px);
 }
 .form-progreso p {
   font: 11px var(--mono);
-  color: var(--piedra-2);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--f-tenue);
+  white-space: nowrap;
 }
 .form-progreso p b {
-  color: var(--carbon);
+  color: var(--f-tinta);
   font-weight: 500;
 }
-.form-linea {
-  height: 2px;
-  background: var(--linea);
-  overflow: hidden;
+.form-marcas {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
 }
-.form-linea > i {
-  display: block;
-  height: 100%;
-  background: var(--rojo-texto);
-  transform-origin: 0 50%;
-  transition: transform 0.35s var(--curva);
+.form-marcas > li {
+  flex: 0 1 clamp(18px, 2.4vw, 30px);
+  min-width: 6px;
+  height: 2px;
+  background: var(--f-linea);
+  transition: background var(--t-2) var(--curva);
+}
+.form-marcas > li.hecha {
+  background: var(--f-tinta);
+}
+.form-marcas > li.actual {
+  background: var(--rojo);
 }
 .form-cuerpo {
   flex: 1;
-  min-height: 270px;
+  min-height: 300px;
+  animation: pregunta var(--t-2) var(--curva);
+}
+@keyframes pregunta {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 .form-paso {
   border: 0;
@@ -75,20 +131,22 @@
 }
 .form-preg {
   display: block;
-  font-size: clamp(26px, 2.8vw, 36px);
+  font-size: clamp(30px, 3.4vw, 54px);
   font-weight: 500;
-  line-height: 1.07;
-  letter-spacing: -0.035em;
-  margin-bottom: 20px;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  margin-bottom: 22px;
   outline-offset: 6px;
+  color: var(--f-tinta);
+  text-wrap: balance;
 }
 .form-preg:focus:not(:focus-visible) {
   outline: 0;
 }
 .form-ayuda {
-  margin: -8px 0 20px;
+  margin: -10px 0 22px;
   font-size: 15px;
-  color: var(--piedra-2);
+  color: var(--f-suave);
 }
 .form textarea,
 .form input[type="text"],
@@ -96,353 +154,611 @@
 .form input[type="tel"] {
   display: block;
   width: 100%;
-  border: 1px solid var(--linea);
-  border-radius: 4px;
-  padding: 14px 16px;
-  background: var(--papel);
-  color: var(--carbon);
-  font-size: 16px;
-  line-height: 1.5;
+  border: 1px solid var(--f-linea);
+  border-radius: 3px;
+  padding: 16px 18px;
+  background: var(--f-campo);
+  color: var(--f-tinta);
+  caret-color: var(--rojo);
+  font-size: 18px;
+  line-height: 1.45;
   box-shadow: none;
+  transition:
+    border-color var(--t-1),
+    background var(--t-1);
 }
 .form textarea {
   resize: vertical;
-  min-height: 134px;
+  min-height: 140px;
 }
 .form textarea::placeholder,
 .form input::placeholder {
-  color: #746d64;
+  color: rgb(239 234 225 / 54%);
   opacity: 1;
 }
-.form [aria-invalid="true"] {
-  border-color: var(--rojo-texto) !important;
+.form textarea:hover,
+.form input:hover {
+  border-color: rgb(239 234 225 / 30%);
 }
 .form textarea:focus,
 .form input:focus {
-  outline: 2px solid var(--rojo-texto);
-  outline-offset: 2px;
+  outline: none;
+  border-color: var(--rojo);
+  background: rgb(239 234 225 / 7%);
 }
+.form [aria-invalid="true"] {
+  border-color: var(--f-rojo) !important;
+}
+/* opciones: renglones, no tarjetas. La elegida: marca roja y texto blanco */
 .opciones {
   display: grid;
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  border-top: 1px solid var(--f-linea);
 }
 .opcion {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 46px;
-  padding: 10px 13px;
-  border: 1px solid var(--linea);
-  border-radius: 4px;
-  background: var(--papel);
+  gap: 14px;
+  min-height: 54px;
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--f-linea);
   cursor: pointer;
-  font-size: 15px;
-  line-height: 1.2;
+  font-size: 16px;
+  line-height: 1.25;
+  color: var(--f-suave);
+  transition:
+    color var(--t-1),
+    background var(--t-1);
 }
 .opcion input {
   appearance: none;
   flex: none;
-  width: 17px;
-  height: 17px;
-  border: 1px solid var(--piedra);
-  border-radius: 50%;
-  background: var(--hueso);
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgb(239 234 225 / 50%);
+  border-radius: 2px;
+  background: transparent;
+  transition:
+    background var(--t-1),
+    border-color var(--t-1),
+    transform var(--t-2) var(--curva);
 }
 .opcion input:checked {
-  border: 5px solid var(--rojo-texto);
-  background: white;
+  background: var(--rojo);
+  border-color: var(--rojo);
+  transform: rotate(45deg) scale(0.86);
 }
 .opcion:has(:checked) {
-  border-color: var(--rojo-texto);
-  background: #c0392b08;
+  color: #fff;
 }
-.opcion:hover {
-  background: var(--hueso-2);
+@media (hover: hover) {
+  .opcion:hover {
+    color: var(--f-tinta);
+    background: rgb(239 234 225 / 3%);
+  }
 }
 .opcion:focus-within {
-  outline: 2px solid var(--rojo-texto);
-  outline-offset: 2px;
+  outline: 2px solid #fff;
+  outline-offset: -2px;
 }
 .opcion input:focus {
   outline: none;
 }
+.opciones[aria-invalid="true"] {
+  border-top-color: var(--f-rojo);
+}
 .form-datos {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 18px;
 }
 .dato {
   min-width: 0;
 }
 .dato > label {
   display: block;
-  font-size: 14px;
-  margin-bottom: 7px;
+  font-size: 13px;
+  margin-bottom: 8px;
+  color: var(--f-suave);
 }
 .dato--ancho {
   grid-column: 1/-1;
 }
 .opcional {
   font-size: 12px;
-  color: var(--piedra-2);
+  color: var(--f-tenue);
+}
+.form input[type="text"],
+.form input[type="email"],
+.form input[type="tel"] {
+  padding: 12px 14px;
+  min-height: 50px;
+  font-size: 17px;
 }
 .form .acepto {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--carbon-2);
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--f-suave);
+  cursor: pointer;
 }
 .acepto input {
-  width: 17px;
-  height: 17px;
+  appearance: none;
+  width: 18px;
+  height: 18px;
   flex: none;
-  accent-color: var(--rojo-texto);
-  margin-top: 2px;
+  margin-top: 1px;
+  border: 1px solid rgb(239 234 225 / 50%);
+  border-radius: 2px;
+  display: grid;
+  place-items: center;
+}
+.acepto input:checked {
+  background: var(--rojo);
+  border-color: var(--rojo);
+}
+.acepto input:checked::after {
+  content: "";
+  width: 5px;
+  height: 9px;
+  border: solid #fff;
+  border-width: 0 1.6px 1.6px 0;
+  transform: translateY(-1px) rotate(45deg);
 }
 .acepto .enlace {
-  padding: 0;
   display: inline;
-  background: none;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  padding: 0;
+  font-weight: 400;
+  color: var(--f-tinta);
 }
 .form-error {
-  color: var(--rojo-texto);
-  font-size: 13px;
-  line-height: 1.4;
-  margin-top: 8px;
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--f-rojo);
 }
 .form-aviso {
-  font-size: 14px;
-  line-height: 1.5;
-  padding: 14px;
-  border: 1px solid var(--rojo-texto);
-  border-radius: 4px;
-  margin-top: 20px;
-  color: var(--rojo-texto);
-}
-.form-modo-prueba {
   margin-top: 18px;
-  font-size: 12px;
+  padding: 12px 14px;
+  border-left: 2px solid var(--f-rojo);
+  background: rgb(255 106 92 / 8%);
+  font-size: 14px;
   line-height: 1.4;
-  color: var(--piedra-2);
+}
+.form-sinjs {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--f-suave);
 }
 .form-acciones {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  padding-top: 26px;
-  margin-top: auto;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 30px;
 }
 .form-atras {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  min-height: 44px;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 6px;
+  font-size: 15px;
+  color: var(--f-suave);
+  transition: color var(--t-1);
 }
 .form-atras svg {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
+  transition: transform var(--t-2) var(--curva);
+}
+@media (hover: hover) {
+  .form-atras:hover {
+    color: #fff;
+  }
+  .form-atras:hover svg {
+    transform: translateX(-3px);
+  }
+}
+/* el botón del formulario: claro sobre la noche, con el sello rojo */
+.fp .boton {
+  --b-fondo: var(--hueso);
+  --b-tinta: var(--carbon);
+}
+@media (hover: hover) {
+  .fp .boton:hover {
+    color: #fff;
+  }
 }
 .form-acciones .boton {
-  font-size: 14px;
-  padding-left: 20px;
-  gap: 10px;
+  margin-left: auto;
 }
 .boton-flecha {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--rojo);
-  color: white;
+  align-self: stretch;
+  width: 52px;
   flex: none;
+  border-radius: 0 3px 3px 0;
+  background: var(--rojo);
+  color: #fff;
+  transition: background var(--t-2) var(--curva);
 }
 .boton-flecha svg {
   width: 16px;
   height: 16px;
+  transition: transform var(--t-2) var(--curva);
+}
+@media (hover: hover) {
+  .boton:hover .boton-flecha {
+    background: transparent;
+  }
+  .boton:hover .boton-flecha svg {
+    transform: translateX(3px);
+  }
 }
 .tx-corto {
   display: none;
 }
+
+/* ---------- La hoja: el Roadmap que se arma con cada respuesta ---------- */
 .fp-mesa {
+  min-width: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  background: var(--hueso-2);
-  padding: 38px 30px;
-  border-left: 1px solid var(--linea);
-  overflow: hidden;
+  padding-top: 6px;
 }
 .fp-hoja {
   position: relative;
   width: 100%;
-  background: var(--papel);
+  max-width: 470px;
+  padding: clamp(26px, 2.6vw, 40px) clamp(24px, 2.6vw, 40px) 36px;
+  background:
+    linear-gradient(
+      100deg,
+      rgb(255 255 255 / 50%),
+      rgb(255 255 255 / 0%) 40%,
+      rgb(36 35 33 / 3%)
+    ),
+    var(--papel);
+  color: var(--carbon);
   border-radius: 2px;
-  padding: 26px 24px 32px 32px;
-  transform: rotate(2deg);
+  transform: rotate(1.2deg);
   box-shadow:
-    1px 2px 0 #c8c1b6,
-    4px 5px 0 #faf8f4,
-    5px 6px 0 #d7d0c5,
-    0 28px 45px -30px #24232160;
-}
-.fp-hoja::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 20px;
-  border-left: 1px solid #c0392b30;
+    0 2px 0 rgb(0 0 0 / 20%),
+    0 30px 60px -30px rgb(0 0 0 / 80%),
+    0 80px 120px -60px rgb(0 0 0 / 70%);
+  transition: transform var(--t-3) var(--curva);
 }
 .fp-hoja-cab {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  padding-bottom: 14px;
   border-bottom: 1px solid var(--linea);
-  padding-bottom: 18px;
-  margin-bottom: 22px;
 }
 .fp-hoja-marca {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-size: 13px;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 .fp-hoja-marca img.marca-j {
   width: 22px;
   height: 22px;
 }
 .fp-hoja-estado {
-  font: 9px var(--mono);
+  font: 10.5px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--piedra-2);
-  text-align: right;
+  white-space: nowrap;
 }
 .fp-hoja-titulo {
-  font-size: 26px;
-  line-height: 1.05;
-  letter-spacing: -0.035em;
-  max-width: 13ch;
+  margin: 22px 0;
+  font-size: clamp(26px, 2.3vw, 36px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-weight: 500;
 }
-.fp-renglones {
-  margin-top: 18px;
-}
+/* cada renglón: un punto sobre el hilo, su rótulo y lo que respondiste */
 .fp-renglon {
-  padding: 14px 0;
-  border-bottom: 1px solid var(--linea-2);
-  min-height: 66px;
+  position: relative;
+  padding: 0 0 18px 28px;
+  min-height: 58px;
+}
+.fp-renglon:last-child {
+  padding-bottom: 0;
+  min-height: 0;
+}
+/* el tramo hasta el renglón siguiente: rojo cuando las dos respuestas ya están */
+.fp-renglon::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 13px;
+  bottom: -3px;
+  width: 1px;
+  background: rgb(36 35 33 / 16%);
+}
+.fp-renglon:last-child::before {
+  display: none;
+}
+.fp-renglon.tramo::before {
+  width: 2px;
+  left: 3.5px;
+  background: var(--rojo-texto);
+}
+.fp-nodo {
+  position: absolute;
+  left: 0;
+  top: 3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgb(36 35 33 / 38%);
+  background: var(--papel);
+  transition:
+    background var(--t-2) var(--curva),
+    border-color var(--t-2) var(--curva),
+    transform var(--t-2) var(--curva);
+}
+.fp-renglon.lleno .fp-nodo {
+  background: var(--rojo-texto);
+  border-color: var(--rojo-texto);
+}
+.fp-renglon.actual .fp-nodo {
+  border: 2px solid var(--rojo);
+  transform: scale(1.25);
 }
 .fp-renglon > button {
   display: block;
   width: 100%;
   text-align: left;
+  border-radius: 2px;
 }
 .fp-renglon-r {
   display: block;
-  font: 10px var(--mono);
+  font: 10.5px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--piedra-2);
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 .fp-renglon.actual .fp-renglon-r {
   color: var(--rojo-texto);
 }
 .fp-renglon-v {
-  display: block;
-  font-size: 14px;
+  display: -webkit-box;
+  font-size: 16px;
   line-height: 1.35;
-  min-height: 12px;
-  white-space: pre-wrap;
+  letter-spacing: -0.01em;
+  color: var(--carbon);
   overflow-wrap: anywhere;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .fp-renglon-v i {
   font-style: normal;
-  color: var(--piedra-2);
+  color: var(--carbon-2);
 }
-.fp-cambiar {
-  display: block;
-  font-size: 11px;
-  color: var(--rojo-texto);
-  margin-top: 5px;
-}
+/* renglón vacío: una línea punteada donde va a ir la respuesta */
 .fp-renglon:not(.lleno) .fp-renglon-v::after {
   content: "";
   display: block;
-  border-bottom: 1px dashed var(--linea);
-  width: 70%;
-  margin-top: 8px;
+  height: 14px;
+  width: 72%;
+  border-bottom: 1px dashed rgb(36 35 33 / 25%);
+}
+.fp-cambiar {
+  position: absolute;
+  right: 0;
+  top: 0;
+  font: 10px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--piedra-2);
+  opacity: 0;
+  transition: opacity var(--t-1);
+}
+.fp-renglon > button:hover .fp-cambiar,
+.fp-renglon > button:focus-visible .fp-cambiar {
+  opacity: 1;
+}
+.fp-renglon > button:focus-visible {
+  outline: 2px solid var(--rojo);
+  outline-offset: 4px;
 }
 .fp-sello {
-  display: flex;
-  flex-direction: column;
   position: absolute;
-  right: 22px;
-  bottom: 18px;
+  right: 26px;
+  bottom: 26px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--rojo-texto);
+  border-radius: 3px;
+  background: rgb(250 248 244 / 88%);
   color: var(--rojo-texto);
-  border: 2px solid currentColor;
-  padding: 7px 12px;
-  transform: rotate(-10deg);
-  font: 10px var(--mono);
-  background: var(--papel);
+  transform: rotate(-8deg);
+  animation: sellar 0.5s var(--curva) both;
 }
 .fp-sello > b {
+  font: 600 13px var(--mono);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  font-size: 16px;
-  letter-spacing: 0.05em;
 }
-.fp--fin .fp-hoja--fin {
-  transform: rotate(0deg);
+.fp-sello > span {
+  font: 10px var(--mono);
 }
+@keyframes sellar {
+  from {
+    opacity: 0;
+    transform: rotate(-8deg) scale(1.5);
+  }
+}
+/* De a 5 renglones por hoja (pedido del dueño, 03/12). Con más preguntas hay más hojas: se ven apiladas (asoma la de
+   abajo), al frente va la del paso actual y abajo se pasa con ‹ Hoja 1 de 2 ›. Todas las hojas miden lo mismo. */
+.fp-pila {
+  position: relative;
+  width: 100%;
+  max-width: 470px;
+}
+.fp-pila .fp-hoja {
+  max-width: none;
+}
+.fp-pila--varias::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: #e4ded3;
+  transform: rotate(-1.8deg) translate(-7px, 9px);
+  box-shadow: 0 30px 60px -36px rgb(0 0 0 / 75%);
+}
+.fp-pila--varias .fp-renglones {
+  min-height: 362px;
+}
+.fp-renglones {
+  animation: hoja-pasa var(--t-3) var(--curva);
+}
+@keyframes hoja-pasa {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.fp-hojas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linea);
+}
+.fp-hojas-num {
+  font: 10.5px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--piedra-2);
+  white-space: nowrap;
+}
+.fp-hojas button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--linea);
+  color: var(--carbon);
+  transition:
+    border-color var(--t-1),
+    color var(--t-1),
+    opacity var(--t-1);
+}
+.fp-hojas button svg {
+  width: 14px;
+  height: 14px;
+}
+.fp-hojas button:first-child svg {
+  transform: rotate(180deg);
+}
+.fp-hojas button:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+.fp-hojas button:focus-visible {
+  outline: 2px solid var(--rojo);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .fp-hojas button:not(:disabled):hover {
+    border-color: var(--rojo-texto);
+    color: var(--rojo-texto);
+  }
+}
+.fp-pila--varias .fp-sello {
+  bottom: 84px;
+}
+
+/* ---------- El final ---------- */
 .form--fin {
   justify-content: center;
 }
+.form-fin {
+  outline: none;
+  padding: 12px 0;
+}
 .form-fin-titulo {
-  font-size: clamp(32px, 3.7vw, 50px);
-  line-height: 1.03;
-  letter-spacing: -0.04em;
-  margin-bottom: 24px;
+  font-size: clamp(40px, 4.6vw, 72px);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  margin-bottom: 20px;
 }
 .form-fin-texto {
-  font-size: 17px;
-  line-height: 1.55;
-  margin-bottom: 16px;
-  overflow-wrap: anywhere;
+  max-width: 44ch;
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.45;
+  color: var(--f-tinta);
 }
 .form-fin-texto.tenue {
-  color: var(--piedra-2);
-  font-size: 15px;
+  margin-top: 12px;
+  color: var(--f-suave);
 }
 .form-fin-acciones {
   display: flex;
-  align-items: center;
-  gap: 18px;
   flex-wrap: wrap;
-  margin-top: 28px;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: 30px;
 }
 .form-volver {
   min-height: 44px;
-  font-size: 14px;
+  font-size: 15px;
+  color: var(--f-suave);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-@media (max-width: 1000px) {
-  .fp {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  }
-  .fp-charla {
-    padding: 28px;
-  }
-  .fp-mesa {
-    padding: 24px 20px;
-  }
-  .fp-hoja {
-    padding-right: 18px;
-    padding-left: 28px;
+
+/* ---------- En la página ---------- */
+.fp--pagina {
+  scroll-margin-top: calc(var(--nav) + 12px);
+}
+
+/* ---------- En el modal: la misma noche ---------- */
+.capa--formulario {
+  width: min(1180px, calc(100% - 48px));
+  background: var(--noche);
+  border-color: rgb(239 234 225 / 10%);
+  color: var(--tiza);
+}
+.capa--formulario .fp {
+  padding: clamp(26px, 3.4vw, 48px);
+  min-height: min(700px, calc(100dvh - 48px));
+}
+.capa--formulario .capa-cerrar:hover {
+  background: rgb(239 234 225 / 8%);
+}
+.capa--formulario .capa-cargando {
+  color: var(--tiza);
+}
+
+/* ---------- Tamaños ---------- */
+@media (max-width: 1100px) {
+  .opciones {
+    grid-template-columns: minmax(0, 1fr);
   }
   .form-acciones .tx-largo {
     display: none;
@@ -451,168 +767,103 @@
     display: inline;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 860px) and (min-width: 700px) {
+  .fp {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  }
+  .fp-hoja {
+    transform: none;
+  }
+}
+/* celular: solo la conversación, de borde a borde (el texto conserva el margen) */
+@media (max-width: 699px) {
   .capa--formulario {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: 0;
     overflow: hidden;
+  }
+  .capa--formulario .fp {
+    padding: 0;
+    height: 100%;
+    min-height: 0;
   }
   .fp {
     display: flex;
     flex-direction: column;
-    min-height: 0;
-    height: 100%;
   }
   .fp-charla {
+    padding: 22px var(--gut) 8px;
+  }
+  .fp--capa .fp-charla {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: 22px 24px max(24px, env(safe-area-inset-bottom));
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
   }
   .fp-cab {
-    gap: 10px;
+    padding-bottom: 12px;
+  }
+  /* en el celular, el aviso de prueba va debajo, a todo el ancho */
+  .form-prueba {
+    padding-left: 0;
+    margin-top: 6px;
   }
   .form-titulo {
-    font-size: 21px;
+    font-size: 18px;
   }
   .fp-cab .marca-j {
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
   }
   .form {
-    margin-top: 20px;
+    margin-top: 18px;
   }
   .form-progreso {
-    padding-bottom: 24px;
-    gap: 10px;
+    padding-bottom: 20px;
   }
   .form-cuerpo {
     min-height: 0;
   }
   .form-preg {
-    font-size: 29px;
-    margin-bottom: 20px;
+    font-size: clamp(27px, 8vw, 34px);
+    margin-bottom: 18px;
   }
   .form textarea {
-    min-height: 132px;
-  }
-  .form-acciones {
-    padding-top: 24px;
-  }
-  .form-acciones .boton {
-    min-height: 50px;
-    font-size: 14px;
-  }
-  .boton-flecha {
-    width: 32px;
-    height: 32px;
-  }
-  .opciones {
-    gap: 8px;
+    min-height: 124px;
+    font-size: 17px;
+    padding: 14px 15px;
   }
   .opcion {
-    min-height: 45px;
-    font-size: 14px;
+    min-height: 50px;
   }
   .form-datos {
-    gap: 13px;
+    gap: 14px;
   }
-  .dato > label {
-    font-size: 13px;
+  .form-acciones {
+    padding-top: 22px;
   }
-  .form input[type="text"],
-  .form input[type="email"],
-  .form input[type="tel"] {
-    padding: 10px 12px;
-    min-height: 44px;
+  .form-acciones .boton {
+    min-height: 52px;
+    font-size: 15px;
+    padding-left: 18px;
+    gap: 14px;
   }
-  .form .acepto {
-    font-size: 12px;
+  .boton-flecha {
+    width: 48px;
   }
+  /* sin la hoja del Roadmap en el celular (pedido del dueño, 03/12): la pregunta va primero y sola; el avance lo dicen
+     "Paso N de 10" y sus marcas */
   .fp-mesa {
-    flex: none;
-    order: -1;
-    max-height: 132px;
-    padding: 13px 24px;
-    border-left: 0;
-    border-bottom: 1px solid var(--linea);
-    overflow: auto;
-    align-items: start;
-  }
-  .fp-hoja {
-    padding: 0;
-    background: none;
-    box-shadow: none;
-    transform: none !important;
-    border-radius: 0;
-  }
-  .fp-hoja::before {
-    display: none;
-  }
-  .fp-hoja-cab {
-    padding: 0;
-    margin: 0;
-    border: 0;
-  }
-  .fp-hoja-marca {
-    font-size: 12px;
-  }
-  .fp-hoja-marca img.marca-j {
-    width: 18px;
-    height: 18px;
-  }
-  .fp-hoja-estado {
-    font-size: 10px;
-  }
-  .fp-hoja-titulo {
-    display: none;
-  }
-  .fp-renglones {
-    margin-top: 9px;
-  }
-  .fp-renglon {
-    display: none;
-    padding: 0;
-    min-height: 0;
-    border: 0;
-  }
-  .fp-renglon.actual {
-    display: block;
-  }
-  .fp-renglon-r {
-    font-size: 10px;
-    margin-bottom: 3px;
-  }
-  .fp-renglon-v {
-    font-size: 13px;
-    max-height: 34px;
-    overflow: hidden;
-  }
-  .fp-renglon:not(.lleno) .fp-renglon-v::after {
-    display: none;
-  }
-  .fp--fin .fp-renglones {
-    display: none;
-  }
-  .fp-sello {
     display: none;
   }
   .form-fin-titulo {
-    font-size: 38px;
-  }
-  .form-fin-texto {
-    font-size: 16px;
+    font-size: 40px;
   }
 }
 @media (max-width: 380px) {
-  .fp-charla {
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-  .form-titulo {
-    font-size: 19px;
-  }
-  .form-preg {
-    font-size: 26px;
-  }
   .form-datos {
     grid-template-columns: 1fr;
     gap: 12px;
@@ -621,34 +872,29 @@
     grid-column: auto;
   }
   .form-acciones .boton {
-    padding-left: 16px;
-    font-size: 13px;
+    padding-left: 14px;
+    font-size: 14px;
   }
   .form-atras-tx {
-    font-size: 13px;
-  }
-  .fp-cab .marca-j {
-    width: 24px;
-    height: 24px;
+    font-size: 14px;
   }
 }
-@media (max-height: 600px) and (min-width: 761px) {
-  .fp {
+@media (max-height: 640px) and (min-width: 700px) {
+  .capa--formulario .fp {
     min-height: 0;
   }
-  .fp-charla {
-    padding: 24px 28px;
-  }
   .form-cuerpo {
-    min-height: 180px;
-  }
-  .fp-mesa {
-    padding: 24px;
+    min-height: 200px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fp-hoja,
-  .form-linea > i {
-    transition: none;
+  .fp-hoja {
+    transform: none;
+  }
+  .fp-pila--varias::before {
+    transform: translate(-6px, 8px);
+  }
+  .fp-renglones {
+    animation: none;
   }
 }

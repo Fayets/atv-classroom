@@ -10,3 +10,8 @@ web/next-env.d.ts
 .env*
 .DS_Store
 Thumbs.db
+
+# Artefactos temporales de pruebas
+web/test-results/
+web/playwright-report/
+auditoria/**/pruebas/artefactos/

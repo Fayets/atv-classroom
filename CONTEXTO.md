@@ -1,6 +1,154 @@
 # Juan IA · Alternativa B
 
-**Estado vigente, 03/12/2026:** cinta en movimiento constante con tres secuencias espaciadas por vuelta, selección con glass rojo y referentes centrados con sus enlaces de Instagram y el cruce de fotos de los dos Jeremy corregido. Export local actualizado en `http://localhost:5195`. Ver [la última actualización](#cinta-glass-rojo-y-referentes--03122026). El contexto y las evidencias de las entregas anteriores se conservan a continuación como historial.
+**Estado vigente, 03/12/2026:** rediseño visual completo (cerebro en WebGL, cinta, entregables en capas, FAQ editorial, "Tu Roadmap" como sesión con Juan IA, panel del conocimiento, logo de Juan IA en el nav y el pie, nav "Inicio · Entregables · Preguntas frecuentes · Roadmap"), más la [segunda vuelta de pedidos del dueño](#segunda-vuelta-de-pedidos-del-dueño-0312): cifras en formato "285k USD", nav del celular solo con la flecha, hero sin "Ver los entregables", pie nuevo y nota de Entregables con la flecha sobre los documentos; y la [tercera vuelta](#tercera-vuelta-0312-sin-modal-y-sin-la-hoja-en-el-celular): todas las CTA llevan a la sección "Tu Roadmap" (no se abre ningún modal del formulario) y en el celular no está la hoja del Roadmap; y la [cuarta vuelta](#cuarta-vuelta-0312-la-cinta-con-el-efecto-de-a-la-pila-de-entregables-y-10-preguntas-de-prueba): la cinta con el efecto de la landing A sincronizado con el corrimiento, Entregables en pila en el celular y el formulario con 10 preguntas, todas marcadas como de prueba; y la [quinta vuelta](#quinta-vuelta-0312-la-hoja-del-roadmap-de-a-5-renglones-y-el-botón-del-nav-en-el-celular): la hoja del Roadmap de a 5 renglones por hoja y el botón de la flecha del nav del celular con marco. **Subido a la rama `landing-02`** de `Fayets/atv-classroom` (03/12). Export local en `http://localhost:5195`. Ver [Rediseño completo](#rediseño-completo--03122026). Lo de "glass rojo" de más abajo quedó reemplazado. El contexto y las evidencias de las entregas anteriores se conservan a continuación como historial.
+
+## Rediseño completo · 03/12/2026
+
+Respaldo antes de empezar: tag `respaldo/antes-rediseno-completo-2026-12-03` (= `fbc8719`; foto de todo el árbol de trabajo, incluidos los cambios sin commit de "Tu Roadmap integrado"). No se cambió de rama ni se tocó el índice. **Sin commit, push ni deploy.**
+
+### Dirección de arte
+
+**Una lámina de anatomía impresa, unida por un hilo rojo.** El cerebro es un grabado de puntos en tinta carbón sobre el papel hueso (no una esfera de partículas ni un wireframe); el rojo ATV es la señal que viaja: de la fuente activa al tronco del cerebro, del tronco a la región que alimenta, de "Tu negocio" al Roadmap en la cinta, y en la hoja del Roadmap, de una respuesta a la siguiente.
+
+Principios:
+- **Papel y tinta.** Hueso/marfil y carbón/noche, Helvetica Now, rótulos monoespaciados. Nada de vidrio, brillos ni degradados de relleno; la profundidad sale de la luz del cerebro, de las sombras de los documentos y del paso de papel a noche.
+- **El rojo, solo para lo que importa**: la fuente activa, el Roadmap, el sello de los botones, el hilo del formulario.
+- **Asimetría a propósito**: hero 5,5/6,5; entregables en cascada con el Roadmap adelante; FAQ 4/8 con el título fijo; "Tu Roadmap" 7/5; panel del conocimiento en zigzag.
+- **Un solo lenguaje de movimiento**: `--t-1` 180 ms, `--t-2` 450 ms, `--t-3` 900 ms, curvas `--curva` (entrar) y `--curva-sale` (salir). Nada se mueve todo el tiempo salvo el ciclo del cerebro y la cinta. Sin secuestro del scroll. Con movimiento reducido todo queda quieto.
+- **El celular se diseñó aparte** (tráfico pago): fuentes en un riel vertical, entregables en un carrusel con imán, el formulario solo (sin la hoja del Roadmap, desde la tercera vuelta), CTA del nav solo con el sello.
+
+### Qué cambió, sección por sección
+
+- **Nav**: subrayado rojo de la sección actual; CTA con cuerpo carbón y sello rojo con la flecha; en el celular, la CTA es solo el sello (en la segunda vuelta: sello rojo de 22 px con un área para tocar de 44 px; su nombre accesible no cambia) y el menú numerado. **Pedidos del dueño durante el trabajo:** el rótulo "Juan IA" junto al logo de ATV pasó a ser el ícono SVG de Juan IA (`/logo/juan-ia.svg`, `alt="Juan IA"`, 30 px en PC y 26 px en el celular; también a 320 px, donde antes se ocultaba), y los enlaces pasaron a "Inicio · Entregables · Preguntas frecuentes · Roadmap" (el menú del celular usa la misma lista).
+- **Hero**: la promesa, la CTA y la animación de la cifra quedaron idénticas (mismo marcado y mismas reglas de la cifra, sin saltos; en la segunda vuelta la cifra pasó a "10k USD → 50k USD → 100k USD → 250k USD" y se sacó "Ver los entregables"). Fondo con luz radial sobre el papel de toda la página (`/marca/papel.webp`, ya existente; el hero no carga una textura propia porque contaba como LCP y llegaba tarde en el celular). El trazo rojo bajo "Roadmap y entregables" se dibuja una vez al cargar. En el celular acostado la promesa se mide por el alto, para que la CTA entre en la primera pantalla.
+- **Cerebro** (`cerebroGL.ts`, `cerebro2D.ts`, `cicloCerebro.ts`, `geometria/`): WebGL propio, sin librerías. 9.000 puntos en PC y 4.200 en el celular (6.000 y 3.000 en equipos modestos), leídos de una forma precalculada (`public/cerebro/forma.bin`, ~57 KB comprimido) en lugar de generarse en el navegador. Sombreado de grabado (luz arriba a la izquierda, borde y profundidad), sinapsis entre vecinos de la misma región y tractos desde el tronco con pulsos. Cámara compartida por WebGL, 2D, lámina SVG y líneas. Respiración lenta de la cámara y, con mouse, un paralaje leve. Cadena de respaldo: WebGL → Canvas 2D → lámina SVG fija (`data-animacion="respaldo"`). Se pausa fuera de pantalla y con la pestaña oculta; con movimiento reducido o ahorro de datos queda quieto.
+- **Las tres fuentes**: un índice bajo el cerebro con las mismas cifras y textos. Las tres líneas convergen en el tronco (no se cruzan); al activarse una fuente, la señal recorre su línea (~550 ms) y recién ahí la onda entra al cerebro y tiñe su región. Mismos tiempos (3.600 ms por fuente, 8.000 ms después de elegir una), mismo mapeo de regiones, mismos `data-cta`, sin depender del hover. Estado activo: regla roja que se dibuja, nodo rojo, cifra roja y avatar a color.
+- **Cinta** (en la cuarta vuelta suma el efecto de la landing A, ver abajo): banda carbón recta. "Tu negocio" (apagado) → flecha punteada → Juan IA → flecha llena → "Roadmap" (subrayado rojo); entre secuencias, el isotipo de ATV en rojo (`public/logo/isotipo-atv.svg`, nuevo, sacado del logo existente). Misma mecánica: 4 secuencias, 36 px/s, bucle sin costura, sin desborde. Con movimiento reducido, una sola secuencia quieta y centrada.
+- **Entregables**: los cuatro documentos en capas, el Roadmap adelante y más grande, los demás levemente inclinados y escalonados con sus títulos legibles; al pasar, el documento sube. En el celular, carrusel con imán (el Roadmap primero; desde la cuarta vuelta, una pila que se arma al bajar) y, como antes, sin la nota manuscrita (ahorra bajar su tipografía, ~214 KB). Menos aire entre Entregables y Preguntas, que comparten el papel. Sin "Explorar los ejemplos", sin "Ver ejemplos", sin el párrafo retirado. La marca de material ilustrativo sigue en el visor. Las portadas no se tocaron: el diseño recibe las reales cuando estén.
+- **Preguntas frecuentes**: mismas cuatro preguntas y respuestas. Grilla 4/8 con el título fijo a la izquierda; preguntas grandes en renglones (no cajas), cruz que pasa a un menos rojo.
+- **Tu Roadmap**: la noche. A la izquierda, la conversación: una pregunta por vez, grande, "Paso N de 5" con cinco marcas (desde la cuarta vuelta, "Paso N de 10"); opciones como renglones con un marcador que gira a rombo rojo. A la derecha, la hoja del Roadmap que se arma con las respuestas reales, unida por el hilo rojo, que avanza **solo** con respuestas válidas; al final, el sello "Recibido". En el celular, la conversación va de borde a borde (la hoja era una franja de ≤ 132 px arriba; en la tercera vuelta se sacó). Hasta la tercera vuelta, las CTA abrían un modal con el mismo componente; ahora llevan a esta sección.
+- **Panel "El conocimiento detrás de Juan IA"** (se abre desde las fuentes): un dossier. Retrato de Juan (la foto real, en su proporción) junto al título; las tres cifras a lo ancho y alternadas; los referentes con su aclaración intacta; las seis capturas de llamadas como hoja de contactos (una grande y cinco chicas); el cierre sobre la noche con la CTA.
+- **Pie**: el ícono SVG de Juan IA (`alt="Juan IA"`) · Hecho por el equipo de ATV · 2026, y "Términos y privacidad". Sin "Contactos" ni navegación nueva (pedido del dueño: el logo en lugar del texto "JUAN IA"). Rehecho en la segunda vuelta (abajo).
+
+### Segunda vuelta de pedidos del dueño (03/12)
+
+- **Cifras en formato "k USD" en todas las pantallas** (como la landing A): "+US$285.000" pasó a **"+285k USD"**, y lo mismo con todo lo que tenía ese formato:
+  - la promesa del hero gira "10k USD → 50k USD → 100k USD → 250k USD" (nombre accesible "…a 10k, 50k, 100k o 250k USD");
+  - las fuentes del cerebro y el panel del conocimiento dicen "+3M USD", "+285k USD" y "+20M USD" ("USD" chico al lado de la cifra);
+  - el texto del panel dice "+220k USD al mes", con un espacio que no corta: "+220k" y "USD" nunca quedan en renglones distintos;
+  - los rangos del formulario ("¿Cuánto facturás por mes?") son "Menos de 1k USD", "De 1k a menos de 5k USD", "De 5k a 10k USD", "Más de 10k a 50k USD" y "Más de 50k USD". El envío manda el identificador del rango, no el texto: la segmentación (A por debajo de 5k USD, B desde 5k USD) y el contrato no cambiaron. "De 1k a menos de 5k USD" conserva la frontera exacta que antes marcaba "US$4.999".
+- **Cifras de las fuentes dentro del margen**: con el formato nuevo, "+285k USD" y "+20M USD" se pasaban del margen derecho en PC (hasta 33 px a 1024). Ahora las tres cifras tienen el mismo tamaño, que se ajusta al ancho de su columna (`container-type` en `.fuente`, `min(clamp(28px, 2.6vw, 42px), (100cqi − 72px) / 3.32)`). La miniatura de la llamada de clientes pasó de 76 a 56 px de ancho en PC, siempre en 16:9; en el celular no cambió. A 1440 la cifra no cambió (37 px); a 1024 baja a 23 px.
+- **Nav del celular**: sin "Quiero mi Roadmap"; solo el botón con la flecha. Se ve como un sello rojo de 22 px (la mitad de los 44 px de antes) con la flecha centrada. El área que se puede tocar sigue siendo de 44 × 44 px y el nombre accesible no cambió. Aplica en todos los anchos donde aparece el menú (≤ 979 px).
+- **Hero sin "Ver los entregables"**: queda solo la CTA principal.
+- **Pie** (según el dibujo del dueño): logo de ATV | ícono de Juan IA · Hecho por el equipo de ATV · 2026, y "Términos y privacidad" a la derecha, en una sola fila en PC. En el celular, la marca y "Términos y privacidad" van arriba, y debajo de un filete la firma "Hecho por el equipo de ATV · 2026" (sin el "·" del comienzo). Probado a 1920, 1440, 768, 390 y 320: nada encimado, pegado al borde ni partido en dos renglones.
+- **La nota manuscrita de Entregables** ("Tu Roadmap y entregables se adaptan a tu negocio.") estaba junto al título y su flecha terminaba en el aire, a 170–275 px de los documentos. Ahora la nota está escrita "sobre la mesa", en el hueco que dejan arriba los tres entregables (el Roadmap es más alto), y su flecha baja hasta la hoja "Oferta". La altura del hueco se calcula con el ancho de la mesa (`container-type` en `.biblioteca`; 16,2cqi = diferencia de alto entre las hojas). Así la punta termina 12–14 px arriba de la hoja en cualquier ancho, de 700 a 1920 px. En el celular sigue oculta, como antes.
+- Pruebas nuevas en `tests/ajustes.spec.ts`:
+  - las tres cifras con formato "k/M USD", el mismo tamaño y dentro de su columna, en 8 anchos;
+  - la punta de la flecha de la nota a 4–30 px arriba de una hoja, sin tapar el título ni el Roadmap, en 5 tamaños.
+
+  Además, `tests/landing.spec.ts` usa los textos nuevos de los rangos.
+
+### Tercera vuelta (03/12): sin modal y sin la hoja en el celular
+
+- **Todas las CTA llevan a la sección "Tu Roadmap"**: "Quiero mi Roadmap" del nav, "Quiero mi Roadmap y entregables" del hero y de Entregables, y las CTA del panel del conocimiento y del visor. En esta landing **no se abre un modal del formulario**.
+  - La CTA es un enlace común a `#tu-roadmap` (`piezas.tsx`), así que funciona también sin JavaScript. Baja con el scroll suave de la página, o sin movimiento si se pidió menos movimiento.
+  - La sección queda justo debajo del nav (`scroll-margin-top: -16px`), sin la franja de papel de la sección anterior. Vale también para el enlace "Roadmap" del nav.
+  - Dentro del panel del conocimiento o del visor, la CTA cierra el panel, baja a la sección y deja el foco en su título (`#final-titulo`, `tabIndex -1`), así el teclado y el lector de pantalla siguen desde ahí. No vuelve a la fuente que abrió el panel (`Experiencia.tsx`).
+  - El clic sigue registrando `cta_clic` con su ubicación. `form_inicio` ahora siempre llega con `ubicacion: "pagina"`.
+  - El panel del conocimiento y el visor de entregables **siguen abriéndose como paneles**: no son el formulario y el pedido no los nombraba. Si también tienen que dejar de ser paneles, es otro cambio.
+  - `Formulario.tsx` conserva su modo `"capa"` y el CSS del modal sin uso, documentados en el código, por si se quiere volver.
+- **Sin la hoja del Roadmap en el celular**: la franja de arriba del formulario ("Juan IA · 0 de 5 respuestas", los cinco puntos y el renglón actual) no se muestra en anchos de hasta 699 px. La pregunta va primero y sola; el avance lo dicen "Paso N de 5" y sus cinco marcas. En PC y tablet la hoja sigue a la derecha. Se borraron las reglas de la franja y el `<li class="fp-hilo">`, que solo servía para ella.
+- **Pruebas adaptadas**:
+  - Las CTA comprueban que son enlaces a `#tu-roadmap`, que no se abre ningún diálogo, que la primera pregunta queda a la vista y que la sección queda pegada al nav.
+  - Las CTA de los paneles cierran el panel, ponen el foco en el título y liberan el scroll.
+  - "Volver a apretar una CTA" lleva al formulario en el paso donde quedó.
+  - "Un solo envío": apretar otra CTA mientras sale no abre nada ni repite el envío.
+  - En el celular, la hoja está oculta y la pregunta va a todo el ancho.
+  - El confinamiento del foco y el Escape se prueban ahora con el panel del conocimiento.
+  - Se sacó la revisión de Axe "formulario" en modal: el formulario de la página entra en la de "landing".
+  - Nueva prueba del nav del celular (flecha de 22 px centrada, 44 px para tocar, sin texto, enlace a `#tu-roadmap`) y del hero sin "Ver los entregables".
+
+### Cuarta vuelta (03/12): la cinta con el efecto de A, la pila de Entregables y 10 preguntas de prueba
+
+- **La cinta "Tu negocio → Juan IA → Roadmap" con el efecto de la landing A** (`CintaProceso.tsx`, `landing.css`): "Tu negocio" se enciende en blanco, una luz recorre la flecha punteada, se enciende "Juan IA" (con su ícono), otra luz recorre la flecha llena y "Roadmap" brilla en rojo (`#ff6a55`, como en A).
+  - En A va por tiempo (un ciclo de 4,2 s). Acá el avance sale de **la posición** de cada secuencia en la banda: queda sincronizado con el corrimiento (si la cinta se pausa, el efecto se queda donde está).
+  - Lo hace **solo la secuencia que cruza el medio**: su centro recorre una ventana de un ancho de secuencia, centrada en la cinta. En PC es el conjunto del medio y los de los costados quedan como estaban; en el celular, donde una secuencia ocupa casi toda la pantalla, el efecto se da mientras la cruza. Nunca brillan dos a la vez; entre una y la siguiente hay un instante de reposo.
+  - Con la velocidad de siempre (36 px/s), una secuencia tarda ~14 s en cruzar en 1440 px y ~11 s en el celular: el efecto es lento y acompaña el paso. Si se quiere más vivo, hay que subir la velocidad de la cinta (`VELOCIDAD`), no el efecto.
+  - Un solo `requestAnimationFrame` lee las posiciones y escribe variables CSS por secuencia (solo si cambiaron), solo con la cinta a la vista y la pestaña visible. Sin JS o con movimiento reducido no hay brillo.
+- **Entregables en el celular: la pila de la landing A** (`PilaEntregables.tsx`, nuevo; `landing.css`). En lugar del carrusel, los cuatro documentos se apilan al bajar: cada uno se queda pegado debajo del nav, 14 px más abajo que el anterior; el que llega lo tapa y los de atrás se achican y se oscurecen de a poco. Es la misma cuenta del ScrollStack de A (`itemStackDistance` 14, `itemScale` 0,04, `baseScale` 0,84); el oscurecido baja de 0,28 a 0,2 porque acá el fondo es papel claro.
+  - Diferencias con A, a propósito: A arma la pila dentro de una escena fija; acá la página scrollea normal (sticky de CSS, sin secuestrar el scroll). La pila se pega debajo del nav y no centrada (centrada dejaba un hueco vacío arriba), y los escalones se mantienen cuando la pila terminada se va con la página.
+  - En la pila, cada documento va apaisado (el nombre a la izquierda, el dibujo a la derecha) con su rótulo adentro, como las portadas de A. Tocar cualquiera sigue abriendo el visor.
+  - Solo hasta 699 px y sin movimiento reducido; si no, queda el carrusel. PC y tablet, sin cambios.
+- **Tu Roadmap con 10 preguntas** (`embudo.ts`, `Formulario.tsx`, `formularioEstado.ts`, `formulario.css`): las 4 del negocio, **5 nuevas de prueba** y el contacto. "Paso N de 10", diez marcas que se reparten el ancho (entran a 320 px) y la hoja con 10 renglones.
+  - Las nuevas: "¿Cómo te llegan los clientes?", "¿Cuántos son en tu equipo?", "¿Cuánto cuesta lo que vendés?", "¿Cuántas horas por semana tenés?" (con opciones) y "¿Qué querés resolver primero?" (texto). Viven en `EMBUDO.pruebas`; se validan como las otras, se guardan en la sesión (el contacto no) y van en el envío dentro de `preguntasPrueba` (contrato actualizado en `embudo.ts`).
+  - **Aviso visible** debajo de "Armemos tu Roadmap": "Preguntas de prueba. Las definitivas las escribe el equipo de ATV." Es pedido expreso del dueño ("todas las preguntas son de prueba, las preguntas las ponen ellos") y la **única excepción** a "nada de carteles de prueba en pantalla". Se saca cuando ATV defina sus preguntas.
+  - La segmentación (umbral 5k USD) no cambió. Con 10 renglones la hoja mide ~780 px en PC: entra entera en 1440×900 debajo del nav; en pantallas más bajas se termina de ver al bajar. En el celular sigue sin la hoja.
+  - Las preguntas se acortaron para que en PC entren en un renglón; si alguna se parte, se reparte en dos renglones parejos (`text-wrap: balance`).
+- **Pruebas**: el recorrido completa los 10 pasos; "Paso 3 de 10", "9 de 10 respuestas", 10 renglones, el aviso y `preguntasPrueba` en el envío, y la validación de una pregunta de prueba. Nuevas: la cinta (1440 y 390 px) recorre una secuencia entera con la animación en pausa y comprueba que brilla una sola, la del medio, y en orden; la pila (390×844) queda escalonada cada 14 px debajo del nav, con los de atrás más chicos y oscuros, sin desborde, y el de adelante abre el visor; con movimiento reducido no hay brillo ni pila.
+
+### Quinta vuelta (03/12): la hoja del Roadmap de a 5 renglones y el botón del nav en el celular
+
+- **La hoja del Roadmap va de a 5 renglones** (pedido del dueño: "solo entran 5 por hoja"; con 6 preguntas serían 5 + 1, con 20, cuatro hojas de 5). Con las 10 preguntas actuales son **2 hojas** (`Formulario.tsx`, `formulario.css`):
+  - Al frente va la hoja de la pregunta actual: pasos 1–5 → "Hoja 1 de 2", pasos 6–10 → "Hoja 2 de 2"; al terminar, la última, con el sello.
+  - Abajo de la hoja, "‹ Hoja 1 de 2 ›": las flechas dejan mirar la otra hoja sin cambiar de pregunta (se apagan en los extremos). Al responder o al cambiar de pregunta vuelve al frente la hoja de esa pregunta, así siempre se ve cómo se anota la respuesta. "Cambiar" en un renglón lleva a esa pregunta y a su hoja.
+  - Detrás asoma la hoja siguiente (un papel apenas girado), solo cuando hay más de una. Las dos hojas miden lo mismo (los renglones tienen un alto mínimo), así no salta nada al pasar de hoja.
+  - Todo sale de `POR_HOJA = 5` y de la lista de renglones: si cambia la cantidad de preguntas, las hojas se recalculan solas. En el celular la hoja sigue oculta.
+  - Prueba nueva: `tests/hojas.spec.ts`. Capturas en `auditoria/hojas-de-a-5/` (1440, 1280, 1024 y 390).
+  - Lo mismo se hizo en la landing A (`ATV-LANDING`, en su modal): con sus 5 preguntas queda una sola hoja y se ve igual que antes; se probó forzando hojas de a 2.
+- **Botón de la flecha del nav en el celular** (captura del dueño): el sello rojo de 22 px flotaba suelto al lado de la hamburguesa, que sí tiene marco. Ahora tiene el mismo marco de 44 × 44 px y las mismas esquinas que la hamburguesa, con el sello rojo de 22 px centrado adentro y 8 px entre los dos (antes 4). Sin cambios de tamaño ni de nombre accesible. Probado a 390, 320 y 768 (`landing.css`).
+
+### Decisiones a revisar con el dueño
+
+- **Se sacó el "glass rojo"** de la fuente activa: el brief pide evitar vidrio y brillos. Lo reemplaza la regla roja, el nodo, la cifra roja y el avatar a color.
+- **Sin carteles de "modo de prueba" en pantalla** (regla del dueño; única excepción, pedida por él en la cuarta vuelta: el aviso "Preguntas de prueba" del formulario): se quitaron la nota del formulario y el texto "Tus respuestas no se enviaron". Sin endpoint, el formulario llega a la confirmación pero **no envía nada**: avisa en la consola y registra `form_envio_prueba`, nunca `form_envio_ok`. No publicar así.
+- **Orden de secciones conservado** (Preguntas antes de Tu Roadmap). El brief nombraba la continuidad "Roadmap → FAQ", pero también pedía no cambiar el orden: se respetó el orden.
+
+### Lo que se conservó
+
+Copy aprobado, promesa y animación de cifras, orden y estructura de secciones, paleta e identidad, las tres fuentes con sus cifras exactas, entregables y visor, experiencia del Roadmap con el quiz integrado (`formularioEstado.ts`; desde la tercera vuelta, sin modal), FAQ, embudo, calificación (umbral 5k USD; en la segunda vuelta cambiaron solo los textos de los rangos, no la lógica), validación, envío, eventos, UTM, consentimiento y el pie sin "Contactos". No se volvió a Leverage ni Classroom. No se agregaron promesas, productos ni secciones.
+
+### Archivos
+
+- **Nuevos**: `web/src/estilos/landing.css` (reemplaza a `juan.css` y `ajustes.css`), `web/src/components/juan/cerebroGL.ts`, `cerebro2D.ts`, `geometria/camara.ts`, `geometria/datosCerebro.ts`, `web/public/cerebro/forma.bin`, `web/public/logo/isotipo-atv.svg`, `web/scripts/capturar-rediseno.mjs`, `medir-vitals.mjs`, `vistazo.mjs`.
+- **Reescritos**: `Cerebro.tsx`, `cicloCerebro.ts`, `Secciones.tsx`, `formulario.css`, la parte del panel del conocimiento en `dialogos.css`, `scripts/generar-cerebro.mjs`, `public/img/cerebro-papel.svg` (regenerado).
+- **Tocados**: `Cabecera.tsx`, `CintaProceso.tsx`, `Formulario.tsx` (solo marcado y clases: hilo, nodos, marcas; la lógica, la validación y el envío no cambiaron), `Conocimiento.tsx` (solo estructura), `app/layout.tsx`, `tests/ajustes.spec.ts`, `tests/landing.spec.ts`, `playwright.config.ts` (Edge headless con `--mute-audio`; evidencias en `auditoria/rediseno-completo/pruebas/`), `LEEME.md`.
+- **Borrados**: `web/src/estilos/juan.css`, `web/src/estilos/ajustes.css`.
+- **Recursos reutilizados** (ninguno generado ni reemplazado): `juan-trabajando` (y sus variantes), `juan-avatar.webp`, `referentes/*.webp`, `v/llamada-*.webp`, `clientes-llamada.webp`, `portadas/*`, `logo/*.svg` (incluido `juan-ia.svg`, ya presente), `marca/papel.webp`, las fuentes tipográficas.
+
+### Pruebas y verificación
+
+- `npm run typecheck`, `npm run lint`, `prettier --check` y `npm run build` (export de `/` y `/terminos/`): aprobados.
+- `npm test` (Playwright, ahora en **Edge headless con `--mute-audio`** y WebGL por software): **50 de 50 aprobadas** en la corrida final ([salida](auditoria/rediseno-completo/pruebas-salida.txt), [resultado](auditoria/rediseno-completo/pruebas/resultado.json)). Pruebas adaptadas al rediseño, sin bajar exigencias: el rojo del cerebro se mide sobre lo que se ve en pantalla (sirve con WebGL o 2D) y 1,5 s después de cambiar de fuente (lo que tarda la señal en recorrer la línea y la onda en llenar la región); el modo sin envío ahora exige que **no** haya cartel en pantalla, 0 envíos y un solo `atv_form_envio_prueba`; el pie y el nav comprueban el logo SVG con `alt="Juan IA"`. En corridas intermedias fallaron, y se corrigieron en la página: la miniatura de clientes a 320 px (perdía el 16:9) y el contraste del "Paso N de 5" (Axe). Dos fallas sueltas de una corrida en la que en paralelo se sacaban capturas pasaron solas (4 de 4) y en la corrida limpia.
+- `npm run integridad`: `ATV-LANDING 01` sin diferencias. `ATV-LANDING` muestra 9 diferencias contra su manifiesto viejo, que son su commit `1849c61` (02:54, anterior a este trabajo); su carpeta está limpia salvo `captura-llamadas` (sin subir a propósito). Nada de esta tarea escribió en las otras landings.
+- Capturas (Edge headless, sin audio) de página completa, primera pantalla y cada sección en **14 tamaños**: 320×568, 360×740, 375×667, 390×844, 390×664, 430×932, 768×1024, 1024×768, 1024×1366, 844×390, 1280×720, 1366×768, 1440×900 y 1920×1080, más movimiento reducido en 390×844 y 1440×900: `auditoria/rediseno-completo/capturas/despues/` y `despues-reducido/`. Las de antes, en `capturas/antes/`. Detalle (panel del conocimiento, hoja del Roadmap con dos respuestas, nav en 7 anchos y menú del celular): `capturas/despues-detalle/`. En ningún tamaño hay desborde horizontal de la página, imágenes rotas ni errores de consola; en el celular, lo único más ancho que la pantalla es el carrusel de entregables, que se desliza a propósito. Ningún rótulo pegado al borde (se corrigió el de la lámina a 320 px).
+- Revisión de director creativo sobre las capturas: se ajustaron el aire entre secciones, la promesa en celular acostado, el rótulo de la lámina a 320 px, la miniatura de clientes, el espaciado del pie y la hoja de contactos del panel en el celular.
+
+### Velocidad (laboratorio, antes y después)
+
+`node scripts/medir-vitals.mjs`, export servido en 5195, mediana de 3 vueltas. Celular: 390×844 con CPU ×4 y red de 1,6 Mbps / 100 ms. Datos en `auditoria/rediseno-completo/vitals-antes.json` y `vitals-despues.json`.
+
+| | FCP | LCP | CLS | TBT | INP aprox. | Transferido |
+|---|---|---|---|---|---|---|
+| PC antes | 208 ms | 208 ms | 0 | 4 ms | 32 ms | 623 KB |
+| PC después | 176 ms | 176 ms | 0 | 0 ms | 40 ms | 690 KB |
+| Celular antes | 1.748 ms | 1.748 ms | 0 | 1.006 ms | 104 ms | 369 KB |
+| Celular después | 1.528 ms | 1.528 ms | 0 | 746 ms | 104 ms | 437 KB |
+
+En el celular, el cálculo del cerebro ya no se hace en el navegador (forma precalculada) y baja el bloqueo del hilo principal (TBT −26 %) y la primera pintura (−13 %); a cambio se baja `forma.bin` (~57 KB comprimido). En PC las diferencias están dentro del ruido. El LCP sigue siendo la lámina SVG del cerebro, que aparece antes de que arranque el WebGL (texto y CTA se ven desde el primer cuadro). Son mediciones de laboratorio en esta PC: no reemplazan datos de usuarios reales.
+
+### Lo que no se pudo probar
+
+- **Ningún dispositivo físico**: ni celulares ni tablets reales, ni Safari (iPhone/Mac) ni Firefox. Todo se vio en Edge headless (Chromium). El WebGL de las pruebas es por software (SwiftShader): la fluidez real en un celular de gama media/baja hay que mirarla en uno de verdad.
+- Lectores de pantalla reales: solo Axe automático y revisión de nombres accesibles.
+- El envío real: sin `NEXT_PUBLIC_PLAN_ENDPOINT` no se envía nada (el 5198 de las pruebas es un servicio simulado).
+- Las mediciones de velocidad son de laboratorio (máquina local, CPU y red simuladas), no de usuarios reales.
+
+### Recursos reales que faltan
+
+- **Los entregables reales** (Roadmap, Script de setting, Oferta, Perfil optimizado): las portadas y el visor siguen mostrando material ilustrativo, marcado como tal. El diseño en capas los recibe sin cambios de maquetación.
+- Una foto de Juan en mejor resolución para el panel (la actual llega a 940 px de ancho; alcanza, pero en pantallas 2× queda justa).
+- Capturas de llamadas en más resolución (las de 480 px se ven bien en la hoja de contactos, apenas blandas en la grande).
+- El servicio de formulario conectado, píxeles y analítica aprobados.
 
 Trabajo realizado el 3 de diciembre de 2026. **Estado: alternativa B implementada, exportada y verificada localmente. No publicada.** La dirección visual se tomó de `ATV-LANDING 01`, según la aclaración de Bruno; el resultado vive en `ATV-LANDING 0`. **Al cierre se detectaron dos cambios concurrentes en A, documentados en `auditoria/CAMBIOS-CONCURRENTES-A.md`; ninguna escritura de esta tarea se dirigió a A.**
 
@@ -275,3 +423,40 @@ Por indicación de Bruno, se retiró «Ejemplo» del pie de las cuatro portadas 
 Archivos: `web/src/components/juan/Secciones.tsx`, `web/src/estilos/ajustes.css` y la comprobación existente de biblioteca en `web/tests/ajustes.spec.ts`. Se eliminaron los estilos sin uso de `.libro-ejemplo`. El contenido del visor sigue identificando los materiales ilustrativos.
 
 Verificación: build estático y TypeScript aprobados; prueba específica de biblioteca aprobada, incluida la ausencia de «ejemplo(s)», las cuatro tarjetas, apertura por teclado del visor y acceso al formulario. Export local de 5195 actualizado. Se conservaron los informes anteriores y solo se modificó B.
+
+## Tu Roadmap con el formulario integrado, cinta, pie y promesa · 03/12/2026
+
+Pedido de Bruno («JUAN IA — Roadmap Conversion Section & Targeted Visual Refinements»). Se trabajó solo en `ATV-LANDING 0`, rama **`landing-02`** (creada desde `master`, `cc2338e`). Checkpoint previo: tag **`respaldo/antes-roadmap-integrado-2026-12-03`** (sobre `cc2338e`). Sin commit ni push todavía: se espera el OK de Bruno, y cuando lo dé se sube **solo** `landing-02`. No se desplegó nada.
+
+### Qué cambió
+
+1. **«Tu Roadmap» ahora ES el formulario.** Se retiraron la carpeta/hoja del Roadmap de ejemplo (`RoadmapVisual`), su trazo decorativo, la leyenda que abría el visor y el botón «Quiero mi Roadmap y entregables» de la sección. En su lugar, debajo del título de siempre («Tu Roadmap. / Tus entregables.» + «Personalizados para escalar tu negocio.»), queda el mismo formulario del modal ya abierto y usable, apoyado como una hoja clara sobre la noche: en PC, preguntas a la izquierda y la hoja viva («El Roadmap de tu negocio», que se escribe con cada respuesta) a la derecha; en el celular, la hoja va de borde a borde, con la franja compacta de la vista previa arriba (estado + renglón actual, máx. 132 px) y la pregunta, los campos y los botones a todo el ancho. Sin botón de cerrar, sin fondo, sin posición flotante ni scroll propio. No se agregó texto nuevo.
+2. **Pie sin «Contacto».** Queda el logo (vuelve al inicio), la firma «JUAN IA · Hecho por el equipo de ATV · 2026» y «Términos y privacidad». En PC, tres columnas equilibradas con la firma centrada; en el celular, logo y enlace en una fila y la firma debajo, separada por una línea.
+3. **Cinta del proceso rehecha.** Banda recta (sin inclinación) de carbón, de borde a borde, con filete fino arriba y abajo. «Tu negocio» apagado → flecha fina roja → logo de Juan IA + «Juan IA» → flecha → «Roadmap» en blanco; un punto discreto separa una secuencia de la siguiente y los extremos se funden con la banda (máscara de degradado). Cuatro secuencias por pista, cada una de al menos ¼ del ancho: la pista siempre cubre la cinta, en cualquier pantalla. Dos pistas idénticas que avanzan su propio ancho: bucle sin saltos ni huecos. Velocidad lineal de **36 px/s** (antes 42), calculada con el ancho real. Pausa fuera de pantalla y con la pestaña oculta. Con movimiento reducido: una sola secuencia quieta y centrada. Mismo mensaje y mismo nombre accesible («Tu negocio → Juan IA → Roadmap»).
+4. **Promesa del hero en un solo tamaño.** «Te voy a dar un / **Roadmap y entregables** / para escalar tu negocio / a **US$10K…**», todo al mismo tamaño, cifra incluida (también «US$»). El énfasis va por peso (500) y color (carbón para la oferta con su trazo rojo, rojo para la cifra; el resto en carbón suave). El tamaño sale del ancho de la columna (`container-type` + `cqi`), así ningún renglón se parte ni se sale, de 320 px a 2560 px (25 px en 320, 31 px en 390, 58 px en 1440, 71 px en 2560; tope 86 px). La cifra sigue girando y su ventana mide lo mismo que el valor más ancho: el renglón no se mueve. Se mantuvieron los valores y el formato que ya tenía B (US$10K/50K/100K/250K); no se tocó la promesa comercial.
+
+### Arquitectura del formulario compartido
+
+- `web/src/components/juan/formularioEstado.ts` (nuevo): el estado único del formulario (respuestas, paso, errores, envío y resultado) en una tienda de módulo leída con `useSyncExternalStore`. Lo comparten el formulario de la página y el del modal: lo que se responde en uno aparece en el otro, en los dos sentidos, y el resultado final también. Restaura la sesión una sola vez por página (solo negocio, facturación, objetivo y freno; nunca nombre, email ni WhatsApp), escucha el abandono una sola vez y tiene el **candado de envío** para toda la página (`tomarEnvio`/`liberarEnvio`): mientras sale un envío, ninguno de los dos puede mandar otro.
+- `Formulario.tsx`: una sola implementación con `lugar="pagina" | "capa"`. Mismas preguntas, pasos, validaciones, segmentación A/B (umbral US$5.000), WhatsApp obligatorio solo para B, consentimiento, hoja dinámica, contrato del POST, tiempo de espera de 15 s, estados de error, de prueba y de confirmación. Diferencias por lugar: en la página no hay botón de cerrar, no se mueve el foco al cargar y, al cambiar de paso, si la pregunta quedó fuera de la vista se acerca sola (suave, o instantáneo con movimiento reducido); en el modal todo sigue como antes. Los ids del de la página llevan prefijo `pg-` para que no choquen cuando el modal está abierto encima.
+- Medición: `form_inicio` se registra una sola vez por visita y ahora indica dónde empezó (`ubicacion: "pagina" | "capa"`). `form_envio_ok`/`form_envio_prueba` siguen siendo de una sola vez. Nunca se mandan datos personales.
+- Las demás CTA («Quiero mi Roadmap» de la barra, del hero, de entregables, de los paneles y del visor) siguen abriendo el modal, que abre en el paso donde quedó la página.
+- Sin JavaScript: `layout.tsx` marca la página con la clase `js` antes de pintar (script en línea); sin ella, el formulario de la sección se oculta (no podría enviar) y queda el aviso de siempre.
+
+### Archivos
+
+Nuevos: `web/src/components/juan/formularioEstado.ts`. Borrado: `web/src/components/juan/RoadmapVisual.tsx`. Tocados: `Formulario.tsx`, `Secciones.tsx` (hero, Tu Roadmap y pie), `CintaProceso.tsx`, `medir.ts` (comentario de eventos), `web/src/app/layout.tsx`, `web/src/estilos/juan.css` (promesa), `web/src/estilos/ajustes.css` (cinta, pie y Tu Roadmap; se quitaron los estilos de `roadmap-cierre`/`roadmap-objeto` que ya no se usan), `web/tests/ajustes.spec.ts`, `web/tests/landing.spec.ts` y `web/playwright.config.ts` (evidencias de esta etapa en `auditoria/roadmap-integrado/pruebas/`).
+
+### Verificación
+
+- `npm run build`, `npm run typecheck`, `npm run lint` y `npm run format:check`: aprobados. Export de **5195** rehecho con estos cambios; **5196** (en vivo, para el celular) vuelto a levantar.
+- Suite de Playwright (Chrome headless): **50 de 50 aprobadas** ([salida](auditoria/roadmap-integrado/pruebas-salida.txt), [resultado](auditoria/roadmap-integrado/pruebas/resultado.json)). En la primera pasada fallaron 10, todas por la prueba o el entorno y no por la página: dos mediciones nuevas mal planteadas (el ancho del renglón contaba el texto oculto para lectores de pantalla; el título se comparaba con la cifra animada, que está oculta para lectores) y 5195 caído/con el export viejo. Se corrigieron y se repitió todo.
+- Casos nuevos: promesa de un solo tamaño sin cortes ni saltos al cambiar la cifra (2560, 1440, 1024, 768, 390 y 320 px); pie sin «Contacto», equilibrado y sin desbordes (1440, 390, 320); Tu Roadmap sin carpeta ni botón al modal, con el formulario visible y la hoja a la derecha; formulario completo desde la página sin abrir el modal (contrato del POST, UTM, un solo `form_inicio` con `ubicacion: "pagina"`, un solo `form_envio_ok`); avance compartido página ↔ modal en los dos sentidos y sin ids repetidos; **un solo envío** aunque se intente de nuevo desde el modal mientras sale el de la página; sin JavaScript la sección no muestra el formulario; celular 390×844, 390×664 y 320×568 (vista previa ≤132 px arriba, campos a todo el ancho, texto de 16 px para que el iPhone no haga zoom, botones de 44 px o más, la pregunta nueva queda a la vista, sin desborde); cinta con cuatro secuencias, 36 px/s, separaciones iguales también en la costura del bucle, pista que cubre todo el ancho y sin inclinación.
+- Se adaptaron las pruebas existentes: las del modal ahora trabajan dentro del diálogo (la página tiene otro formulario igual), «las tres CTA principales» (la de Tu Roadmap ya no existe) y el título se compara por su nombre accesible.
+- Capturas headless (Edge con `--mute-audio`) en 320×568, 390×844, 390×664, 768×1024, 1024×768, 1280×720, 1440×900, 1920×1080 y 2560×1080: `auditoria/roadmap-integrado/capturas/` (hero, cinta, Tu Roadmap, formulario, pie; cinta con movimiento reducido; paso 2 en PC). Algunas de formulario en 320/390×844/768/1920/2560 son anteriores al ajuste de altura mínima (el panel de PC pasó de 720 a 620 px de alto mínimo); el resto del contenido es el vigente.
+
+### Pendiente y límites
+
+- No se probó en un celular ni un iPhone reales (teclado en pantalla, Safari), ni en Firefox/Safari de escritorio ni con lector de pantalla real.
+- Sigue sin servicio de formulario conectado (`NEXT_PUBLIC_PLAN_ENDPOINT` vacío): se ve como si funcionara pero no envía. No publicar sin conectarlo.
+- Sin commit ni push: cuando Bruno lo pida, solo a `landing-02` (el repo de `ATV-LANDING 0` todavía no tiene remoto: hay que agregar `https://github.com/Fayets/atv-classroom` y subir únicamente esa rama).

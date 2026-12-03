@@ -28,23 +28,33 @@ async function estado(page: Page, indice: number) {
     String(REGIONES[indice]),
   );
 }
+// Mide el rojo del cerebro en lo que se ve en pantalla (sirve igual con WebGL o con el respaldo 2D): captura el lienzo
+// sin las líneas de las fuentes y cuenta los píxeles rojos y su centro.
 async function rojo(page: Page) {
-  return page
+  const png = await page
     .locator(".cerebro-ilustracion canvas")
-    .evaluate((elemento: HTMLCanvasElement) => {
-      const ctx = elemento.getContext("2d")!;
-      const { data } = ctx.getImageData(0, 0, elemento.width, elemento.height);
-      let n = 0,
-        x = 0,
-        y = 0;
-      for (let i = 0; i < data.length; i += 4)
-        if (data[i] > 130 && data[i] > data[i + 1] * 1.7 && data[i + 3] > 100) {
-          n++;
-          x += (i / 4) % elemento.width;
-          y += Math.floor(i / 4 / elemento.width);
-        }
-      return { n, x: x / n, y: y / n };
-    });
+    .screenshot({ style: ".cerebro-hilos { visibility: hidden !important; }" });
+  return page.evaluate(async (b64) => {
+    const img = new Image();
+    img.src = "data:image/png;base64," + b64;
+    await img.decode();
+    const lienzo = document.createElement("canvas");
+    lienzo.width = img.width;
+    lienzo.height = img.height;
+    const ctx = lienzo.getContext("2d")!;
+    ctx.drawImage(img, 0, 0);
+    const { data } = ctx.getImageData(0, 0, lienzo.width, lienzo.height);
+    let n = 0,
+      x = 0,
+      y = 0;
+    for (let i = 0; i < data.length; i += 4)
+      if (data[i] > 130 && data[i] > data[i + 1] * 1.7) {
+        n++;
+        x += (i / 4) % lienzo.width;
+        y += Math.floor(i / 4 / lienzo.width);
+      }
+    return { n, x: x / n, y: y / n };
+  }, png.toString("base64"));
 }
 
 test("hero sin eyebrow, oferta intacta y encabezado con marca oficial", async ({
@@ -54,8 +64,97 @@ test("hero sin eyebrow, oferta intacta y encabezado con marca oficial", async ({
   await expect(page.locator("#inicio .hero-ficha")).toHaveCount(0);
   await expect(page.locator("#inicio")).not.toContainText("Powered by ATV");
   await expect(page.locator("h1")).toContainText("Te voy a dar un");
-  await expect(page.locator("header .marca")).toContainText("Juan IA");
+  // el rótulo "Juan IA" del encabezado ahora es el logo SVG (pedido del dueño, 03/12)
+  const marca = page.locator("header .marca");
+  await expect(marca).toHaveAccessibleName(/Juan IA/);
+  await expect(marca.locator("img.marca-producto")).toHaveAttribute(
+    "alt",
+    "Juan IA",
+  );
+  await expect(marca.locator("img.marca-producto")).toBeVisible();
+  await expect(marca).not.toContainText("Juan IA");
 });
+
+for (const [ancho, alto] of [
+  [2560, 1080],
+  [1440, 900],
+  [1024, 768],
+  [768, 1024],
+  [390, 844],
+  [320, 568],
+]) {
+  test(`promesa de un solo tamaño, sin cortes y sin saltos al cambiar la cifra (${ancho}px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: ancho, height: alto });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const datos = await page.locator("h1").evaluate(async (h1) => {
+      const tam = (s: string) =>
+        [...h1.querySelectorAll<HTMLElement>(s)].map(
+          (e) => getComputedStyle(e).fontSize,
+        );
+      const pista = h1.querySelector<HTMLElement>(".gira-pista")!;
+      const anim = pista.getAnimations()[0];
+      const columna = h1.parentElement!.getBoundingClientRect();
+      const medir = () => {
+        const r = h1.getBoundingClientRect();
+        // ancho real del texto de cada renglón (sin contar el bloque)
+        const anchos = [...h1.querySelectorAll(".hero-linea")].map((l) => {
+          // ancho del texto visible del renglón (sin el texto oculto para lectores de pantalla)
+          const andar = document.createTreeWalker(l, NodeFilter.SHOW_TEXT);
+          let izq = Infinity,
+            der = -Infinity;
+          for (let n = andar.nextNode(); n; n = andar.nextNode()) {
+            if (n.parentElement?.closest(".vh")) continue;
+            const rango = document.createRange();
+            rango.selectNodeContents(n);
+            for (const c of rango.getClientRects()) {
+              izq = Math.min(izq, c.left);
+              der = Math.max(der, c.right);
+            }
+          }
+          return der - izq;
+        });
+        return { alto: r.height, ancho: r.width, anchos };
+      };
+      const fotos = [];
+      for (const t of [0, 4000, 8000, 12000]) {
+        anim?.pause();
+        if (anim) anim.currentTime = t;
+        await new Promise((ok) => requestAnimationFrame(ok));
+        fotos.push(medir());
+      }
+      return {
+        tamanos: [
+          ...new Set([
+            ...tam(".hero-linea"),
+            ...tam(".hero-producto"),
+            ...tam(".hero-cifra"),
+            ...tam(".gira-pista > span"),
+          ]),
+        ],
+        fotos,
+        columna: columna.width,
+      };
+    });
+    expect(datos.tamanos).toHaveLength(1);
+    // ningún renglón se sale de la columna
+    for (const w of datos.fotos[0].anchos)
+      expect(w).toBeLessThanOrEqual(datos.columna + 1);
+    // cambiar la cifra no mueve nada
+    for (const f of datos.fotos) {
+      expect(f.alto).toBeCloseTo(datos.fotos[0].alto, 0);
+      expect(f.ancho).toBeCloseTo(datos.fotos[0].ancho, 0);
+      expect(f.anchos.at(-1)!).toBeCloseTo(datos.fotos[0].anchos.at(-1)!, 0);
+    }
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  });
+}
 
 test("biblioteca limpia: portadas accesibles, muestras intactas y CTA disponible", async ({
   page,
@@ -72,55 +171,136 @@ test("biblioteca limpia: portadas accesibles, muestras intactas y CTA disponible
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.locator(".doc-etiquetas")).toContainText("14 días");
   await page.getByRole("button", { name: "Cerrar", exact: true }).click();
+  // la CTA lleva a la sección "Tu Roadmap" (sin modal)
   await biblioteca.locator('[data-cta="entregables"]').click();
-  await expect(page.getByRole("dialog")).toHaveAccessibleName(
-    "Armemos tu Roadmap",
-  );
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(
+    page.locator("#tu-roadmap .fp--pagina").getByLabel("¿Qué vendés?", {
+      exact: true,
+    }),
+  ).toBeInViewport();
 });
 
-test("footer de referencia con JUAN IA, contacto y privacidad válidos", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const pie = page.locator("footer.pie");
-  await expect(pie.locator(".pie-medio")).toHaveText(
-    "JUAN IA · Hecho por el equipo de ATV · 2026",
-  );
-  await expect(pie.locator(".pie-medio b")).toHaveText("JUAN IA");
-  await expect(pie).not.toContainText(/Leverage|Classroom/);
-  await expect(
-    pie.getByRole("link", { name: "Contacto", exact: true }),
-  ).toHaveAttribute("href", "#tu-roadmap");
-  await expect(
-    pie.getByRole("link", { name: "Términos y privacidad" }),
-  ).toHaveAttribute("href", "/terminos/");
-});
+for (const [ancho, alto] of [
+  [1440, 900],
+  [390, 844],
+  [320, 568],
+]) {
+  test(`footer sin Contacto, equilibrado y con privacidad válida (${ancho}px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: ancho, height: alto });
+    await page.goto("/");
+    const pie = page.locator("footer.pie");
+    // la firma como la marca del encabezado: ATV | ícono de Juan IA · Hecho por el equipo de ATV · 2026 (pedido del dueño)
+    await expect(pie.locator(".pie-medio")).toContainText(
+      "Hecho por el equipo de ATV · 2026",
+    );
+    await expect(pie.locator("img.pie-juan")).toHaveAttribute(
+      "src",
+      "/logo/juan-ia.svg",
+    );
+    await expect(pie.getByRole("img", { name: "Juan IA" })).toBeVisible();
+    await expect(pie).not.toContainText(/Leverage|Classroom|Contacto/);
+    await expect(pie.getByRole("link")).toHaveCount(2); // el logo (vuelve al inicio) y Términos y privacidad
+    await expect(
+      pie.getByRole("link", { name: "Términos y privacidad" }),
+    ).toHaveAttribute("href", "/terminos/");
+    const cajas = await pie.evaluate((p) => {
+      const r = (s: string) => p.querySelector(s)!.getBoundingClientRect();
+      const env = r(".env"),
+        logo = r(".pie-logo img"),
+        juan = r(".pie-juan"),
+        medio = r(".pie-medio"),
+        nav = r("nav");
+      const choca = (a: DOMRect, b: DOMRect) =>
+        a.right > b.left &&
+        b.right > a.left &&
+        a.bottom > b.top &&
+        b.bottom > a.top;
+      // los renglones del texto (solo los nodos de texto: la caja del "·" es más alta y empieza más arriba)
+      const lineas = new Set<number>();
+      const recorrido = document.createTreeWalker(
+        p.querySelector(".pie-medio")!,
+        NodeFilter.SHOW_TEXT,
+      );
+      for (let n = recorrido.nextNode(); n; n = recorrido.nextNode()) {
+        const rango = document.createRange();
+        rango.selectNodeContents(n);
+        for (const c of rango.getClientRects())
+          if (c.width > 0) lineas.add(Math.round(c.top + c.height / 2));
+      }
+      return {
+        izq: logo.left - env.left,
+        der: env.right - nav.right,
+        ordenMarca: logo.right < juan.left,
+        encimados:
+          choca(logo, nav) ||
+          choca(juan, nav) ||
+          choca(medio, nav) ||
+          choca(logo, juan),
+        // en PC la firma sigue al ícono de Juan IA, en el mismo renglón
+        mismaFila: Math.abs(
+          juan.top + juan.height / 2 - (medio.top + medio.height / 2),
+        ),
+        renglonesFirma: lineas.size,
+        renglonesEnlace: Math.round(
+          nav.height /
+            parseFloat(getComputedStyle(p.querySelector("nav a")!).lineHeight),
+        ),
+      };
+    });
+    expect(cajas.encimados).toBe(false);
+    expect(cajas.ordenMarca).toBe(true);
+    expect(cajas.renglonesEnlace).toBe(1);
+    expect(cajas.renglonesFirma).toBe(1);
+    expect(cajas.izq).toBeGreaterThanOrEqual(-1);
+    expect(cajas.der).toBeGreaterThanOrEqual(-1);
+    if (ancho > 700) expect(cajas.mismaFila).toBeLessThan(3);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  });
+}
 
-test("Tu Roadmap: composición y materiales vigentes, apertura del visor y conversión", async ({
+test("Tu Roadmap: sin carpeta ni botón al modal, el formulario ya está en la sección", async ({
   page,
 }) => {
   await page.goto("/");
   const seccion = page.locator("#tu-roadmap");
   await expect(seccion.locator("h2")).toHaveText("Tu Roadmap.Tus entregables.");
-  await expect(seccion.locator(".roadmap-cierre-copy > p")).toHaveText(
+  await expect(seccion.locator(".roadmap-conversion-cab > p")).toHaveText(
     "Personalizados para escalar tu negocio.",
   );
-  await expect(seccion.locator(".roadmap-hoja")).toContainText("14 días");
-  await expect(seccion.locator(".roadmap-semana")).toHaveCount(2);
-  await expect(seccion.locator(".roadmap-hoja")).toContainText(
-    "Recuperar las 18 llamadas vacías",
-  );
-  await seccion.locator("figcaption button").click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.locator(".doc-semana")).toHaveCount(2);
-  await page.getByRole("button", { name: "Cerrar", exact: true }).click();
-  await seccion.locator('[data-cta="final"]').click();
-  await expect(page.getByRole("dialog")).toHaveAccessibleName(
-    "Armemos tu Roadmap",
-  );
+  await expect(
+    seccion.locator(".roadmap-objeto, .roadmap-hoja, .roadmap-trazo"),
+  ).toHaveCount(0);
+  await expect(
+    seccion.locator('[data-accion], [data-cta="final"]'),
+  ).toHaveCount(0);
+  const fp = seccion.locator(".fp--pagina");
+  await expect(fp).toBeVisible();
+  await expect(fp.getByRole("button", { name: "Cerrar" })).toHaveCount(0);
+  await expect(fp.locator("form")).toHaveAccessibleName("Armemos tu Roadmap");
+  await expect(fp.getByText("Paso 1 de 10")).toBeVisible();
+  await expect(fp.getByLabel("¿Qué vendés?", { exact: true })).toBeVisible();
+  // en la PC: preguntas a la izquierda y la hoja viva a la derecha, a la misma altura
+  const [charla, mesa] = await Promise.all([
+    fp.locator(".fp-charla").boundingBox(),
+    fp.locator(".fp-mesa").boundingBox(),
+  ]);
+  expect(mesa!.x).toBeGreaterThanOrEqual(charla!.x + charla!.width - 1);
+  expect(Math.abs(mesa!.y - charla!.y)).toBeLessThan(2);
+  // cargar la página no mueve el foco ni abre nada
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(
+    await page.evaluate(() => !!document.activeElement?.closest(".fp")),
+  ).toBe(false);
 });
 
-test("cinta: tres secuencias espaciadas, velocidad constante y bucle continuo", async ({
+test("cinta: cuatro secuencias por pista, velocidad constante y bucle continuo", async ({
   page,
 }) => {
   await page.goto("/");
@@ -158,23 +338,53 @@ test("cinta: tres secuencias espaciadas, velocidad constante y bucle continuo", 
       fin = llevar(duracion - 0.01),
       inicio = llevar(0);
     const secuencias = [...pistas[0].querySelectorAll(".cinta-secuencia")];
-    const hueco =
-      secuencias[1].querySelector("span")!.getBoundingClientRect().left -
-      secuencias[0].querySelector("span:last-child")!.getBoundingClientRect()
-        .right;
+    const huecos = secuencias
+      .slice(1)
+      .map(
+        (s, i) =>
+          s.querySelector("span")!.getBoundingClientRect().left -
+          secuencias[i]
+            .querySelector("span:last-child")!
+            .getBoundingClientRect().right,
+      );
+    // el hueco entre la última secuencia de una pista y la primera de la otra (la "costura" del bucle)
+    const costura =
+      pistas[1].querySelector("span")!.getBoundingClientRect().left -
+      secuencias
+        .at(-1)!
+        .querySelector("span:last-child")!
+        .getBoundingClientRect().right;
     return {
       repeticiones: secuencias.length,
-      iguales: pistas[0].innerHTML === pistas[1].innerHTML,
+      // las dos pistas son el mismo marcado (sin contar el brillo, que cada secuencia lleva en su style)
+      iguales: (() => {
+        const limpio = (p: HTMLElement) => {
+          const c = p.cloneNode(true) as HTMLElement;
+          c.querySelectorAll("[style]").forEach((n) =>
+            n.removeAttribute("style"),
+          );
+          return c.innerHTML;
+        };
+        return limpio(pistas[0]) === limpio(pistas[1]);
+      })(),
       velocidad: a[0].tx - b[0].tx,
       salto: Math.hypot(fin[1].x - inicio[0].x, fin[1].y - inicio[0].y),
-      hueco,
+      huecos,
+      costura,
+      pistaCubre: pistas[0].offsetWidth >= e.clientWidth,
+      inclinada: getComputedStyle(e.closest(".cinta")!).transform !== "none",
     };
   });
-  expect(datos.repeticiones).toBe(3);
+  expect(datos.repeticiones).toBe(4);
   expect(datos.iguales).toBe(true);
-  expect(datos.velocidad).toBeCloseTo(42, 0);
+  expect(datos.velocidad).toBeCloseTo(36, 0);
   expect(datos.salto).toBeLessThan(0.5);
-  expect(datos.hueco).toBeGreaterThan(100);
+  expect(Math.min(...datos.huecos)).toBeGreaterThan(70);
+  // todas las separaciones iguales, también en la costura: no hay huecos ni saltos
+  for (const h of [...datos.huecos, datos.costura])
+    expect(Math.abs(h - datos.huecos[0])).toBeLessThan(1);
+  expect(datos.pistaCubre).toBe(true);
+  expect(datos.inclinada).toBe(false);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -193,7 +403,8 @@ test("cerebro automático: las tres regiones originales y la lista avanzan junta
       await page.locator('[data-cta="nodo-propia"]').hover();
       await estado(page, 1);
     }
-    await page.waitForTimeout(600);
+    // la señal recorre la línea hasta el tronco (~550 ms) y la onda llena la región (~700 ms más)
+    await page.waitForTimeout(1500);
     colores.push(await rojo(page));
   }
   await estado(page, 0);
@@ -291,6 +502,20 @@ test("movimiento reducido: cinta legible y cerebro estático con todas las fuent
     .locator(".cinta-secuencia")
     .evaluateAll((es) => es.filter((e) => e.getClientRects().length).length);
   expect(visibles).toBe(1);
+  // sin el brillo de la cinta y sin la pila de entregables (queda el carrusel)
+  await page.waitForTimeout(300);
+  expect(
+    await page
+      .locator(".cinta-secuencia")
+      .first()
+      .evaluate((e) => e.style.getPropertyValue("--tn")),
+  ).toBe("");
+  expect(
+    await page
+      .locator(".libro-enlace")
+      .first()
+      .evaluate((e) => getComputedStyle(e).position),
+  ).toBe("relative");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -344,8 +569,291 @@ test.describe("ciclo en móvil", () => {
     await abrirCerebro(page);
     for (const i of [0, 1, 2]) {
       await estado(page, i);
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(1500); // línea + onda, como en PC
       expect((await rojo(page)).n).toBeGreaterThan(200);
     }
   });
+});
+
+test("cifras de las fuentes: formato 'k/M USD', mismo tamaño y dentro de su columna", async ({
+  page,
+}) => {
+  await page.goto("/");
+  for (const width of [1920, 1440, 1366, 1280, 1024, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const datos = await page.evaluate(() =>
+      [...document.querySelectorAll(".fuente")].map((el) => {
+        const b = el.querySelector(".fuente-dato > b")!;
+        const rango = document.createRange();
+        rango.selectNodeContents(b);
+        const texto = rango.getBoundingClientRect();
+        const columna = el.getBoundingClientRect();
+        return {
+          texto: b.textContent,
+          tam: getComputedStyle(b).fontSize,
+          izq: texto.left - columna.left,
+          der: columna.right - texto.right,
+        };
+      }),
+    );
+    expect(datos.map((d) => d.texto)).toEqual([
+      "+3MUSD",
+      "+285kUSD",
+      "+20MUSD",
+    ]);
+    expect(new Set(datos.map((d) => d.tam)).size).toBe(1);
+    for (const d of datos) {
+      expect(d.izq, `${width}: ${d.texto}`).toBeGreaterThanOrEqual(0);
+      expect(d.der, `${width}: ${d.texto}`).toBeGreaterThanOrEqual(2);
+    }
+  }
+});
+
+test("nota de entregables: la flecha termina justo arriba de una hoja, sin tapar el título ni el Roadmap", async ({
+  page,
+}) => {
+  await page.goto("/");
+  for (const [width, height] of [
+    [1920, 1080],
+    [1440, 900],
+    [1280, 720],
+    [1024, 768],
+    [768, 1024],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.locator(".biblioteca").scrollIntoViewIfNeeded();
+    await page.evaluate(() =>
+      document
+        .querySelectorAll("[data-revelar]")
+        .forEach((e) => e.classList.add("revelado")),
+    );
+    await page.waitForTimeout(900);
+    const r = await page.evaluate(() => {
+      const nota = document.querySelector(".entregables .mano")!;
+      const camino = nota.querySelector("path")!;
+      const punta = new DOMPoint(20, 72).matrixTransform(
+        camino.getScreenCTM()!,
+      );
+      const texto = nota.querySelector("span")!.getBoundingClientRect();
+      const hojas = [
+        ...document.querySelectorAll(".biblioteca-libros .libro"),
+      ].map((h) => h.getBoundingClientRect());
+      const titulo = document
+        .querySelector("#entregables-titulo")!
+        .getBoundingClientRect();
+      // la de más arriba en la pila (la última) que queda debajo de la punta
+      const hoja = [...hojas.slice(1)]
+        .reverse()
+        .find((h) => punta.x >= h.left && punta.x <= h.right);
+      return {
+        distancia: hoja ? hoja.top - punta.y : null,
+        textoArriba: texto.top - titulo.bottom,
+        separacionRoadmap: texto.left - hojas[0].right,
+        textoDer: innerWidth - texto.right,
+      };
+    });
+    expect(r.distancia, `${width}`).not.toBeNull();
+    expect(r.distancia!, `${width}`).toBeGreaterThanOrEqual(4);
+    expect(r.distancia!, `${width}`).toBeLessThanOrEqual(30);
+    expect(r.textoArriba, `${width}`).toBeGreaterThan(16);
+    expect(r.separacionRoadmap, `${width}`).toBeGreaterThan(24);
+    expect(r.textoDer, `${width}`).toBeGreaterThan(16);
+  }
+});
+
+test("nav del celular: solo la flecha (22 px, centrada) con 44 px para tocar; hero sin 'Ver los entregables'", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("#inicio")).not.toContainText(
+    "Ver los entregables",
+  );
+  await expect(page.locator("#inicio .hero-acciones > *")).toHaveCount(1);
+  for (const width of [979, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const cta = page.locator('[data-cta="barra"]');
+    await expect(cta).toHaveAccessibleName("Quiero mi Roadmap");
+    await expect(cta).toHaveAttribute("href", "#tu-roadmap");
+    const m = await cta.evaluate((a) => {
+      const r = a.getBoundingClientRect();
+      const f = a.querySelector(".flecha")!.getBoundingClientRect();
+      const s = a.querySelector(".flecha svg")!.getBoundingClientRect();
+      const textos = [...a.querySelectorAll("span > span")].filter(
+        (e) => (e as HTMLElement).offsetWidth > 0,
+      ).length;
+      return {
+        ancho: r.width,
+        alto: r.height,
+        flecha: [f.width, f.height],
+        desvio: [
+          Math.abs(f.left + f.width / 2 - (r.left + r.width / 2)),
+          Math.abs(f.top + f.height / 2 - (r.top + r.height / 2)),
+          Math.abs(s.left + s.width / 2 - (f.left + f.width / 2)),
+          Math.abs(s.top + s.height / 2 - (f.top + f.height / 2)),
+        ],
+        textos,
+      };
+    });
+    expect(m.ancho, `${width}`).toBeGreaterThanOrEqual(44);
+    expect(m.alto, `${width}`).toBeGreaterThanOrEqual(44);
+    expect(m.flecha, `${width}`).toEqual([22, 22]);
+    for (const d of m.desvio) expect(d, `${width}`).toBeLessThanOrEqual(1);
+    expect(m.textos, `${width}`).toBe(0);
+  }
+});
+
+// La cinta con el efecto de la landing A (pedido del dueño, 03/12): "Tu negocio" se enciende, luz por la flecha, "Juan IA",
+// otra luz y "Roadmap" en rojo. El avance sale de la posición: se recorre una secuencia entera de corrimiento con las
+// animaciones en pausa y en cada punto se mira qué brilla.
+for (const [width, height] of [
+  [1440, 900],
+  [390, 844],
+]) {
+  test(`cinta (${width}px): el efecto acompaña el corrimiento y solo lo hace la secuencia que cruza el medio`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page
+      .locator(".cinta-contenedor")
+      .evaluate((e) =>
+        e.scrollIntoView({ block: "center", behavior: "instant" }),
+      );
+    await expect(page.locator(".cinta-contenedor")).toHaveAttribute(
+      "data-pausada",
+      "false",
+    );
+    const muestras = await page.locator(".marquesina").evaluate(async (e) => {
+      const banda = e.closest(".cinta-contenedor")!.getBoundingClientRect();
+      const pistas = [...e.querySelectorAll<HTMLElement>(".cinta-pista")];
+      const animaciones = pistas.map((p) => p.getAnimations()[0]);
+      const secuencias = [
+        ...e.querySelectorAll<HTMLElement>(".cinta-secuencia"),
+      ];
+      const periodo = (secuencias[0].offsetWidth / 36) * 1000;
+      const cuadro = () =>
+        new Promise((ok) =>
+          requestAnimationFrame(() => requestAnimationFrame(ok)),
+        );
+      const salida = [];
+      for (let n = 0; n < 30; n++) {
+        animaciones.forEach((a) => {
+          a.pause();
+          a.currentTime = 3000 + (n * periodo) / 30;
+        });
+        await cuadro();
+        salida.push(
+          secuencias.map((s) => {
+            const r = s.getBoundingClientRect();
+            const v = (k: string) =>
+              parseFloat(s.style.getPropertyValue(k) || "0");
+            const k = Math.min(0.5, Math.max(0.08, r.width / banda.width / 2));
+            const u = (r.left + r.width / 2 - banda.left) / banda.width;
+            return {
+              p: (0.5 + k - u) / (2 * k),
+              tn: v("--tn"),
+              f1: v("--f1o"),
+              jia: v("--jia"),
+              f2: v("--f2o"),
+              rm: v("--rm"),
+            };
+          }),
+        );
+      }
+      return salida;
+    });
+    const brilla = (m: (typeof muestras)[number][number]) =>
+      Math.max(m.tn, m.f1, m.jia, m.f2, m.rm) > 0.001;
+    const maximo = { tn: 0, f1: 0, jia: 0, f2: 0, rm: 0 };
+    for (const muestra of muestras) {
+      const encendidas = muestra.filter(brilla);
+      // nunca dos a la vez, y solo la que está cruzando el medio
+      expect(encendidas.length).toBeLessThanOrEqual(1);
+      for (const m of encendidas) {
+        expect(m.p).toBeGreaterThan(0);
+        expect(m.p).toBeLessThan(1);
+        // en orden: primero tu negocio, al final el Roadmap
+        if (m.tn > 0.75) expect(m.rm).toBe(0);
+        if (m.tn > 0.75) expect(m.p).toBeLessThan(0.34);
+        if (m.rm > 0.75) expect(m.tn).toBe(0);
+        if (m.rm > 0.75) expect(m.p).toBeGreaterThan(0.62);
+        for (const k of Object.keys(maximo) as (keyof typeof maximo)[])
+          maximo[k] = Math.max(maximo[k], m[k]);
+      }
+    }
+    // en un recorrido se ven los cinco tiempos
+    for (const v of Object.values(maximo)) expect(v).toBeGreaterThan(0.75);
+  });
+}
+
+// Entregables en el celular: la pila de la landing A (pedido del dueño, 03/12). Al bajar, cada documento queda pegado
+// debajo del nav, 14 px más abajo que el anterior; los de atrás se achican y se oscurecen.
+test("entregables en el celular: pila al scrollear, escalonada, sin desbordar y con el visor a mano", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const libros = page.locator(".biblioteca-libros > .libro-enlace");
+  await expect(libros).toHaveCount(4);
+  expect(
+    await libros.first().evaluate((e) => getComputedStyle(e).position),
+  ).toBe("sticky");
+  await page
+    .locator(".biblioteca")
+    .evaluate((e) => e.scrollIntoView({ block: "start", behavior: "instant" }));
+  // los documentos entran con una animación (suben 28 px): se mide cuando terminó
+  await expect(page.locator(".biblioteca")).toHaveClass(/revelado/);
+  await libros.evaluateAll((es) =>
+    Promise.all(es.flatMap((e) => e.getAnimations()).map((a) => a.finished)),
+  );
+  // baja de a poco hasta que el último documento se pega
+  const pila = await page.evaluate(async () => {
+    const es = [
+      ...document.querySelectorAll<HTMLElement>(
+        ".biblioteca-libros > .libro-enlace",
+      ),
+    ];
+    const pegado = (e: HTMLElement) => parseFloat(getComputedStyle(e).top);
+    const cuadro = () =>
+      new Promise((ok) =>
+        requestAnimationFrame(() => requestAnimationFrame(ok)),
+      );
+    for (let i = 0; i < 200; i++) {
+      if (es[3].getBoundingClientRect().top <= pegado(es[3]) + 0.5) break;
+      scrollBy({ top: 12, behavior: "instant" });
+      await cuadro();
+    }
+    await cuadro();
+    const nav =
+      document.querySelector(".nav")?.getBoundingClientRect().bottom ?? 0;
+    return {
+      nav,
+      tops: es.map((e) => e.getBoundingClientRect().top),
+      escalas: es.map((e) =>
+        parseFloat(e.style.getPropertyValue("--pila-escala") || "1"),
+      ),
+      oscuros: es.map((e) =>
+        parseFloat(e.style.getPropertyValue("--pila-oscuro") || "0"),
+      ),
+      desborda: document.documentElement.scrollWidth > innerWidth,
+    };
+  });
+  // escalonada: el primero debajo del nav (sin tocarlo) y cada uno 14 px más abajo
+  expect(pila.tops[0]).toBeGreaterThan(pila.nav + 8);
+  for (let i = 1; i < 4; i++)
+    expect(Math.abs(pila.tops[i] - pila.tops[i - 1] - 14)).toBeLessThanOrEqual(
+      1,
+    );
+  // los de atrás, más chicos y más oscuros; el de adelante, entero
+  for (let i = 1; i < 4; i++) {
+    expect(pila.escalas[i]).toBeGreaterThan(pila.escalas[i - 1]);
+    expect(pila.oscuros[i]).toBeLessThan(pila.oscuros[i - 1]);
+  }
+  expect(pila.escalas[3]).toBe(1);
+  expect(pila.oscuros[3]).toBe(0);
+  expect(pila.escalas[0]).toBeGreaterThanOrEqual(0.84);
+  expect(pila.desborda).toBe(false);
+  // el de adelante abre su ejemplo
+  await libros.nth(3).locator(".libro-indice").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
 });

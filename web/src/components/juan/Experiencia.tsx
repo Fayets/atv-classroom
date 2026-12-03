@@ -9,16 +9,6 @@ import {
 } from "react";
 import { guardarUtm, medir } from "./medir";
 
-const Formulario = dynamic(
-  () => import("./Formulario").then((m) => m.Formulario),
-  {
-    loading: () => (
-      <p className="capa-cargando" role="status">
-        Cargando tu formulario…
-      </p>
-    ),
-  },
-);
 const Conocimiento = dynamic(
   () => import("./Conocimiento").then((m) => m.Conocimiento),
   {
@@ -36,15 +26,26 @@ const Visor = dynamic(() => import("./Visor").then((m) => m.Visor), {
     </p>
   ),
 });
-type Capa =
-  | { tipo: "formulario" }
-  | { tipo: "conocimiento" }
-  | { tipo: "entregable"; id: string };
+// Los paneles que se abren encima de la página: el conocimiento y el visor de entregables. El formulario ya no se abre
+// en un modal (pedido del dueño, 03/12): todas las CTA llevan a la sección "Tu Roadmap", donde está el formulario.
+type Capa = { tipo: "conocimiento" } | { tipo: "entregable"; id: string };
+
+// baja a "Tu Roadmap" como lo haría el enlace (con el scroll suave de la página, o sin movimiento si se pidió menos
+// movimiento) y deja el foco en su título, para que el teclado y el lector de pantalla sigan desde ahí
+function bajarAlRoadmap() {
+  const destino = document.getElementById("tu-roadmap");
+  if (!destino) return;
+  if (location.hash !== "#tu-roadmap")
+    history.pushState(null, "", "#tu-roadmap");
+  destino.scrollIntoView({ block: "start" });
+  document.getElementById("final-titulo")?.focus({ preventScroll: true });
+}
 
 export function Experiencia({ children }: { children: ReactNode }) {
   const [capa, setCapa] = useState<Capa | null>(null);
   const dialogo = useRef<HTMLDialogElement>(null);
   const abridor = useRef<HTMLElement | null>(null);
+  const irAlRoadmap = useRef(false); // una CTA dentro de un panel: al cerrarlo, bajar a "Tu Roadmap"
   const cerrar = useCallback(() => setCapa(null), []);
   useEffect(() => {
     document.documentElement.classList.add("js");
@@ -57,11 +58,17 @@ export function Experiencia({ children }: { children: ReactNode }) {
       if (el.dataset.cta) medir("cta_clic", { ubicacion: el.dataset.cta });
       const a = el.dataset.accion;
       if (!a) return;
+      // fuera de un panel, la CTA es un enlace común a #tu-roadmap y el navegador hace el resto
+      if (a === "roadmap") {
+        if (dialogo.current?.open) {
+          e.preventDefault();
+          irAlRoadmap.current = true;
+          setCapa(null);
+        }
+        return;
+      }
       if (!dialogo.current?.open) abridor.current = el;
-      if (a === "formulario") {
-        e.preventDefault();
-        setCapa({ tipo: "formulario" });
-      } else if (a === "conocimiento") {
+      if (a === "conocimiento") {
         e.preventDefault();
         medir("panel_abrir", { panel: "conocimiento" });
         setCapa({ tipo: "conocimiento" });
@@ -115,7 +122,11 @@ export function Experiencia({ children }: { children: ReactNode }) {
           'a[href],button:not([disabled]),input,textarea,select,[tabindex="0"]',
         ),
       ].filter((n) => n.offsetParent !== null);
-      if (!focos.length) return;
+      // mientras el panel carga todavía no hay nada para enfocar: el foco se queda en el panel
+      if (!focos.length) {
+        e.preventDefault();
+        return;
+      }
       const primero = focos[0],
         ultimo = focos[focos.length - 1],
         activo = document.activeElement;
@@ -134,8 +145,11 @@ export function Experiencia({ children }: { children: ReactNode }) {
       el.close();
       document.body.style.overflow = previo;
       requestAnimationFrame(() => {
-        if (!document.querySelector("dialog[open]"))
-          recuperar?.focus({ preventScroll: true });
+        if (document.querySelector("dialog[open]")) return;
+        if (irAlRoadmap.current) {
+          irAlRoadmap.current = false;
+          bajarAlRoadmap();
+        } else recuperar?.focus({ preventScroll: true });
       });
     };
   }, [capa]);
@@ -146,9 +160,7 @@ export function Experiencia({ children }: { children: ReactNode }) {
         <dialog
           ref={dialogo}
           className={`capa capa--${capa.tipo}`}
-          aria-labelledby={
-            capa.tipo === "formulario" ? "form-titulo" : "capa-titulo"
-          }
+          aria-labelledby="capa-titulo"
           onCancel={(e) => {
             e.preventDefault();
             cerrar();
@@ -166,7 +178,6 @@ export function Experiencia({ children }: { children: ReactNode }) {
             }
           }}
         >
-          {capa.tipo === "formulario" && <Formulario alCerrar={cerrar} />}
           {capa.tipo === "conocimiento" && <Conocimiento alCerrar={cerrar} />}
           {capa.tipo === "entregable" && (
             <Visor inicial={capa.id} alCerrar={cerrar} />

@@ -5,7 +5,7 @@
    - NUNCA manda nombre, email, WhatsApp ni lo que la persona escribió sobre su negocio: solo pasos, opciones y segmento.
    - Los eventos de una sola vez (inicio y envío del formulario) no se repiten.
    Eventos: cta_clic {ubicacion} · capitulo_ver {capitulo} · entregable_ver {categoria} · demo_problema {problema} ·
-   demo_entregable {entregable} · form_inicio · form_paso {paso} · form_envio_ok {segmento, prueba} ·
+   demo_entregable {entregable} · form_inicio {ubicacion: "pagina" | "capa"} · form_paso {paso} · form_envio_ok {segmento, prueba} ·
    form_envio_error {tipo} · form_abandono {paso} */
 
 type Datos = Record<string, string | number | boolean | undefined>;

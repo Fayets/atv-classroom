@@ -1,0 +1,100 @@
+
+Running 56 tests using 1 worker
+
+[1/56] tests\ajustes.spec.ts:60:1 › hero sin eyebrow, oferta intacta y encabezado con marca oficial
+[2/56] tests\ajustes.spec.ts:86:3 › promesa de un solo tamaño, sin cortes y sin saltos al cambiar la cifra (2560px)
+[3/56] tests\ajustes.spec.ts:86:3 › promesa de un solo tamaño, sin cortes y sin saltos al cambiar la cifra (1440px)
+[4/56] tests\ajustes.spec.ts:86:3 › promesa de un solo tamaño, sin cortes y sin saltos al cambiar la cifra (1024px)
+[5/56] tests\ajustes.spec.ts:86:3 › promesa de un solo tamaño, sin cortes y sin saltos al cambiar la cifra (768px)
+[6/56] tests\ajustes.spec.ts:86:3 › promesa de un solo tamaño, sin cortes y sin saltos al cambiar la cifra (390px)
+[7/56] tests\ajustes.spec.ts:86:3 › promesa de un solo tamaño, sin cortes y sin saltos al cambiar la cifra (320px)
+[8/56] tests\ajustes.spec.ts:159:1 › biblioteca limpia: portadas accesibles, muestras intactas y CTA disponible
+[9/56] tests\ajustes.spec.ts:189:3 › footer sin Contacto, equilibrado y con privacidad válida (1440px)
+[10/56] tests\ajustes.spec.ts:189:3 › footer sin Contacto, equilibrado y con privacidad válida (390px)
+[11/56] tests\ajustes.spec.ts:189:3 › footer sin Contacto, equilibrado y con privacidad válida (320px)
+[12/56] tests\ajustes.spec.ts:268:1 › Tu Roadmap: sin carpeta ni botón al modal, el formulario ya está en la sección
+[13/56] tests\ajustes.spec.ts:303:1 › cinta: cuatro secuencias por pista, velocidad constante y bucle continuo
+[14/56] tests\ajustes.spec.ts:395:1 › cerebro automático: las tres regiones originales y la lista avanzan juntas sin hover
+[15/56] tests\ajustes.spec.ts:416:1 › cerebro: pausa fuera de pantalla, conserva el estado y retoma al volver
+[16/56] tests\ajustes.spec.ts:443:1 › cerebro: responde al evento de pestaña oculta sin dejar animaciones en marcha
+[17/56] tests\ajustes.spec.ts:471:1 › selección manual por teclado conserva el efecto y luego reanuda el ciclo
+[18/56] tests\ajustes.spec.ts:486:1 › movimiento reducido: cinta legible y cerebro estático con todas las fuentes accesibles
+[19/56] tests\ajustes.spec.ts:526:1 › miniatura de clientes: imagen completa 16:9 y tarjetas restantes sin cambios
+[20/56] tests\ajustes.spec.ts:566:3 › ciclo en móvil › activación automática de las tres fuentes y sus partículas, sin interacción táctil
+[21/56] tests\ajustes.spec.ts:578:1 › cifras de las fuentes: formato 'k/M USD', mismo tamaño y dentro de su columna
+[22/56] tests\ajustes.spec.ts:612:1 › nota de entregables: la flecha termina justo arriba de una hoja, sin tapar el título ni el Roadmap
+[23/56] tests\ajustes.spec.ts:664:1 › nav del celular: solo la flecha (22 px, centrada) con 44 px para tocar; hero sin 'Ver los entregables'
+[24/56] tests\ajustes.spec.ts:712:3 › cinta (1440px): el efecto acompaña el corrimiento y solo lo hace la secuencia que cruza el medio
+[25/56] tests\ajustes.spec.ts:712:3 › cinta (390px): el efecto acompaña el corrimiento y solo lo hace la secuencia que cruza el medio
+[26/56] tests\ajustes.spec.ts:791:1 › entregables en el celular: pila al scrollear, escalonada, sin desbordar y con el visor a mano
+[27/56] tests\hojas.spec.ts:6:1 › la hoja del Roadmap va de a 5 renglones y se pasa de hoja con las flechas
+[28/56] tests\landing.spec.ts:108:1 › copy vigente, cuatro FAQ cerradas y ausencia de los productos retirados
+[29/56] tests\landing.spec.ts:134:1 › las tres CTA principales llevan a la sección Tu Roadmap, sin modal, y registran una sola pulsación
+[30/56] tests\landing.spec.ts:179:1 › las tres fuentes abren autoridad vigente, fotos y atribución; su CTA cierra el panel y lleva a Tu Roadmap
+[31/56] tests\landing.spec.ts:222:1 › cuatro portadas, seis documentos, selección, flechas y CTA del visor
+  1) tests\landing.spec.ts:222:1 › cuatro portadas, seis documentos, selección, flechas y CTA del visor
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.visor-indice button[aria-current]')
+    Expected substring: "Roadmap"
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" locator('.visor-indice button[aria-current]') with timeout 10000ms
+      - waiting for locator('.visor-indice button[aria-current]')
+
+
+      233 |     await expect(
+      234 |       page.locator(".visor-indice button[aria-current]"),
+    > 235 |     ).toContainText(nombre);
+          |       ^
+      236 |     await expect(page.locator(".documento-cab")).toContainText(
+      237 |       "Ejemplo ilustrativo",
+      238 |     );
+        at C:\Users\Bruno\Desktop\ATV-LANDING 0\web\tests\landing.spec.ts:235:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\auditoria\rediseno-completo\pruebas\artefactos\landing-cuatro-portadas-se-677f5-ión-flechas-y-CTA-del-visor\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\auditoria\rediseno-completo\pruebas\artefactos\landing-cuatro-portadas-se-677f5-ión-flechas-y-CTA-del-visor\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\auditoria\rediseno-completo\pruebas\artefactos\landing-cuatro-portadas-se-677f5-ión-flechas-y-CTA-del-visor\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\auditoria\rediseno-completo\pruebas\artefactos\landing-cuatro-portadas-se-677f5-ión-flechas-y-CTA-del-visor\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[32/56] tests\landing.spec.ts:282:1 › FAQ nativo: abre una respuesta por vez y mantiene el seguimiento prudente
+[33/56] tests\landing.spec.ts:295:1 › validación de todos los pasos, teclado y vuelta sin perder respuestas
+[34/56] tests\landing.spec.ts:352:1 › segmento A: WhatsApp opcional, contrato del POST y UTM conservadas
+[35/56] tests\landing.spec.ts:400:1 › segmento B: exige WhatsApp desde 5k USD y conserva su seguimiento aprobado
+[36/56] tests\landing.spec.ts:425:1 › contacto: nombre, email, teléfono y consentimiento se validan antes de enviar
+[37/56] tests\landing.spec.ts:443:1 › error HTTP y reintento: conserva respuestas y emite una sola conversión real
+[38/56] tests\landing.spec.ts:479:1 › error de red y doble envío: conserva la entrada y bloquea solicitudes simultáneas
+[39/56] tests\landing.spec.ts:499:1 › la sesión conserva el negocio y la campaña, sin guardar el contacto
+[40/56] tests\landing.spec.ts:526:1 › Escape, fondo y confinamiento del foco en el diálogo
+[41/56] tests\landing.spec.ts:548:1 › el modo de presentación no envía y no registra éxito de backend
+[42/56] tests\landing.spec.ts:574:1 › sin JavaScript: promesa, conocimiento, FAQ, entregables y cerebro de respaldo
+[43/56] tests\landing.spec.ts:592:1 › movimiento reducido: cifra inicial fija, libros quietos y contenido disponible
+[44/56] tests\landing.spec.ts:604:1 › términos y privacidad migrados, enlaces internos válidos y sin recursos fallidos
+[45/56] tests\landing.spec.ts:633:3 › accesibilidad automática WCAG A/AA: landing
+[46/56] tests\landing.spec.ts:633:3 › accesibilidad automática WCAG A/AA: conocimiento
+[47/56] tests\landing.spec.ts:633:3 › accesibilidad automática WCAG A/AA: visor
+[48/56] tests\landing.spec.ts:654:1 › Tu Roadmap: el formulario de la página se completa sin abrir el modal
+[49/56] tests\landing.spec.ts:706:1 › volver a apretar una CTA lleva al formulario donde quedó, sin abrir otro
+[50/56] tests\landing.spec.ts:738:1 › un solo envío: apretar otra CTA mientras sale no abre nada ni repite el envío
+[51/56] tests\landing.spec.ts:768:1 › sin JavaScript, la sección no muestra un formulario que no puede enviar
+[52/56] tests\landing.spec.ts:786:3 › celular › menú, navegación, visor y solicitud con segmento B
+[53/56] tests\landing.spec.ts:818:5 › celular › Tu Roadmap en el celular (390×844): sin la hoja, la pregunta a todo el ancho y botones cómodos
+[54/56] tests\landing.spec.ts:818:5 › celular › Tu Roadmap en el celular (390×664): sin la hoja, la pregunta a todo el ancho y botones cómodos
+[55/56] tests\landing.spec.ts:818:5 › celular › Tu Roadmap en el celular (320×568): sin la hoja, la pregunta a todo el ancho y botones cómodos
+[56/56] tests\landing.spec.ts:857:3 › celular › contacto usable en 320 px con poca altura
+  1 failed
+    tests\landing.spec.ts:222:1 › cuatro portadas, seis documentos, selección, flechas y CTA del visor
+  55 passed (5.3m)

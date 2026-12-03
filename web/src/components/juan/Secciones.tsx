@@ -1,35 +1,39 @@
 import { CIFRAS, PORTADAS, PREGUNTAS } from "@/contenido/juan";
 import { Cerebro } from "./Cerebro";
 import { CintaProceso } from "./CintaProceso";
-import { RoadmapVisual } from "./RoadmapVisual";
+import { Formulario } from "./Formulario";
+import { PilaEntregables } from "./PilaEntregables";
 import { Capitulo, Cta, Flecha, Isotipo, MarcaJ } from "./piezas";
+
+/* Dirección de arte (rediseño 03/12/2026): "la lámina viva". La página es un atlas impreso en papel hueso; el cerebro,
+   su lámina central, dibujado en tinta. Un hilo rojo recorre todo: las líneas que llevan cada fuente al cerebro, las
+   flechas de la cinta, el documento destacado de los entregables y el avance de Tu Roadmap. Ver CONTEXTO.md. */
 
 export function Hero() {
   return (
     <section className="juan-hero" id="inicio" aria-labelledby="hero-titulo">
-      <div className="env">
-        <div className="juan-hero-grilla">
-          <div className="juan-promesa">
-            <h1 id="hero-titulo">
-              <span className="hero-intro">Te voy a dar un</span>
-              <span className="hero-producto">
-                Roadmap y<br />
-                entregables
-                <span className="trazo-oferta" aria-hidden="true">
-                  <svg viewBox="0 0 400 18" fill="none">
-                    <path d="M3 12C90 1 210 3 276 8s86 5 120-2" />
-                  </svg>
-                </span>
+      <div className="env juan-hero-grilla">
+        <div className="juan-promesa">
+          <h1 id="hero-titulo" className="hero-promesa">
+            <span className="hero-linea hero-intro">Te voy a dar un</span>{" "}
+            <span className="hero-linea hero-producto">
+              Roadmap y entregables
+              <span className="trazo-oferta" aria-hidden="true">
+                <svg viewBox="0 0 400 18" fill="none">
+                  <path d="M3 12C90 1 210 3 276 8s86 5 120-2" />
+                </svg>
               </span>
-              <span className="hero-intro hero-para">
-                para escalar tu negocio a
-              </span>
+            </span>{" "}
+            <span className="hero-linea hero-intro">
+              para escalar tu negocio
+            </span>{" "}
+            <span className="hero-linea hero-intro">
+              a{" "}
               <span className="hero-cifra">
-                <span className="vh">US$10K, US$50K, US$100K o US$250K</span>
+                <span className="vh">10k, 50k, 100k o 250k USD</span>
                 <span className="gira" aria-hidden="true">
-                  <span className="gira-mon">US$</span>
                   <span className="gira-ventana">
-                    <span className="gira-medida">250K</span>
+                    <span className="gira-medida">250k USD</span>
                     <span className="gira-pista">
                       {[...CIFRAS, CIFRAS[0]].map((c, i) => (
                         <span key={i}>{c}</span>
@@ -38,16 +42,13 @@ export function Hero() {
                   </span>
                 </span>
               </span>
-            </h1>
-            <div className="hero-acciones">
-              <Cta ubicacion="inicio" />
-              <a className="hero-enlace" href="#entregables">
-                Ver los entregables <Flecha />
-              </a>
-            </div>
+            </span>
+          </h1>
+          <div className="hero-acciones">
+            <Cta ubicacion="inicio" />
           </div>
-          <Cerebro />
         </div>
+        <Cerebro />
       </div>
       <CintaProceso />
     </section>
@@ -62,9 +63,12 @@ function Portada({
   indice: number;
 }) {
   return (
-    <article className={`libro-enlace libro-enlace--${p.id}`}>
+    <article
+      className={`libro-enlace libro-enlace--${p.id}`}
+      style={{ "--i": indice } as React.CSSProperties}
+    >
       <span className={`libro libro--${p.id}`} aria-hidden="true">
-        <span className="libro-pliegue" aria-hidden="true" />
+        <span className="libro-pliegue" />
         <span className="libro-cab rotulo">
           <span>ATV — Aumenta tu valor</span>
           <span>Entregable</span>
@@ -105,6 +109,7 @@ function Portada({
           <Isotipo />
         </span>
       </span>
+      {/* el botón cubre todo el documento (::after): tocar la portada o su rótulo abre el visor */}
       <button
         type="button"
         className="libro-indice"
@@ -115,6 +120,7 @@ function Portada({
           <b>{String(indice + 1).padStart(2, "0")}</b>{" "}
           {p.id === "roadmap" ? "Tu Roadmap" : p.titulo.join(" ")}
         </span>
+        <Flecha />
       </button>
     </article>
   );
@@ -129,31 +135,30 @@ export function Entregables() {
     >
       <div className="env">
         <div className="entregables-cab" data-revelar="">
-          <div>
-            <Capitulo numero="01">Entregables</Capitulo>
-            <h2 id="entregables-titulo">
-              <span>No solo es un plan.</span>
-              <em>Son entregables.</em>
-            </h2>
-          </div>
-          <p className="mano">
-            Tu Roadmap y entregables
-            <br />
-            se adaptan a tu negocio.
-            <svg viewBox="0 0 160 48" fill="none" aria-hidden="true">
-              <path d="M5 8c48 36 94 26 147 6m-18-6 20 5-12 17" />
-            </svg>
-          </p>
+          <Capitulo numero="01">Entregables</Capitulo>
+          <h2 id="entregables-titulo">
+            <span>No solo es un plan.</span>
+            <em>Son entregables.</em>
+          </h2>
         </div>
         <div className="biblioteca" data-revelar="">
-          <span className="biblioteca-num" aria-hidden="true">
-            01—04
-          </span>
-          <div className="biblioteca-libros">
+          {/* la nota va escrita sobre la mesa, encima de los entregables, y su flecha termina justo arriba de ellos */}
+          <p className="mano">
+            <span>
+              Tu Roadmap y entregables
+              <br />
+              se adaptan a tu negocio.
+            </span>
+            <svg viewBox="0 0 70 80" fill="none" aria-hidden="true">
+              <path d="M52 4c10 22 4 46-32 68m11.9-1.2L20 72l5-10.9" />
+            </svg>
+          </p>
+          {/* en el celular, una pila que se arma al scrollear (ver PilaEntregables) */}
+          <PilaEntregables>
             {PORTADAS.map((p, i) => (
               <Portada key={p.id} p={p} indice={i} />
             ))}
-          </div>
+          </PilaEntregables>
         </div>
         <div className="entregables-pie">
           <Cta ubicacion="entregables" />
@@ -173,7 +178,7 @@ export function Preguntas() {
       <div className="env faq-grilla">
         <div className="faq-fijo" data-revelar="">
           <Capitulo numero="02">Preguntas</Capitulo>
-          <h2 id="faq-titulo" className="d2">
+          <h2 id="faq-titulo">
             Preguntas
             <br />
             <em>frecuentes.</em>
@@ -203,31 +208,25 @@ export function Preguntas() {
 export function Final() {
   return (
     <section
-      className="seccion juan-final juan-final--editorial oscura"
+      className="seccion juan-final oscura"
       id="tu-roadmap"
       aria-labelledby="final-titulo"
     >
       <div className="env">
         <Capitulo numero="03">Tu Roadmap</Capitulo>
-        <div className="roadmap-cierre">
-          <div className="roadmap-cierre-copy">
-            <h2 id="final-titulo">
+        <div className="roadmap-conversion">
+          <header className="roadmap-conversion-cab">
+            {/* tabIndex -1: recibe el foco cuando una CTA de un panel trae a la persona hasta acá */}
+            <h2 id="final-titulo" tabIndex={-1}>
               Tu Roadmap.
               <br />
               <span>Tus entregables.</span>
             </h2>
             <p>Personalizados para escalar tu negocio.</p>
-            <Cta ubicacion="final" claro />
-            <svg
-              className="roadmap-trazo"
-              viewBox="0 0 180 110"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path d="M10 20c60 3 52 72 147 60M135 62l25 18-25 20" />
-            </svg>
+          </header>
+          <div className="roadmap-formulario">
+            <Formulario lugar="pagina" />
           </div>
-          <RoadmapVisual />
         </div>
         <p className="sin-js">
           Para pedir tu Roadmap necesitás tener JavaScript activado en tu
@@ -241,6 +240,7 @@ export function Final() {
 export function Pie() {
   return (
     <footer className="pie">
+      {/* la firma, como la marca del encabezado: ATV | Juan IA · Hecho por el equipo de ATV · 2026 (pedido del dueño) */}
       <div className="env">
         <a
           className="pie-logo"
@@ -255,11 +255,22 @@ export function Pie() {
             loading="lazy"
           />
         </a>
-        <div className="pie-medio">
-          <b>JUAN IA</b> · Hecho por el equipo de ATV · 2026
-        </div>
+        <span className="pie-sep" aria-hidden="true" />
+        <img
+          className="pie-juan"
+          src="/logo/juan-ia.svg"
+          alt="Juan IA"
+          width={30}
+          height={30}
+          loading="lazy"
+        />
+        <p className="pie-medio">
+          <span className="pie-punto" aria-hidden="true">
+            ·
+          </span>
+          Hecho por el equipo de ATV · 2026
+        </p>
         <nav aria-label="Pie">
-          <a href="#tu-roadmap">Contacto</a>
           <a href="/terminos/">Términos y privacidad</a>
         </nav>
       </div>

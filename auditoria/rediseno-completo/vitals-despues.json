@@ -1,0 +1,268 @@
+{
+  "url": "http://localhost:5195",
+  "fecha": "2026-12-03T09:44:07.728Z",
+  "perfiles": {
+    "pc-1440x900": {
+      "vueltas": [
+        {
+          "fcp": 1272,
+          "lcp": 1272,
+          "lcpElemento": "IMG.cerebro-estatico",
+          "cls": 0,
+          "tbt": 554,
+          "inp": 176,
+          "eventos": [
+            [
+              "pointerdown",
+              24
+            ],
+            [
+              "pointerup",
+              24
+            ],
+            [
+              "click",
+              24
+            ],
+            [
+              "pointerdown",
+              176
+            ],
+            [
+              "pointerup",
+              176
+            ],
+            [
+              "click",
+              176
+            ]
+          ],
+          "transferidos": {
+            "total": 706842,
+            "js": 165320
+          },
+          "errores": [],
+          "duracion": 6410
+        },
+        {
+          "fcp": 168,
+          "lcp": 168,
+          "lcpElemento": "IMG.cerebro-estatico",
+          "cls": 0,
+          "tbt": 0,
+          "inp": 40,
+          "eventos": [
+            [
+              "pointerdown",
+              24
+            ],
+            [
+              "pointerup",
+              24
+            ],
+            [
+              "click",
+              24
+            ],
+            [
+              "pointerdown",
+              40
+            ],
+            [
+              "pointerup",
+              40
+            ],
+            [
+              "click",
+              40
+            ]
+          ],
+          "transferidos": {
+            "total": 706842,
+            "js": 165320
+          },
+          "errores": [],
+          "duracion": 5544
+        },
+        {
+          "fcp": 176,
+          "lcp": 176,
+          "lcpElemento": "IMG.cerebro-estatico",
+          "cls": 0,
+          "tbt": 0,
+          "inp": 32,
+          "eventos": [
+            [
+              "pointerdown",
+              16
+            ],
+            [
+              "pointerup",
+              16
+            ],
+            [
+              "click",
+              16
+            ],
+            [
+              "pointerdown",
+              32
+            ],
+            [
+              "pointerup",
+              32
+            ],
+            [
+              "click",
+              32
+            ]
+          ],
+          "transferidos": {
+            "total": 706842,
+            "js": 165320
+          },
+          "errores": [],
+          "duracion": 5532
+        }
+      ],
+      "mediana": {
+        "fcp": 176,
+        "lcp": 176,
+        "cls": 0,
+        "tbt": 0,
+        "inp": 40
+      }
+    },
+    "celular-390x844-cpu4-1.6mbps": {
+      "vueltas": [
+        {
+          "fcp": 1528,
+          "lcp": 1528,
+          "lcpElemento": "IMG.cerebro-estatico",
+          "cls": 0,
+          "tbt": 742,
+          "inp": 96,
+          "eventos": [
+            [
+              "pointerdown",
+              40
+            ],
+            [
+              "pointerup",
+              40
+            ],
+            [
+              "click",
+              40
+            ],
+            [
+              "pointerdown",
+              96
+            ],
+            [
+              "pointerup",
+              96
+            ],
+            [
+              "click",
+              96
+            ]
+          ],
+          "transferidos": {
+            "total": 447538,
+            "js": 165320
+          },
+          "errores": [],
+          "duracion": 10952
+        },
+        {
+          "fcp": 1492,
+          "lcp": 1492,
+          "lcpElemento": "IMG.cerebro-estatico",
+          "cls": 0,
+          "tbt": 746,
+          "inp": 104,
+          "eventos": [
+            [
+              "pointerdown",
+              48
+            ],
+            [
+              "pointerup",
+              48
+            ],
+            [
+              "click",
+              48
+            ],
+            [
+              "pointerdown",
+              104
+            ],
+            [
+              "pointerup",
+              104
+            ],
+            [
+              "click",
+              104
+            ]
+          ],
+          "transferidos": {
+            "total": 447538,
+            "js": 165320
+          },
+          "errores": [],
+          "duracion": 10983
+        },
+        {
+          "fcp": 1624,
+          "lcp": 1624,
+          "lcpElemento": "IMG.cerebro-estatico",
+          "cls": 0,
+          "tbt": 835,
+          "inp": 104,
+          "eventos": [
+            [
+              "pointerdown",
+              48
+            ],
+            [
+              "pointerup",
+              48
+            ],
+            [
+              "click",
+              48
+            ],
+            [
+              "pointerdown",
+              104
+            ],
+            [
+              "pointerup",
+              104
+            ],
+            [
+              "click",
+              104
+            ]
+          ],
+          "transferidos": {
+            "total": 447538,
+            "js": 165320
+          },
+          "errores": [],
+          "duracion": 10996
+        }
+      ],
+      "mediana": {
+        "fcp": 1528,
+        "lcp": 1528,
+        "cls": 0,
+        "tbt": 746,
+        "inp": 104
+      }
+    }
+  }
+}

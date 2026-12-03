@@ -7,44 +7,45 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { EMBUDO, segmentoDe, type Segmento } from "@/contenido/embudo";
+import { EMBUDO, segmentoDe, type CampoPrueba } from "@/contenido/embudo";
 import { leerUtm, medir } from "./medir";
 import { Flecha, MarcaJ } from "./piezas";
+import {
+  TOTAL,
+  actualizar,
+  leer,
+  liberarEnvio,
+  marcarInicio,
+  olvidarSesion,
+  restaurar,
+  tomarEnvio,
+  useFormulario,
+  type Campo,
+  type Errores,
+  type Respuestas,
+} from "./formularioEstado";
 
 /* El formulario: el comienzo de una conversación con Juan IA. Una pregunta por vez, con progreso, "Atrás" sin perder
    nada y validación en español. Funciona sin la escena 3D (es HTML puro).
+   - Hay UNA sola implementación con dos lugares: "pagina" (dentro de "Tu Roadmap", ya visible y usable) y "capa" (un
+     modal). Los dos leen y escriben el mismo estado (formularioEstado.ts) y el envío queda bloqueado para toda la página
+     mientras hay uno en curso. Desde el 03/12 esta landing usa solo "pagina": las CTA llevan a la sección y no se abre
+     ningún modal (pedido del dueño); el modo "capa" queda en el código, sin uso.
    - Al costado, la hoja del cuaderno de Juan IA se va escribiendo con cada respuesta (es el plan que se está armando);
-     tocar una respuesta ya dada vuelve a esa pregunta. En el celular, la hoja queda como una franja arriba.
+     tocar una respuesta ya dada vuelve a esa pregunta. En el celular no se muestra (pedido del dueño, 03/12).
    - Guarda en la sesión del navegador solo las respuestas del negocio (no nombre, email ni WhatsApp), para no perder
      lo escrito si se recarga la página.
-   - Sin servicio configurado (NEXT_PUBLIC_PLAN_ENDPOINT vacío) se puede recorrer la presentación, pero NO se envía:
-     hay aviso visible antes del envío y resultado de prueba explícito. No se registra una conversión de backend.
+   - Sin servicio configurado (NEXT_PUBLIC_PLAN_ENDPOINT vacío) se recorre igual que el real ("como lista", regla del
+     dueño: nada de carteles de prueba en pantalla), pero NO se envía nada: el aviso va a la consola y la medición
+     registra form_envio_prueba, nunca form_envio_ok. No publicar sin conectar el servicio.
+   - Rediseño 03/12/2026: la hoja es el Roadmap que se arma con cada respuesta, unido por el hilo rojo; el hilo y los
+     puntos avanzan solo con respuestas válidas (estado real, sin progreso simulado).
    - Un solo envío a la vez; si falla, avisa y conserva todo para reintentar.
-   - WhatsApp: obligatorio para el segmento B (el equipo sigue por ahí); opcional para el A. */
+   - WhatsApp: obligatorio para el segmento B (el equipo sigue por ahí); opcional para el A.
+   - 10 pasos desde el 03/12 (pedido del dueño): las 4 preguntas del negocio, las 5 de prueba de EMBUDO.pruebas y el
+     contacto. Arriba se avisa que TODAS las preguntas son de prueba y que las definitivas las escribe el equipo de ATV
+     (pedido expreso del dueño; es la única marca de prueba visible). */
 
-type Respuestas = {
-  negocio: string;
-  rango: string;
-  objetivo: string;
-  freno: string;
-  nombre: string;
-  email: string;
-  whatsapp: string;
-  acepto: boolean;
-};
-type Campo = keyof Respuestas;
-const VACIO: Respuestas = {
-  negocio: "",
-  rango: "",
-  objetivo: "",
-  freno: "",
-  nombre: "",
-  email: "",
-  whatsapp: "",
-  acepto: false,
-};
-const TOTAL = 5;
-const CLAVE = "atv-plan-v1";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // los renglones de la hoja: uno por pregunta, en el mismo orden
 const RENGLONES = [
@@ -52,11 +53,23 @@ const RENGLONES = [
   "Lo que facturás hoy",
   "A dónde querés llegar",
   "Lo que te frena",
+  ...EMBUDO.pruebas.map((p) => p.renglon),
   "Te lo enviamos a",
 ];
+// la hoja muestra de a 5 renglones (pedido del dueño, 03/12): con más preguntas hay más hojas (6 → 5 + 1, 10 → 5 + 5…)
+const POR_HOJA = 5;
+const HOJAS = Math.ceil(RENGLONES.length / POR_HOJA);
+// las preguntas de prueba van después de las 4 del negocio; el contacto, al final
+const PRIMERA_PRUEBA = 4;
+const CONTACTO = TOTAL - 1;
+const preguntaDePrueba = (paso: number) =>
+  paso >= PRIMERA_PRUEBA && paso < CONTACTO
+    ? EMBUDO.pruebas[paso - PRIMERA_PRUEBA]
+    : undefined;
+type Opcion = "rango" | "freno" | CampoPrueba;
 
-function validar(paso: number, r: Respuestas): Partial<Record<Campo, string>> {
-  const e: Partial<Record<Campo, string>> = {};
+function validar(paso: number, r: Respuestas): Errores {
+  const e: Errores = {};
   if (paso === 0 && r.negocio.trim().length < 3)
     e.negocio = "Contame en pocas palabras qué vendés.";
   if (paso === 1 && !r.rango)
@@ -66,7 +79,12 @@ function validar(paso: number, r: Respuestas): Partial<Record<Campo, string>> {
       "Contame cuál es tu próximo objetivo, aunque sea en una frase.";
   if (paso === 3 && !r.freno)
     e.freno = "Elegí la opción que más se parezca a lo que te pasa.";
-  if (paso === 4) {
+  const prueba = preguntaDePrueba(paso);
+  if (prueba && prueba.opciones && !r[prueba.campo])
+    e[prueba.campo] = "Elegí la opción que más se acerque.";
+  if (prueba && !prueba.opciones && r[prueba.campo].trim().length < 3)
+    e[prueba.campo] = "Contalo en pocas palabras, aunque sea en una frase.";
+  if (paso === CONTACTO) {
     if (r.nombre.trim().length < 2) e.nombre = "Escribí tu nombre.";
     if (!EMAIL.test(r.email.trim()))
       e.email = "Revisá el email: tiene que tener la forma nombre@dominio.com.";
@@ -82,90 +100,67 @@ function validar(paso: number, r: Respuestas): Partial<Record<Campo, string>> {
 }
 
 const primerNombre = (n: string) => n.trim().split(/\s+/)[0] ?? "";
+const sinMovimiento = () =>
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
-  const [r, setR] = useState<Respuestas>(VACIO);
-  const [paso, setPaso] = useState(0);
-  const [errores, setErrores] = useState<Partial<Record<Campo, string>>>({});
-  const [estado, setEstado] = useState<
-    "editando" | "enviando" | "ok" | "error"
-  >("editando");
-  const [resultado, setResultado] = useState<{
-    segmento: Segmento;
-    prueba: boolean;
-    planUrl?: string;
-    fecha: string;
-  } | null>(null);
-  const enviando = useRef(false);
-  const empezado = useRef(false);
-  const navego = useRef(false); // el foco se mueve solo después de que la persona cambia de paso (nunca al cargar)
-  const [restaurado, setRestaurado] = useState(false);
-  const pasoActual = useRef(0);
+export function Formulario({
+  alCerrar,
+  lugar = "capa",
+}: {
+  alCerrar?: () => void;
+  lugar?: "capa" | "pagina";
+}) {
+  const { r, paso, errores, estado, resultado } = useFormulario();
+  const enPagina = lugar === "pagina";
+  // los dos formularios pueden estar en el DOM a la vez (la página debajo del modal): cada uno con sus ids
+  const id = (s: string) => (enPagina ? `pg-${s}` : s);
+  const navego = useRef(false); // el foco se mueve solo después de que la persona cambia de paso acá (nunca al cargar)
+  const pidioEnvio = useRef(false);
   const porPuntero = useRef(false);
   const raiz = useRef<HTMLFormElement>(null);
   const finRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    pasoActual.current = paso;
-  }, [paso]);
+  // la hoja que la persona eligió mirar con ‹ ›; vale solo mientras no cambie de paso (después vuelve la del paso)
+  const [vista, setVista] = useState<{
+    hoja: number;
+    paso: number;
+    fin: boolean;
+  } | null>(null);
 
-  // recuperar lo que se escribió en esta sesión (después de hidratar, para no romper el HTML del servidor)
+  // recuperar lo que se escribió en esta sesión (una sola vez por página, lo hace el formulario que se monte primero)
   useEffect(() => {
-    let g: { r?: Partial<Respuestas>; paso?: number } | null = null;
-    try {
-      g = JSON.parse(sessionStorage.getItem(CLAVE) || "null");
-    } catch {
-      /* sin almacenamiento */
-    }
-    const guardado = g;
-    queueMicrotask(() => {
-      if (guardado?.r) {
-        setR((v) => ({
-          ...v,
-          ...guardado.r,
-          nombre: "",
-          email: "",
-          whatsapp: "",
-          acepto: false,
-        }));
-        setPaso(Math.max(0, Math.min(Number(guardado.paso) || 0, TOTAL - 1)));
-      }
-      setRestaurado(true);
-    });
+    restaurar();
   }, []);
-  useEffect(() => {
-    if (!restaurado || estado === "ok") return;
-    try {
-      sessionStorage.setItem(
-        CLAVE,
-        JSON.stringify({
-          r: {
-            negocio: r.negocio,
-            rango: r.rango,
-            objetivo: r.objetivo,
-            freno: r.freno,
-          },
-          paso,
-        }),
-      );
-    } catch {
-      /* nada */
-    }
-  }, [r, paso, estado, restaurado]);
 
-  // el foco acompaña a la pregunta nueva (para teclado y lectores de pantalla)
+  // el foco acompaña a la pregunta nueva (para teclado y lectores de pantalla), solo en el formulario que se usó
   useEffect(() => {
     if (!navego.current) return;
+    navego.current = false;
     raiz.current
       ?.querySelector<HTMLElement>(".form-preg")
       ?.focus({ preventScroll: true });
-    raiz.current?.closest<HTMLElement>("[data-libre]")?.scrollTo({ top: 0 });
-  }, [paso]);
+    if (!enPagina) {
+      raiz.current?.closest<HTMLElement>("[data-libre]")?.scrollTo({ top: 0 });
+      return;
+    }
+    // en la página: si la pregunta nueva quedó fuera de la vista (pasa en el celular), se acerca sola
+    const caja = raiz.current?.closest<HTMLElement>(".fp");
+    const arriba = caja?.getBoundingClientRect().top ?? 0;
+    if (caja && (arriba < 0 || arriba > innerHeight * 0.6))
+      caja.scrollIntoView({
+        block: "start",
+        behavior: sinMovimiento() ? "auto" : "smooth",
+      });
+  }, [paso, enPagina]);
   useEffect(() => {
-    if (estado === "ok") finRef.current?.focus({ preventScroll: true });
+    if (estado === "ok" && pidioEnvio.current) {
+      pidioEnvio.current = false;
+      finRef.current?.focus({ preventScroll: true });
+    }
   }, [estado]);
 
-  // al abrirse (el formulario vive en una capa que se monta al abrir), el foco va a la pregunta actual
+  // al abrirse el modal (se monta al abrir), el foco va a la pregunta actual. En la página no se toca el foco.
   useEffect(() => {
+    if (enPagina) return;
     const t = window.setTimeout(
       () =>
         raiz.current
@@ -173,91 +168,83 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
           ?.focus({ preventScroll: true }),
       60,
     );
-    // abandono: se fue con el formulario empezado y sin enviar
-    const salir = () => {
-      if (empezado.current && !enviando.current)
-        medir(
-          "form_abandono",
-          { paso: pasoActual.current + 1 },
-          { unaVez: true },
-        );
-    };
-    addEventListener("pagehide", salir);
-    return () => {
-      clearTimeout(t);
-      removeEventListener("pagehide", salir);
-    };
-  }, []);
+    return () => clearTimeout(t);
+  }, [enPagina]);
 
   const cambiar = <K extends Campo>(k: K, v: Respuestas[K]) => {
-    setR((x) => ({ ...x, [k]: v }));
-    if (errores[k]) setErrores((x) => ({ ...x, [k]: undefined }));
-    if (estado === "error") setEstado("editando");
+    setVista(null); // al responder, al frente la hoja de la pregunta: así se ve cómo se anota
+    actualizar((e) => ({
+      r: { ...e.r, [k]: v },
+      errores: e.errores[k] ? { ...e.errores, [k]: undefined } : e.errores,
+      estado: e.estado === "error" ? "editando" : e.estado,
+    }));
   };
-  const empezar = () => {
-    if (!empezado.current) {
-      empezado.current = true;
-      medir("form_inicio", {}, { unaVez: true });
-    }
-  };
+  const empezar = () => marcarInicio(lugar);
 
-  const ir = (n: number) => {
-    navego.current = true;
-    setErrores({});
-    setPaso(n);
-  };
-  const siguiente = (desde = paso, datos = r) => {
-    const e = validar(desde, datos);
-    if (Object.keys(e).length) {
-      setErrores(e);
+  const marcarError = (e: Errores) => {
+    actualizar({ errores: e });
+    // después de pintar el error, el foco va al primer campo con problema
+    requestAnimationFrame(() =>
       raiz.current
         ?.querySelector<HTMLElement>("[aria-invalid='true']")
-        ?.focus();
+        ?.focus(),
+    );
+  };
+  const ir = (n: number) => {
+    navego.current = true;
+    setVista(null); // al cambiar de pregunta, vuelve al frente la hoja de esa pregunta
+    actualizar({ errores: {}, paso: n });
+  };
+  const siguiente = (desde = leer().paso) => {
+    const e = validar(desde, leer().r);
+    if (Object.keys(e).length) {
+      marcarError(e);
       return;
     }
     ir(desde + 1);
     medir("form_paso", { paso: desde + 2 });
   };
-  const elegirOpcion = (k: "rango" | "freno", v: string) => {
+  const elegirOpcion = (k: Opcion, v: string) => {
     cambiar(k, v);
     empezar();
     // con el mouse o el dedo, elegir ya es responder: pasa sola a la siguiente (con teclado, no: las flechas eligen)
     if (porPuntero.current) {
       porPuntero.current = false;
-      const desde = paso;
+      const desde = leer().paso;
       window.setTimeout(() => {
-        if (pasoActual.current === desde) siguiente(desde, { ...r, [k]: v });
+        if (leer().paso === desde) siguiente(desde);
       }, 260);
     }
   };
 
   const enviar = async () => {
-    if (enviando.current) return;
-    const e = validar(4, r);
+    const datos = leer().r;
+    const e = validar(CONTACTO, datos);
     if (Object.keys(e).length) {
-      setErrores(e);
-      raiz.current
-        ?.querySelector<HTMLElement>("[aria-invalid='true']")
-        ?.focus();
+      marcarError(e);
       return;
     }
-    const segmento = segmentoDe(r.rango);
+    const segmento = segmentoDe(datos.rango);
     if (!segmento) {
       ir(1);
       return;
     }
-    enviando.current = true;
-    setEstado("enviando");
+    if (!tomarEnvio()) return; // ya hay un envío en curso (desde este formulario o desde el otro)
+    pidioEnvio.current = true;
+    actualizar({ estado: "enviando" });
     const carga = {
       origen: "landing-juan-ia",
       version: 1,
-      negocio: r.negocio.trim(),
-      facturacion: { rango: r.rango, segmento },
-      objetivo: r.objetivo.trim(),
-      freno: r.freno,
-      nombre: r.nombre.trim(),
-      email: r.email.trim(),
-      whatsapp: r.whatsapp.trim(),
+      negocio: datos.negocio.trim(),
+      facturacion: { rango: datos.rango, segmento },
+      objetivo: datos.objetivo.trim(),
+      freno: datos.freno,
+      preguntasPrueba: Object.fromEntries(
+        EMBUDO.pruebas.map((p) => [p.campo, datos[p.campo].trim()]),
+      ),
+      nombre: datos.nombre.trim(),
+      email: datos.email.trim(),
+      whatsapp: datos.whatsapp.trim(),
       consentimiento: true,
       utm: leerUtm(),
       pagina: location.origin + location.pathname,
@@ -269,13 +256,13 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
       year: "numeric",
     });
     try {
+      let planUrl: string | undefined;
       if (!EMBUDO.endpoint) {
         // sin servicio conectado: se ve igual que un envío real, pero no sale nada del navegador
         await new Promise((ok) => setTimeout(ok, 900));
         console.warn(
           "[ATV] Formulario sin servicio conectado (NEXT_PUBLIC_PLAN_ENDPOINT vacío): las respuestas NO se enviaron. Conectar el servicio antes de publicar.",
         );
-        setResultado({ segmento, prueba: true, fecha });
       } else {
         const corte = new AbortController();
         const t = window.setTimeout(() => corte.abort(), 15000);
@@ -287,32 +274,32 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
         });
         clearTimeout(t);
         if (!res.ok) throw new Error(`http-${res.status}`);
-        let datos: { planUrl?: unknown } = {};
+        let respuesta: { planUrl?: unknown } = {};
         try {
-          datos = await res.json();
+          respuesta = await res.json();
         } catch {
           /* respuesta sin cuerpo: alcanza con el 2xx */
         }
-        const planUrl =
-          typeof datos.planUrl === "string" && /^https:\/\//.test(datos.planUrl)
-            ? datos.planUrl
-            : undefined;
-        setResultado({ segmento, prueba: false, planUrl, fecha });
+        if (
+          typeof respuesta.planUrl === "string" &&
+          /^https:\/\//.test(respuesta.planUrl)
+        )
+          planUrl = respuesta.planUrl;
       }
-      try {
-        sessionStorage.removeItem(CLAVE);
-      } catch {
-        /* nada */
-      }
-      setEstado("ok");
+      olvidarSesion();
+      actualizar({
+        estado: "ok",
+        resultado: { segmento, prueba: !EMBUDO.endpoint, planUrl, fecha },
+      });
       medir(
         EMBUDO.endpoint ? "form_envio_ok" : "form_envio_prueba",
         { segmento, prueba: !EMBUDO.endpoint },
         { unaVez: true },
       );
     } catch (err) {
-      enviando.current = false;
-      setEstado("error");
+      liberarEnvio();
+      pidioEnvio.current = false;
+      actualizar({ estado: "error" });
       const m = err instanceof Error ? err : null;
       medir("form_envio_error", {
         tipo:
@@ -327,18 +314,18 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
 
   const alEnviar = (ev: FormEvent) => {
     ev.preventDefault();
-    if (paso < TOTAL - 1)
+    if (leer().paso < TOTAL - 1)
       siguiente(); // Enter en un campo de una línea = "Siguiente"
     else void enviar();
   };
 
   const campo = (k: Campo) => ({
     "aria-invalid": errores[k] ? true : undefined,
-    "aria-describedby": errores[k] ? `err-${k}` : undefined,
+    "aria-describedby": errores[k] ? id(`err-${k}`) : undefined,
   });
   const error = (k: Campo) =>
     errores[k] ? (
-      <p className="form-error" id={`err-${k}`}>
+      <p className="form-error" id={id(`err-${k}`)}>
         {errores[k]}
       </p>
     ) : null;
@@ -350,7 +337,7 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
   ): ReactNode => (
     <>
       {como.para ? (
-        <label className="form-preg" htmlFor={como.para} tabIndex={-1}>
+        <label className="form-preg" htmlFor={id(como.para)} tabIndex={-1}>
           {texto}
         </label>
       ) : como.leyenda ? (
@@ -358,21 +345,22 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
           {texto}
         </legend>
       ) : (
-        <p className="form-preg" id={como.grupo} tabIndex={-1}>
+        <p
+          className="form-preg"
+          id={como.grupo ? id(como.grupo) : undefined}
+          tabIndex={-1}
+        >
           {texto}
         </p>
       )}
       {ayuda && <p className="form-ayuda">{ayuda}</p>}
     </>
   );
-  const opciones = (
-    k: "rango" | "freno",
-    lista: { valor: string; texto: string }[],
-  ) => (
+  const opciones = (k: Opcion, lista: { valor: string; texto: string }[]) => (
     <div
       className={`opciones opciones--${k}`}
       role="radiogroup"
-      aria-labelledby={`preg-${k}`}
+      aria-labelledby={id(`preg-${k}`)}
       tabIndex={-1}
       {...campo(k)}
       onPointerDown={() => {
@@ -400,6 +388,8 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
   const fin = estado === "ok" && resultado ? resultado : null;
   const segmentoB = segmentoDe(r.rango) === "B";
   const nombre = primerNombre(r.nombre);
+  const claseRaiz = `fp fp--${lugar}${fin ? " fp--fin" : ""}`;
+  const prueba = preguntaDePrueba(paso);
 
   // ---- la hoja: el plan que se va escribiendo ----
   const nom = r.nombre.trim(),
@@ -409,6 +399,7 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
     EMBUDO.rangos.find((x) => x.id === r.rango)?.texto ?? "",
     r.objetivo.trim(),
     r.freno,
+    ...EMBUDO.pruebas.map((p) => r[p.campo].trim()),
     nom || mail ? (
       <>
         {nom}
@@ -424,69 +415,115 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
     !!r.rango,
     r.objetivo.trim().length >= 3,
     !!r.freno,
+    ...EMBUDO.pruebas.map((p) =>
+      p.opciones ? !!r[p.campo] : r[p.campo].trim().length >= 3,
+    ),
     nom.length >= 2 && EMAIL.test(mail),
   ];
   const hechas = listas.filter(Boolean).length;
+  // el hilo rojo de la hoja llega hasta la última respuesta válida consecutiva (estado real del formulario)
+  const tramo = listas.findIndex((l) => !l);
+  const hasta = fin
+    ? TOTAL - 1
+    : tramo < 0
+      ? TOTAL - 1
+      : Math.max(0, tramo - 1);
+  const hiloVisible = fin || listas[0];
+  // de a 5 renglones por hoja: al frente va la del paso actual (al terminar, la última); las otras se miran con ‹ ›
+  const hojaDelPaso = Math.floor(
+    (fin ? RENGLONES.length - 1 : paso) / POR_HOJA,
+  );
+  const verHoja =
+    vista && vista.paso === paso && vista.fin === !!fin
+      ? vista.hoja
+      : hojaDelPaso;
+  const primero = verHoja * POR_HOJA;
+  const mirar = (h: number) => setVista({ hoja: h, paso, fin: !!fin });
   const hoja = (
     <aside
       className="fp-mesa"
       aria-label="Tu Roadmap, con lo que vas respondiendo"
     >
-      <div className={`fp-hoja${fin ? " fp-hoja--fin" : ""}`}>
-        <div className="fp-hoja-cab">
-          <span className="fp-hoja-marca">
-            <MarcaJ />
-            Juan IA
-          </span>
-          <span className="fp-hoja-estado">
-            {fin
-              ? fin.prueba
-                ? "Vista de prueba"
-                : "Recibido"
-              : estado === "enviando"
-                ? "Enviando…"
-                : `${hechas} de ${TOTAL} respuestas`}
-          </span>
-        </div>
-        <p className="fp-hoja-titulo">
-          {nombre ? `El Roadmap de ${nombre}` : "El Roadmap de tu negocio"}
-        </p>
-        <ol className="fp-renglones">
-          {RENGLONES.map((rotulo, i) => {
-            const v = valores[i];
-            const clase = `fp-renglon${v ? " lleno" : ""}${!fin && i === paso ? " actual" : ""}`;
-            const contenido = (
-              <>
-                <span className="fp-renglon-r">{rotulo}</span>
-                <span className="fp-renglon-v">{v}</span>
-              </>
-            );
-            return (
-              <li key={rotulo} className={clase}>
-                {!fin && i < paso ? (
-                  <button
-                    type="button"
-                    onClick={() => ir(i)}
-                    aria-label={`Cambiar: ${rotulo.toLowerCase()}`}
-                  >
-                    {contenido}
-                    <span className="fp-cambiar" aria-hidden="true">
-                      Cambiar
-                    </span>
-                  </button>
-                ) : (
-                  contenido
-                )}
-              </li>
-            );
-          })}
-        </ol>
-        {fin ? (
-          <div className="fp-sello" aria-hidden="true">
-            <b>{fin.prueba ? "Prueba" : "Recibido"}</b>
-            <span>{fin.fecha}</span>
+      <div className={`fp-pila${HOJAS > 1 ? " fp-pila--varias" : ""}`}>
+        <div className={`fp-hoja${fin ? " fp-hoja--fin" : ""}`}>
+          <div className="fp-hoja-cab">
+            <span className="fp-hoja-marca">
+              <MarcaJ />
+              Juan IA
+            </span>
+            <span className="fp-hoja-estado">
+              {fin
+                ? "Recibido"
+                : estado === "enviando"
+                  ? "Enviando…"
+                  : `${hechas} de ${TOTAL} respuestas`}
+            </span>
           </div>
-        ) : null}
+          <p className="fp-hoja-titulo">
+            {nombre ? `El Roadmap de ${nombre}` : "El Roadmap de tu negocio"}
+          </p>
+          <ol className="fp-renglones" key={verHoja} start={primero + 1}>
+            {RENGLONES.slice(primero, primero + POR_HOJA).map((rotulo, j) => {
+              const i = primero + j;
+              const v = valores[i];
+              const clase = `fp-renglon${v ? " lleno" : ""}${!fin && i === paso ? " actual" : ""}${hiloVisible && i < hasta ? " tramo" : ""}`;
+              const contenido = (
+                <>
+                  <span className="fp-nodo" aria-hidden="true" />
+                  <span className="fp-renglon-r">{rotulo}</span>
+                  <span className="fp-renglon-v">{v}</span>
+                </>
+              );
+              return (
+                <li key={rotulo} className={clase}>
+                  {!fin && i < paso ? (
+                    <button
+                      type="button"
+                      onClick={() => ir(i)}
+                      aria-label={`Cambiar: ${rotulo.toLowerCase()}`}
+                    >
+                      {contenido}
+                      <span className="fp-cambiar" aria-hidden="true">
+                        Cambiar
+                      </span>
+                    </button>
+                  ) : (
+                    contenido
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+          {HOJAS > 1 && (
+            <div className="fp-hojas">
+              <button
+                type="button"
+                onClick={() => mirar(verHoja - 1)}
+                disabled={verHoja === 0}
+                aria-label="Hoja anterior"
+              >
+                <Flecha />
+              </button>
+              <span className="fp-hojas-num" aria-live="polite">
+                Hoja {verHoja + 1} de {HOJAS}
+              </span>
+              <button
+                type="button"
+                onClick={() => mirar(verHoja + 1)}
+                disabled={verHoja === HOJAS - 1}
+                aria-label="Hoja siguiente"
+              >
+                <Flecha />
+              </button>
+            </div>
+          )}
+          {fin ? (
+            <div className="fp-sello" aria-hidden="true">
+              <b>Recibido</b>
+              <span>{fin.fecha}</span>
+            </div>
+          ) : null}
+        </div>
       </div>
     </aside>
   );
@@ -508,28 +545,20 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
     const poner = (t: string) =>
       t.replace("{nombre}", nombre).replace("{email}", mail);
     return (
-      <div className="fp fp--fin">
+      <div className={claseRaiz}>
         <div className="fp-charla">
           <header className="fp-cab">
             <MarcaJ />
             <span className="fp-cab-tx" />
             {cerrar}
           </header>
-          <div className="form form--fin" id="formulario">
+          <div className="form form--fin" id={id("formulario")}>
             <div className="form-fin" ref={finRef} tabIndex={-1} role="status">
-              <p id="form-titulo" className="form-fin-titulo">
-                {fin.prueba ? `Prueba completada, ${nombre}.` : poner(m.titulo)}
+              <p id={id("form-titulo")} className="form-fin-titulo">
+                {poner(m.titulo)}
               </p>
-              <p className="form-fin-texto">
-                {fin.prueba
-                  ? "Tus respuestas no se enviaron. El envío de esta vista de presentación todavía no está conectado."
-                  : poner(m.texto)}
-              </p>
-              <p className="form-fin-texto tenue">
-                {fin.prueba
-                  ? "Podés seguir recorriendo cómo trabaja Juan IA."
-                  : m.mientras}
-              </p>
+              <p className="form-fin-texto">{poner(m.texto)}</p>
+              <p className="form-fin-texto tenue">{m.mientras}</p>
               <div className="form-fin-acciones">
                 {fin.planUrl && (
                   <a
@@ -571,34 +600,45 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
   }
 
   return (
-    <div className="fp">
+    <div className={claseRaiz}>
       <div className="fp-charla">
         <header className="fp-cab">
           <MarcaJ />
           <div className="fp-cab-tx">
-            <p id="form-titulo" className="form-titulo">
+            <p id={id("form-titulo")} className="form-titulo">
               Armemos tu Roadmap
             </p>
           </div>
           {cerrar}
+          <p className="form-prueba">
+            <b>Preguntas de prueba.</b> Las definitivas las escribe el equipo de
+            ATV.
+          </p>
         </header>
 
         <form
           ref={raiz}
           className="form"
-          id="formulario"
+          id={id("formulario")}
           noValidate
           onSubmit={alEnviar}
           onFocusCapture={empezar}
-          aria-labelledby="form-titulo"
+          aria-labelledby={id("form-titulo")}
         >
           <div className="form-progreso">
             <p>
               Paso <b>{paso + 1}</b> de {TOTAL}
             </p>
-            <span className="form-linea" aria-hidden="true">
-              <i style={{ transform: `scaleX(${(paso + 1) / TOTAL})` }} />
-            </span>
+            <ol className="form-marcas" aria-hidden="true">
+              {RENGLONES.map((_, i) => (
+                <li
+                  key={i}
+                  className={
+                    i < paso ? "hecha" : i === paso ? "actual" : undefined
+                  }
+                />
+              ))}
+            </ol>
           </div>
 
           <div className="form-cuerpo" key={paso}>
@@ -606,7 +646,7 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
               <div className="form-paso">
                 {pregunta("¿Qué vendés?", { para: "f-negocio" })}
                 <textarea
-                  id="f-negocio"
+                  id={id("f-negocio")}
                   name="negocio"
                   rows={3}
                   maxLength={600}
@@ -636,7 +676,7 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
               <div className="form-paso">
                 {pregunta("¿A dónde querés llegar?", { para: "f-objetivo" })}
                 <textarea
-                  id="f-objetivo"
+                  id={id("f-objetivo")}
                   name="objetivo"
                   rows={3}
                   maxLength={600}
@@ -662,14 +702,50 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
                 {error("freno")}
               </div>
             )}
-            {paso === 4 && (
+            {prueba && (
+              <div className="form-paso">
+                {prueba.opciones ? (
+                  <>
+                    {pregunta(
+                      prueba.pregunta,
+                      { grupo: `preg-${prueba.campo}` },
+                      prueba.ayuda,
+                    )}
+                    {opciones(
+                      prueba.campo,
+                      prueba.opciones.map((o) => ({ valor: o, texto: o })),
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {pregunta(
+                      prueba.pregunta,
+                      { para: `f-${prueba.campo}` },
+                      prueba.ayuda,
+                    )}
+                    <textarea
+                      id={id(`f-${prueba.campo}`)}
+                      name={prueba.campo}
+                      rows={3}
+                      maxLength={600}
+                      value={r[prueba.campo]}
+                      onChange={(e) => cambiar(prueba.campo, e.target.value)}
+                      placeholder={prueba.ejemplo}
+                      {...campo(prueba.campo)}
+                    />
+                  </>
+                )}
+                {error(prueba.campo)}
+              </div>
+            )}
+            {paso === CONTACTO && (
               <fieldset className="form-paso">
                 {pregunta("¿Dónde te enviamos tu Roadmap?", { leyenda: true })}
                 <div className="form-datos">
                   <div className="dato">
-                    <label htmlFor="f-nombre">Nombre</label>
+                    <label htmlFor={id("f-nombre")}>Nombre</label>
                     <input
-                      id="f-nombre"
+                      id={id("f-nombre")}
                       name="nombre"
                       type="text"
                       autoComplete="given-name"
@@ -681,9 +757,9 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
                     {error("nombre")}
                   </div>
                   <div className="dato">
-                    <label htmlFor="f-email">Email</label>
+                    <label htmlFor={id("f-email")}>Email</label>
                     <input
-                      id="f-email"
+                      id={id("f-email")}
                       name="email"
                       type="email"
                       inputMode="email"
@@ -698,14 +774,14 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
                     {error("email")}
                   </div>
                   <div className="dato dato--ancho">
-                    <label htmlFor="f-whatsapp">
+                    <label htmlFor={id("f-whatsapp")}>
                       WhatsApp{" "}
                       {!segmentoB && (
                         <span className="opcional">(opcional)</span>
                       )}
                     </label>
                     <input
-                      id="f-whatsapp"
+                      id={id("f-whatsapp")}
                       name="whatsapp"
                       type="tel"
                       inputMode="tel"
@@ -746,12 +822,6 @@ export function Formulario({ alCerrar }: { alCerrar?: () => void }) {
               </fieldset>
             )}
           </div>
-
-          {paso === 4 && !EMBUDO.endpoint && (
-            <p className="form-modo-prueba" role="note">
-              Vista de presentación: el envío todavía no está habilitado.
-            </p>
-          )}
 
           <noscript>
             <p className="form-sinjs">

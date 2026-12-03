@@ -1,0 +1,2110 @@
+/* =====================================================================
+   Juan IA · rediseño completo (03/12/2026) — "la lámina viva"
+   Reemplaza a juan.css y ajustes.css. Los tokens de color y tipografía siguen en base.css.
+
+   Principios
+   - La página es un atlas impreso: papel hueso, tinta carbón, el rojo solo para lo que importa (la oferta, la cifra,
+     la fuente activa, el avance del Roadmap y la acción).
+   - Un solo protagonista por sección; asimetría deliberada (columnas de 5/7, 4/8), mucho aire, filetes finos.
+   - Un hilo rojo une todo: las líneas de las fuentes al cerebro, las flechas de la cinta, el documento destacado y el
+     avance del formulario.
+   - Movimiento con propósito y un solo lenguaje: --t-1 (respuesta), --t-2 (cambio de estado), --t-3 (entrada), curva
+     --curva para entrar y --curva-sale para salir. Nada se mueve todo el tiempo salvo el ciclo del cerebro y la cinta,
+     que se pausan fuera de pantalla. Con movimiento reducido, todo queda quieto y legible.
+   ===================================================================== */
+:root {
+  --t-1: 180ms;
+  --t-2: 450ms;
+  --t-3: 900ms;
+  --nav: 72px;
+  --rojo-tinta: #c0392b;
+  --sombra-hoja:
+    0 1px 0 rgb(36 35 33 / 6%), 0 2px 3px -1px rgb(36 35 33 / 10%),
+    0 22px 40px -26px rgb(36 35 33 / 45%), 0 60px 90px -60px rgb(36 35 33 / 40%);
+}
+html {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+  scroll-padding-top: calc(var(--nav) + 16px);
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+button {
+  text-align: inherit;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+ul,
+ol {
+  list-style: none;
+}
+img.marca-j {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 6px;
+}
+.cta-corto,
+.cta-barra-corto {
+  display: none;
+}
+
+/* ---------- Botón: una pieza de imprenta, no una píldora ----------
+   Cuerpo carbón de esquinas apenas redondeadas y un "sello" rojo con la flecha. Al pasar, el rojo ocupa todo. */
+.boton {
+  --b-fondo: var(--carbon);
+  --b-tinta: var(--hueso);
+  border-radius: 3px;
+  min-height: 56px;
+  max-width: 100%;
+  padding: 0 0 0 22px;
+  gap: 20px;
+  font-size: 16px;
+  letter-spacing: -0.015em;
+  transition:
+    transform var(--t-1) var(--curva),
+    color var(--t-2) var(--curva);
+}
+.boton > span:first-child {
+  min-width: 0;
+}
+.boton::before {
+  background: var(--rojo);
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform var(--t-2) var(--curva);
+}
+.boton .flecha {
+  align-self: stretch;
+  width: 52px;
+  height: auto;
+  border-radius: 0 3px 3px 0;
+  background: var(--rojo);
+}
+.boton .flecha svg {
+  transition: transform var(--t-2) var(--curva);
+}
+@media (hover: hover) {
+  .boton:hover::before {
+    transform: scaleX(1);
+  }
+  .boton:hover .flecha {
+    background: transparent;
+    color: #fff;
+    transform: none;
+  }
+  .boton:hover .flecha svg {
+    transform: translateX(3px);
+  }
+}
+.boton:active {
+  transform: translateY(1px);
+}
+.boton:focus-visible {
+  outline-offset: 4px;
+}
+.oscura .boton {
+  --b-fondo: var(--hueso);
+  --b-tinta: var(--carbon);
+}
+@media (hover: hover) {
+  .oscura .boton:hover {
+    color: #fff;
+  }
+}
+
+/* ---------- Rótulo de capítulo: número rojo, tema, filete ---------- */
+.cap-rotulo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: clamp(22px, 3vw, 36px);
+}
+.cap-rotulo > :first-child {
+  color: var(--rojo-tinta);
+}
+.cap-rotulo::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--linea);
+  transform-origin: 0 50%;
+}
+.cap-rotulo > :last-child {
+  order: 3;
+  font-size: 15px;
+}
+.oscura .cap-rotulo::after {
+  background: var(--linea-noche);
+}
+.oscura .cap-rotulo > :first-child {
+  color: #ff6a5c;
+}
+
+/* ---------- Encabezado ---------- */
+.juan-nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgb(243 240 233 / 94%);
+  border-bottom: 1px solid var(--linea-2);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.juan-nav > .env {
+  min-height: var(--nav);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: none;
+}
+.marca > img {
+  width: 86px;
+  height: 30px;
+}
+.marca .sep {
+  width: 1px;
+  height: 24px;
+  background: var(--linea);
+}
+/* el ícono de Juan IA, a la altura del logo de ATV */
+.marca > img.marca-producto {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+}
+.nav-links {
+  display: flex;
+  gap: 30px;
+  font-size: 14px;
+}
+.nav-links a {
+  position: relative;
+  padding: 12px 0;
+  white-space: nowrap;
+  transition: color var(--t-1);
+}
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 1px;
+  background: var(--rojo-tinta);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--t-2) var(--curva);
+}
+.nav-links a[aria-current]::after {
+  transform: scaleX(1);
+}
+.nav-links a:hover {
+  color: var(--rojo-tinta);
+}
+.nav-acciones {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nav-acciones .boton {
+  min-height: 44px;
+  padding-left: 16px;
+  gap: 14px;
+  font-size: 14px;
+}
+.nav-acciones .flecha {
+  width: 42px;
+}
+.nav-hamburguesa {
+  display: none;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--linea);
+  border-radius: 3px;
+}
+.nav-hamburguesa i {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  height: 1.5px;
+  background: currentColor;
+  top: 17px;
+  transition: transform var(--t-2) var(--curva);
+}
+.nav-hamburguesa i + i {
+  top: 24px;
+}
+.abierto .nav-hamburguesa i {
+  transform: translateY(3.5px) rotate(45deg);
+}
+.abierto .nav-hamburguesa i + i {
+  transform: translateY(-3.5px) rotate(-45deg);
+}
+.nav-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding: 8px max(var(--gut), env(safe-area-inset-left, 0px)) 24px;
+  background: var(--hueso);
+  border-bottom: 1px solid var(--linea);
+  box-shadow: 0 24px 36px -30px #24232180;
+}
+.nav-menu[hidden] {
+  display: none;
+}
+.nav-menu a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--linea);
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.nav-menu a > :first-child {
+  font: 12px var(--mono);
+  color: var(--rojo-tinta);
+}
+.nav-menu a > :last-child {
+  margin-left: auto;
+}
+
+/* =====================================================================
+   HERO — la promesa y la lámina
+   ===================================================================== */
+.juan-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  /* la luz de la lámina: un pozo de papel más claro detrás del cerebro y un borde apenas más oscuro abajo */
+  background:
+    radial-gradient(
+      48% 62% at 70% 40%,
+      rgb(252 251 247 / 92%),
+      rgb(252 251 247 / 0%) 72%
+    ),
+    linear-gradient(180deg, rgb(235 231 222 / 0%) 70%, rgb(235 231 222 / 70%));
+  /* sin fondo propio: debajo se ve el papel de toda la página (body::before). Una textura propia del hero contaba como
+     el elemento más grande de la carga (LCP) y llegaba tarde en el celular. */
+}
+.juan-hero-grilla {
+  display: grid;
+  grid-template-columns: minmax(0, 5.5fr) minmax(0, 6.5fr);
+  align-items: center;
+  column-gap: clamp(24px, 3.2vw, 64px);
+  min-height: min(calc(100svh - var(--nav) - 66px), 980px);
+  padding-top: clamp(20px, 3.4vh, 48px);
+  padding-bottom: clamp(28px, 4.4vh, 64px);
+}
+/* La promesa: una sola frase, toda del mismo tamaño (cifra incluida). El énfasis va por peso y color; cada renglón es
+   una idea. El tamaño sale del ancho de la columna, así nunca se parte ni se desborda. */
+.juan-promesa {
+  container-type: inline-size;
+  min-width: 0;
+  position: relative;
+  z-index: 3;
+}
+.hero-promesa {
+  --promesa-em: 11.2;
+  font-size: min(calc(100cqi / var(--promesa-em)), 86px);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+  color: var(--carbon-2);
+  margin-bottom: 0.6em;
+}
+.hero-linea {
+  display: block;
+  white-space: nowrap;
+}
+.hero-producto {
+  position: relative;
+  width: fit-content;
+  font-weight: 500;
+  color: var(--carbon);
+  margin-bottom: 0.1em;
+}
+.trazo-oferta {
+  position: absolute;
+  bottom: -0.08em;
+  left: 1%;
+  width: 97%;
+  height: 0.16em;
+  pointer-events: none;
+}
+.trazo-oferta svg {
+  width: 100%;
+  height: 100%;
+  stroke: var(--rojo);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 420;
+  stroke-dashoffset: 0;
+  animation: trazar 1.1s var(--curva) 0.35s both;
+}
+@keyframes trazar {
+  from {
+    stroke-dashoffset: 420;
+  }
+}
+.hero-cifra {
+  font-weight: 500;
+  color: var(--rojo-tinta);
+}
+.gira {
+  display: inline-flex;
+  align-items: baseline;
+}
+/* la ventana mide lo mismo que el valor más ancho: el renglón no se mueve cuando la cifra cambia */
+.gira-ventana {
+  display: inline-grid;
+  overflow: hidden;
+  line-height: 1.12;
+  vertical-align: bottom;
+}
+.gira-medida {
+  visibility: hidden;
+  grid-area: 1/1;
+  height: 1.12em;
+}
+.gira-pista {
+  grid-area: 1/1;
+  height: 1.12em;
+  display: grid;
+  align-content: start;
+  animation: cifras 16s var(--curva) infinite;
+  will-change: transform;
+}
+.gira-pista > span {
+  height: 1.12em;
+}
+@keyframes cifras {
+  0%,
+  18% {
+    transform: translateY(0);
+  }
+  23%,
+  43% {
+    transform: translateY(-100%);
+  }
+  48%,
+  68% {
+    transform: translateY(-200%);
+  }
+  73%,
+  93% {
+    transform: translateY(-300%);
+  }
+  98%,
+  100% {
+    transform: translateY(-400%);
+  }
+}
+.hero-acciones {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 30px;
+}
+
+/* ---------- La lámina: cerebro, luz, marcas y fuentes ---------- */
+.conocimiento-visual {
+  --hilos: fila;
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto auto auto;
+}
+.conocimiento-rotulo {
+  position: relative;
+  z-index: 2;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.conocimiento-rotulo::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+.cerebro-ilustracion {
+  position: relative;
+  height: clamp(250px, 50vh, 520px);
+  margin: 6px 0 0;
+}
+.cerebro-ilustracion > img,
+.cerebro-ilustracion > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cerebro-estatico {
+  object-fit: contain;
+  transition: opacity 600ms var(--curva);
+}
+.cerebro-ilustracion > canvas {
+  opacity: 0;
+  transition: opacity 600ms var(--curva);
+}
+.cerebro-ilustracion > canvas.cerebro-listo {
+  opacity: 1;
+}
+.cerebro-ilustracion:has(canvas.cerebro-listo) .cerebro-estatico {
+  opacity: 0;
+}
+[data-animacion="respaldo"] .cerebro-ilustracion > canvas {
+  display: none;
+}
+[data-animacion="respaldo"] .cerebro-estatico {
+  opacity: 1 !important;
+}
+/* luz de arriba a la izquierda (la misma que sombrea la tinta) y la sombra de contacto que lo apoya en el papel */
+.cerebro-luz {
+  position: absolute;
+  inset: 4% 14% 14% 10%;
+  background: radial-gradient(
+    closest-side at 38% 34%,
+    rgb(255 254 250 / 85%),
+    rgb(255 254 250 / 0%)
+  );
+  pointer-events: none;
+}
+.cerebro-sombra {
+  position: absolute;
+  left: 26%;
+  right: 26%;
+  bottom: 9%;
+  height: 7%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(36 35 33 / 13%),
+    rgb(36 35 33 / 0%)
+  );
+  pointer-events: none;
+}
+/* marcas de registro de la lámina impresa, en las cuatro esquinas */
+.lamina-marca {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid rgb(36 35 33 / 34%);
+  pointer-events: none;
+}
+.lamina-marca--1 {
+  top: 0;
+  left: 0;
+  border-width: 1px 0 0 1px;
+}
+.lamina-marca--2 {
+  top: 0;
+  right: 0;
+  border-width: 1px 1px 0 0;
+}
+.lamina-marca--3 {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 1px 1px;
+}
+.lamina-marca--4 {
+  bottom: 0;
+  right: 0;
+  border-width: 0 1px 1px 0;
+}
+
+/* las líneas: de cada fuente al pie del tronco */
+.cerebro-hilos {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+}
+.hilo path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hilo-linea {
+  stroke: rgb(36 35 33 / 30%);
+  stroke-width: 1;
+  transition:
+    stroke var(--t-2) var(--curva),
+    stroke-width var(--t-2) var(--curva);
+}
+.hilo-senal {
+  stroke: var(--rojo);
+  stroke-width: 2.4;
+  stroke-dasharray: 0 100;
+  opacity: 0;
+}
+.hilo-tronco {
+  fill: var(--hueso);
+  stroke: var(--carbon);
+  stroke-width: 1;
+  transition: fill var(--t-2) var(--curva);
+}
+[data-fuente-activa] .hilo-tronco {
+  fill: var(--rojo);
+  stroke: var(--rojo-tinta);
+}
+[data-fuente-activa="0"] .hilo--0 .hilo-linea,
+[data-fuente-activa="1"] .hilo--1 .hilo-linea,
+[data-fuente-activa="2"] .hilo--2 .hilo-linea {
+  stroke: var(--rojo-tinta);
+  stroke-width: 1.4;
+}
+/* la señal: un tramo corto que recorre la línea hasta el tronco al activarse, y después cada tanto */
+[data-fuente-activa="0"] .hilo--0 .hilo-senal,
+[data-fuente-activa="1"] .hilo--1 .hilo-senal,
+[data-fuente-activa="2"] .hilo--2 .hilo-senal {
+  opacity: 1;
+  animation: senal 1.8s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+@keyframes senal {
+  0% {
+    stroke-dasharray: 0 100;
+    stroke-dashoffset: 0;
+  }
+  8% {
+    stroke-dasharray: 10 90;
+    stroke-dashoffset: 0;
+  }
+  30% {
+    stroke-dasharray: 10 90;
+    stroke-dashoffset: -90;
+  }
+  31%,
+  100% {
+    stroke-dasharray: 0 100;
+    stroke-dashoffset: -100;
+  }
+}
+[data-animacion="estatica"] .hilo-senal,
+[data-animacion="pausada"] .hilo-senal {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+/* las tres fuentes: una fila de referencias debajo de la lámina */
+.fuentes-indice {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.8vw, 28px);
+  margin-top: clamp(22px, 3.6vh, 40px);
+}
+.fuente {
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "num num flecha"
+    "foto dato dato";
+  align-items: start;
+  column-gap: 12px;
+  row-gap: 14px;
+  padding: 16px 0 6px;
+  text-align: left;
+  color: var(--carbon);
+}
+/* el filete de arriba: gris; el de la fuente activa se dibuja en rojo desde la izquierda */
+.fuente::before,
+.fuente::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--linea);
+}
+.fuente::after {
+  height: 2px;
+  top: -0.5px;
+  background: var(--rojo-tinta);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 550ms var(--curva);
+}
+.fuente[data-activa]::after {
+  transform: scaleX(1);
+}
+.fuente-nodo {
+  position: absolute;
+  top: -4.5px;
+  left: 0;
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--hueso);
+  border: 1px solid var(--carbon);
+  transition:
+    background var(--t-2) var(--curva),
+    border-color var(--t-2) var(--curva),
+    transform var(--t-2) var(--curva);
+}
+.fuente[data-activa] .fuente-nodo {
+  background: var(--rojo);
+  border-color: var(--rojo-tinta);
+  transform: scale(1.2);
+}
+.fuente-num {
+  grid-area: num;
+  padding-left: 22px;
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--piedra-2);
+  transition: color var(--t-2);
+}
+.fuente[data-activa] .fuente-num {
+  color: var(--rojo-tinta);
+}
+.fuente-avatar {
+  grid-area: foto;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.fuente-avatar > img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.05);
+  transition: filter var(--t-2) var(--curva);
+}
+.fuente[data-activa] .fuente-avatar > img {
+  filter: none;
+}
+.fuente-caras {
+  display: grid;
+  grid-template-columns: repeat(2, 22px);
+  gap: 2px;
+}
+.fuente-avatar.fuente-caras > img {
+  width: 22px;
+  height: 22px;
+}
+.fuente-avatar--clientes > img {
+  width: 56px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 3px;
+  object-fit: contain;
+  background: #111;
+}
+.fuente-dato {
+  grid-area: dato;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.fuente-dato > b {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-weight: 500;
+  /* las tres cifras con el mismo tamaño y sin pasarse del margen: "+20M USD" mide ~3.3 veces su tamaño y le queda el
+     ancho de la columna menos la miniatura de la llamada (56px) y el espacio (12px) */
+  font-size: min(clamp(28px, 2.6vw, 42px), calc((100cqi - 72px) / 3.32));
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  transition: color var(--t-2) var(--curva);
+}
+.fuente-dato > b > small {
+  font-size: 0.4em;
+  letter-spacing: 0;
+  margin-left: 0.22em;
+}
+.fuente[data-activa] .fuente-dato > b {
+  color: var(--rojo-tinta);
+}
+.fuente-dato > span {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--carbon-2);
+}
+.fuente > svg {
+  grid-area: flecha;
+  align-self: center;
+  width: 15px;
+  height: 15px;
+  color: var(--piedra-2);
+  transform: rotate(-45deg);
+  transition:
+    color var(--t-1),
+    transform var(--t-2) var(--curva);
+}
+@media (hover: hover) {
+  .fuente:hover > svg {
+    color: var(--rojo-tinta);
+    transform: rotate(-45deg) translateX(3px);
+  }
+  .fuente:hover .fuente-dato > span {
+    color: var(--carbon);
+  }
+}
+.fuente:focus-visible {
+  outline-offset: 6px;
+}
+
+/* =====================================================================
+   CINTA — Tu negocio → Juan IA → Roadmap
+   Banda recta de carbón. Lo que entra (tu negocio, apagado) pasa por una flecha punteada; lo que sale de Juan IA
+   (el Roadmap, en blanco) sale por una flecha llena. Entre secuencias, el isotipo de ATV en rojo.
+   ===================================================================== */
+.cinta {
+  position: relative;
+  z-index: 6;
+  container-type: inline-size;
+  background: var(--carbon);
+  color: var(--tiza);
+}
+.cinta::before,
+.cinta::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgb(239 234 225 / 10%);
+  z-index: 1;
+}
+.cinta::before {
+  top: 5px;
+}
+.cinta::after {
+  bottom: 5px;
+}
+.marquesina {
+  display: flex;
+  overflow: hidden;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 6%,
+    #000 94%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 6%,
+    #000 94%,
+    transparent
+  );
+}
+.cinta-pista {
+  display: flex;
+  flex: none;
+  min-width: 100%;
+  animation: cinta-avanzar var(--dur, 60s) linear infinite;
+  will-change: transform;
+}
+.cinta-secuencia {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 1.1vw, 20px);
+  min-width: 25cqi;
+  padding: clamp(20px, 1.7vw, 28px) clamp(40px, 3.6vw, 68px);
+  font-size: clamp(16px, 1.32vw, 23px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+/* separador: el isotipo de ATV, chico y rojo, justo en el borde entre una secuencia y la siguiente */
+.cinta-secuencia::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 11px;
+  height: 15px;
+  background: var(--rojo);
+  opacity: 0.75;
+  -webkit-mask: url("/logo/isotipo-atv.svg") center / contain no-repeat;
+  mask: url("/logo/isotipo-atv.svg") center / contain no-repeat;
+  transform: translate(50%, -50%);
+}
+.cinta-paso {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+}
+.cinta-paso--negocio {
+  font-weight: 400;
+  color: rgb(239 234 225 / 55%);
+}
+.cinta-paso--juan {
+  color: var(--tiza);
+}
+.cinta-paso--roadmap {
+  color: #fff;
+  background: linear-gradient(var(--rojo), var(--rojo)) 0 100% / 100% 2px
+    no-repeat;
+  padding-bottom: 3px;
+}
+.cinta-paso img.marca-j {
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 0.26em;
+}
+.cinta-flecha {
+  flex: none;
+  width: 2.4em;
+  height: auto;
+  color: var(--rojo);
+  overflow: visible;
+}
+/* El efecto de la landing A (pedido del dueño, 03/12): CintaProceso escribe en cada secuencia cuánto brilla cada parte
+   (--tn tu negocio, --jia Juan IA, --rm Roadmap, de 0 a 1) y por dónde va la luz de cada flecha (--f1/--f2, con su
+   opacidad --f1o/--f2o), según dónde está la secuencia en pantalla. Sin JS o con movimiento reducido todo queda en 0. */
+.cinta-paso--negocio {
+  color: color-mix(
+    in srgb,
+    #fff calc(var(--tn, 0) * 100%),
+    rgb(239 234 225 / 55%)
+  );
+  text-shadow:
+    0 0 8px rgb(255 250 240 / calc(var(--tn, 0) * 0.85)),
+    0 0 18px rgb(255 250 240 / calc(var(--tn, 0) * 0.45));
+}
+.cinta-paso--juan {
+  color: color-mix(in srgb, #fff calc(var(--jia, 0) * 100%), var(--tiza));
+  text-shadow:
+    0 0 8px rgb(255 250 240 / calc(var(--jia, 0) * 0.85)),
+    0 0 18px rgb(255 250 240 / calc(var(--jia, 0) * 0.45));
+}
+.cinta-paso--juan img.marca-j {
+  filter: drop-shadow(0 0 6px rgb(255 250 240 / calc(var(--jia, 0) * 0.55)));
+}
+.cinta-paso--roadmap {
+  color: color-mix(in srgb, #ff6a55 calc(var(--rm, 0) * 100%), #fff);
+  text-shadow:
+    0 0 12px rgb(214 64 46 / calc(var(--rm, 0) * 0.8)),
+    0 0 26px rgb(214 64 46 / calc(var(--rm, 0) * 0.35));
+  box-shadow: 0 6px 14px -8px rgb(214 64 46 / calc(var(--rm, 0) * 0.9));
+}
+.cinta-luz {
+  stroke: #fff;
+  opacity: var(--f1o, 0);
+  transform: translateX(calc(var(--f1, 0) * 36px));
+}
+.cinta-luz > path:not(:last-child) {
+  stroke: #ffb0a2;
+}
+.cinta-flecha--sale .cinta-luz {
+  opacity: var(--f2o, 0);
+  transform: translateX(calc(var(--f2, 0) * 36px));
+}
+@keyframes cinta-avanzar {
+  to {
+    transform: translateX(-100%);
+  }
+}
+.cinta-contenedor[data-pausada="true"] .cinta-pista {
+  animation-play-state: paused;
+}
+
+/* =====================================================================
+   ENTREGABLES — documentos en capas, el Roadmap adelante
+   ===================================================================== */
+.entregables {
+  padding-top: clamp(80px, 10vw, 150px);
+}
+.entregables-cab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "rotulo"
+    "titulo";
+}
+.entregables-cab > .cap-rotulo {
+  grid-area: rotulo;
+}
+.entregables-cab h2 {
+  grid-area: titulo;
+  font-size: clamp(42px, 6.6vw, 112px);
+  letter-spacing: -0.055em;
+  line-height: 0.92;
+}
+.entregables-cab h2 > span {
+  display: block;
+  font-weight: 400;
+  color: var(--carbon-2);
+  font-size: 0.5em;
+  letter-spacing: -0.04em;
+  margin-bottom: 0.12em;
+}
+.entregables-cab h2 > em {
+  display: block;
+  color: var(--rojo-tinta);
+}
+.biblioteca {
+  position: relative;
+  container-type: inline-size;
+  margin-top: clamp(40px, 5vw, 72px);
+}
+/* la nota a mano, sobre la mesa: ocupa el hueco que dejan arriba los tres entregables (el Roadmap es más alto). Ese hueco
+   mide lo mismo que la diferencia de alto entre las hojas: 50cqi el Roadmap y 33.8cqi las otras (ancho / 0.74); la
+   "Oferta" sube 14px. La nota se apoya abajo del hueco, así la punta de la flecha queda siempre justo arriba de las
+   hojas, en cualquier ancho. */
+.entregables .mano {
+  position: absolute;
+  top: 26px;
+  right: 4%;
+  z-index: 20;
+  height: calc(16.2cqi - 20px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  font-size: clamp(22px, 1.9vw, 28px);
+  transform: rotate(-3deg);
+  transform-origin: 20% 100%;
+  color: var(--carbon-2);
+  pointer-events: none;
+}
+.entregables .mano > span {
+  text-align: right;
+  white-space: nowrap;
+}
+.entregables .mano svg {
+  flex: none;
+  width: clamp(44px, 4.2vw, 60px);
+  height: auto;
+  margin: 2px 0 0 -4px;
+  stroke: var(--rojo);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* PC y tablet: el Roadmap solo, grande y adelante; los otros tres entregables, en capas a su derecha: cada uno se
+   apoya sobre el anterior (le tapa el dibujo, nunca el título), un poco más alto y apenas girado, como hojas sobre la
+   mesa. Los rótulos quedan todos en la misma línea, derechos. */
+.biblioteca-libros {
+  display: flex;
+  align-items: flex-end;
+  padding: 26px 0 0;
+}
+.libro-enlace {
+  --giro: calc((var(--i, 1) - 2) * 1.3deg);
+  --alto: calc((var(--i, 1) - 1) * -14px);
+  position: relative;
+  flex: none;
+  width: 25%;
+  margin-left: -5%;
+  z-index: var(--i, 0);
+}
+.libro-enlace--roadmap {
+  --giro: -1.4deg;
+  --alto: 0px;
+  width: 37%;
+  margin: 0 3% 0 0;
+  z-index: 10;
+}
+.libro-enlace--roadmap + .libro-enlace {
+  margin-left: 0;
+}
+.libro-enlace > .libro {
+  transform: translateY(var(--alto)) rotate(var(--giro));
+  transform-origin: 50% 100%;
+  transition:
+    transform var(--t-2) var(--curva),
+    box-shadow var(--t-2) var(--curva);
+}
+/* el rótulo de los que quedan tapados ocupa solo la parte visible */
+.libro-enlace:not(.libro-enlace--roadmap):not(:last-child) .libro-indice {
+  width: 80%;
+}
+.libro {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  aspect-ratio: 0.74;
+  padding: 7% 8% 6%;
+  background:
+    linear-gradient(
+      100deg,
+      rgb(255 255 255 / 45%),
+      rgb(255 255 255 / 0%) 35%,
+      rgb(36 35 33 / 3%)
+    ),
+    var(--papel);
+  border-radius: 2px;
+  box-shadow: var(--sombra-hoja);
+  color: var(--carbon);
+  overflow: hidden;
+  transition: box-shadow var(--t-2) var(--curva);
+}
+.libro-enlace:not(.libro-enlace--roadmap) .libro {
+  box-shadow:
+    var(--sombra-hoja),
+    -18px 0 30px -24px rgb(36 35 33 / 45%);
+}
+.libro-pliegue {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 9%;
+  aspect-ratio: 1;
+  background: linear-gradient(
+    225deg,
+    var(--hueso) 50%,
+    rgb(36 35 33 / 12%) 50%,
+    var(--hueso-2) 70%
+  );
+}
+.libro-cab {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: clamp(6px, 0.48vw, 8.5px);
+  letter-spacing: 0.14em;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--linea);
+  white-space: nowrap;
+}
+.libro-texto {
+  display: grid;
+  gap: 6px;
+  margin-top: 12%;
+}
+.libro-rama {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(10px, 0.8vw, 13px);
+  color: var(--piedra-2);
+}
+.libro-rama img.marca-j {
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 0.3em;
+}
+.libro-titulo {
+  display: grid;
+  font-weight: 500;
+  font-size: clamp(18px, 2vw, 32px);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+.libro--roadmap .libro-titulo {
+  font-size: clamp(30px, 3.9vw, 64px);
+}
+.libro-dibujo {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 6% 0;
+}
+.libro-dibujo img {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.libro-pie {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--linea);
+  font-size: clamp(7px, 0.6vw, 10px);
+  line-height: 1.25;
+  color: var(--carbon-2);
+}
+.libro-pie svg {
+  width: clamp(10px, 1vw, 15px);
+  height: auto;
+  color: var(--carbon);
+}
+/* el rótulo de cada documento: también es el botón (y su ::after cubre todo el documento) */
+.libro-indice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 10px 2px 0;
+  border-top: 1px solid var(--linea);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  transition: color var(--t-1);
+}
+.libro-indice::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.libro-indice b {
+  font: 500 11px var(--mono);
+  color: var(--rojo-tinta);
+  margin-right: 4px;
+}
+.libro-indice > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.libro-indice > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  transform: rotate(-45deg);
+  color: var(--piedra-2);
+  transition:
+    transform var(--t-2) var(--curva),
+    color var(--t-1);
+}
+.libro-enlace--roadmap .libro-indice {
+  font-size: 16px;
+  border-top-color: var(--rojo-tinta);
+}
+.libro-indice:focus-visible {
+  outline: none;
+}
+.libro-enlace:has(.libro-indice:focus-visible) .libro {
+  outline: 2px solid var(--rojo);
+  outline-offset: 4px;
+}
+@media (hover: hover) {
+  .libro-enlace:hover {
+    z-index: 20;
+  }
+  .libro-enlace:hover > .libro {
+    transform: translateY(calc(var(--alto) - 16px)) rotate(0deg);
+  }
+  .libro-enlace:hover .libro {
+    box-shadow:
+      0 1px 0 rgb(36 35 33 / 6%),
+      0 34px 60px -30px rgb(36 35 33 / 55%),
+      0 80px 110px -70px rgb(36 35 33 / 45%);
+  }
+  .libro-enlace:hover .libro-indice {
+    color: var(--rojo-tinta);
+  }
+  .libro-enlace:hover .libro-indice > svg {
+    color: var(--rojo-tinta);
+    transform: rotate(-45deg) translateX(3px);
+  }
+}
+.entregables-pie {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: clamp(44px, 5vw, 72px);
+}
+
+/* =====================================================================
+   PREGUNTAS — índice a la izquierda, renglones grandes a la derecha
+   ===================================================================== */
+.faq-grilla {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: clamp(28px, 5vw, 96px);
+  align-items: start;
+}
+.faq-fijo {
+  position: sticky;
+  top: calc(var(--nav) + 36px);
+}
+.faq-fijo h2 {
+  font-size: clamp(40px, 5vw, 80px);
+  letter-spacing: -0.05em;
+  line-height: 0.94;
+}
+.faq-fijo h2 em {
+  color: var(--rojo-tinta);
+}
+/* Entregables y Preguntas comparten el papel: entre las dos alcanza con el aire de una sección, no de dos */
+.seccion.preguntas {
+  padding-top: clamp(32px, 4vw, 72px);
+}
+.faq {
+  border-bottom: 1px solid var(--carbon);
+}
+.faq details {
+  border-top: 1px solid var(--linea);
+}
+.faq details:first-child {
+  border-top-color: var(--carbon);
+}
+.faq summary {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 28px;
+  align-items: baseline;
+  gap: 12px;
+  padding: clamp(22px, 2.4vw, 34px) 0;
+  cursor: pointer;
+  list-style: none;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq-n {
+  font: 500 12px var(--mono);
+  color: var(--rojo-tinta);
+  letter-spacing: 0.06em;
+}
+.faq-q {
+  font-size: clamp(22px, 2.5vw, 38px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  transition:
+    color var(--t-1),
+    transform var(--t-2) var(--curva);
+}
+/* la marca: una cruz de dos filetes; al abrir, el vertical se guarda y queda un menos rojo */
+.faq-mas {
+  position: relative;
+  align-self: center;
+  width: 20px;
+  height: 20px;
+}
+.faq-mas::before,
+.faq-mas::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1.5px;
+  background: currentColor;
+  transition:
+    transform var(--t-2) var(--curva),
+    background var(--t-2);
+}
+.faq-mas::after {
+  transform: rotate(90deg);
+}
+.faq details[open] .faq-mas::after {
+  transform: rotate(0deg) scaleX(0);
+}
+.faq details[open] .faq-mas::before {
+  background: var(--rojo-tinta);
+}
+@media (hover: hover) {
+  .faq summary:hover .faq-q {
+    color: var(--rojo-tinta);
+    transform: translateX(6px);
+  }
+}
+.faq summary:focus-visible {
+  outline-offset: 4px;
+}
+.faq-respuesta {
+  padding: 0 40px clamp(26px, 2.6vw, 38px) 56px;
+}
+.faq-respuesta p {
+  max-width: 44ch;
+  font-size: clamp(17px, 1.35vw, 21px);
+  line-height: 1.5;
+  color: var(--carbon-2);
+}
+.faq details[open] .faq-respuesta {
+  animation: respuesta var(--t-2) var(--curva);
+}
+@keyframes respuesta {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* =====================================================================
+   TU ROADMAP — la noche, y el formulario como una sesión con Juan IA
+   ===================================================================== */
+.juan-final {
+  padding: clamp(80px, 9vw, 140px) 0 clamp(72px, 8vw, 120px);
+  /* las CTA y el enlace del nav traen hasta acá: la noche empieza justo debajo del nav, sin la franja de papel de la
+     sección anterior (la página reserva nav + 16px; la sección ya tiene su propio aire arriba) */
+  scroll-margin-top: -16px;
+  overflow: clip;
+  background:
+    radial-gradient(
+      60% 50% at 78% 62%,
+      rgb(192 57 43 / 10%),
+      rgb(192 57 43 / 0%) 70%
+    ),
+    var(--noche);
+}
+.roadmap-conversion-cab {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: end;
+  gap: 24px 48px;
+}
+.roadmap-conversion-cab h2 {
+  font-size: clamp(44px, 6.8vw, 116px);
+  letter-spacing: -0.055em;
+  line-height: 0.9;
+  color: var(--tiza);
+}
+.roadmap-conversion-cab h2 > span {
+  color: rgb(239 234 225 / 42%);
+}
+.roadmap-conversion-cab > p {
+  justify-self: end;
+  font-size: clamp(17px, 1.4vw, 21px);
+  color: rgb(239 234 225 / 76%);
+  white-space: nowrap;
+  padding-bottom: 0.6em;
+}
+.roadmap-formulario {
+  margin-top: clamp(40px, 5vw, 72px);
+}
+html:not(.js) .roadmap-formulario {
+  display: none;
+}
+.sin-js {
+  margin-top: 28px;
+  color: rgb(239 234 225 / 72%);
+}
+html.js .sin-js {
+  display: none;
+}
+
+/* =====================================================================
+   PIE
+   ===================================================================== */
+.pie {
+  border-top: 1px solid var(--linea);
+}
+/* la firma, armada como la marca del encabezado: ATV | Juan IA · Hecho por el equipo de ATV · 2026 … Términos */
+.pie > .env {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 112px;
+  padding-top: 28px;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+}
+.pie-logo {
+  display: block;
+  flex: none;
+}
+.pie-logo img {
+  display: block;
+  width: 104px;
+  height: auto;
+}
+.pie-sep {
+  flex: none;
+  width: 1px;
+  height: 30px;
+  background: rgb(36 35 33 / 28%);
+}
+.pie-juan {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+}
+.pie-medio {
+  display: flex;
+  align-items: center;
+  gap: 0.32em; /* el mismo aire que el otro "·" */
+  margin-left: -8px; /* del ícono al "·", menos aire que entre las piezas de la marca */
+  font-size: 14px;
+  color: var(--carbon-2);
+  white-space: nowrap;
+}
+.pie nav {
+  margin-left: auto;
+}
+.pie nav a {
+  font-size: 14px;
+  white-space: nowrap;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px
+    no-repeat;
+  padding: 10px 0 2px;
+  transition: color var(--t-1);
+}
+.pie nav a:hover {
+  color: var(--rojo-tinta);
+}
+
+/* =====================================================================
+   TÉRMINOS (texto legal vigente)
+   ===================================================================== */
+.legal-nav .env {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 76px;
+  border-bottom: 1px solid var(--linea);
+}
+.legal-marca {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-weight: 500;
+}
+.legal-marca img {
+  width: 86px;
+  height: 30px;
+}
+.legal-cuerpo {
+  max-width: 960px;
+  padding-top: 72px;
+  padding-bottom: 100px;
+}
+.legal-cab {
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--carbon);
+}
+.legal-cab .t-cap {
+  font-size: clamp(40px, 6vw, 72px);
+  margin-top: 28px;
+}
+.legal-h2 {
+  font-size: 32px;
+  margin-top: 48px;
+  scroll-margin-top: 30px;
+}
+.legal-lista > li {
+  padding: 26px 0;
+  border-bottom: 1px solid var(--linea);
+}
+.legal-lista h3 {
+  display: flex;
+  gap: 14px;
+  font-size: 22px;
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+.legal-lista h3 > span {
+  font: 12px var(--mono);
+  color: var(--rojo-tinta);
+  padding-top: 5px;
+}
+.legal-lista p {
+  font-size: 16px;
+  line-height: 1.65;
+  margin-top: 12px;
+  max-width: 70ch;
+  color: var(--carbon-2);
+}
+
+/* =====================================================================
+   ENTRADAS AL BAJAR — no todo igual: el filete del capítulo se dibuja, el titular sube desde su renglón,
+   los documentos se apoyan uno por uno. El contenido nunca queda oculto: sin JS o sin observador, se ve.
+   ===================================================================== */
+html.js [data-revelar]:not(.revelado) .cap-rotulo::after {
+  transform: scaleX(0);
+}
+[data-revelar] .cap-rotulo::after {
+  transition: transform 1.1s var(--curva);
+}
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+}
+.revelado h2 {
+  animation: subir var(--t-3) var(--curva) both;
+}
+.revelado .mano {
+  animation: subir var(--t-3) var(--curva) 0.25s both;
+}
+@keyframes apoyar {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+}
+.biblioteca.revelado .libro-enlace {
+  animation: apoyar var(--t-3) var(--curva) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+.faq.revelado details {
+  animation: subir var(--t-3) var(--curva) both;
+}
+.faq.revelado details:nth-child(2) {
+  animation-delay: 70ms;
+}
+.faq.revelado details:nth-child(3) {
+  animation-delay: 140ms;
+}
+.faq.revelado details:nth-child(4) {
+  animation-delay: 210ms;
+}
+
+/* =====================================================================
+   RESPONSIVE
+   ===================================================================== */
+@media (min-width: 1800px) {
+  :root {
+    --ancho: 1560px;
+  }
+  .cerebro-ilustracion {
+    height: clamp(250px, 50vh, 600px);
+  }
+}
+@media (max-width: 1180px) {
+  .nav-links {
+    gap: 22px;
+  }
+}
+/* tablet y PC chica: la promesa arriba, la lámina debajo */
+@media (max-width: 979px) {
+  .nav-links {
+    display: none;
+  }
+  .nav-hamburguesa {
+    display: block;
+  }
+  /* con menú (tablet y celular) la CTA del encabezado rellena de rojo todo el botón de 44 px,
+     con la flecha centrada. */
+  .nav-acciones {
+    gap: 8px;
+  }
+  .nav-acciones .boton {
+    --b-fondo: var(--rojo);
+    --b-tinta: #fff;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+    border: 1px solid var(--rojo);
+    border-radius: 3px;
+  }
+  .nav-acciones .boton::before,
+  .nav-acciones .boton > span:first-child {
+    display: none;
+  }
+  .nav-acciones .flecha,
+  .nav-acciones .boton:hover .flecha {
+    display: grid;
+    place-items: center;
+    align-self: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 3px;
+    background: transparent;
+    color: #fff;
+  }
+  .nav-acciones .flecha svg {
+    width: 11px;
+    height: 11px;
+  }
+  .juan-hero-grilla {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    row-gap: clamp(36px, 6vw, 56px);
+    padding-top: clamp(28px, 6vw, 56px);
+  }
+  .juan-promesa {
+    max-width: 640px;
+  }
+  .conocimiento-rotulo {
+    justify-self: start;
+  }
+  .cerebro-ilustracion {
+    height: clamp(260px, 52vw, 460px);
+  }
+  .entregables-cab {
+    row-gap: 18px;
+  }
+
+  .faq-grilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .faq-fijo {
+    position: static;
+  }
+  .roadmap-conversion-cab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .roadmap-conversion-cab > p {
+    justify-self: start;
+  }
+}
+/* celular: diseñado aparte */
+@media (max-width: 699px) {
+  :root {
+    --nav: 64px;
+  }
+  .marca {
+    gap: 10px;
+  }
+  .marca > img {
+    width: 74px;
+    height: 26px;
+  }
+  .marca .sep {
+    height: 20px;
+  }
+  .marca > img.marca-producto {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+  }
+  .juan-hero-grilla {
+    padding-top: 26px;
+    padding-bottom: 36px;
+    row-gap: 30px;
+  }
+  .hero-promesa {
+    margin-bottom: 0.7em;
+  }
+  .hero-acciones {
+    gap: 6px 22px;
+  }
+  .hero-acciones .boton {
+    flex: 1 1 auto;
+    justify-content: space-between;
+  }
+  .cta-largo {
+    display: none;
+  }
+  .cta-corto {
+    display: inline;
+  }
+  /* la lámina en el celular: cerebro a todo el ancho, fuentes una debajo de otra con las líneas por el margen */
+  .conocimiento-visual {
+    --hilos: riel;
+  }
+  .conocimiento-rotulo {
+    justify-self: start;
+    font-size: 10.5px;
+  }
+  .cerebro-ilustracion {
+    height: auto;
+    aspect-ratio: 1.36;
+    margin: 6px -4px 0;
+  }
+  .fuentes-indice {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 40px;
+  }
+  .fuente {
+    grid-template-columns: 62px minmax(0, 1fr) auto;
+    grid-template-areas: "foto dato flecha";
+    column-gap: 14px;
+    padding: 14px 0 14px 30px;
+  }
+  .fuente::before,
+  .fuente::after {
+    left: 30px;
+  }
+  .fuente-nodo {
+    top: calc(50% - 5px);
+    left: 1px;
+  }
+  .fuente-num {
+    position: absolute;
+    left: 30px;
+    top: 9px;
+    padding: 0;
+    font-size: 9.5px;
+    display: none;
+  }
+  .fuente-avatar {
+    justify-content: center;
+  }
+  .fuente-avatar > img {
+    width: 46px;
+    height: 46px;
+  }
+  .fuente-avatar.fuente-caras > img {
+    width: 24px;
+    height: 24px;
+  }
+  .fuente-avatar--clientes > img {
+    width: 62px;
+    height: auto;
+  }
+  .fuente-dato > b {
+    font-size: 30px;
+  }
+  .fuente-dato > span {
+    max-width: none;
+  }
+  .fuente > svg {
+    align-self: center;
+    margin-top: 0;
+  }
+  .cinta-secuencia {
+    min-width: 25cqi;
+    padding: 18px 34px;
+    font-size: 16px;
+  }
+  /* Tu Roadmap: la hoja (franja) y la conversación van de borde a borde; el texto conserva el margen */
+  .roadmap-formulario {
+    margin-inline: calc(-1 * var(--gut));
+    margin-top: 24px;
+  }
+  /* las CTA traen la sección con menos aire arriba que en PC: con el aviso de preguntas de prueba (cuarta vuelta), así
+     la primera pregunta sigue a la vista también en 320×568 */
+  .juan-final {
+    scroll-margin-top: -48px;
+  }
+  /* la nota manuscrita no va en el celular (como antes): ahorra bajar su tipografía (~214 KB) en el tráfico pago */
+  .entregables .mano {
+    display: none;
+  }
+  /* entregables: el Roadmap primero y los demás detrás, a deslizar con el dedo (sin desbordar la página) */
+  .biblioteca {
+    margin-inline: calc(-1 * var(--gut));
+  }
+  .biblioteca-libros {
+    align-items: flex-start;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gut);
+    padding: 18px var(--gut) 30px;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .biblioteca-libros::-webkit-scrollbar {
+    display: none;
+  }
+  .libro-enlace,
+  .libro-enlace--roadmap,
+  .libro-enlace--roadmap + .libro-enlace {
+    --alto: 0px;
+    --giro: 0deg;
+    width: 68vw;
+    max-width: 320px;
+    margin: 0;
+    scroll-snap-align: start;
+  }
+  .libro-enlace:not(.libro-enlace--roadmap):not(:last-child) .libro-indice {
+    width: 100%;
+  }
+  .libro-enlace--roadmap {
+    width: 78vw;
+    max-width: 360px;
+  }
+  .libro-cab {
+    font-size: 7px;
+  }
+  .libro-rama {
+    font-size: 11px;
+  }
+  .libro-titulo {
+    font-size: 26px;
+  }
+  .libro--roadmap .libro-titulo {
+    font-size: 40px;
+  }
+  .libro-pie {
+    font-size: 9px;
+  }
+  .libro-pie svg {
+    width: 12px;
+  }
+  .entregables-pie {
+    margin-top: 18px;
+  }
+  .entregables-pie .boton {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .faq summary {
+    grid-template-columns: 32px minmax(0, 1fr) 20px;
+    gap: 10px;
+  }
+  .faq-mas {
+    width: 16px;
+    height: 16px;
+  }
+  .faq-respuesta {
+    padding: 0 20px 26px 42px;
+  }
+  .roadmap-conversion-cab > p {
+    white-space: normal;
+  }
+  /* celular: la marca y Términos arriba; la firma abajo, sobre un filete */
+  .pie > .env {
+    display: grid;
+    grid-template-columns: auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "logo sep juan . nav" "medio medio medio medio medio";
+    column-gap: 12px;
+    row-gap: 18px;
+  }
+  .pie-logo {
+    grid-area: logo;
+  }
+  .pie-logo img {
+    width: 92px;
+  }
+  .pie-sep {
+    grid-area: sep;
+    height: 24px;
+  }
+  .pie-juan {
+    grid-area: juan;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+  }
+  .pie nav {
+    grid-area: nav;
+  }
+  .pie-medio {
+    grid-area: medio;
+    justify-content: center;
+    margin-inline: 16px;
+    padding-top: 18px;
+    border-top: 1px solid var(--linea);
+    font-size: 13px;
+  }
+  .pie-punto {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .marca {
+    gap: 8px;
+  }
+  /* el rótulo de la lámina entra dentro del margen también a 320 px */
+  .conocimiento-rotulo {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    gap: 8px;
+  }
+  .conocimiento-rotulo::before {
+    width: 16px;
+  }
+  .pie-logo img {
+    width: 80px;
+  }
+  .pie > .env {
+    column-gap: 10px;
+  }
+  .pie nav a {
+    font-size: 13px;
+  }
+  .fuente {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    column-gap: 12px;
+    padding-left: 26px;
+  }
+  .fuente::before,
+  .fuente::after {
+    left: 26px;
+  }
+  .fuente-avatar > img {
+    width: 40px;
+    height: 40px;
+  }
+  .fuente-avatar--clientes > img {
+    width: 52px;
+    height: auto;
+  }
+  .fuente-dato > b {
+    font-size: 26px;
+  }
+  .fuente-dato > span {
+    font-size: 12.5px;
+  }
+}
+/* =====================================================================
+   ENTREGABLES EN EL CELULAR: la pila de la landing A (pedido del dueño, 03/12)
+   Cada documento, apaisado y con su rótulo adentro, se queda pegado debajo del nav, 14 px más abajo que el anterior;
+   el que llega lo tapa y el de atrás se achica y se oscurece (PilaEntregables escribe --pila-escala y --pila-oscuro).
+   El margen de abajo de cada uno (14 px por cada documento que tiene encima) mantiene los escalones cuando la pila
+   terminada se va con la página, y el ::after la deja quieta un momento antes. Sin movimiento reducido y con JS; si
+   no, queda el carrusel de arriba.
+   ===================================================================== */
+@media (max-width: 699px) and (prefers-reduced-motion: no-preference) {
+  html.js .biblioteca {
+    margin-inline: 0;
+  }
+  html.js .biblioteca-libros {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    overflow: visible;
+    scroll-snap-type: none;
+    padding: 4px 0 0;
+  }
+  html.js .biblioteca-libros::after {
+    content: "";
+    flex: none;
+    height: 32px;
+  }
+  html.js .libro-enlace,
+  html.js .libro-enlace--roadmap,
+  html.js .libro-enlace--roadmap + .libro-enlace {
+    position: sticky;
+    top: calc(var(--nav) + 20px + var(--i, 0) * 14px);
+    z-index: calc(var(--i, 0) + 1);
+    width: 100%;
+    max-width: none;
+    margin: 0 0 calc((3 - var(--i, 0)) * 14px);
+    container-type: inline-size;
+    background: var(--papel);
+    border-radius: 3px;
+    box-shadow:
+      var(--sombra-hoja),
+      0 -6px 14px -10px rgb(36 35 33 / 45%);
+    transform: scale(var(--pila-escala, 1));
+    transform-origin: 50% 0;
+    will-change: transform;
+  }
+  /* el escalón de abajo del anterior se descuenta: entre documento y documento quedan siempre 16 px */
+  html.js .libro-enlace ~ .libro-enlace {
+    margin-top: calc((var(--i, 0) - 4) * 14px);
+  }
+  /* el de atrás se oscurece de a poco (no tapa los toques: el rótulo sigue abriendo el visor) */
+  html.js .libro-enlace::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    background: var(--carbon);
+    opacity: var(--pila-oscuro, 0);
+    pointer-events: none;
+  }
+  /* el documento, apaisado: el nombre a la izquierda y el dibujo a la derecha */
+  html.js .libro-enlace > .libro,
+  html.js .libro-enlace:hover > .libro {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "cab cab"
+      "texto dibujo"
+      "pie pie";
+    column-gap: 4%;
+    aspect-ratio: 1.8;
+    padding: 5% 6% 4.5%;
+    box-shadow: none;
+    transform: none;
+  }
+  html.js .libro-cab {
+    grid-area: cab;
+  }
+  html.js .libro-pliegue {
+    width: 5.5%;
+  }
+  html.js .libro-texto {
+    grid-area: texto;
+    align-self: center;
+    margin-top: 0;
+  }
+  html.js .libro-dibujo {
+    grid-area: dibujo;
+    padding: 8% 0 6%;
+  }
+  html.js .libro-pie {
+    grid-area: pie;
+  }
+  html.js .libro-titulo {
+    font-size: 7.2cqi;
+  }
+  html.js .libro--roadmap .libro-titulo {
+    font-size: 9.6cqi;
+  }
+  /* el rótulo, adentro de la hoja: la franja de abajo */
+  html.js .libro-indice {
+    margin-top: 0;
+    padding: 12px 6% 13px;
+  }
+}
+
+/* teléfono acostado o pantallas muy bajas: el cerebro no se come la pantalla */
+@media (max-height: 520px) and (orientation: landscape) {
+  .juan-hero-grilla {
+    min-height: 0;
+  }
+  /* celular acostado: la promesa se mide por el alto para que la CTA entre en la primera pantalla */
+  .hero-promesa {
+    font-size: min(calc(100cqi / var(--promesa-em)), 10.5svh);
+  }
+  .cerebro-ilustracion {
+    height: 300px;
+    aspect-ratio: auto;
+  }
+}
+
+/* =====================================================================
+   MOVIMIENTO REDUCIDO: nada se mueve; todo queda en su lugar final
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .gira-pista {
+    transform: none;
+    will-change: auto;
+  }
+  .libro,
+  .libro-enlace > .libro {
+    transform: none;
+  }
+  html.js [data-revelar]:not(.revelado) .cap-rotulo::after {
+    transform: none;
+  }
+  /* la cinta, quieta: una sola secuencia centrada, sin fundido en los bordes ni separador */
+  .marquesina {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .cinta-pista {
+    width: 100%;
+    justify-content: center;
+    will-change: auto;
+  }
+  .cinta-pista + .cinta-pista,
+  .cinta-secuencia ~ .cinta-secuencia {
+    display: none;
+  }
+  .cinta-secuencia {
+    min-width: 0;
+    padding-inline: 16px;
+  }
+  .cinta-secuencia::after {
+    display: none;
+  }
+}

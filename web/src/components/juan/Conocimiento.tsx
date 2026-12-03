@@ -18,37 +18,41 @@ export function Conocimiento({ alCerrar }: { alCerrar: () => void }) {
         </button>
       </header>
       <div className="conocimiento-cuerpo">
-        <h2 id="capa-titulo">
-          El conocimiento
-          <br />
-          detrás de Juan IA
-        </h2>
-        <figure className="conocimiento-foto">
-          <Foto
-            src="/img/juan-trabajando.jpg"
-            alt="Juan trabajando de noche frente a sus pantallas"
-            width={940}
-            height={1253}
-            sizes="(max-width: 700px) 90vw, 540px"
-          />
-        </figure>
+        <div className="conocimiento-apertura">
+          <h2 id="capa-titulo">
+            El conocimiento
+            <br />
+            detrás de Juan IA
+          </h2>
+          <figure className="conocimiento-foto">
+            <Foto
+              src="/img/juan-trabajando.jpg"
+              alt="Juan trabajando de noche frente a sus pantallas"
+              width={940}
+              height={1253}
+              sizes="(max-width: 560px) 100vw, 300px"
+            />
+          </figure>
+        </div>
         <section className="fuente-detalle">
           <p className="rotulo">
             <b>01</b> Experiencia propia
           </p>
           <h3>
-            +<span>US$</span>3.000.000
+            +3M<span>USD</span>
           </h3>
+          {/* espacio que no corta: "+220k" y "USD" nunca quedan en renglones distintos */}
           <p>
-            Generados con mi marca personal, que hoy factura +US$220.000 al mes.
+            Generados con mi marca personal, que hoy factura +220k&nbsp;USD al
+            mes.
           </p>
         </section>
-        <section className="fuente-detalle">
+        <section className="fuente-detalle fuente-detalle--derecha">
           <p className="rotulo">
             <b>02</b> Conocimiento adquirido
           </p>
           <h3>
-            +<span>US$</span>285.000
+            +285k<span>USD</span>
           </h3>
           <p>Invertidos en formación y conocimiento especializado.</p>
           <div className="referentes-panel">
@@ -66,6 +70,7 @@ export function Conocimiento({ alCerrar }: { alCerrar: () => void }) {
                     alt=""
                     width={64}
                     height={64}
+                    decoding="async"
                     loading="lazy"
                   />
                   <figcaption>{r.nombre}</figcaption>
@@ -84,7 +89,7 @@ export function Conocimiento({ alCerrar }: { alCerrar: () => void }) {
             <b>03</b> Resultados con clientes
           </p>
           <h3>
-            +<span>US$</span>20.000.000
+            +20M<span>USD</span>
           </h3>
           <p>Generados para clientes en más de 225 negocios.</p>
         </section>

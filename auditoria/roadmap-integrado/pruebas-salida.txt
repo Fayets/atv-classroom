@@ -1,0 +1,54 @@
+
+Running 50 tests using 1 worker
+
+[1/50] tests\ajustes.spec.ts:50:1 › hero sin eyebrow, oferta intacta y encabezado con marca oficial
+[2/50] tests\ajustes.spec.ts:68:3 › promesa de un solo tamaño, sin cortes y sin saltos al cambiar la cifra (2560px)
+[3/50] tests\ajustes.spec.ts:68:3 › promesa de un solo tamaño, sin cortes y sin saltos al cambiar la cifra (1440px)
+[4/50] tests\ajustes.spec.ts:68:3 › promesa de un solo tamaño, sin cortes y sin saltos al cambiar la cifra (1024px)
+[5/50] tests\ajustes.spec.ts:68:3 › promesa de un solo tamaño, sin cortes y sin saltos al cambiar la cifra (768px)
+[6/50] tests\ajustes.spec.ts:68:3 › promesa de un solo tamaño, sin cortes y sin saltos al cambiar la cifra (390px)
+[7/50] tests\ajustes.spec.ts:68:3 › promesa de un solo tamaño, sin cortes y sin saltos al cambiar la cifra (320px)
+[8/50] tests\ajustes.spec.ts:142:1 › biblioteca limpia: portadas accesibles, muestras intactas y CTA disponible
+[9/50] tests\ajustes.spec.ts:168:3 › footer sin Contacto, equilibrado y con privacidad válida (1440px)
+[10/50] tests\ajustes.spec.ts:168:3 › footer sin Contacto, equilibrado y con privacidad válida (390px)
+[11/50] tests\ajustes.spec.ts:168:3 › footer sin Contacto, equilibrado y con privacidad válida (320px)
+[12/50] tests\ajustes.spec.ts:217:1 › Tu Roadmap: sin carpeta ni botón al modal, el formulario ya está en la sección
+[13/50] tests\ajustes.spec.ts:252:1 › cinta: cuatro secuencias por pista, velocidad constante y bucle continuo
+[14/50] tests\ajustes.spec.ts:334:1 › cerebro automático: las tres regiones originales y la lista avanzan juntas sin hover
+[15/50] tests\ajustes.spec.ts:354:1 › cerebro: pausa fuera de pantalla, conserva el estado y retoma al volver
+[16/50] tests\ajustes.spec.ts:381:1 › cerebro: responde al evento de pestaña oculta sin dejar animaciones en marcha
+[17/50] tests\ajustes.spec.ts:409:1 › selección manual por teclado conserva el efecto y luego reanuda el ciclo
+[18/50] tests\ajustes.spec.ts:424:1 › movimiento reducido: cinta legible y cerebro estático con todas las fuentes accesibles
+[19/50] tests\ajustes.spec.ts:450:1 › miniatura de clientes: imagen completa 16:9 y tarjetas restantes sin cambios
+[20/50] tests\ajustes.spec.ts:490:3 › ciclo en móvil › activación automática de las tres fuentes y sus partículas, sin interacción táctil
+[21/50] tests\landing.spec.ts:96:1 › copy vigente, cuatro FAQ cerradas y ausencia de los productos retirados
+[22/50] tests\landing.spec.ts:121:1 › las tres CTA principales abren el mismo formulario y registran una sola pulsación
+[23/50] tests\landing.spec.ts:146:1 › las tres fuentes abren autoridad vigente, fotos y atribución; su CTA abre el formulario
+[24/50] tests\landing.spec.ts:187:1 › cuatro portadas, seis documentos, selección, flechas y CTA del visor
+[25/50] tests\landing.spec.ts:245:1 › FAQ nativo: abre una respuesta por vez y mantiene el seguimiento prudente
+[26/50] tests\landing.spec.ts:258:1 › validación de todos los pasos, teclado y vuelta sin perder respuestas
+[27/50] tests\landing.spec.ts:306:1 › segmento A: WhatsApp opcional, contrato del POST y UTM conservadas
+[28/50] tests\landing.spec.ts:354:1 › segmento B: exige WhatsApp desde US$5.000 y conserva su seguimiento aprobado
+[29/50] tests\landing.spec.ts:379:1 › contacto: nombre, email, teléfono y consentimiento se validan antes de enviar
+[30/50] tests\landing.spec.ts:397:1 › error HTTP y reintento: conserva respuestas y emite una sola conversión real
+[31/50] tests\landing.spec.ts:433:1 › error de red y doble envío: conserva la entrada y bloquea solicitudes simultáneas
+[32/50] tests\landing.spec.ts:453:1 › la sesión conserva el negocio y la campaña, sin guardar el contacto
+[33/50] tests\landing.spec.ts:477:1 › Escape, fondo y confinamiento del foco en el diálogo
+[34/50] tests\landing.spec.ts:496:1 › el modo de presentación no envía y no registra éxito de backend
+[35/50] tests\landing.spec.ts:525:1 › sin JavaScript: promesa, conocimiento, FAQ, entregables y cerebro de respaldo
+[36/50] tests\landing.spec.ts:543:1 › movimiento reducido: cifra inicial fija, libros quietos y contenido disponible
+[37/50] tests\landing.spec.ts:555:1 › términos y privacidad migrados, enlaces internos válidos y sin recursos fallidos
+[38/50] tests\landing.spec.ts:584:3 › accesibilidad automática WCAG A/AA: landing
+[39/50] tests\landing.spec.ts:584:3 › accesibilidad automática WCAG A/AA: conocimiento
+[40/50] tests\landing.spec.ts:584:3 › accesibilidad automática WCAG A/AA: visor
+[41/50] tests\landing.spec.ts:584:3 › accesibilidad automática WCAG A/AA: formulario
+[42/50] tests\landing.spec.ts:605:1 › Tu Roadmap: el formulario de la página se completa sin abrir el modal
+[43/50] tests\landing.spec.ts:640:1 › página y modal comparten el mismo avance en los dos sentidos
+[44/50] tests\landing.spec.ts:686:1 › un solo envío para toda la página: el modal no repite lo que salió desde la sección
+[45/50] tests\landing.spec.ts:718:1 › sin JavaScript, la sección no muestra un formulario que no puede enviar
+[46/50] tests\landing.spec.ts:736:3 › celular › menú, navegación, visor y solicitud con segmento B
+[47/50] tests\landing.spec.ts:768:5 › celular › Tu Roadmap en el celular (390×844): la pregunta primero, vista previa compacta y botones cómodos
+[48/50] tests\landing.spec.ts:768:5 › celular › Tu Roadmap en el celular (390×664): la pregunta primero, vista previa compacta y botones cómodos
+[49/50] tests\landing.spec.ts:768:5 › celular › Tu Roadmap en el celular (320×568): la pregunta primero, vista previa compacta y botones cómodos
+[50/50] tests\landing.spec.ts:808:3 › celular › contacto usable en 320 px con poca altura
+  50 passed (2.6m)

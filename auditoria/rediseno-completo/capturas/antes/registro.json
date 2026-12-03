@@ -1,0 +1,38 @@
+[
+  {
+    "tamano": "390x844",
+    "desborde": 0,
+    "rotas": [],
+    "fueraDelAncho": [
+      "article.libro-enlace.libro-enlace--setting",
+      "span.libro.libro--setting",
+      "span.libro-cab.rotulo",
+      "span.",
+      "span.",
+      "span.libro-texto",
+      "span.libro-rama",
+      "span.libro-titulo"
+    ],
+    "alto": 3497,
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "tamano": "768x1024",
+    "desborde": -15,
+    "rotas": [],
+    "fueraDelAncho": [],
+    "alto": 3875,
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "tamano": "1440x900",
+    "desborde": -15,
+    "rotas": [],
+    "fueraDelAncho": [],
+    "alto": 3596,
+    "errores": [],
+    "fallos": []
+  }
+]

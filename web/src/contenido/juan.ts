@@ -1,5 +1,7 @@
 // Copy tomado del código vigente de ATV-LANDING el 03/12/2026.
-export const CIFRAS = ["10K", "50K", "100K", "250K"];
+// formato "10k USD" (pedido del dueño, igual que la landing A): cada cifra lleva su "USD", así el espacio entre el número
+// y "USD" es siempre el mismo
+export const CIFRAS = ["10k USD", "50k USD", "100k USD", "250k USD"];
 export const PREGUNTAS = [
   [
     "¿Qué voy a recibir?",

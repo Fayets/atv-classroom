@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Cta, MarcaJ } from "./piezas";
+import { Cta } from "./piezas";
 
+// "Inicio" en lugar de "Juan IA" y "Roadmap" al final (pedido del dueño, 03/12)
 const LINKS = [
-  ["#inicio", "Juan IA"],
+  ["#inicio", "Inicio"],
   ["#entregables", "Entregables"],
   ["#preguntas", "Preguntas frecuentes"],
+  ["#tu-roadmap", "Roadmap"],
 ];
 export function Cabecera() {
   const [abierto, setAbierto] = useState(false);
@@ -65,10 +67,13 @@ export function Cabecera() {
             height={30}
           />
           <span className="sep" aria-hidden="true" />
-          <span className="marca-producto">
-            <MarcaJ />
-            Juan IA
-          </span>
+          <img
+            className="marca-producto"
+            src="/logo/juan-ia.svg"
+            alt="Juan IA"
+            width={30}
+            height={30}
+          />
         </a>
         <nav className="nav-links" aria-label="Secciones">
           {LINKS.map(([h, t]) => (
@@ -109,7 +114,7 @@ export function Cabecera() {
         aria-label="Secciones de la página"
         hidden={!abierto}
       >
-        {[...LINKS, ["#tu-roadmap", "Tu Roadmap"]].map(([h, t], i) => (
+        {LINKS.map(([h, t], i) => (
           <a key={h} href={h} onClick={() => setAbierto(false)}>
             <span>{String(i + 1).padStart(2, "0")}</span>
             {t}

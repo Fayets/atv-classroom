@@ -6,20 +6,27 @@ export default defineConfig({
   workers: 1,
   timeout: 45000,
   expect: { timeout: 10000 },
-  outputDir: "../auditoria/cinta-glass-referentes/pruebas/artefactos",
+  outputDir: "../auditoria/rediseno-completo/pruebas/artefactos",
   reporter: [
     ["list"],
     [
       "json",
       {
-        outputFile:
-          "../auditoria/cinta-glass-referentes/pruebas/resultado.json",
+        outputFile: "../auditoria/rediseno-completo/pruebas/resultado.json",
       },
     ],
   ],
   use: {
     baseURL: "http://127.0.0.1:5197",
-    channel: "chrome",
+    // Edge headless sin audio (regla del dueño) y con WebGL por software, como en las capturas
+    channel: "msedge",
+    launchOptions: {
+      args: [
+        "--mute-audio",
+        "--enable-unsafe-swiftshader",
+        "--ignore-gpu-blocklist",
+      ],
+    },
     viewport: { width: 1440, height: 900 },
     screenshot: "only-on-failure",
     trace: "retain-on-failure",

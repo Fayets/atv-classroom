@@ -84,8 +84,11 @@
   padding: 72px 40px;
   font-size: 22px;
 }
+/* Panel del conocimiento (rediseño 03/12): un dossier. Retrato de Juan junto al título, las tres cifras a lo
+   ancho y alternadas (izquierda, derecha, izquierda), los referentes con su aclaración, las llamadas como hoja de
+   contactos y el cierre sobre la noche, la misma de "Tu Roadmap". */
 .capa--conocimiento {
-  width: min(640px, 100%);
+  width: min(700px, 100%);
   inset: 0 0 0 auto;
   margin: 0;
   height: 100dvh;
@@ -93,36 +96,54 @@
   border-radius: 0;
   border-width: 0 0 0 1px;
 }
+.conocimiento-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
 .conocimiento-panel > .capa-cab {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: rgb(243 240 233 / 97%);
-  padding: 18px 36px;
+  background: var(--hueso);
+  padding: 18px 42px;
 }
 .conocimiento-cuerpo {
-  padding: 32px 42px 48px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  padding: 36px 42px 0;
 }
-.conocimiento-cuerpo > h2 {
-  font-size: clamp(32px, 3.1vw, 48px);
-  line-height: 1;
-  letter-spacing: -0.045em;
+.conocimiento-apertura {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  align-items: end;
+  gap: 28px;
+  padding-bottom: 36px;
+}
+.conocimiento-apertura > h2 {
+  font-size: clamp(34px, 7.4cqi, 52px);
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  padding-bottom: 4px;
 }
 .conocimiento-foto {
-  height: 190px;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
-  border-radius: 4px;
-  margin: 28px 0 8px;
+  border-radius: 2px;
+  background: var(--noche);
 }
 .conocimiento-foto img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 38%;
+  object-position: 50% 45%;
 }
+/* cada fuente: rótulo, la cifra a lo ancho y lo que significa */
 .fuente-detalle {
-  padding: 28px 0;
-  border-bottom: 1px solid var(--linea);
+  padding: 26px 0 30px;
+  border-top: 1px solid var(--linea);
 }
 .fuente-detalle .rotulo {
   font-size: 11px;
@@ -131,38 +152,55 @@
   margin-right: 10px;
   color: var(--rojo-texto);
 }
+/* "+285k USD": la cifra a lo grande y el "USD" chico, en mono, sobre la misma base */
 .fuente-detalle h3 {
-  font-size: clamp(40px, 4.5vw, 66px);
-  line-height: 1.1;
-  margin: 14px 0 10px;
-  letter-spacing: -0.055em;
+  font-size: min(21cqi, 132px);
+  line-height: 0.9;
+  margin: 16px 0 14px;
+  letter-spacing: -0.06em;
+  font-weight: 500;
+  white-space: nowrap;
 }
 .fuente-detalle h3 > span {
-  font-size: 0.5em;
-  margin-right: 0.05em;
+  font: 500 0.17em var(--mono);
+  letter-spacing: 0.06em;
+  margin-left: 0.5em;
+  color: var(--piedra-2);
 }
 .fuente-detalle > p:not(.rotulo) {
   font-size: 17px;
   line-height: 1.5;
-  max-width: 45ch;
+  max-width: 42ch;
   color: var(--carbon-2);
+}
+/* la del medio va a la derecha: la lectura zigzaguea en lugar de apilar tres tarjetas iguales */
+.fuente-detalle--derecha {
+  text-align: right;
+}
+.fuente-detalle--derecha > p:not(.rotulo) {
+  margin-left: auto;
+}
+.fuente-detalle--derecha > p.fuente-aclara {
+  max-width: 52ch;
 }
 .referentes-panel {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-  margin: 24px 0 20px;
+  margin: 26px 0 18px;
+  padding-top: 22px;
+  border-top: 1px dashed rgb(36 35 33 / 18%);
+  text-align: center;
 }
 .referentes-panel figure {
   display: grid;
-  gap: 8px;
+  gap: 10px;
   justify-items: center;
-  text-align: center;
 }
 .referentes-panel a {
   display: block;
   padding: 5px 0;
-  border-radius: 8px;
+  border-radius: 4px;
 }
 .referentes-panel a figcaption {
   text-decoration: underline;
@@ -178,38 +216,65 @@
   outline-offset: 4px;
 }
 .referentes-panel img {
-  width: 50px;
-  height: 50px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   object-fit: cover;
+  box-shadow: 0 0 0 1px var(--linea);
 }
 .referentes-panel figcaption {
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.2;
-}
-@media (max-width: 360px) {
-  .referentes-panel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 18px;
-  }
 }
 .fuente-detalle > p.fuente-aclara {
   font-size: 13px;
   line-height: 1.5;
   color: var(--piedra-2);
 }
-.conocimiento-cierre {
+/* las llamadas: una hoja de contactos, una grande y cinco chicas */
+.llamadas-panel {
   display: grid;
-  gap: 24px;
-  padding-top: 30px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 40px;
+}
+.llamadas-panel > img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 2px;
+  background: var(--noche);
+}
+.llamadas-panel > img:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+/* el cierre, sobre la noche: lleva a "Tu Roadmap" */
+.conocimiento-cierre {
+  margin: auto -42px 0;
+  display: grid;
+  gap: 26px;
+  padding: 40px 42px calc(44px + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(
+      70% 120% at 100% 100%,
+      rgb(192 57 43 / 16%),
+      rgb(192 57 43 / 0%) 70%
+    ),
+    var(--noche);
+  color: var(--tiza);
 }
 .conocimiento-cierre > p {
-  font-size: 28px;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+  font-size: clamp(28px, 5.4cqi, 38px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  font-weight: 500;
 }
 .conocimiento-cierre .boton {
   justify-self: start;
+  --b-fondo: var(--hueso);
+  --b-tinta: var(--carbon);
 }
 
 /* Visor: índice editorial lateral, documento como protagonista. */
@@ -498,6 +563,43 @@
   width: 32px;
   height: 32px;
 }
+/* celular angosto: el título arriba y el retrato a todo el ancho, más bajo */
+@media (max-width: 560px) {
+  .conocimiento-apertura {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding-bottom: 28px;
+  }
+  .conocimiento-apertura > h2 {
+    font-size: clamp(32px, 10cqi, 40px);
+  }
+  .conocimiento-foto {
+    aspect-ratio: 4 / 3;
+    margin-inline: calc(-1 * var(--gut));
+    border-radius: 0;
+  }
+  .conocimiento-foto img {
+    object-position: 50% 52%;
+  }
+  .fuente-detalle h3 {
+    font-size: min(23cqi, 96px);
+  }
+  /* las llamadas en dos columnas: la primera y la última a todo el ancho, cuatro chicas en el medio */
+  .llamadas-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .llamadas-panel > img:first-child,
+  .llamadas-panel > img:last-child {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}
+@media (max-width: 360px) {
+  .referentes-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 18px;
+  }
+}
 @media (max-width: 760px) {
   .capa {
     width: 100%;
@@ -515,19 +617,10 @@
     width: 100%;
   }
   .conocimiento-panel > .capa-cab {
-    padding: 14px 24px;
+    padding: 14px var(--gut);
   }
   .conocimiento-cuerpo {
-    padding: 28px 24px 40px;
-  }
-  .conocimiento-cuerpo > h2 {
-    font-size: 36px;
-  }
-  .conocimiento-foto {
-    height: 170px;
-  }
-  .fuente-detalle h3 {
-    font-size: clamp(36px, 10vw, 56px);
+    padding: 26px var(--gut) 0;
   }
   .fuente-detalle > p:not(.rotulo) {
     font-size: 16px;
@@ -535,11 +628,19 @@
   .referentes-panel {
     gap: 8px;
   }
+  .referentes-panel img {
+    width: 56px;
+    height: 56px;
+  }
   .referentes-panel figcaption {
     font-size: 11.5px;
   }
   .fuente-detalle > p.fuente-aclara {
     font-size: 12.5px;
+  }
+  .conocimiento-cierre {
+    margin-inline: calc(-1 * var(--gut));
+    padding-inline: var(--gut);
   }
   .visor-cab {
     min-height: 68px;
@@ -655,24 +756,6 @@
 }
 .doc-semana-n {
   color: var(--piedra-2);
-}
-.llamadas-panel {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  padding-top: 28px;
-}
-.llamadas-panel img {
-  width: 100%;
-  aspect-ratio: 16/9;
-  height: auto;
-  object-fit: contain;
-  border-radius: 3px;
-}
-@media (max-width: 400px) {
-  .llamadas-panel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 @media (max-width: 400px) {
   .visor-cab .marca-j {

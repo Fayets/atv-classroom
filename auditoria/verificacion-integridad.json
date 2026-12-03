@@ -1,12 +1,19 @@
 {
-  "fecha": "2026-12-03T04:06:39.407Z",
+  "fecha": "2026-12-03T09:08:19.702Z",
   "verificaciones": [
     {
       "proyecto": "ATV-LANDING",
-      "archivos": 314,
+      "archivos": 315,
       "diferencias": [
+        "web/next-env.d.ts",
+        "web/src/app/layout.tsx",
         "web/src/estilos/escenario.css",
-        "web/src/viaje/Paneles.tsx"
+        "web/src/estilos/scroll-stack.css",
+        "web/src/viaje/control.ts",
+        "web/src/viaje/Dialogos.tsx",
+        "web/src/viaje/Experiencia.tsx",
+        "web/src/viaje/Paneles.tsx",
+        "web/public/img/llamada-clientes.webp"
       ]
     },
     {

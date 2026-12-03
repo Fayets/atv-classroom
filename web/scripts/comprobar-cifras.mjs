@@ -31,7 +31,12 @@ try {
       { timeout: 20000, intervals: [250, 500] },
     )
     .toBe(4);
-  expect(secuencia.slice(0, 4)).toEqual(["10K", "50K", "100K", "250K"]);
+  expect(secuencia.slice(0, 4)).toEqual([
+    "10k USD",
+    "50k USD",
+    "100k USD",
+    "250k USD",
+  ]);
   await writeFile(
     new URL("../../auditoria/animacion-cifras.json", import.meta.url),
     JSON.stringify(
