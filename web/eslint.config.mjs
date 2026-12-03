@@ -7,5 +7,11 @@ export default defineConfig([
   ...nextTs,
   // Exportación estática: las imágenes van con <img> (next/image sin optimizador no suma nada acá).
   { rules: { "@next/next/no-img-element": "off" } },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    ".next-pruebas/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+  ]),
 ]);

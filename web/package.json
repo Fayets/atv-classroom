@@ -1,27 +1,36 @@
 {
-  "name": "atv-landing",
+  "name": "juan-ia-alternativa-b",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 5191 -H 0.0.0.0",
+    "dev": "next dev -p 5195 -H 0.0.0.0",
     "build": "next build",
-    "start": "npx --yes serve@14.2.4 out -l 5192",
+    "start": "node scripts/servir.mjs",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "preview": "node scripts/servir.mjs",
+    "test": "playwright test",
+    "integridad": "node scripts/auditar-origenes.mjs --verificar",
+    "cerebro": "node scripts/generar-cerebro.mjs",
+    "qa:visual": "node scripts/revisar-visual.mjs",
+    "format": "prettier --write src tests scripts",
+    "format:check": "prettier --check src tests scripts"
   },
   "dependencies": {
-    "gsap": "^3.15.0",
-    "lenis": "^1.3.26",
     "next": "16.2.11",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.11",
+    "prettier": "^3.10.1",
+    "sharp": "^0.35.6",
     "typescript": "^5"
   }
 }

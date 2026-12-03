@@ -1,0 +1,46 @@
+[
+  {
+    "proyecto": "a",
+    "url": "http://localhost:5191",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "titulo": "Juan IA — Tu Roadmap y entregables para escalar tu negocio",
+    "navegacion": "INICIO\nENTREGABLES\nPREGUNTAS\nTU ROADMAP",
+    "imagenesRotas": []
+  },
+  {
+    "proyecto": "a",
+    "url": "http://localhost:5191",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "titulo": "Juan IA — Tu Roadmap y entregables para escalar tu negocio",
+    "navegacion": "InicioEntregablesPreguntasTu Roadmap",
+    "imagenesRotas": []
+  },
+  {
+    "proyecto": "referencia",
+    "url": "http://localhost:5193",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "titulo": "ATV Leverage — Un equipo de growth que trabaja 24/7",
+    "navegacion": "",
+    "imagenesRotas": []
+  },
+  {
+    "proyecto": "referencia",
+    "url": "http://localhost:5193",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "titulo": "ATV Leverage — Un equipo de growth que trabaja 24/7",
+    "navegacion": "",
+    "imagenesRotas": []
+  }
+]

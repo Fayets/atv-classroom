@@ -1,0 +1,492 @@
+[
+  {
+    "width": 320,
+    "height": 568,
+    "ancho": 320,
+    "contenido": 305,
+    "imagenesRotas": [],
+    "secciones": [
+      {
+        "id": "inicio",
+        "ancho": 305,
+        "contenido": 305,
+        "alto": 1134
+      },
+      {
+        "id": "entregables",
+        "ancho": 305,
+        "contenido": 305,
+        "alto": 1059
+      },
+      {
+        "id": "preguntas",
+        "ancho": 305,
+        "contenido": 305,
+        "alto": 637
+      },
+      {
+        "id": "tu-roadmap",
+        "ancho": 305,
+        "contenido": 305,
+        "alto": 499
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 360,
+    "height": 740,
+    "ancho": 360,
+    "contenido": 345,
+    "imagenesRotas": [],
+    "secciones": [
+      {
+        "id": "inicio",
+        "ancho": 345,
+        "contenido": 345,
+        "alto": 1144
+      },
+      {
+        "id": "entregables",
+        "ancho": 345,
+        "contenido": 345,
+        "alto": 1099
+      },
+      {
+        "id": "preguntas",
+        "ancho": 345,
+        "contenido": 345,
+        "alto": 633
+      },
+      {
+        "id": "tu-roadmap",
+        "ancho": 345,
+        "contenido": 345,
+        "alto": 508
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 375,
+    "height": 667,
+    "ancho": 375,
+    "contenido": 360,
+    "imagenesRotas": [],
+    "secciones": [
+      {
+        "id": "inicio",
+        "ancho": 360,
+        "contenido": 360,
+        "alto": 1148
+      },
+      {
+        "id": "entregables",
+        "ancho": 360,
+        "contenido": 360,
+        "alto": 1114
+      },
+      {
+        "id": "preguntas",
+        "ancho": 360,
+        "contenido": 360,
+        "alto": 633
+      },
+      {
+        "id": "tu-roadmap",
+        "ancho": 360,
+        "contenido": 360,
+        "alto": 512
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "ancho": 390,
+    "contenido": 375,
+    "imagenesRotas": [],
+    "secciones": [
+      {
+        "id": "inicio",
+        "ancho": 375,
+        "contenido": 375,
+        "alto": 1152
+      },
+      {
+        "id": "entregables",
+        "ancho": 375,
+        "contenido": 375,
+        "alto": 1080
+      },
+      {
+        "id": "preguntas",
+        "ancho": 375,
+        "contenido": 375,
+        "alto": 633
+      },
+      {
+        "id": "tu-roadmap",
+        "ancho": 375,
+        "contenido": 375,
+        "alto": 515
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "ancho": 430,
+    "contenido": 415,
+    "imagenesRotas": [],
+    "secciones": [
+      {
+        "id": "inicio",
+        "ancho": 415,
+        "contenido": 415,
+        "alto": 1216
+      },
+      {
+        "id": "entregables",
+        "ancho": 415,
+        "contenido": 415,
+        "alto": 1093
+      },
+      {
+        "id": "preguntas",
+        "ancho": 415,
+        "contenido": 415,
+        "alto": 633
+      },
+      {
+        "id": "tu-roadmap",
+        "ancho": 415,
+        "contenido": 415,
+        "alto": 530
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 480,
+    "height": 800,
+    "ancho": 480,
+    "contenido": 465,
+    "imagenesRotas": [],
+    "secciones": [
+      {
+        "id": "inicio",
+        "ancho": 465,
+        "contenido": 465,
+        "alto": 1171
+      },
+      {
+        "id": "entregables",
+        "ancho": 465,
+        "contenido": 465,
+        "alto": 1040
+      },
+      {
+        "id": "preguntas",
+        "ancho": 465,
+        "contenido": 465,
+        "alto": 637
+      },
+      {
+        "id": "tu-roadmap",
+        "ancho": 465,
+        "contenido": 465,
+        "alto": 530
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "ancho": 768,
+    "contenido": 753,
+    "imagenesRotas": [],
+    "secciones": [
+      {
+        "id": "inicio",
+        "ancho": 753,
+        "contenido": 753,
+        "alto": 703
+      },
+      {
+        "id": "entregables",
+        "ancho": 753,
+        "contenido": 753,
+        "alto": 1496
+      },
+      {
+        "id": "preguntas",
+        "ancho": 753,
+        "contenido": 753,
+        "alto": 658
+      },
+      {
+        "id": "tu-roadmap",
+        "ancho": 753,
+        "contenido": 753,
+        "alto": 521
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "ancho": 1024,
+    "contenido": 1009,
+    "imagenesRotas": [],
+    "secciones": [
+      {
+        "id": "inicio",
+        "ancho": 1009,
+        "contenido": 1009,
+        "alto": 709
+      },
+      {
+        "id": "entregables",
+        "ancho": 1009,
+        "contenido": 1009,
+        "alto": 946
+      },
+      {
+        "id": "preguntas",
+        "ancho": 1009,
+        "contenido": 1009,
+        "alto": 550
+      },
+      {
+        "id": "tu-roadmap",
+        "ancho": 1009,
+        "contenido": 1009,
+        "alto": 505
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "ancho": 1280,
+    "contenido": 1265,
+    "imagenesRotas": [],
+    "secciones": [
+      {
+        "id": "inicio",
+        "ancho": 1265,
+        "contenido": 1265,
+        "alto": 754
+      },
+      {
+        "id": "entregables",
+        "ancho": 1265,
+        "contenido": 1265,
+        "alto": 1097
+      },
+      {
+        "id": "preguntas",
+        "ancho": 1265,
+        "contenido": 1265,
+        "alto": 578
+      },
+      {
+        "id": "tu-roadmap",
+        "ancho": 1265,
+        "contenido": 1265,
+        "alto": 505
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "ancho": 1440,
+    "contenido": 1425,
+    "imagenesRotas": [],
+    "secciones": [
+      {
+        "id": "inicio",
+        "ancho": 1425,
+        "contenido": 1425,
+        "alto": 796
+      },
+      {
+        "id": "entregables",
+        "ancho": 1425,
+        "contenido": 1425,
+        "alto": 1164
+      },
+      {
+        "id": "preguntas",
+        "ancho": 1425,
+        "contenido": 1425,
+        "alto": 595
+      },
+      {
+        "id": "tu-roadmap",
+        "ancho": 1425,
+        "contenido": 1425,
+        "alto": 511
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "ancho": 1920,
+    "contenido": 1905,
+    "imagenesRotas": [],
+    "secciones": [
+      {
+        "id": "inicio",
+        "ancho": 1905,
+        "contenido": 1905,
+        "alto": 837
+      },
+      {
+        "id": "entregables",
+        "ancho": 1905,
+        "contenido": 1905,
+        "alto": 1224
+      },
+      {
+        "id": "preguntas",
+        "ancho": 1905,
+        "contenido": 1905,
+        "alto": 605
+      },
+      {
+        "id": "tu-roadmap",
+        "ancho": 1905,
+        "contenido": 1905,
+        "alto": 531
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 2560,
+    "height": 1080,
+    "ancho": 2560,
+    "contenido": 2545,
+    "imagenesRotas": [],
+    "secciones": [
+      {
+        "id": "inicio",
+        "ancho": 2545,
+        "contenido": 2545,
+        "alto": 872
+      },
+      {
+        "id": "entregables",
+        "ancho": 2545,
+        "contenido": 2545,
+        "alto": 1291
+      },
+      {
+        "id": "preguntas",
+        "ancho": 2545,
+        "contenido": 2545,
+        "alto": 605
+      },
+      {
+        "id": "tu-roadmap",
+        "ancho": 2545,
+        "contenido": 2545,
+        "alto": 531
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "ancho": 844,
+    "contenido": 829,
+    "imagenesRotas": [],
+    "secciones": [
+      {
+        "id": "inicio",
+        "ancho": 829,
+        "contenido": 829,
+        "alto": 703
+      },
+      {
+        "id": "entregables",
+        "ancho": 829,
+        "contenido": 829,
+        "alto": 1531
+      },
+      {
+        "id": "preguntas",
+        "ancho": 829,
+        "contenido": 829,
+        "alto": 663
+      },
+      {
+        "id": "tu-roadmap",
+        "ancho": 829,
+        "contenido": 829,
+        "alto": 521
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  },
+  {
+    "width": 1280,
+    "height": 600,
+    "ancho": 1280,
+    "contenido": 1265,
+    "imagenesRotas": [],
+    "secciones": [
+      {
+        "id": "inicio",
+        "ancho": 1265,
+        "contenido": 1265,
+        "alto": 754
+      },
+      {
+        "id": "entregables",
+        "ancho": 1265,
+        "contenido": 1265,
+        "alto": 1097
+      },
+      {
+        "id": "preguntas",
+        "ancho": 1265,
+        "contenido": 1265,
+        "alto": 578
+      },
+      {
+        "id": "tu-roadmap",
+        "ancho": 1265,
+        "contenido": 1265,
+        "alto": 505
+      }
+    ],
+    "errores": [],
+    "fallos": []
+  }
+]

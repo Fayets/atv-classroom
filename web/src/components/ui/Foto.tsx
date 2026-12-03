@@ -15,12 +15,38 @@ type Props = {
   prioridad?: boolean; // la imagen principal de la primera pantalla: sin lazy y con prioridad alta
 };
 
-export function Foto({ src, alt, sizes, width, height, className, style, prioridad }: Props) {
-  const nombre = src.split("/").pop()!.replace(/\.[a-z]+$/i, "");
+export function Foto({
+  src,
+  alt,
+  sizes,
+  width,
+  height,
+  className,
+  style,
+  prioridad,
+}: Props) {
+  const nombre = src
+    .split("/")
+    .pop()!
+    .replace(/\.[a-z]+$/i, "");
   const anchos = VARIANTES[nombre];
-  const img = <img src={src} alt={alt} width={width} height={height} className={className} style={style} sizes={anchos ? sizes : undefined} loading={prioridad ? "eager" : "lazy"} decoding={prioridad ? "sync" : "async"} fetchPriority={prioridad ? "high" : undefined} />;
+  const img = (
+    <img
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      className={className}
+      style={style}
+      sizes={anchos ? sizes : undefined}
+      loading={prioridad ? "eager" : "lazy"}
+      decoding={prioridad ? "sync" : "async"}
+      fetchPriority={prioridad ? "high" : undefined}
+    />
+  );
   if (!anchos) return img;
-  const set = (ext: string) => anchos.map((a) => `/img/v/${nombre}-${a}.${ext} ${a}w`).join(", ");
+  const set = (ext: string) =>
+    anchos.map((a) => `/img/v/${nombre}-${a}.${ext} ${a}w`).join(", ");
   return (
     <picture>
       <source type="image/avif" srcSet={set("avif")} sizes={sizes} />

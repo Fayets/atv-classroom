@@ -1,0 +1,18 @@
+{
+  "fecha": "2026-12-03T04:06:39.407Z",
+  "verificaciones": [
+    {
+      "proyecto": "ATV-LANDING",
+      "archivos": 314,
+      "diferencias": [
+        "web/src/estilos/escenario.css",
+        "web/src/viaje/Paneles.tsx"
+      ]
+    },
+    {
+      "proyecto": "ATV-LANDING 01",
+      "archivos": 319,
+      "diferencias": []
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 330" width="540" height="330">
+  <!-- Portada del Roadmap (no hay módulo del Classroom que hable de esto): dibujo nuevo en el idioma de las portadas de
+       los módulos (trazo negro "a mano", un acento azul marino, el piso gris). Un camino con hitos desde la persona
+       hasta la bandera. -->
+  <defs>
+    <filter id="mano" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" />
+      <feDisplacementMap in="SourceGraphic" scale="2.4" />
+    </filter>
+  </defs>
+  <g filter="url(#mano)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 316 H532" stroke="#8d8a84" stroke-width="2.4" />
+    <!-- la persona -->
+    <circle cx="58" cy="214" r="14" stroke="#1f1e1c" stroke-width="3" />
+    <path d="M58 228 V272 M36 248 L82 240 M58 272 L44 314 M58 272 L72 314" stroke="#1f1e1c" stroke-width="3" />
+    <!-- el camino -->
+    <path d="M100 300 Q150 300 196 274 T296 206 T392 146 T458 82" stroke="#1f1e1c" stroke-width="2.6" stroke-dasharray="2 11" />
+    <!-- los hitos: el primero ya cumplido -->
+    <circle cx="196" cy="274" r="13" fill="#0c1438" stroke="#0c1438" stroke-width="3" />
+    <path d="M190 274 l4.5 4.5 l8 -9" stroke="#ffffff" stroke-width="3" />
+    <circle cx="296" cy="206" r="13" fill="#ffffff" stroke="#0c1438" stroke-width="3" />
+    <circle cx="392" cy="146" r="13" fill="#ffffff" stroke="#1f1e1c" stroke-width="3" />
+    <!-- la bandera -->
+    <path d="M466 84 V12" stroke="#1f1e1c" stroke-width="3" />
+    <path d="M466 14 L516 28 L466 44 Z" fill="#0c1438" stroke="#0c1438" stroke-width="3" />
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+{
+  "fecha": "2026-12-03T04:03:04.968Z",
+  "secuencia": [
+    "10K",
+    "50K",
+    "100K",
+    "250K"
+  ],
+  "metodo": "Observación de un ciclo real, sin adelantar la animación ni modificar la página."
+}

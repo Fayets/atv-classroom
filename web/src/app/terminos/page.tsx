@@ -2,76 +2,151 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Términos y condiciones — ATV Leverage",
-  description: "Términos y condiciones de la reserva de lugar y del uso de ATV Leverage.",
+  title: "Términos y privacidad — Juan IA",
+  description:
+    "Términos de uso del formulario de Juan IA y cómo se usan los datos que nos dejás.",
+  robots: { index: false },
 };
 
-const ACTUALIZADO = "30 de noviembre de 2026";
+const ACTUALIZADO = "2 de diciembre de 2026";
 
-/* Términos y condiciones. Texto base escrito para la landing: tiene que revisarlo quien lleve lo legal de ATV antes
-   de publicarse (razón social, domicilio, jurisdicción y un correo de contacto, que no están en ningún material). */
-const PUNTOS: [string, string[]][] = [
-  ["Quiénes somos", [
-    "ATV Leverage es un servicio del equipo de ATV (Aumenta tu valor). Estos términos explican cómo funciona la reserva de lugar que hacés desde esta página y las reglas básicas de uso del servicio.",
-    "Al completar el formulario o usar Leverage, aceptás estos términos. Si no estás de acuerdo con alguno, no completes el formulario.",
-  ]],
-  ["Qué es Leverage", [
-    "Leverage es un equipo de agentes de inteligencia artificial que trabajan sobre tu negocio: investigan, escriben, editan, arman campañas, califican conversaciones y te entregan el trabajo para que lo revises.",
-    "Todo lo que gasta plata, publica o le escribe a alguien queda esperando tu aprobación, salvo que vos actives el piloto automático y elijas hasta dónde avanza el equipo sin tu OK.",
-  ]],
-  ["Reserva de lugar y tandas", [
-    "El formulario de esta página reserva un lugar en una tanda de instalación o te anota en la lista de espera de la tanda siguiente. No es una compra ni genera ningún cobro.",
-    "Los lugares de cada tanda son limitados. Te escribimos por WhatsApp para darte el acceso; si no confirmás dentro de las 24 horas, el lugar pasa a la persona siguiente.",
-    "La lista de espera se ordena según el momento en que te anotaste. Las fechas de apertura y la cantidad de lugares pueden cambiar; si cambian, lo avisamos en esta página.",
-  ]],
-  ["Tus datos", [
-    "En el formulario te pedimos nombre, usuario de Instagram y WhatsApp. Los usamos solo para contactarte por tu lugar y por la instalación de Leverage.",
-    "No vendemos ni cedemos tus datos a terceros. Podés pedirnos que los corrijamos o los borremos en cualquier momento, respondiendo el mensaje que te enviemos.",
-    "Cuando conectás herramientas a Leverage (por ejemplo Instagram, Meta Ads, Google o tu calendario), lo hacés con tu autorización y podés quitarla cuando quieras. Las claves que cargás se usan sin mostrarse a los agentes.",
-  ]],
-  ["Tu responsabilidad", [
-    "Vos decidís qué se publica, qué se gasta y a quién se le escribe. Sos responsable del contenido que aprobás y del uso de las cuentas que conectás.",
-    "Las plataformas que se conectan (Meta, Instagram, YouTube, Google, Stripe y otras) tienen sus propias reglas. Usar Leverage no te exime de cumplirlas.",
-  ]],
-  ["Lo que mostramos en esta página", [
-    "Las pantallas y demostraciones de la página de Leverage usan datos de ejemplo, con nombres tapados o inventados, para mostrar cómo se ve cada función. Los números de ATV que se citan en el texto son de nuestro propio negocio.",
-    "Los resultados de un negocio dependen de muchos factores (la oferta, el mercado, la ejecución). Mostrar lo que nos funcionó a nosotros no es una garantía de que vaya a pasarte lo mismo.",
-  ]],
-  ["Propiedad", [
-    "El método, los procesos, los textos y el diseño de Leverage y de esta página son de ATV. El contenido que generás con tu equipo para tu negocio es tuyo.",
-  ]],
-  ["Cambios", [
-    "Podemos actualizar estos términos. La versión vigente es la que está publicada en esta página, con su fecha de última actualización.",
-  ]],
+/* Términos y privacidad del formulario de Juan IA. TEXTO BASE, PENDIENTE DE REVISIÓN LEGAL: falta la razón social,
+   el domicilio, la jurisdicción y un correo de contacto de ATV (no están en ningún material del proyecto, no se
+   inventan). Tiene que revisarlo quien lleve lo legal de ATV antes de publicar. */
+const TERMINOS: [string, string[]][] = [
+  [
+    "Quiénes somos",
+    [
+      "Juan IA es una inteligencia artificial del equipo de ATV (Aumenta tu valor).",
+      "Al completar el formulario de esta página aceptás estos términos. Si no estás de acuerdo con alguno, no lo completes.",
+    ],
+  ],
+  [
+    "Qué pedís con el formulario",
+    [
+      "El formulario pide un Roadmap personalizado y entregables para tu negocio a partir de lo que nos contás. No es una compra ni genera ningún cobro.",
+      "Después de recibir tu información podemos indicarte, según la situación de tu negocio, los próximos pasos disponibles con ATV. Siempre vas a ver las condiciones antes de decidir, y no estás obligado a contratar nada.",
+    ],
+  ],
+  [
+    "Lo que mostramos en esta página",
+    [
+      "El Roadmap y los entregables que se ven en la página son ejemplos escritos para mostrar el formato y el nivel de detalle. No son el trabajo de un cliente ni respuestas en vivo de Juan IA.",
+      "Las cifras citadas son resultados de ATV y de sus clientes. Los resultados de un negocio dependen de muchos factores (la oferta, el mercado, la ejecución): no son una garantía de que vaya a pasarte lo mismo.",
+      "Los referentes nombrados son autores de programas y formaciones que compró el equipo de ATV. Nombrarlos no implica que participen en Juan IA ni que lo respalden.",
+    ],
+  ],
+  [
+    "Propiedad",
+    [
+      "El método, los textos y el diseño de Juan IA y de esta página son de ATV. Lo que Juan IA genera para tu negocio es para que lo uses en tu negocio.",
+    ],
+  ],
+  [
+    "Cambios",
+    [
+      "Podemos actualizar estos términos. La versión vigente es la publicada en esta página, con su fecha de última actualización.",
+    ],
+  ],
 ];
+
+const PRIVACIDAD: [string, string[]][] = [
+  [
+    "Qué datos pedimos",
+    [
+      "Lo que nos contás de tu negocio (qué vendés, tu rango de facturación, tu objetivo y lo que te frena), tu nombre, tu email y, si lo dejás, tu WhatsApp. También guardamos de qué campaña llegaste (los parámetros UTM del enlace), sin datos personales.",
+      "No pedimos datos sensibles ni bancarios. No hace falta que nos cuentes nada que no quieras.",
+    ],
+  ],
+  [
+    "Para qué los usamos",
+    [
+      "Para preparar tu Roadmap y tus entregables, enviártelos y contactarte sobre él por email o WhatsApp, y para entender qué tipo de negocios nos escriben.",
+      "No vendemos ni cedemos tus datos. No los compartimos con plataformas de publicidad.",
+    ],
+  ],
+  [
+    "En tu navegador",
+    [
+      "Mientras completás el formulario, las respuestas sobre tu negocio quedan guardadas en tu navegador hasta que cerrás la pestaña, para no perderlas si recargás la página. Tu nombre, email y WhatsApp no se guardan ahí.",
+      "La página mide de forma anónima qué secciones se ven y en qué paso del formulario se queda la gente, sin tu nombre, tu email, tu WhatsApp ni lo que escribiste.",
+    ],
+  ],
+  [
+    "Tus derechos",
+    [
+      "Podés pedirnos ver, corregir o borrar tus datos en cualquier momento, respondiendo el mensaje que te enviemos.",
+    ],
+  ],
+];
+
+function Lista({
+  puntos,
+  desde = 0,
+}: {
+  puntos: [string, string[]][];
+  desde?: number;
+}) {
+  return (
+    <ol className="legal-lista">
+      {puntos.map(([t, ps], i) => (
+        <li key={t}>
+          <h3>
+            <span>{String(desde + i + 1).padStart(2, "0")}</span>
+            {t}
+          </h3>
+          {ps.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 export default function Terminos() {
   return (
-    <main className="legal">
+    <main className="legal claro">
       <header className="legal-nav">
         <div className="env">
-          <Link className="marca" href="/" aria-label="ATV Leverage, volver a la página principal">
-            <img src="/logo/aumenta-tu-valor-negro.svg" alt="Aumenta tu valor" width="108" height="36" />
-            <span className="sep" aria-hidden="true" />
-            <span>Leverage</span>
+          <Link
+            className="legal-marca"
+            href="/"
+            aria-label="Juan IA, volver a la página principal"
+          >
+            <img
+              src="/logo/aumenta-tu-valor-negro.svg"
+              alt="Aumenta tu valor"
+              width="96"
+              height="32"
+            />
+            <span className="legal-sep" aria-hidden="true" />
+            <span>Juan IA</span>
           </Link>
-          <Link className="enlace" href="/">← Volver</Link>
+          <Link className="enlace" href="/">
+            ← Volver
+          </Link>
         </div>
       </header>
       <div className="env legal-cuerpo">
         <div className="legal-cab">
-          <span className="rotulo"><b>ATV Leverage</b> · Última actualización: {ACTUALIZADO}</span>
-          <h1 className="d2">Términos y condiciones</h1>
+          <p className="rotulo">
+            <b>Juan IA · ATV</b> · Última actualización: {ACTUALIZADO}
+          </p>
+          <h1 className="t-cap">Términos y privacidad</h1>
         </div>
-        <ol className="legal-lista">
-          {PUNTOS.map(([t, ps], i) => (
-            <li key={t}>
-              <h2><span>{String(i + 1).padStart(2, "0")}</span>{t}</h2>
-              {ps.map((p) => <p key={p}>{p}</p>)}
-            </li>
-          ))}
-        </ol>
-        <p className="legal-pie">Si tenés dudas sobre estos términos, respondé el mensaje de WhatsApp que te enviamos al reservar y te contestamos.</p>
+        <section aria-labelledby="terminos">
+          <h2 id="terminos" className="legal-h2">
+            Términos
+          </h2>
+          <Lista puntos={TERMINOS} />
+        </section>
+        <section aria-labelledby="privacidad">
+          <h2 id="privacidad" className="legal-h2">
+            Privacidad
+          </h2>
+          <Lista puntos={PRIVACIDAD} desde={TERMINOS.length} />
+        </section>
       </div>
     </main>
   );

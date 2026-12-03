@@ -1,0 +1,417 @@
+{
+  "fecha": "2026-12-03T03:58:05.331Z",
+  "nota": "Mediciones de laboratorio de una ejecución por perfil, en Chrome de esta computadora. No son datos de usuarios reales ni predicen conversión.",
+  "tamanos": {
+    "archivos": 85,
+    "total": 2167700,
+    "js": 682904,
+    "jsGzip": 207555,
+    "css": 48039,
+    "cssGzip": 10859
+  },
+  "resultados": [
+    {
+      "perfil": "Escritorio: conexión local sin limitación",
+      "mediciones": {
+        "fcp": 1732,
+        "lcp": 1732,
+        "cls": 0,
+        "tareas": [
+          186
+        ],
+        "recursos": [
+          {
+            "url": "/fonts/HelveticaNowDisplay-Medium.woff2",
+            "tipo": "link",
+            "transferidos": 37612,
+            "comprimidos": 37312,
+            "originales": 37312
+          },
+          {
+            "url": "/fonts/HelveticaNowDisplay-Regular.woff2",
+            "tipo": "link",
+            "transferidos": 34968,
+            "comprimidos": 34668,
+            "originales": 34668
+          },
+          {
+            "url": "/logo/aumenta-tu-valor-negro.svg",
+            "tipo": "link",
+            "transferidos": 2847,
+            "comprimidos": 2547,
+            "originales": 6178
+          },
+          {
+            "url": "/logo/juan-ia.svg",
+            "tipo": "link",
+            "transferidos": 874,
+            "comprimidos": 574,
+            "originales": 1002
+          },
+          {
+            "url": "/_next/static/chunks/139rehkxkh9uf.css",
+            "tipo": "link",
+            "transferidos": 11159,
+            "comprimidos": 10859,
+            "originales": 48039
+          },
+          {
+            "url": "/img/cerebro-papel.svg",
+            "tipo": "link",
+            "transferidos": 19889,
+            "comprimidos": 19589,
+            "originales": 85213
+          },
+          {
+            "url": "/img/juan-avatar.webp",
+            "tipo": "link",
+            "transferidos": 2854,
+            "comprimidos": 2554,
+            "originales": 2554
+          },
+          {
+            "url": "/_next/static/chunks/3o_26gh678duo.js",
+            "tipo": "link",
+            "transferidos": 7705,
+            "comprimidos": 7405,
+            "originales": 22091
+          },
+          {
+            "url": "/_next/static/chunks/2kqrbujyxigm8.js",
+            "tipo": "script",
+            "transferidos": 10794,
+            "comprimidos": 10494,
+            "originales": 50234
+          },
+          {
+            "url": "/_next/static/chunks/0m1qbxqfdm2sq.js",
+            "tipo": "script",
+            "transferidos": 39591,
+            "comprimidos": 39291,
+            "originales": 145842
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-34o1cm9xzmh-k.js",
+            "tipo": "script",
+            "transferidos": 4452,
+            "comprimidos": 4152,
+            "originales": 10580
+          },
+          {
+            "url": "/_next/static/chunks/3hdj40qmts5sf.js",
+            "tipo": "script",
+            "transferidos": 71312,
+            "comprimidos": 71012,
+            "originales": 227538
+          },
+          {
+            "url": "/_next/static/chunks/05-c3ty_6dwfk.js",
+            "tipo": "script",
+            "transferidos": 1752,
+            "comprimidos": 1452,
+            "originales": 3377
+          },
+          {
+            "url": "/_next/static/chunks/14mrh2-p_w84d.js",
+            "tipo": "script",
+            "transferidos": 13175,
+            "comprimidos": 12875,
+            "originales": 54646
+          },
+          {
+            "url": "/_next/static/chunks/38uc418401d76.js",
+            "tipo": "script",
+            "transferidos": 6026,
+            "comprimidos": 5726,
+            "originales": 16270
+          },
+          {
+            "url": "/marca/papel.webp",
+            "tipo": "css",
+            "transferidos": 67314,
+            "comprimidos": 67014,
+            "originales": 67014
+          },
+          {
+            "url": "/fonts/biro-script-plus.woff2",
+            "tipo": "css",
+            "transferidos": 219084,
+            "comprimidos": 218784,
+            "originales": 218784
+          },
+          {
+            "url": "/img/referentes/sg.webp",
+            "tipo": "img",
+            "transferidos": 3372,
+            "comprimidos": 3072,
+            "originales": 3072
+          },
+          {
+            "url": "/img/referentes/jh.webp",
+            "tipo": "img",
+            "transferidos": 3456,
+            "comprimidos": 3156,
+            "originales": 3156
+          },
+          {
+            "url": "/img/referentes/ns.webp",
+            "tipo": "img",
+            "transferidos": 4582,
+            "comprimidos": 4282,
+            "originales": 4282
+          },
+          {
+            "url": "/img/referentes/jm.webp",
+            "tipo": "img",
+            "transferidos": 2514,
+            "comprimidos": 2214,
+            "originales": 2214
+          },
+          {
+            "url": "/img/portadas/roadmap.svg",
+            "tipo": "img",
+            "transferidos": 1081,
+            "comprimidos": 781,
+            "originales": 1696
+          },
+          {
+            "url": "/img/portadas/sales.webp",
+            "tipo": "img",
+            "transferidos": 12926,
+            "comprimidos": 12626,
+            "originales": 12626
+          },
+          {
+            "url": "/img/portadas/advantage.webp",
+            "tipo": "img",
+            "transferidos": 19446,
+            "comprimidos": 19146,
+            "originales": 19146
+          },
+          {
+            "url": "/img/portadas/marketing.webp",
+            "tipo": "img",
+            "transferidos": 20774,
+            "comprimidos": 20474,
+            "originales": 20474
+          },
+          {
+            "url": "/logo/icono-negro.svg",
+            "tipo": "other",
+            "transferidos": 1159,
+            "comprimidos": 859,
+            "originales": 1829
+          },
+          {
+            "url": "/_next/static/chunks/2rfwvwu_ptuwh.js",
+            "tipo": "script",
+            "transferidos": 2240,
+            "comprimidos": 1940,
+            "originales": 3914
+          }
+        ],
+        "ancho": 1440,
+        "contenido": 1425
+      },
+      "cargaDiferidaFormulario": [
+        "/_next/static/chunks/3nz5_8n-syyyd.js"
+      ],
+      "demostracionSinEnvio": true,
+      "errores": [],
+      "fallos": []
+    },
+    {
+      "perfil": "Móvil: CPU ×4, 1,6 Mbps, latencia 100 ms",
+      "mediciones": {
+        "fcp": 1444,
+        "lcp": 1716,
+        "cls": 0,
+        "tareas": [
+          77,
+          262,
+          91
+        ],
+        "recursos": [
+          {
+            "url": "/fonts/HelveticaNowDisplay-Medium.woff2",
+            "tipo": "link",
+            "transferidos": 37612,
+            "comprimidos": 37312,
+            "originales": 37312
+          },
+          {
+            "url": "/fonts/HelveticaNowDisplay-Regular.woff2",
+            "tipo": "link",
+            "transferidos": 34968,
+            "comprimidos": 34668,
+            "originales": 34668
+          },
+          {
+            "url": "/logo/aumenta-tu-valor-negro.svg",
+            "tipo": "link",
+            "transferidos": 2847,
+            "comprimidos": 2547,
+            "originales": 6178
+          },
+          {
+            "url": "/logo/juan-ia.svg",
+            "tipo": "link",
+            "transferidos": 874,
+            "comprimidos": 574,
+            "originales": 1002
+          },
+          {
+            "url": "/img/cerebro-papel.svg",
+            "tipo": "link",
+            "transferidos": 19889,
+            "comprimidos": 19589,
+            "originales": 85213
+          },
+          {
+            "url": "/img/juan-avatar.webp",
+            "tipo": "link",
+            "transferidos": 2854,
+            "comprimidos": 2554,
+            "originales": 2554
+          },
+          {
+            "url": "/_next/static/chunks/139rehkxkh9uf.css",
+            "tipo": "link",
+            "transferidos": 11159,
+            "comprimidos": 10859,
+            "originales": 48039
+          },
+          {
+            "url": "/_next/static/chunks/3o_26gh678duo.js",
+            "tipo": "link",
+            "transferidos": 7705,
+            "comprimidos": 7405,
+            "originales": 22091
+          },
+          {
+            "url": "/_next/static/chunks/2kqrbujyxigm8.js",
+            "tipo": "script",
+            "transferidos": 10794,
+            "comprimidos": 10494,
+            "originales": 50234
+          },
+          {
+            "url": "/_next/static/chunks/0m1qbxqfdm2sq.js",
+            "tipo": "script",
+            "transferidos": 39591,
+            "comprimidos": 39291,
+            "originales": 145842
+          },
+          {
+            "url": "/_next/static/chunks/3hdj40qmts5sf.js",
+            "tipo": "script",
+            "transferidos": 71312,
+            "comprimidos": 71012,
+            "originales": 227538
+          },
+          {
+            "url": "/_next/static/chunks/turbopack-34o1cm9xzmh-k.js",
+            "tipo": "script",
+            "transferidos": 4452,
+            "comprimidos": 4152,
+            "originales": 10580
+          },
+          {
+            "url": "/_next/static/chunks/05-c3ty_6dwfk.js",
+            "tipo": "script",
+            "transferidos": 1752,
+            "comprimidos": 1452,
+            "originales": 3377
+          },
+          {
+            "url": "/_next/static/chunks/14mrh2-p_w84d.js",
+            "tipo": "script",
+            "transferidos": 13175,
+            "comprimidos": 12875,
+            "originales": 54646
+          },
+          {
+            "url": "/_next/static/chunks/38uc418401d76.js",
+            "tipo": "script",
+            "transferidos": 6026,
+            "comprimidos": 5726,
+            "originales": 16270
+          },
+          {
+            "url": "/marca/papel.webp",
+            "tipo": "css",
+            "transferidos": 67314,
+            "comprimidos": 67014,
+            "originales": 67014
+          },
+          {
+            "url": "/img/referentes/sg.webp",
+            "tipo": "img",
+            "transferidos": 3372,
+            "comprimidos": 3072,
+            "originales": 3072
+          },
+          {
+            "url": "/img/referentes/jh.webp",
+            "tipo": "img",
+            "transferidos": 3456,
+            "comprimidos": 3156,
+            "originales": 3156
+          },
+          {
+            "url": "/img/referentes/ns.webp",
+            "tipo": "img",
+            "transferidos": 4582,
+            "comprimidos": 4282,
+            "originales": 4282
+          },
+          {
+            "url": "/img/referentes/jm.webp",
+            "tipo": "img",
+            "transferidos": 2514,
+            "comprimidos": 2214,
+            "originales": 2214
+          },
+          {
+            "url": "/img/portadas/roadmap.svg",
+            "tipo": "img",
+            "transferidos": 1081,
+            "comprimidos": 781,
+            "originales": 1696
+          },
+          {
+            "url": "/img/portadas/sales.webp",
+            "tipo": "img",
+            "transferidos": 12926,
+            "comprimidos": 12626,
+            "originales": 12626
+          },
+          {
+            "url": "/logo/icono-negro.svg",
+            "tipo": "other",
+            "transferidos": 1159,
+            "comprimidos": 859,
+            "originales": 1829
+          },
+          {
+            "url": "/_next/static/chunks/2rfwvwu_ptuwh.js",
+            "tipo": "script",
+            "transferidos": 2240,
+            "comprimidos": 1940,
+            "originales": 3914
+          }
+        ],
+        "ancho": 390,
+        "contenido": 390
+      },
+      "cargaDiferidaFormulario": [
+        "/_next/static/chunks/3nz5_8n-syyyd.js",
+        "/img/portadas/advantage.webp",
+        "/img/portadas/marketing.webp"
+      ],
+      "demostracionSinEnvio": true,
+      "errores": [],
+      "fallos": []
+    }
+  ]
+}
