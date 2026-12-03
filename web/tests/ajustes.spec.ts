@@ -121,54 +121,61 @@ test("Tu Roadmap: composición y materiales vigentes, apertura del visor y conve
   );
 });
 
-test("cinta real: dos pistas iguales, velocidad constante y vuelta sin salto", async ({
+test("cinta: tres secuencias espaciadas, velocidad constante y bucle continuo", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.locator(".cinta-contenedor").scrollIntoViewIfNeeded();
+  await expect(page.locator(".cinta")).toHaveAccessibleName(
+    "Tu negocio → Juan IA → Roadmap",
+  );
+  await expect(page.locator(".cinta button,.cinta a")).toHaveCount(0);
+  await page
+    .locator(".cinta-contenedor")
+    .evaluate((e) =>
+      e.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
   await expect(page.locator(".cinta-contenedor")).toHaveAttribute(
     "data-pausada",
     "false",
   );
-  await expect(page.locator(".cinta")).toHaveAccessibleName(
-    "Tu negocio · Juan IA · Roadmap",
-  );
-  await expect(page.locator(".cinta button,.cinta a")).toHaveCount(0);
-  const datos = await page.locator(".marquesina").evaluate((elemento) => {
-    const pistas = [...elemento.querySelectorAll<HTMLElement>(".pista")];
-    const animaciones = pistas.map((e) => e.getAnimations()[0]);
+  const datos = await page.locator(".marquesina").evaluate((e) => {
+    const pistas = [...e.querySelectorAll<HTMLElement>(".cinta-pista")];
+    const animaciones = pistas.map((p) => p.getAnimations()[0]);
     const duracion = Number(animaciones[0].effect!.getTiming().duration);
-    const llevar = (t: number) => {
+    const retraso = Number(animaciones[0].effect!.getTiming().delay);
+    const llevar = (tiempo: number) => {
       animaciones.forEach((a) => {
         a.pause();
-        a.currentTime = t;
+        a.currentTime = retraso + tiempo;
       });
-      return pistas.map((e) => {
-        const r = e.getBoundingClientRect();
-        return {
-          x: r.x,
-          y: r.y,
-          ancho: r.width,
-          traslacion: new DOMMatrixReadOnly(getComputedStyle(e).transform).m41,
-        };
-      });
+      return pistas.map((p) => ({
+        x: p.getBoundingClientRect().x,
+        y: p.getBoundingClientRect().y,
+        tx: new DOMMatrixReadOnly(getComputedStyle(p).transform).m41,
+      }));
     };
-    const segundo1 = llevar(1000),
-      segundo2 = llevar(2000),
+    const a = llevar(3000),
+      b = llevar(4000),
       fin = llevar(duracion - 0.01),
-      principio = llevar(0);
+      inicio = llevar(0);
+    const secuencias = [...pistas[0].querySelectorAll(".cinta-secuencia")];
+    const hueco =
+      secuencias[1].querySelector("span")!.getBoundingClientRect().left -
+      secuencias[0].querySelector("span:last-child")!.getBoundingClientRect()
+        .right;
     return {
+      repeticiones: secuencias.length,
       iguales: pistas[0].innerHTML === pistas[1].innerHTML,
-      ancho: pistas[0].offsetWidth,
-      viewport: elemento.clientWidth,
-      velocidad: segundo1[0].traslacion - segundo2[0].traslacion,
-      salto: Math.hypot(fin[1].x - principio[0].x, fin[1].y - principio[0].y),
+      velocidad: a[0].tx - b[0].tx,
+      salto: Math.hypot(fin[1].x - inicio[0].x, fin[1].y - inicio[0].y),
+      hueco,
     };
   });
+  expect(datos.repeticiones).toBe(3);
   expect(datos.iguales).toBe(true);
-  expect(datos.ancho).toBeGreaterThanOrEqual(datos.viewport);
-  expect(datos.velocidad).toBeCloseTo(50, 0);
+  expect(datos.velocidad).toBeCloseTo(42, 0);
   expect(datos.salto).toBeLessThan(0.5);
+  expect(datos.hueco).toBeGreaterThan(100);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -280,10 +287,7 @@ test("movimiento reducido: cinta legible y cerebro estático con todas las fuent
   await page.waitForTimeout(700);
   await expect(page.locator("canvas")).toHaveAttribute("data-cuadros", antes!);
   await page.locator(".cinta").scrollIntoViewIfNeeded();
-  await expect(page.locator(".pista").first()).toHaveCSS(
-    "animation-name",
-    "none",
-  );
+  await expect(page.locator(".cinta")).toHaveCSS("transform", "none");
   const visibles = await page
     .locator(".cinta-secuencia")
     .evaluateAll((es) => es.filter((e) => e.getClientRects().length).length);

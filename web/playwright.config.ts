@@ -6,12 +6,15 @@ export default defineConfig({
   workers: 1,
   timeout: 45000,
   expect: { timeout: 10000 },
-  outputDir: "../auditoria/ajustes-visuales/pruebas/artefactos",
+  outputDir: "../auditoria/cinta-glass-referentes/pruebas/artefactos",
   reporter: [
     ["list"],
     [
       "json",
-      { outputFile: "../auditoria/ajustes-visuales/pruebas/resultado.json" },
+      {
+        outputFile:
+          "../auditoria/cinta-glass-referentes/pruebas/resultado.json",
+      },
     ],
   ],
   use: {

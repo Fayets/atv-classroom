@@ -9,12 +9,11 @@
   padding-bottom: 34px;
 }
 
-/* Cinta tomada de 01: mismo bloque, negro, inclinación y dos pistas lineales idénticas. */
+/* Tres secuencias espaciadas por vuelta, en movimiento lineal constante. */
 .cinta-contenedor {
   overflow: hidden;
   padding: calc(1.6vw + 4px) 0;
   margin-top: 8px;
-  --dur: 96s;
 }
 .cinta {
   position: relative;
@@ -24,65 +23,86 @@
   transform: rotate(-1.4deg) scaleX(1.08);
   transform-origin: 50% 50%;
 }
-.marquesina {
-  overflow: hidden;
+.cinta-secuencia {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px 48px;
+  font-size: clamp(15px, 1.1vw, 20px);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.cinta .cinta-flecha {
+  flex: none;
+  width: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--rojo);
+}
+.cinta-flecha svg {
+  width: 100%;
+  height: auto;
+}
+.marquesina {
+  display: flex;
+  overflow: hidden;
   user-select: none;
 }
-.marquesina .pista {
-  display: flex;
+.cinta-pista {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   flex: none;
-  min-width: 100%;
-  gap: 0;
-  animation: correr var(--dur, 96s) linear infinite;
+  width: max(100%, 1440px);
+  animation: cinta-avanzar var(--dur, 40s) linear infinite;
+  animation-delay: -2s;
   will-change: transform;
 }
-@keyframes correr {
+@keyframes cinta-avanzar {
   to {
     transform: translateX(-100%);
   }
 }
-.cinta .pista > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  padding: 20px 40px 20px 0;
-  font-size: 16px;
-  white-space: nowrap;
-}
-.cinta .pista i {
-  font-style: normal;
-  font-family: var(--mano);
-  font-size: 24px;
-  color: var(--rojo);
-}
-.cinta .pista .cinta-punto {
-  font-family: var(--sans);
-  font-size: 20px;
-}
-.cinta .cinta-flecha {
-  width: 25px;
-  display: grid;
-  place-items: center;
-}
-.cinta-flecha svg {
-  width: 24px;
-  height: 17px;
-}
-.cinta-contenedor[data-pausada="true"] .pista {
+.cinta-contenedor[data-pausada="true"] .cinta-pista {
   animation-play-state: paused;
 }
 
-/* El renglón activo usa el mismo fondo y desplazamiento que el hover anterior. */
+/* La misma selección automática, con vidrio rojo translúcido sobre el papel. */
 .fuentes-indice button {
+  position: relative;
+  isolation: isolate;
   transition:
     padding 450ms var(--curva),
-    background 450ms var(--curva);
+    border-color 450ms var(--curva);
+}
+.fuentes-indice button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 6px;
+  border: 1px solid rgb(192 57 43 / 22%);
+  background: linear-gradient(
+    115deg,
+    rgb(227 64 43 / 19%),
+    rgb(192 57 43 / 8%) 58%,
+    rgb(227 64 43 / 14%)
+  );
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 42%),
+    0 5px 16px -12px rgb(121 31 23 / 30%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 450ms var(--curva);
 }
 .fuentes-indice button[data-activa="true"] {
-  background: rgb(255 255 255 / 35%);
   padding-left: 6px;
   padding-right: 6px;
+}
+.fuentes-indice button[data-activa="true"]::before {
+  opacity: 1;
 }
 .fuentes-indice button[data-activa="true"] .fuente-num {
   color: var(--rojo-texto);
@@ -505,10 +525,10 @@
     margin-top: 10px;
     padding-block: 12px;
   }
-  .cinta .pista > span {
+  .cinta-secuencia {
     font-size: 15px;
-    padding: 16px 30px 16px 0;
-    gap: 12px;
+    padding: 18px 48px;
+    gap: 10px;
   }
   .libro-indice {
     gap: 8px;
@@ -664,22 +684,20 @@
   .cinta {
     transform: none;
   }
-  .marquesina .pista {
+  .cinta-pista {
+    display: flex;
+    width: 100%;
+    justify-content: center;
     animation: none;
     will-change: auto;
-    justify-content: center;
   }
-  .marquesina .pista + .pista,
-  .marquesina .cinta-secuencia ~ .cinta-secuencia {
+  .cinta-pista + .cinta-pista,
+  .cinta-secuencia ~ .cinta-secuencia {
     display: none;
   }
-  .cinta .pista > span {
+  .cinta-secuencia {
     padding: 18px 12px;
-    font-size: 14px;
     gap: 10px;
-  }
-  .cinta .cinta-flecha {
-    display: none;
   }
   .roadmap-hoja,
   .roadmap-hoja-atras {

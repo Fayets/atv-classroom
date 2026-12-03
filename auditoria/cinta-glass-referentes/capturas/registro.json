@@ -1,0 +1,245 @@
+[
+  {
+    "width": 320,
+    "height": 568,
+    "glass": {
+      "fondo": "linear-gradient(115deg, rgba(227, 64, 43, 0.19), rgba(192, 57, 43, 0.08) 58%, rgba(227, 64, 43, 0.14))",
+      "desenfoque": "blur(10px) saturate(1.4)",
+      "opacidad": "1"
+    },
+    "referentes": [
+      {
+        "nombre": "So Wei Goh",
+        "foto": "/img/referentes/sg.webp",
+        "instagram": "https://www.instagram.com/sooweigoh/?hl=es",
+        "diferenciaCentros": 0,
+        "carga": true
+      },
+      {
+        "nombre": "Jeremy Haynes",
+        "foto": "/img/referentes/jm.webp",
+        "instagram": "https://www.instagram.com/jeremy",
+        "diferenciaCentros": 0,
+        "carga": true
+      },
+      {
+        "nombre": "Nik Setting",
+        "foto": "/img/referentes/ns.webp",
+        "instagram": "https://www.instagram.com/niksetting/?hl=es",
+        "diferenciaCentros": 0,
+        "carga": true
+      },
+      {
+        "nombre": "Jeremy Miner",
+        "foto": "/img/referentes/jh.webp",
+        "instagram": "https://www.instagram.com/jeremyleeminer/?hl=es",
+        "diferenciaCentros": 0,
+        "carga": true
+      }
+    ],
+    "destinos": [],
+    "desborde": false,
+    "errores": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "glass": {
+      "fondo": "linear-gradient(115deg, rgba(227, 64, 43, 0.19), rgba(192, 57, 43, 0.08) 58%, rgba(227, 64, 43, 0.14))",
+      "desenfoque": "blur(10px) saturate(1.4)",
+      "opacidad": "1"
+    },
+    "referentes": [
+      {
+        "nombre": "So Wei Goh",
+        "foto": "/img/referentes/sg.webp",
+        "instagram": "https://www.instagram.com/sooweigoh/?hl=es",
+        "diferenciaCentros": 0,
+        "carga": true
+      },
+      {
+        "nombre": "Jeremy Haynes",
+        "foto": "/img/referentes/jm.webp",
+        "instagram": "https://www.instagram.com/jeremy",
+        "diferenciaCentros": 0,
+        "carga": true
+      },
+      {
+        "nombre": "Nik Setting",
+        "foto": "/img/referentes/ns.webp",
+        "instagram": "https://www.instagram.com/niksetting/?hl=es",
+        "diferenciaCentros": 0,
+        "carga": true
+      },
+      {
+        "nombre": "Jeremy Miner",
+        "foto": "/img/referentes/jh.webp",
+        "instagram": "https://www.instagram.com/jeremyleeminer/?hl=es",
+        "diferenciaCentros": 0,
+        "carga": true
+      }
+    ],
+    "destinos": [],
+    "desborde": false,
+    "errores": []
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "glass": {
+      "fondo": "linear-gradient(115deg, rgba(227, 64, 43, 0.19), rgba(192, 57, 43, 0.08) 58%, rgba(227, 64, 43, 0.14))",
+      "desenfoque": "blur(10px) saturate(1.4)",
+      "opacidad": "1"
+    },
+    "referentes": [
+      {
+        "nombre": "So Wei Goh",
+        "foto": "/img/referentes/sg.webp",
+        "instagram": "https://www.instagram.com/sooweigoh/?hl=es",
+        "diferenciaCentros": 0.0078125,
+        "carga": true
+      },
+      {
+        "nombre": "Jeremy Haynes",
+        "foto": "/img/referentes/jm.webp",
+        "instagram": "https://www.instagram.com/jeremy",
+        "diferenciaCentros": 0,
+        "carga": true
+      },
+      {
+        "nombre": "Nik Setting",
+        "foto": "/img/referentes/ns.webp",
+        "instagram": "https://www.instagram.com/niksetting/?hl=es",
+        "diferenciaCentros": 0,
+        "carga": true
+      },
+      {
+        "nombre": "Jeremy Miner",
+        "foto": "/img/referentes/jh.webp",
+        "instagram": "https://www.instagram.com/jeremyleeminer/?hl=es",
+        "diferenciaCentros": 0,
+        "carga": true
+      }
+    ],
+    "destinos": [],
+    "desborde": false,
+    "errores": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "glass": {
+      "fondo": "linear-gradient(115deg, rgba(227, 64, 43, 0.19), rgba(192, 57, 43, 0.08) 58%, rgba(227, 64, 43, 0.14))",
+      "desenfoque": "blur(10px) saturate(1.4)",
+      "opacidad": "1"
+    },
+    "referentes": [
+      {
+        "nombre": "So Wei Goh",
+        "foto": "/img/referentes/sg.webp",
+        "instagram": "https://www.instagram.com/sooweigoh/?hl=es",
+        "diferenciaCentros": 0.0078125,
+        "carga": true
+      },
+      {
+        "nombre": "Jeremy Haynes",
+        "foto": "/img/referentes/jm.webp",
+        "instagram": "https://www.instagram.com/jeremy",
+        "diferenciaCentros": 0,
+        "carga": true
+      },
+      {
+        "nombre": "Nik Setting",
+        "foto": "/img/referentes/ns.webp",
+        "instagram": "https://www.instagram.com/niksetting/?hl=es",
+        "diferenciaCentros": 0,
+        "carga": true
+      },
+      {
+        "nombre": "Jeremy Miner",
+        "foto": "/img/referentes/jh.webp",
+        "instagram": "https://www.instagram.com/jeremyleeminer/?hl=es",
+        "diferenciaCentros": 0,
+        "carga": true
+      }
+    ],
+    "destinos": [
+      {
+        "elemento": "img",
+        "url": "https://www.instagram.com/sooweigoh/?hl=es"
+      },
+      {
+        "elemento": "figcaption",
+        "url": "https://www.instagram.com/sooweigoh/?hl=es"
+      },
+      {
+        "elemento": "img",
+        "url": "https://www.instagram.com/jeremy"
+      },
+      {
+        "elemento": "figcaption",
+        "url": "https://www.instagram.com/jeremy"
+      },
+      {
+        "elemento": "img",
+        "url": "https://www.instagram.com/niksetting/?hl=es"
+      },
+      {
+        "elemento": "figcaption",
+        "url": "https://www.instagram.com/niksetting/?hl=es"
+      },
+      {
+        "elemento": "img",
+        "url": "https://www.instagram.com/jeremyleeminer/?hl=es"
+      },
+      {
+        "elemento": "figcaption",
+        "url": "https://www.instagram.com/jeremyleeminer/?hl=es"
+      }
+    ],
+    "desborde": false,
+    "errores": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "glass": {
+      "fondo": "linear-gradient(115deg, rgba(227, 64, 43, 0.19), rgba(192, 57, 43, 0.08) 58%, rgba(227, 64, 43, 0.14))",
+      "desenfoque": "blur(10px) saturate(1.4)",
+      "opacidad": "1"
+    },
+    "referentes": [
+      {
+        "nombre": "So Wei Goh",
+        "foto": "/img/referentes/sg.webp",
+        "instagram": "https://www.instagram.com/sooweigoh/?hl=es",
+        "diferenciaCentros": 0.0078125,
+        "carga": true
+      },
+      {
+        "nombre": "Jeremy Haynes",
+        "foto": "/img/referentes/jm.webp",
+        "instagram": "https://www.instagram.com/jeremy",
+        "diferenciaCentros": 0,
+        "carga": true
+      },
+      {
+        "nombre": "Nik Setting",
+        "foto": "/img/referentes/ns.webp",
+        "instagram": "https://www.instagram.com/niksetting/?hl=es",
+        "diferenciaCentros": 0,
+        "carga": true
+      },
+      {
+        "nombre": "Jeremy Miner",
+        "foto": "/img/referentes/jh.webp",
+        "instagram": "https://www.instagram.com/jeremyleeminer/?hl=es",
+        "diferenciaCentros": 0,
+        "carga": true
+      }
+    ],
+    "destinos": [],
+    "desborde": false,
+    "errores": []
+  }
+]

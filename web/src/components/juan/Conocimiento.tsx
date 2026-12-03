@@ -53,16 +53,24 @@ export function Conocimiento({ alCerrar }: { alCerrar: () => void }) {
           <p>Invertidos en formación y conocimiento especializado.</p>
           <div className="referentes-panel">
             {REFERENTES.map((r) => (
-              <figure key={r.foto}>
-                <img
-                  src={`/img/referentes/${r.foto}.webp`}
-                  alt={r.nombre}
-                  width={64}
-                  height={64}
-                  loading="lazy"
-                />
-                <figcaption>{r.nombre}</figcaption>
-              </figure>
+              <a
+                key={r.nombre}
+                href={r.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${r.nombre} en Instagram (se abre en otra pestaña)`}
+              >
+                <figure>
+                  <img
+                    src={`/img/referentes/${r.foto}.webp`}
+                    alt=""
+                    width={64}
+                    height={64}
+                    loading="lazy"
+                  />
+                  <figcaption>{r.nombre}</figcaption>
+                </figure>
+              </a>
             ))}
           </div>
           <p className="fuente-aclara">

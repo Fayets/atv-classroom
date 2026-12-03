@@ -41,6 +41,8 @@ La revisión visual usa 5195. Las capturas antes de adaptar ya se conservaron; n
 
 La actualización visual y la miniatura de clientes tienen **35 pruebas** y evidencias propias en `auditoria/ajustes-visuales/`. `qa:ajustes` revisa los tamaños solicitados sobre 5195. `integridad:ajustes` compara con la línea de base de esta etapa; el código 1 actual corresponde a cambios concurrentes de A registrados en [la auditoría de ajustes](auditoria/ajustes-visuales/CAMBIOS-CONCURRENTES-A.md). Para repetir la medición del export sin sobrescribir el informe inicial, servirlo en 5200 y ejecutar `node scripts/medir-produccion.mjs --etapa ajustes-visuales`.
 
+La última revisión de cinta con tres secuencias en movimiento, glass rojo y referentes guarda sus pruebas y capturas en `auditoria/cinta-glass-referentes/`. Para capturar esos tres elementos sobre el export actual de 5195: `node scripts/capturar-cinta-referentes.mjs`.
+
 ## Envío y configuración
 
 Sin `NEXT_PUBLIC_PLAN_ENDPOINT` el formulario permite presentar el recorrido, avisa que no envía y no registra una conversión real. No hay un backend ni píxeles configurados.

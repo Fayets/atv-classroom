@@ -156,6 +156,26 @@
 .referentes-panel figure {
   display: grid;
   gap: 8px;
+  justify-items: center;
+  text-align: center;
+}
+.referentes-panel a {
+  display: block;
+  padding: 5px 0;
+  border-radius: 8px;
+}
+.referentes-panel a figcaption {
+  text-decoration: underline;
+  text-decoration-color: rgb(192 57 43 / 35%);
+  text-underline-offset: 3px;
+}
+.referentes-panel a:hover figcaption {
+  color: var(--rojo-texto);
+  text-decoration-color: currentColor;
+}
+.referentes-panel a:focus-visible {
+  outline: 2px solid var(--rojo-texto);
+  outline-offset: 4px;
 }
 .referentes-panel img {
   width: 50px;
@@ -166,6 +186,12 @@
 .referentes-panel figcaption {
   font-size: 12px;
   line-height: 1.2;
+}
+@media (max-width: 360px) {
+  .referentes-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 18px;
+  }
 }
 .fuente-detalle > p.fuente-aclara {
   font-size: 13px;

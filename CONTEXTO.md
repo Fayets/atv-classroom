@@ -1,6 +1,6 @@
 # Juan IA · Alternativa B
 
-**Actualización vigente, 03/12/2026:** completados los seis ajustes visuales solicitados y la miniatura de reunión en la tercera fuente del cerebro. Export local actualizado en `http://localhost:5195`. Ver [el registro de esta actualización](#ajustes-visuales-y-miniatura-de-clientes--03122026). El contexto y las evidencias de la entrega inicial se conservan a continuación como historial.
+**Estado vigente, 03/12/2026:** cinta en movimiento constante con tres secuencias espaciadas por vuelta, selección con glass rojo y referentes centrados con sus enlaces de Instagram y el cruce de fotos de los dos Jeremy corregido. Export local actualizado en `http://localhost:5195`. Ver [la última actualización](#cinta-glass-rojo-y-referentes--03122026). El contexto y las evidencias de las entregas anteriores se conservan a continuación como historial.
 
 Trabajo realizado el 3 de diciembre de 2026. **Estado: alternativa B implementada, exportada y verificada localmente. No publicada.** La dirección visual se tomó de `ATV-LANDING 01`, según la aclaración de Bruno; el resultado vive en `ATV-LANDING 0`. **Al cierre se detectaron dos cambios concurrentes en A, documentados en `auditoria/CAMBIOS-CONCURRENTES-A.md`; ninguna escritura de esta tarea se dirigió a A.**
 
@@ -228,3 +228,42 @@ Las capturas anteriores y posteriores están separadas en `auditoria/ajustes-vis
 Las comprobaciones se hicieron en Chrome de Windows, con tamaños y tacto emulados. Continúan pendientes la revisión en dispositivos físicos, Safari/Firefox y lectores de pantalla reales. El navegador integrado siguió sin estar disponible por el error de metadatos `sandboxPolicy`; se usó Chrome local con Playwright.
 
 No se desplegó. No se configuraron endpoint, píxeles ni integraciones productivas. Los materiales siguen siendo ilustrativos y los pendientes comerciales/legales anteriores siguen abiertos. La nueva miniatura autorizada no altera el contenido del panel ni agrega resultados o testimonios.
+
+## Cinta, glass rojo y referentes · 03/12/2026
+
+Ajustes solicitados después de revisar las tres capturas de la entrega anterior. Se trabajó exclusivamente en `ATV-LANDING 0`. Checkpoint previo: `respaldo/antes-cinta-glass-referentes-2026-12-03`, sobre `b98385c`. Punto de entrega: `entrega/cinta-glass-referentes-2026-12-03`.
+
+### Cambios
+
+- **Tres secuencias en movimiento constante.** Según la última aclaración de Bruno, cada vuelta contiene tres repeticiones de «Tu negocio → Juan IA → Roadmap». La banda conserva el fondo carbón, inclinación, tipografía y flechas rojas. Cada grupo se centra dentro de una celda de al menos 480 px, con una distancia entre grupos muy superior a la separación interna entre sus pasos. Se usa una segunda pista idéntica para cerrar el bucle sin saltos; esa copia técnica no agrega otras tres secuencias simultáneas en pantalla. La velocidad es lineal, de 42 px/s en coordenadas CSS, con duración calculada según el ancho. No hay controles ni pausa al pasar el puntero. Se conserva la pausa fuera de pantalla y con pestaña oculta. En móvil los grupos se desplazan con texto legible y espacio entre ellos; no se comprimen tres grupos dentro del ancho del teléfono. Con movimiento reducido queda una sola secuencia fija, completa y centrada, sin inclinación.
+- **Glass rojo.** El fondo blanco de la fila activa se reemplazó por vidrio rojo translúcido, con degradado, desenfoque de 10 px, saturación, borde fino y un reflejo superior. La capa decorativa interpola su opacidad en 450 ms, deja el texto y las fotos nítidos y no intercepta clicks. Se mantiene el mismo estado activo y el mismo controlador del cerebro, sus tiempos, partículas, selección manual y pausa.
+- **Referentes centrados y enlazados.** Cada foto queda centrada sobre su nombre. Un enlace común contiene ambos elementos, con foco de teclado visible y apertura en otra pestaña mediante `noopener noreferrer`. Se corrigió el cruce de los retratos de Jeremy Haynes y Jeremy Miner indicado por Bruno, conservando los archivos de imagen originales. El índice pequeño del hero usa la misma asociación compartida. Se mantienen los nombres y la aclaración de atribución; no se presenta a los referentes como participantes ni avalistas del producto. Hasta 360 px, la grilla usa dos columnas para que los nombres sigan siendo legibles.
+
+| Referente | Foto local asociada | Destino indicado por Bruno |
+|---|---|---|
+| So Wei Goh | `sg.webp` | `https://www.instagram.com/sooweigoh/?hl=es` |
+| Jeremy Haynes | `jm.webp` | `https://www.instagram.com/jeremy` |
+| Nik Setting | `ns.webp` | `https://www.instagram.com/niksetting/?hl=es` |
+| Jeremy Miner | `jh.webp` | `https://www.instagram.com/jeremyleeminer/?hl=es` |
+
+Los identificadores de archivo heredados `jh` / `jm` estaban cruzados según la corrección del usuario; se corrigió la asociación de datos, sin renombrar ni alterar los retratos.
+
+### Archivos y comprobación
+
+Archivos del producto: `web/src/components/juan/CintaProceso.tsx`, `Conocimiento.tsx`, `web/src/contenido/juan.ts`, `web/src/estilos/ajustes.css` y `dialogos.css`. No se cambió el motor de partículas, la miniatura de clientes, el formulario, los documentos ni las demás secciones.
+
+Se adaptaron las comprobaciones existentes de cinta y movimiento reducido al nuevo comportamiento, y se incorporaron las asociaciones de fotos y enlaces a la prueba existente del panel. `web/playwright.config.ts` conserva las evidencias de esta etapa en `auditoria/cinta-glass-referentes/pruebas/`, sin sobrescribir las de entregas anteriores.
+
+`web/scripts/capturar-cinta-referentes.mjs` captura las tres modificaciones y registra centros de imagen/nombre, carga, destinos y errores en 320×568, 390×844, 768×1024, 1440×900 y 1920×1080. Se ejecuta con `node scripts/capturar-cinta-referentes.mjs` desde `web/`, usando el export de 5195. Acepta `--url` para revisar una instancia de desarrollo.
+
+Las capturas y su registro están en `auditoria/cinta-glass-referentes/capturas/`. La apertura de los ocho destinos (foto y nombre de cada uno de los cuatro perfiles) se verifica interceptando la navegación hacia Instagram en el navegador de QA. Los enlaces son exactamente los suministrados por Bruno; no se depende de una sesión ni se inicia sesión en Instagram para probarlos.
+
+**Resultados de esta entrega:**
+
+- Cinco tamaños del export revisados: **320×568, 390×844, 768×1024, 1440×900 y 1920×1080**. Sin errores de consola ni desbordes de página o panel. Las fotos cargan y sus centros coinciden con los de sus nombres con una diferencia máxima inferior a 0,01 px. Ocho aperturas de enlace comprobadas. [Registro y capturas](auditoria/cinta-glass-referentes/capturas/registro.json).
+- Suite de **35 casos** ejecutada: 34 aprobados en la ejecución completa, incluidos ciclo del cerebro en escritorio/móvil, enlaces, formulario, teclado y cuatro análisis automáticos de accesibilidad sin infracciones detectadas. La comprobación nueva de velocidad de la cinta tomó inicialmente una muestra antes del tramo activo por el adelanto inicial de la animación (`animation-delay: -2s`). Se corrigió la medición para comparar dos instantes activos separados por un segundo; se repitió únicamente ese caso y quedó aprobado. Se conservan [la ejecución completa](auditoria/cinta-glass-referentes/pruebas/resultado-suite.json) y [la comprobación corregida de la cinta](auditoria/cinta-glass-referentes/pruebas/resultado.json). No quedan casos pendientes de aprobación.
+- La prueba final de la cinta verifica tres secuencias por vuelta, pistas iguales, **42 px/s**, distancia entre grupos mayor de 100 px y diferencia geométrica menor de 0,5 px al cerrar el bucle. Movimiento reducido mantiene una sola secuencia estática y legible.
+- `npm run build`, `npm run typecheck`, `npm run lint` y `npm run format:check`: aprobados. El export actualizado se sirve en **5195**. Se cerró la instancia temporal de desarrollo de 5196.
+- Verificación con Git contra el checkpoint: motor del cerebro, formulario, muestras e imágenes originales sin cambios. Los únicos cambios de asociación de retratos están en los datos compartidos de referentes.
+
+El navegador integrado sigue fallando con los metadatos `sandboxPolicy`, por lo que la revisión se realizó con Chrome local y Playwright. Se mantienen los límites de dispositivos y navegadores ya documentados. No se desplegó ni se modificaron los proyectos A y 01 desde esta tarea.

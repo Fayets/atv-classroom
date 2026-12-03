@@ -136,6 +136,24 @@ test("las tres fuentes abren autoridad vigente, fotos y atribución; su CTA abre
       "Nombrarlos no implica que participen en Juan IA ni que lo respalden.",
     );
     await expect(page.locator(".referentes-panel img")).toHaveCount(4);
+    for (const [nombre, foto, instagram] of [
+      ["So Wei Goh", "sg", "https://www.instagram.com/sooweigoh/?hl=es"],
+      ["Jeremy Haynes", "jm", "https://www.instagram.com/jeremy"],
+      ["Nik Setting", "ns", "https://www.instagram.com/niksetting/?hl=es"],
+      ["Jeremy Miner", "jh", "https://www.instagram.com/jeremyleeminer/?hl=es"],
+    ]) {
+      const perfil = page.locator(".referentes-panel").getByRole("link", {
+        name: `${nombre} en Instagram (se abre en otra pestaña)`,
+        exact: true,
+      });
+      await expect(perfil).toHaveAttribute("href", instagram);
+      await expect(perfil).toHaveAttribute("target", "_blank");
+      await expect(perfil.locator("img")).toHaveAttribute(
+        "src",
+        `/img/referentes/${foto}.webp`,
+      );
+      await expect(perfil.locator("figcaption")).toHaveText(nombre);
+    }
     await cerrar(page);
   }
   await page.locator('[data-cta="nodo-propia"]').click();

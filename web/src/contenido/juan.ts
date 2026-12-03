@@ -19,10 +19,27 @@ export const PREGUNTAS = [
   ],
 ];
 export const REFERENTES = [
-  { nombre: "So Wei Goh", foto: "sg" },
-  { nombre: "Jeremy Haynes", foto: "jh" },
-  { nombre: "Nik Setting", foto: "ns" },
-  { nombre: "Jeremy Miner", foto: "jm" },
+  {
+    nombre: "So Wei Goh",
+    foto: "sg",
+    instagram: "https://www.instagram.com/sooweigoh/?hl=es",
+  },
+  // Corrección del cruce entre ambos Jeremy indicado por Bruno; se conservan los archivos originales.
+  {
+    nombre: "Jeremy Haynes",
+    foto: "jm",
+    instagram: "https://www.instagram.com/jeremy",
+  },
+  {
+    nombre: "Nik Setting",
+    foto: "ns",
+    instagram: "https://www.instagram.com/niksetting/?hl=es",
+  },
+  {
+    nombre: "Jeremy Miner",
+    foto: "jh",
+    instagram: "https://www.instagram.com/jeremyleeminer/?hl=es",
+  },
 ];
 export const PORTADAS = [
   {

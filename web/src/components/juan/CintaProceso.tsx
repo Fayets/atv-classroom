@@ -1,33 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Flecha } from "./piezas";
 
-/* Adaptación del bloque .cinta > .marquesina > .pista de 01/Hero.tsx.
-   Conserva las dos pistas idénticas, la inclinación, los separadores y el movimiento lineal.
-   La duración se calcula por distancia para mantener 50 px/s aunque cambien fuente o ancho. */
+// Tres secuencias por vuelta. La segunda pista permite cerrar el bucle sin saltos.
 export function CintaProceso() {
   const raiz = useRef<HTMLDivElement>(null);
-  const [repeticiones, setRepeticiones] = useState(14);
-
   useEffect(() => {
     const el = raiz.current;
-    const pista = el?.querySelector<HTMLElement>(".pista");
-    const secuencia = pista?.querySelector<HTMLElement>(".cinta-secuencia");
-    if (!el || !pista || !secuencia) return;
+    const pista = el?.querySelector<HTMLElement>(".cinta-pista");
+    if (!el || !pista) return;
     let visible = false;
     const pausar = () => {
       el.dataset.pausada = String(!visible || document.hidden);
     };
-    const medir = () => {
-      const necesarias =
-        Math.ceil((el.clientWidth * 1.08) / secuencia.offsetWidth) + 2;
-      if (Number.isFinite(necesarias))
-        setRepeticiones((n) => Math.max(n, necesarias));
-      el.style.setProperty("--dur", `${pista.scrollWidth / 50}s`);
-    };
+    const medir = () =>
+      el.style.setProperty("--dur", `${pista.offsetWidth / 42}s`);
     const ro = new ResizeObserver(medir);
-    ro.observe(el);
     ro.observe(pista);
     const io = new IntersectionObserver(([entrada]) => {
       visible = entrada.isIntersecting;
@@ -42,25 +31,28 @@ export function CintaProceso() {
       document.removeEventListener("visibilitychange", pausar);
     };
   }, []);
-
   return (
     <div className="cinta-contenedor" ref={raiz}>
       <div
         className="cinta"
         role="img"
-        aria-label="Tu negocio · Juan IA · Roadmap"
+        aria-label="Tu negocio → Juan IA → Roadmap"
       >
         <div className="marquesina" aria-hidden="true">
-          {[0, 1].map((k) => (
-            <div className="pista" key={k}>
-              {Array.from({ length: repeticiones }, (_, i) => (
-                <span className="cinta-secuencia" key={i}>
-                  Tu negocio <i className="cinta-punto">·</i> Juan IA{" "}
-                  <i className="cinta-punto">·</i> Roadmap{" "}
+          {[0, 1].map((pista) => (
+            <div className="cinta-pista" key={pista}>
+              {[0, 1, 2].map((n) => (
+                <div className="cinta-secuencia" key={n}>
+                  <span>Tu negocio</span>
                   <i className="cinta-flecha">
                     <Flecha />
                   </i>
-                </span>
+                  <span>Juan IA</span>
+                  <i className="cinta-flecha">
+                    <Flecha />
+                  </i>
+                  <span>Roadmap</span>
+                </div>
               ))}
             </div>
           ))}
