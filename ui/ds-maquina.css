@@ -1,5 +1,5 @@
 /* ======================================================================
-   Roadmap · Máquina de trabajo (ui/app/02-m-maquina.js + ui/maquina/escena.js).
+   Tablero · Oficina 3D (ui/app/02-m-maquina.js + ui/oficina/). Antes era la máquina de trabajo (ui/maquina/escena.js, borrada el 02/12).
    La escena ocupa todo lo que queda debajo de la cabecera; los controles flotan abajo y el detalle a la derecha
    (en el celular sube desde abajo). Sin tarjetas anidadas: la escena es la superficie.
    ====================================================================== */
@@ -306,3 +306,18 @@ html .app .tb3 .maq--tablero .maq-cab { padding: 0 2px 8px; }
   html .app .maq--tablero .maq-cab { padding: 2px 0 10px; }
   html .app .maq--tablero .maq-escena { margin: 0; height: clamp(380px, 68dvh, 640px); border-radius: 18px; }
 }
+
+/* ---------- Oficina 3D (02/12): lo nuevo de la guía y de la barra ---------- */
+/* las pastillas de estado de los agentes: el mismo pictograma que flota sobre cada uno en la oficina */
+.maq-est { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--sheet); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line2); }
+.maq-est svg { width: 20px; height: 20px; }
+.maq-est--pide { background: #c0392b; color: #fff; box-shadow: none; }
+.maq-cara--libre { --ojo: #f4eee4; }
+.maq-ley--puntos::before { content: ""; position: absolute; left: 0; top: 7px; width: 22px; height: 3px; background: radial-gradient(circle, var(--fg2) 1.2px, transparent 1.6px) 0 0 / 5px 3px repeat-x; }
+.maq-ley--puntos::after { content: ""; position: absolute; left: 9px; top: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--fg); }
+/* "Ir a…": una sala o un agente sin tener que acertarle en 3D */
+.maq-ir select { max-width: 150px; }
+@media (max-width: 760px) { .maq-ir select { max-width: 120px; } }
+
+/* notebook chica y tablet: los dos selectores más angostos, para que entre más de la barra */
+@media (min-width: 761px) and (max-width: 1099px) { .maq-seguir select { max-width: 180px; } .maq-ir select { max-width: 120px; } }

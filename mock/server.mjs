@@ -25,7 +25,8 @@ const PUERTO = Number(process.env.PORT) || 5180
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json' }
 
 // Los datos viven en un solo lugar y se guardan en disco (el server real también guarda su estado).
-const GUARDADO = join(RAIZ, 'mock', '.guardado.json')
+// MOCK_GUARDADO: otro archivo de datos (para probar en otro puerto sin tocar los datos del server de siempre)
+const GUARDADO = process.env.MOCK_GUARDADO || join(RAIZ, 'mock', '.guardado.json')
 const VERSION_DATOS = 7
 function semilla() {
   const st = estado()

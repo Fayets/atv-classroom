@@ -10,6 +10,293 @@
 
 ---
 
+## U. Tanda 02/12 — El Tablero pasa de "máquina de trabajo" a OFICINA 3D · LEER PRIMERO
+
+Pedido: rediseñar por completo la vista 3D de **Tu equipo → Tablero**. Deja de ser una fábrica y pasa a ser una
+**oficina corporativa en maqueta** (isométrica, abierta arriba, como casa de muñecas). Es **solo un cambio visual**: por
+debajo siguen los mismos datos, los mismos eventos y el mismo mock. Estado: 🟡 **hecho y probado en el mock
+(`npm run dev:mock`)**; falta probarlo en la app real (Electron) y en un celular de verdad. **Nada subido** (sin commit ni
+push: lo decide el dueño). Punto de recuperación local: rama **`respaldo/antes-oficina`** (= `f5308d3`, antes de tocar).
+
+### U.1 De fábrica a oficina: qué quedó viejo
+- `f5308d3` ("de fábrica a oficina…") solo había cambiado la piel de la máquina (pasillos alfombrados, plantas) y no estaba
+  en este CONTEXTO. Esta tanda la **reemplaza entera**.
+- Quedan **obsoletas** las decisiones de T.3, T.4, T.7, T.8 y T.10 sobre la escena: cintas transportadoras, estaciones
+  en fila, engranajes, hologramas, "Por áreas", "Desde arriba", íconos flotantes por estación. Lo que sigue valiendo de
+  T: el panel de la derecha, el resumen de arriba, los controles, el modelo (`maquinaModelo()`), la lista sin 3D.
+- **Borrado:** `ui/maquina/escena.js` (la máquina, 1768 líneas). Queda en la rama `respaldo/antes-oficina` y en el
+  historial. Nadie más lo importaba.
+
+### U.2 Plano de la oficina y equivalencias con lo real
+Una grilla de 3×3 (`ui/oficina/plano.js`), compacta y conectada, con pasillos de 0,75 m:
+
+| Fila | Izquierda | Centro | Derecha |
+|---|---|---|---|
+| Fondo | Sala de inteligencia de **Juan IA** (vidriada) | Sala del **Roadmap** (vidriada) | Sala de aprobaciones **Esperan tu OK** (vidriada) |
+| Medio | Área 1 (**Marketing**) | **Mesa central del Asistente** | Área 2 (**Ventas**) |
+| Frente | Área 3 (**Contenido**) | Área 4 (**Ops y Sistemas**) | **Entregables** (vidriada) |
+
+- El pedido decía Marketing, Ventas, **Clientes** y Sistemas. En los datos **no existe "Clientes"**: las áreas reales
+  son Marketing, Ventas, Contenido y Ops y Sistemas, y esas se dibujan. No se inventó ningún agente: cada área tiene
+  sus agentes reales en su escritorio (dos filas enfrentadas).
+- Si un día hay más de 4 áreas, el plano agrega columnas a la izquierda solo; una celda vacía se llena con un living.
+- Las paredes altas están atrás y a la izquierda; adelante y a la derecha son zócalos bajos: la cámara siempre mira por
+  el lado abierto.
+
+### U.3 Qué se ve en cada sala (todo sale de datos reales)
+- **Juan IA:** dos pantallas, el logo oficial (`ui/juan-ia.svg`) en una placa y mesa redonda. Se "enciende" (pantallas
+  rojas, logo brillante, luz) **solo** cuando Juan está procesando de verdad (`activa` del modelo).
+- **Asistente:** escritorio curvo con 3 monitores, alfombra redonda y un tótem con "repartidos hoy". El Asistente gira
+  hacia el área a la que le acaba de dar trabajo (`apuntaA`).
+- **Áreas:** escritorios, sillas, monitores con renglones abstractos, lámpara y la placa con el ícono del área. El color
+  del área va solo como acento (filo de la alfombra, luz del pecho, placa).
+- **Esperan tu OK:** mesa de reunión con 6 sillas, una **carpeta roja por pedido pendiente**, pantalla con el número
+  real (roja si hay algo) y umbral rojo en la puerta. Lo rechazado va al mueble del costado.
+- **Entregables:** estantería con casilleros (una hoja por entrega de hoy) y mostrador con la pantalla "entregas hoy".
+- **Roadmap:** pizarra dibujada con el proyecto, el % de tareas, la barra y los hitos reales (`hitosLista`: lleno =
+  aprobado, rojo = en curso, vacío = por hacer). Mesa alta con banquetas.
+
+### U.4 Agentes y estados (sin estados nuevos)
+Los mismos robots de antes, ahora **sentados en su puesto**. La pose sale del estado real y cada estado se distingue
+por forma, no solo por color (pastilla con dibujo al lado del nombre):
+
+| Estado | Pose | Pantalla | Pastilla |
+|---|---|---|---|
+| Trabajando | teclea, inclinado | renglones que corren, color del área | 3 barras |
+| Te necesita | levanta la mano + alfiler rojo arriba | "pide" | mano roja (siempre visible) |
+| En fila | derecho, manos quietas | en reposo | reloj |
+| Dormido | cabeza baja | apagada | z |
+| Disponible | recostado, mira alrededor | en reposo | (sin pastilla) |
+
+Tareas en paralelo se ven en paralelo: cada agente ocupado tiene su línea y su carpeta en su escritorio.
+
+### U.5 Comunicación en lugar de cintas
+- Líneas finas de puntos en arco entre puestos (Asistente → escritorio del agente; agente → aprobaciones en rojo;
+  Juan → aprobaciones; aprobaciones → entregables), con pulsos que viajan. Aparecen y se apagan con el tráfico real: sin
+  trabajo **no hay líneas**.
+- Documentos que viajan: carpeta = tarea sobre un escritorio (roja = espera tu OK); hoja = entregado.
+- **Seguir una tarea:** se marca solo su camino, su responsable (con nombre) y su sala; lo demás se aquieta (menos
+  puntos, sin pulsos, figuras más lentas) **sin ocultarse**. La cámara la acompaña paneando.
+
+### U.6 Cámara
+- **General:** toda la oficina en cuadro, calculada (no distancias fijas): búsqueda binaria de la distancia con los
+  márgenes reales en píxeles (abajo la barra de controles, arriba "Cómo leerla" cuando está arriba).
+- **Interna:** la misma oficina más cerca, centrada en la mesa del Asistente, con nombres, pastillas y tarea de cada
+  puesto.
+- **Vista general / De costado** (el botón de la pantallita): alta o más baja.
+- **Tocar un agente o una sala** (o elegirlo en "Ir a…"): vuelo suave hasta ahí, con el mismo panel de siempre. Lo
+  enfocado queda en la parte que **no tapa el panel** (a la derecha en PC, abajo en el celular).
+- Giro limitado al lado abierto; el paneo no se va fuera de la oficina. En vertical (celular) se mira desde el
+  costado derecho.
+- **Pantalla completa:** recalcula cámara y proporción. **Pausa:** frena solo la animación (los datos siguen).
+- Con "reducir movimiento" del sistema: sin vuelos (salta) y se dibuja solo cuando algo cambia.
+
+### U.7 Controles (todos siguen andando)
+Pedido al Asistente desde "¿Qué necesitás hoy?", Hoy / Programados / Historial, contadores, Nombres, General / Interna,
+vista de cámara, **Ir a…** (nuevo: salas y agentes), Seguir una tarea, pausa, pantalla completa y **"Cómo leerla"
+reescrita para la oficina** (salas, agentes con sus pastillas, lo que se mueve). El cambio de tema claro/oscuro no
+reinicia nada (misma escena, misma selección). Nombres y la leyenda se recuerdan al recargar (como antes).
+
+### U.8 Equivalencias máquina → oficina
+| Máquina (antes) | Oficina (ahora) |
+|---|---|
+| Estación de Juan IA | Sala de inteligencia de Juan IA |
+| Estación del Asistente | Mesa central del Asistente (con tótem "repartidos hoy") |
+| Estaciones por área | Áreas con escritorios y sus agentes sentados |
+| Estación de control ("Espera tu OK") | Sala de aprobaciones "Esperan tu OK" (carpetas rojas, pantalla, umbral) |
+| Salida / entregas | Sala de Entregables (estantería + mostrador) |
+| Pizarra del Roadmap | Sala del Roadmap (pizarra con hitos reales) |
+| Cintas transportadoras | Líneas de puntos y pulsos entre puestos (solo con tráfico) |
+| Paquetes sobre la cinta | Carpetas y hojas que viajan y quedan en el escritorio o la estantería |
+| Figuras de pie en la estación | Las mismas figuras, sentadas, con pose por estado |
+| Engranajes / hologramas | (fuera) |
+| "Por áreas" / "Desde arriba" | General / Interna + Vista general / De costado |
+| Clic en estación o paquete | Clic en sala, agente o documento (mismo panel) + vuelo de cámara |
+| Seguir una tarea | Igual, con camino marcado y el resto aquietado |
+| Lista sin WebGL | Igual ("Este navegador no puede mostrar la oficina en 3D…") |
+| Guía "Cómo leer la máquina" | "Cómo leer la oficina" |
+
+### U.9 Archivos
+- **Nuevos — `ui/oficina/`** (cada uno una sola cosa; 2686 líneas en total):
+  - `escena.js`: arma todo, el bucle, la selección (raycast) y la API (la misma que la máquina; también se exporta como
+    `crearMaquina`).
+  - `plano.js`: la grilla y los puestos. `paleta.js`: temas claro/oscuro, materiales, geometrías y texturas compartidas.
+  - `construccion.js`: losa, paredes, vidrios y muebles (por lotes instanciados). `salas.js`: cada sala.
+  - `agentes.js`: figuras, poses y carteles de cada agente. `comunicacion.js`: líneas, pulsos y documentos.
+  - `carteles.js`: rótulos sin encimarse. `camara.js`: encuadres, vuelos y límites.
+- **Tocados:** `ui/app/02-m-maquina.js` (textos de la oficina, "Cómo leer la oficina", "Ir a…", tocar = enfocar, panel
+  que no tapa lo enfocado, globito que no queda viejo), `ui/ds-maquina.css` (pastillas de estado, "Ir a…", anchos en
+  notebook chica), `mock/server.mjs` (variable `MOCK_GUARDADO` opcional para probar en otro puerto sin tocar los datos
+  del :5180; sin ella todo es igual que antes).
+- **Borrado:** `ui/maquina/escena.js`.
+- Reusados sin cambios: Three.js r181 (`ui/vendor/three/`), `ui/juan-ia.svg`, el modelo, el panel, la lista sin 3D.
+
+### U.10 Rendimiento (medido igual antes y después)
+Edge headless silenciado, mock, mismo medidor (cuenta las llamadas de dibujo de WebGL):
+
+| | Máquina (antes) | Oficina (después) |
+|---|---|---|
+| PC 1440×900: llamadas de dibujo por cuadro | ~650 | **~285** |
+| PC 1440×900: triángulos por cuadro | ~234 mil | **~160 mil** |
+| Celular 390×844: llamadas por cuadro | ~415 | **~283** |
+| Celular 390×844: triángulos por cuadro | ~141 mil | ~147 mil |
+| Arranque hasta el primer cuadro | ~7,2 s | **~5,5 s** |
+| Memoria JS | 14,4 MB | 13,8 MB |
+
+Cómo: muebles por lotes (`InstancedMesh`), geometrías y materiales compartidos, líneas y pulsos en 2 dibujos, sombras
+solo en PC y solo se recalculan al armar, nitidez que baja sola si cuesta, sin dibujar cuando no hay cambios (20 cuadros
+por segundo en reposo, nada en pausa), se frena si la pestaña o el Tablero no se ve, libera todo al salir (probado 6
+veces adentro y afuera: un solo lienzo, la memoria no crece de forma apreciable) y si se pierde WebGL pasa a la lista.
+
+### U.11 Pruebas hechas (mock en :5182 con datos aparte, Edge headless silenciado)
+- ✅ Pedido al Asistente → reparto (la línea Asistente → área aparece; contador "trabajando" sube).
+- ✅ Varios agentes trabajando a la vez (2 y 3 en paralelo, cada uno con su línea y carpeta).
+- ✅ Tocar la sala de aprobaciones y un agente en la oficina (raycast real, mouse y dedo); "Ir a…".
+- ✅ Aprobar (Esperan tu OK 11 → 10, Entregables 3 → 4) y rechazar (11 → 10, aparece 1 rechazado). Se aprueba y se
+  rechaza donde siempre (Bandeja / tarjeta del pedido, con "Revisar y decidir" desde el panel).
+- ✅ Entregables: la sala, un entregable y "Ver entregable" abre el archivo. Roadmap: la sala y un proyecto lleva al
+  Roadmap.
+- ✅ Seguir una tarea, Interna, Nombres (sin encimarse), pausa (llegan datos nuevos y no se mueve), pantalla completa y
+  Esc, tema oscuro sin reiniciar, Hoy / Programados / Historial (se libera y se vuelve a armar), recargar (se recuerdan
+  Nombres y la leyenda), "Cómo leerla" (abrir y elegir una sala desde ahí), sin WebGL (lista), reducir movimiento.
+- ✅ Tamaños: 1440×900, 1280×720, 1024×768 (oscuro), 768×1024 (tablet), 390×844, 390×664, 320×568. Sin scroll
+  horizontal en ninguno. Sin errores en la consola.
+- Arreglos que salieron de probar: tocar un agente no movía la cámara (ahora vuela y lo deja fuera del panel); el
+  globito del mouse quedaba con el estado viejo; con el dedo se elegía el agente de al lado (ahora gana el más cercano
+  en pantalla, hasta 24 px); al seguir una tarea no se veía el nombre del responsable; la esquina de la losa tocaba la
+  barra de controles.
+
+### U.12 Lo que NO se pudo probar
+- La app real (Electron) y el backend real: solo el mock.
+- Un celular o tablet de verdad: gestos reales (pellizcar, girar con dos dedos) y Safari. Se probó con toque emulado.
+- Pantalla completa del navegador de verdad (en headless se prueba el modo de la página y Esc).
+- Pantallas con densidad 2× en un equipo real, y GPUs lentas (los FPS de headless no son los de una notebook).
+- Más de 4 áreas (el plano lo soporta, pero los datos de prueba tienen 4).
+
+### U.12b Ajuste del dueño (02/12): carteles de las salas del fondo
+Con "Nombres", el cartel de Juan IA tapaba el logo, el del Roadmap la pizarra y el de Esperan tu OK la pantalla. Ahora
+van **por encima de la pared del fondo**: Juan IA arriba a la izquierda, Roadmap arriba de la pizarra, Esperan tu OK
+arriba a la derecha (`salas.js`, `anclarArriba`). Si de cerca (Interna) no entran en cuadro, bajan a una segunda
+ancla junto a su sala (`carteles.js`, `userData.anclas`); la de Juan IA queda a la derecha de las pantallas, sin tapar
+el logo. Segunda vuelta (con la captura del dueño, ventana más baja): arriba de la pared nunca se corren hacia
+abajo; si no entran, se pegan al borde de arriba del lienzo **solo si siguen por encima de la pared** (si no, recién ahí
+bajan a la segunda ancla). Margen de la cámara: arriba 30 px (PC ancha) y abajo 84 px. Probado en General claro y oscuro
+(1280×720, 1440×900, 1784×760, 1784×900), Interna y celular 390×844.
+
+### U.12c Sala de Juan IA con cerebro 3D y oficina privada del dueño (03/12)
+Pedido del dueño ("encará lo del cerebro y la oficina del dueño"). Solo esas dos salas; el Roadmap y los departamentos
+no se tocaron. Sin cambios de funcionamiento: asignación, agentes, reglas de aprobación, mock, guardado, contadores y
+controles siguen igual; no hay simulaciones propias (todo sale del modelo real).
+
+**Juan IA** (`salas.js`, `juan`): se sacaron la mesa redonda y las tres sillas.
+- **Cerebro** nuevo, procedural, sin archivos externos (`ui/oficina/cerebro.js`): dos hemisferios con circunvoluciones
+  y surcos (ceros de un ruido Perlin propio con el espacio torcido), cisura de Silvio, surco central, cisura entre los
+  hemisferios, lóbulo temporal, cerebelo con sus láminas y tronco. Grafito con barniz (MeshPhysicalMaterial, clearcoat),
+  vías finas en los surcos y acentos rojos solo cuando hace falta. PC: ~185 mil triángulos (se arma en ~0,18 s);
+  celular: ~47 mil (~0,06 s). Un solo material compartido; se libera con la sala.
+- **Pedestal** de piedra clara (zócalo, columna que se afina y tapa de metal) con un **aro rojo fino** y un brillo en la
+  tapa; el cerebro **flota** 9 cm arriba, de perfil hacia la cámara (en vertical/celular gira para seguir de perfil).
+  Lo más grande que entra bajo el corte de la pared (1,55).
+- **Luz**: un foco cenital propio sobre el cerebro (sin sombras: barato), más fuerte de noche.
+- **Pantallas** (dos, con datos reales): izquierda "Análisis" (la consulta que está analizando, o "En espera · Sin
+  consultas en curso"); derecha "Propuestas" (cuántos planes de Juan esperan tu OK, o "Nada pendiente"). El logo sigue.
+- **Animación según el estado real** (`maquinaModelo`: `pensando`, `consultas`, `propuestas`):
+  - reposo → flota despacio, gira apenas y respira un brillo muy suave en los surcos;
+  - analizando (`activa`) → se encienden las vías y viajan pulsos del tronco a la corteza, el aro y el brillo del
+    pedestal suben, las pantallas y el logo se iluminan;
+  - comunicación → la línea y la carpeta de la propuesta salen del cerebro hacia Esperan tu OK (el sistema de
+    comunicación de siempre: el ancla de la sala ahora es el cerebro);
+  - al terminar (activa pasa de 1 a 0) → un destello breve y vuelta al reposo.
+  - Con "movimiento reducido" queda quieto (no se dibuja si nada cambia); en pausa no avanza.
+- Las carpetas de las consultas en curso se apoyan en el zócalo del pedestal, del lado de la cámara.
+
+**Esperan tu OK → oficina privada del dueño** (`salas.js`, `control`): se sacaron la mesa de reunión y sus seis sillas.
+- Escritorio ejecutivo de **nogal oscuro** (material nuevo `maderaEjec`) en diagonal, con cajonera de grafito, faldón,
+  **dos monitores**, teclado, mouse, lámpara y plantita. **Sillón ejecutivo de cuero** (material nuevo `cuero`), vacío:
+  es el lugar del dueño, no de un agente. Dos sillas de visita, biblioteca con libros en tonos neutros contra la pared,
+  planta en el rincón, el aparador de lo rechazado y el umbral rojo de siempre. Nada dorado.
+- **Pantalla de pared**: "Todo al día · Nada espera tu decisión" o el número grande en rojo con "decisión/decisiones
+  pendientes".
+- **Monitores**: el izquierdo lista hasta 4 pedidos que esperan tu OK (o "Todo al día"); el derecho, "Hoy": entregado,
+  trabajando ahora y rechazado (todo del modelo).
+- **Aviso**: un punto rojo que late despacio junto a la bandeja mientras algo espera. Las carpetas rojas se apilan en la
+  bandeja del escritorio; las rechazadas siguen en el aparador.
+- Aprobar y rechazar se siguen haciendo donde siempre (Bandeja/tarjeta) y la oficina se actualiza al instante.
+
+**Cámara y selección**: tocar el cerebro o el escritorio elige la sala (el volumen invisible de siempre cubre todo el
+modelo), abre el panel de siempre y la cámara se acerca **al cerebro / al escritorio** (`sala.foco`, usado por
+`camaraA('estacion')` en `escena.js`). `posicionEnPantalla` de una sala con foco devuelve ese punto (solo pruebas).
+
+**Modelo** (`ui/app/02-m-maquina.js`, solo se agregan campos derivados de lo que ya había): estación `juan` suma
+`consultas` (hasta 3 títulos de lo que analiza) y `propuestas` (planes de Juan que esperan tu OK); estación `control`
+suma `pendientes` (hasta 4 títulos) y `hoy` ({ entregadas, trabajando, rechazadas }). Textos de "Cómo leerla" de las dos
+salas actualizados.
+
+**Archivos**: nuevo `ui/oficina/cerebro.js`; tocados `ui/oficina/salas.js` (juan, control, pantallas de texto),
+`ui/oficina/paleta.js` (`maderaEjec`, `cuero`, en claro y oscuro), `ui/oficina/escena.js` (pasa `movil`, `quieto` y
+`retrato` a las salas; foco de sala) y `ui/app/02-m-maquina.js`. `M.mesaReunion` queda en `construccion.js` sin usar.
+Sin assets externos ni dependencias nuevas.
+
+**Pruebas** (mock :5182, Edge headless silenciado; capturas en `.pruebas-tmp/oficina/capturas/`, prefijos `c1`, `k`,
+`j`, `d1`, `d2`, `m1`, `m2`, `s`, `sm`, `z1`–`z5`):
+- Juan de verdad (mock): consulta "Armame un plan…" → `pensando` 1, pantalla "1 consulta", cerebro encendido → al
+  terminar destello, la propuesta viaja y Esperan tu OK pasa de 6 a 7, pantalla derecha "1 propuesta espera tu OK".
+- Flujo completo (`flujo.mjs`): pedido, reparto, aprobar (7 → 6, entregadas +1), seguir, Interna, Nombres, pausa,
+  pantalla completa, tema, Hoy/Programados/Historial: todo OK. Rechazar (`resto.mjs`): 8 → 7, rechazados +1. Roadmap,
+  leyenda, recarga (lo guardado sigue), 6 veces adentro y afuera (un solo lienzo, memoria estable): OK.
+- Tocar cerebro y escritorio en la vista general (`salas2.mjs`), PC y celular: elige la sala y acerca. En celular, el
+  toque sobre la bandeja elige la carpeta de arriba (los documentos tienen prioridad, como siempre).
+- Tamaños: 1440×900, 1280×720, 1024×768, 768×1024, 390×844, 390×664, 320×568; claro y oscuro; general, enfocado e
+  Interna. Movimiento reducido: 0 dibujos en 2 s quieto.
+- Rendimiento (General): PC ~306 llamadas y ~357 mil triángulos por cuadro (antes ~285 y ~160 mil; el cerebro suma
+  ~185 mil); celular ~305 llamadas y ~204 mil. Arranque en este equipo headless: 6–7 s (antes ~5,5 s).
+
+**No se pudo probar**: Electron, un celular o una GPU integrada de verdad (los triángulos del cerebro en PC son el
+punto a mirar; si una notebook floja sufre, bajar `nivel` a 5 en `crearCerebro`), Safari real.
+
+### U.12d Arrastrar mueve la oficina (03/12, pedido del dueño)
+Antes, arrastrar con el botón izquierdo **giraba** la oficina, con tope: hacia un lado casi no se movía y hacia el otro
+se iba de cuadro. Ahora (`escena.js`, OrbitControls):
+- **Arrastrar (botón izquierdo / un dedo) mueve la oficina** sobre el piso, como correr una maqueta sobre la mesa
+  (`mouseButtons.LEFT = PAN`, `touches.ONE = PAN`, `screenSpacePanning: false`).
+- **Girar**: botón derecho o Ctrl + arrastrar; en el celular, dos dedos (que también acercan). Rueda o pellizco
+  acercan como siempre. Los topes de giro y de paneo siguen: la oficina no se puede sacar de la pantalla.
+- Cursor: mano abierta sobre la oficina, mano cerrada mientras se arrastra y dedo sobre un agente o un documento.
+- Un clic o un toque sin arrastrar sigue eligiendo (sala, agente o carpeta); "General" vuelve al encuadre.
+- "Cómo leerla" ahora dice: «arrastrá para mover la oficina · para girarla, botón derecho (en el celular, dos dedos)».
+- Probado (`arrastre.mjs`, capturas `b`, `bm`, `e`, `f`): PC arrastrando 260 px la oficina acompaña al mouse; celular
+  con el dedo igual; botón derecho gira; un arrastre exagerado queda frenado por el tope; tocar cerebro y escritorio
+  sigue eligiendo sus salas. No probado en Electron ni con un trackpad de verdad. Si estás siguiendo una tarea, al
+  soltar la cámara vuelve a acompañarla (como antes).
+
+### U.12e Vista de arranque más de frente y más baja (03/12, captura del dueño)
+El dueño mandó una captura en pantalla completa y pidió que se vea así por defecto. Cambios:
+- `camara.js`: la vista de arranque ("De costado") pasa de `az 0.1, el 0.62` a **`az -0.04, el 0.38`** (casi de frente
+  y baja). En vertical (celular) no baja de `el 0.76`, como antes: tan baja, la oficina se achataba.
+- `escena.js`: ya no se reserva lugar arriba para los carteles (los puntos a 1,8 de alto): la oficina se ve más
+  grande y los carteles se siguen acomodando solos (probado con "Nombres": ninguno se encima).
+- **Arreglo**: al pasar a pantalla completa la cámara estaba en vuelo y el cambio de tamaño se ignoraba, así que la
+  oficina quedaba chica (encuadrada para la ventana de antes). Ahora, si el vuelo va a una vista, su destino se
+  recalcula con el tamaño nuevo (`reencajar`, `vuelo.esVista`).
+- **Arreglo de selección**: con la cámara baja, el volumen invisible (1,6 de alto) de una sala de adelante tapaba el
+  piso de la de atrás y se elegía la sala equivocada. Ahora gana la sala donde el rayo toca el piso; si toca fuera
+  (pared del fondo, pantallas, cerebro), la más lejana que atravesó (`tocado` en `escena.js`).
+- Pruebas: pantalla completa 1767×637 (igual a la captura), 1440×900, 1024×768, 390×844; Nombres, Interna; flujo
+  completo (aprobar 15 → 14, entregadas +1), tocar Roadmap/Juan IA/Esperan tu OK, agente, seguir. En las pruebas
+  `flujo.mjs` y `foco.mjs` se ajustó dónde se toca (el punto de una sala con foco ahora es su objeto principal).
+- En PC 1440 (lienzo más alto que ancho de la oficina) queda aire arriba: es el ángulo pedido; "Vista general" sigue
+  siendo la alta.
+
+### U.13 Pendientes
+- Probar en Electron y en un celular real antes de mostrarlo como terminado.
+- En la tablet (768 px) el texto de ejemplo de "¿Qué necesitás hoy?" se corta en dos renglones: es del Tablero, no de la
+  oficina (viene de antes); queda anotado.
+- En 320 px las manos rojas de "Te necesita" se ven grandes respecto de la oficina chiquita (a propósito: es lo que
+  importa), se puede afinar si al dueño no le gusta.
+- Commit y push a `prueba-leverage` cuando el dueño lo pida (y entonces anotar en "Movimientos" del índice el commit).
+
+---
+
 ## T. Tanda 01/12 — Juan IA (logo oficial e indicador) y Máquina de trabajo del Roadmap · LEER PRIMERO
 
 Pedido: integrar el logo oficial de Juan IA, un indicador de "Juan pensando" que muestre lo que de verdad hace, y una

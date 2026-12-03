@@ -1,19 +1,20 @@
-// ---------- Tablero · Máquina de trabajo (estilos en ui/ds-maquina.css; escena 3D en ui/maquina/escena.js) ----------
-// Desde el 01/12 la máquina ES el Tablero (antes era una vista del Roadmap): debajo de "¿Qué necesitás hoy?".
-// Muestra cómo está trabajando todo Leverage en este momento: Juan IA analiza, el Asistente reparte, las áreas
-// trabajan, lo que necesita tu OK se detiene en el control, lo aprobado sale a Entregas y el Roadmap avanza.
+// ---------- Tablero · Oficina 3D (estilos en ui/ds-maquina.css; escena en ui/oficina/escena.js) ----------
+// El Tablero muestra a Leverage como una oficina (desde el 02/12; antes era la "máquina de trabajo"): Juan IA analiza
+// en su sala, el Asistente reparte desde la mesa central, cada área trabaja en sus escritorios, lo que necesita tu OK
+// espera en la sala de aprobaciones, lo aprobado llega a Entregables y el Roadmap muestra el proyecto en marcha.
+// (Los nombres maq-*, maquinaModelo, "estaciones" y "paquetes" quedaron de la máquina para no tocar lo que funciona.)
 //
-// La máquina NO es una fuente de datos: todo sale de `state` (lo mismo que ven la Bandeja y el Equipo).
-// maquinaModelo() lo traduce a estaciones y paquetes; la escena solo lo dibuja. Un paquete es algo real (un agente
-// trabajando, un pedido, una entrega, una consulta a Juan): si no hay trabajo, no hay paquetes y la máquina queda quieta.
+// La oficina NO es una fuente de datos: todo sale de `state` (lo mismo que ven la Bandeja y el Equipo).
+// maquinaModelo() lo traduce a estaciones (salas) y paquetes (documentos); la escena solo lo dibuja. Un paquete es algo
+// real (un agente trabajando, un pedido, una entrega, una consulta a Juan): si no hay trabajo, no hay documentos ni líneas.
 // Al entrar se muestra el estado actual, sin repetir lo que ya pasó. Los movimientos salen de comparar un estado con el
-// siguiente (un pedido que se aprueba pasa del control a Entregas). Three.js se carga recién al entrar al Tablero.
+// siguiente (un pedido que se aprueba viaja de aprobaciones a Entregables). Three.js se carga recién al entrar al Tablero.
 const maq = { escena: null, cargando: false, error: "", sel: null, siguiendo: "", modo: "general", camara: "lateral", pausa: false, lista: false, firma: "", tema: null, modelo: null, explorar: false };
 const maqEnVista = () => view.type === "tablero";
 
 const MAQ_ICONO = '<svg class="maq-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="maq-ico__a"><path d="M9.2 3.5h1.6l.4 1.7 1.3.5 1.5-.9 1.1 1.1-.9 1.5.5 1.3 1.7.4v1.6l-1.7.4-.5 1.3.9 1.5-1.1 1.1-1.5-.9-1.3.5-.4 1.7H9.2l-.4-1.7-1.3-.5-1.5.9-1.1-1.1.9-1.5-.5-1.3-1.7-.4V9.2l1.7-.4.5-1.3-.9-1.5 1.1-1.1 1.5.9 1.3-.5z"/><circle cx="10" cy="10" r="2.2"/></g><g class="maq-ico__b"><path d="M17.2 13.6h1.2l.3 1.1.8.4 1-.6.8.8-.6 1 .4.8 1.1.3v1.2l-1.1.3-.4.8.6 1-.8.8-1-.6-.8.4-.3 1.1h-1.2l-.3-1.1-.8-.4-1 .6-.8-.8.6-1-.4-.8-1.1-.3v-1.2l1.1-.3.4-.8-.6-1 .8-.8 1 .6.8-.4z"/><circle cx="17.8" cy="17.8" r="1.4"/></g></svg>';
 
-const MAQ_ESTADO = { trabaja: "Trabajando", fila: "En fila", espera: "Espera tu OK", listo: "Listo", rechazado: "Rechazado", revision: "Con cambios" };
+const MAQ_ESTADO = { trabaja: "Trabajando", fila: "En fila", espera: "Espera tu OK", listo: "Entregado", rechazado: "Rechazado", revision: "Con cambios" };
 const maqCorto = (t, n = 90) => {
 	const l = String(t ?? "").split("\n")[0].trim();
 	return l.length > n ? `${l.slice(0, n - 1).trimEnd()}…` : l;
@@ -77,16 +78,16 @@ function maquinaModelo() {
 	const recien = (state.requests ?? []).filter(r => ["aprobado", "respondido"].includes(r.state) && r.decididoAt && ahora - Date.parse(r.decididoAt) < 2 * 60_000).length;
 	if (recien) flujos.push({ de: "control", a: "entregas", fuerza: recien });
 	const estaciones = [
-		{ id: "juan", tipo: "juan", nombre: "Juan IA", sub: "Inteligencia: analiza y propone", activa: pensando.length > 0, pantalla: { titulo: "Juan IA", numero: pensando.length, linea: pensando.length ? "Analizando" : "En espera" } },
-		{ id: "asistente", tipo: "coord", nombre: "Asistente", icono: maqIcono(VV_IC.asistente, maqColor("asistente")), sub: "Coordina: interpreta y reparte", activa: Boolean(asis?.busy), apuntaA, color: maqColor("asistente"), agente: asis ? figura(asis) : null, pantalla: { titulo: "Asistente", numero: asignaciones.length, linea: asis?.busy ? "Repartiendo" : "Repartió hoy" } },
+		{ id: "juan", tipo: "juan", nombre: "Juan IA", sub: "Sala de inteligencia: analiza y propone", activa: pensando.length > 0, consultas: paquetes.filter(p => p.estacion === "juan").slice(0, 3).map(p => p.titulo), propuestas: planes, pantalla: { titulo: "Juan IA", numero: pensando.length, linea: pensando.length ? "Analizando" : "En espera" } },
+		{ id: "asistente", tipo: "coord", nombre: "Asistente", icono: maqIcono(VV_IC.asistente, maqColor("asistente")), sub: "Mesa central: recibe tus pedidos y los reparte", activa: Boolean(asis?.busy), apuntaA, color: maqColor("asistente"), agente: asis ? figura(asis) : null, pantalla: { titulo: "Asistente", numero: asignaciones.length, linea: asis?.busy ? "Repartiendo" : "Repartió hoy" } },
 		...areas.map(d => {
 			const gente = ag.filter(a => a.department === d);
 			const trabajan = gente.filter(a => a.busy).length;
 			return { id: `area:${d}`, tipo: "area", nombre: nombre(d), icono: maqIcono(VV_IC[d] ?? "users", maqColor(d)), sub: `${gente.length} ${gente.length === 1 ? "agente" : "agentes"}`, activa: trabajan > 0, color: maqColor(d), agentes: gente.map(figura), pantalla: { titulo: nombre(d), numero: trabajan, linea: trabajan ? "trabajando" : "Sin trabajo ahora" } };
 		}),
-		{ id: "control", tipo: "control", nombre: "Tu OK", icono: maqIcono("hand"), sub: "Lo que no avanza sin vos", activa: esperanOk > 0, pantalla: { titulo: "Tu OK", numero: esperanOk, linea: esperanOk ? "Esperan tu decisión" : "Nada pendiente", alerta: esperanOk > 0 } },
-		{ id: "entregas", tipo: "salida", nombre: "Entregas", icono: maqIcono("circle-check"), sub: "Lo terminado hoy", activa: false, pantalla: { titulo: "Entregado hoy", numero: entregadas, linea: entregadas ? "Listo para abrir" : "Todavía nada" } },
-		{ id: "roadmap", tipo: "roadmap", nombre: "Roadmap", icono: maqIcono("route"), sub: proyecto ? proyecto.titulo.split(" · ")[0] : "Sin proyecto", activa: false, hitos: proyecto?.pasos.length ?? 0, hitosHechos: proyecto?.pasos.filter(p => p.estado === "aprobado").length ?? 0, enCurso: Boolean(proyecto?.pasos.some(p => p.estado === "en curso")), pct: total ? Math.round((hechas / total) * 100) : 0, proyecto: proyecto?.id, pantalla: { titulo: "Roadmap", numero: total ? `${Math.round((hechas / total) * 100)}%` : "—", linea: proyecto ? maqCorto(proyecto.titulo.split(" · ")[0], 26) : "Sin proyecto" } },
+		{ id: "control", tipo: "control", nombre: "Esperan tu OK", icono: maqIcono("hand"), sub: "Sala de aprobaciones: lo que no avanza sin vos", activa: esperanOk > 0, pendientes: paquetes.filter(p => p.estacion === "control" && p.estado === "espera").slice(0, 4).map(p => p.titulo), hoy: { entregadas, trabajando: ag.filter(a => a.busy).length, rechazadas: cuenta("control", "rechazado") }, pantalla: { titulo: "Esperan tu OK", numero: esperanOk, linea: esperanOk ? "Esperan tu decisión" : "Nada pendiente", alerta: esperanOk > 0 } },
+		{ id: "entregas", tipo: "salida", nombre: "Entregables", icono: maqIcono("circle-check"), sub: "Lo entregado hoy", activa: false, pantalla: { titulo: "Entregables", numero: entregadas, linea: entregadas ? "Listo para abrir" : "Todavía nada" } },
+		{ id: "roadmap", tipo: "roadmap", nombre: "Roadmap", icono: maqIcono("route"), sub: proyecto ? proyecto.titulo.split(" · ")[0] : "Sin proyecto", activa: false, hitos: proyecto?.pasos.length ?? 0, hitosHechos: proyecto?.pasos.filter(p => p.estado === "aprobado").length ?? 0, hitosLista: (proyecto?.pasos ?? []).map(p => ({ t: maqCorto(p.titulo, 22), e: p.estado })), enCurso: Boolean(proyecto?.pasos.some(p => p.estado === "en curso")), pct: total ? Math.round((hechas / total) * 100) : 0, proyecto: proyecto?.id, pantalla: { titulo: "Roadmap", numero: total ? `${Math.round((hechas / total) * 100)}%` : "—", linea: proyecto ? maqCorto(proyecto.titulo.split(" · ")[0], 26) : "Sin proyecto" } },
 	];
 	return { estaciones, paquetes, flujos, trabajando: ag.filter(a => a.busy).length, esperanOk, entregadas, pensando: pensando.length };
 }
@@ -125,7 +126,7 @@ function maquinaHtml() {
 		<button class="maq-full-salir" data-maq-full aria-label="Salir de pantalla completa">${MAQ_FULL_SALIR}<span>Salir</span></button>
 	</header>
 	<div class="maq-escena" id="maq-escena">
-		<div class="maq-lienzo" id="maq-lienzo" role="img" aria-label="Máquina de trabajo en 3D: cómo está trabajando tu equipo ahora."></div>
+		<div class="maq-lienzo" id="maq-lienzo" role="img" aria-label="Oficina en 3D: cómo está trabajando tu equipo ahora."></div>
 		<div class="maq-estado" id="maq-estado"></div>
 		<div class="maq-tip" id="maq-tip" hidden></div>
 		<div class="maq-aviso-flot" id="maq-aviso" role="status" aria-live="polite"></div>
@@ -149,7 +150,7 @@ maq.nombres = (() => {
 		return false;
 	}
 })();
-// "Cómo leerla": qué quiere decir cada cosa de la máquina. Se recuerda abierta o cerrada en este navegador.
+// "Cómo leerla": qué quiere decir cada cosa de la oficina. Se recuerda abierta o cerrada en este navegador.
 let maqLeyenda = (() => {
 	try {
 		return localStorage.getItem("maq-leyenda") === "1";
@@ -157,37 +158,44 @@ let maqLeyenda = (() => {
 		return false;
 	}
 })();
-// v2 (01/12, "que explique mejor esa información"): una guía ordenada como el camino del trabajo. Las estaciones salen del
-// modelo real (mismo ícono y color que en la máquina); pasar el mouse por una la marca en la máquina y tocarla lleva hasta
-// ella. Después los agentes, lo que se mueve, los números de arriba y cómo usarla.
+// v3 (02/12, oficina): las salas salen del modelo real (mismo ícono y color que en la oficina); pasar el mouse por una la
+// marca en la oficina y tocarla lleva hasta ella. Después los agentes (con la misma pastilla que tienen arriba en 3D, así
+// el estado no depende solo del color), lo que se mueve, los números de arriba y cómo usarla.
 const MAQ_QUE_ES = {
-	juan: "Analiza tu negocio y te propone planes. Cuando piensa, su núcleo gira y los datos le orbitan.",
-	coord: "Recibe tus pedidos y los reparte: su plato gira hacia el área a la que le dio trabajo.",
-	control: "Lo que necesita tu decisión se detiene en fila ante la barrera. La pantalla dice cuántos esperan.",
-	salida: "Lo aprobado hoy, listo para abrir. El pizarrón cuenta las entregas del día.",
-	roadmap: "Tu proyecto en marcha: cada anillo es un hito (claro = aprobado) y la columna, el % de tareas hechas.",
+	juan: "Su sala de inteligencia. El cerebro se enciende y las pantallas muestran la consulta solo mientras analiza algo tuyo; lo que propone va a Esperan tu OK.",
+	coord: "La mesa central: recibe lo que pedís arriba y lo reparte. Mira hacia el área a la que le dio trabajo; el tótem cuenta lo repartido hoy.",
+	control: "Tu oficina: una carpeta roja en la bandeja por cada decisión pendiente; la pantalla dice cuántas esperan o \"Todo al día\". El punto y el umbral rojos avisan que hay algo esperando.",
+	salida: "La estantería guarda lo entregado hoy y el mostrador lo cuenta.",
+	roadmap: "La pizarra con los hitos del proyecto en marcha (lleno = aprobado, rojo = en curso) y el % de tareas hechas.",
 };
+// las pastillas de estado: el mismo pictograma que flota sobre cada agente en la oficina
+const MAQ_PICTO = {
+	trabaja: '<rect x="6.2" y="9" width="2.6" height="6" rx="1"/><rect x="10.7" y="9" width="2.6" height="6" rx="1"/><rect x="15.2" y="9" width="2.6" height="6" rx="1"/>',
+	pide: '<rect x="7.6" y="11.6" width="8.8" height="6.2" rx="2.2"/><rect x="7.6" y="6.6" width="1.9" height="6" rx="0.9"/><rect x="9.9" y="5.6" width="1.9" height="7" rx="0.9"/><rect x="12.2" y="5.6" width="1.9" height="7" rx="0.9"/><rect x="14.5" y="6.6" width="1.9" height="6" rx="0.9"/>',
+	fila: '<circle cx="12" cy="12" r="5.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 8.8V12l2.6 1.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+	duerme: '<text x="10.6" y="16" font-size="10" font-weight="700" text-anchor="middle" fill="currentColor">z</text><text x="15.6" y="10.4" font-size="6.5" font-weight="700" text-anchor="middle" fill="currentColor">z</text>',
+};
+const maqPicto = e => `<i class="maq-est maq-est--${e}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor">${MAQ_PICTO[e] ?? ""}</svg></i>`;
 function maqLeyendaHtml() {
 	if (maq.lista) return "";
 	const boton = `<button class="maq-leyenda__b ${maqLeyenda ? "on" : ""}" data-maq-leyenda aria-expanded="${maqLeyenda}">${icv("eye")}<span>Cómo leerla</span></button>`;
 	if (!maqLeyenda) return boton;
 	const est = maq.modelo?.estaciones ?? [];
 	const azulejo = e => (e.tipo === "juan" ? `<span class="maq-ley-ic is-juan">${juanLogo()}</span>` : e.icono ? `<span class="maq-ley-ic" style="--c:${esc(e.icono.color)}">${icv(e.icono.nombre)}</span>` : "");
-	const estacion = e => `<li><button class="maq-ley-est" data-maq-elegir="estacion:${esc(e.id)}" data-maq-resaltar="${esc(e.id)}">${azulejo(e)}<span><b>${esc(e.nombre)}</b><small>${esc(MAQ_QUE_ES[e.tipo] ?? "")}</small></span></button></li>`;
+	const sala = e => `<li><button class="maq-ley-est" data-maq-elegir="estacion:${esc(e.id)}" data-maq-resaltar="${esc(e.id)}">${azulejo(e)}<span><b>${esc(e.nombre)}</b><small>${esc(MAQ_QUE_ES[e.tipo] ?? "")}</small></span></button></li>`;
 	const areas = est.filter(e => e.tipo === "area");
-	const filaAreas = areas.length ? `<li class="maq-ley-areas"><span class="maq-ley-areas__ic">${areas.slice(0, 4).map(azulejo).join("")}</span><span><b>Las áreas</b><small>Cada una con sus agentes en su puesto; su placa brilla cuando alguien trabaja.</small><span class="maq-ley-chips">${areas.map(e => `<button class="maq-ley-chip" data-maq-elegir="estacion:${esc(e.id)}" data-maq-resaltar="${esc(e.id)}"><i style="background:${esc(e.color ?? "")}"></i>${esc(e.nombre)}</button>`).join("")}</span></span></li>` : "";
-	const orden = ["juan", "coord"].map(t => est.find(e => e.tipo === t)).filter(Boolean).map(estacion).join("") + filaAreas + ["control", "salida", "roadmap"].map(t => est.find(e => e.tipo === t)).filter(Boolean).map(estacion).join("");
-	// los agentes, con una carita como la de sus figuras; lo que se mueve, con su forma
-	const caras = new Set(["trabaja", "pide", "fila", "duerme"]);
-	const item = (cls, titulo, texto) => `<li><i class="${caras.has(cls) ? `maq-cara maq-cara--${cls}` : `maq-ley maq-ley--${cls}`}" aria-hidden="true"></i><span><b>${titulo}</b> ${texto}</span></li>`;
-	return `${boton}<div class="maq-leyenda__c" role="dialog" aria-label="Cómo leer la máquina">
-		<header class="maq-ley-cab"><b>Cómo leer la máquina</b><span>El trabajo va de izquierda a derecha: Juan y el Asistente lo arman, las áreas lo hacen, vos lo aprobás y sale.</span><button class="maq-ley-x" data-maq-leyenda aria-label="Cerrar la guía">${ic("x")}</button></header>
+	const filaAreas = areas.length ? `<li class="maq-ley-areas"><span class="maq-ley-areas__ic">${areas.slice(0, 4).map(azulejo).join("")}</span><span><b>Las áreas</b><small>Cada una con sus agentes en su escritorio. El filo de la alfombra y la luz del pecho llevan el color del área.</small><span class="maq-ley-chips">${areas.map(e => `<button class="maq-ley-chip" data-maq-elegir="estacion:${esc(e.id)}" data-maq-resaltar="${esc(e.id)}"><i style="background:${esc(e.color ?? "")}"></i>${esc(e.nombre)}</button>`).join("")}</span></span></li>` : "";
+	const orden = ["juan", "coord"].map(t => est.find(e => e.tipo === t)).filter(Boolean).map(sala).join("") + filaAreas + ["control", "salida", "roadmap"].map(t => est.find(e => e.tipo === t)).filter(Boolean).map(sala).join("");
+	const agente = (e, titulo, texto) => `<li>${e === "libre" ? '<i class="maq-cara maq-cara--libre" aria-hidden="true"></i>' : maqPicto(e)}<span><b>${titulo}</b> ${texto}</span></li>`;
+	const cosa = (cls, titulo, texto) => `<li><i class="maq-ley maq-ley--${cls}" aria-hidden="true"></i><span><b>${titulo}</b> ${texto}</span></li>`;
+	return `${boton}<div class="maq-leyenda__c" role="dialog" aria-label="Cómo leer la oficina">
+		<header class="maq-ley-cab"><b>Cómo leer la oficina</b><span>Lo que pedís arriba llega a la mesa del Asistente, que lo reparte a las áreas. Lo que necesita tu OK espera en su sala y lo aprobado llega a Entregables.</span><button class="maq-ley-x" data-maq-leyenda aria-label="Cerrar la guía">${ic("x")}</button></header>
 		<div class="maq-ley-cols">
-			<section><h3>Las estaciones</h3><ul class="maq-ley-ests">${orden}</ul></section>
-			<section><h3>Los agentes</h3><ul>${item("trabaja", "Trabajando:", "teclea, sus ojos brillan y su pantalla se llena.")}${item("pide", "Te necesita:", "levanta la mano y se prende una luz roja arriba.")}${item("fila", "En fila:", "espera su turno, mirando alrededor.")}${item("duerme", "Dormido:", "cabeza baja y ojos apagados.")}</ul>
-				<h3>Lo que se mueve</h3><ul>${item("pulso", "Luces en las cintas:", "trabajo en curso hacia esa área, de su color.")}${item("sobre", "Tarjeta roja:", "un pedido esperando tu OK.")}${item("hoja", "Hoja:", "algo entregado hoy.")}${item("orbe", "Esfera de luz:", "una consulta que Juan está pensando.")}</ul></section>
+			<section><h3>Las salas</h3><ul class="maq-ley-ests">${orden}</ul></section>
+			<section><h3>Los agentes</h3><ul>${agente("trabaja", "Trabajando:", "teclea con la pantalla encendida y la lámpara prendida.")}${agente("pide", "Te necesita:", "levanta la mano y tiene un alfiler rojo arriba.")}${agente("fila", "En fila:", "espera derecho, con las manos sobre el escritorio.")}${agente("duerme", "Dormido:", "cabeza baja y pantalla apagada.")}${agente("libre", "Disponible:", "recostado, mirando alrededor.")}</ul>
+				<h3>Lo que se mueve</h3><ul>${cosa("puntos", "Línea de puntos:", "trabajo en curso entre dos puestos; roja si va a tu OK. Sin trabajo, no hay líneas.")}${cosa("sobre", "Carpeta:", "una tarea sobre un escritorio; roja = espera tu OK.")}${cosa("hoja", "Hoja:", "algo entregado hoy, en la estantería de Entregables.")}</ul></section>
 		</div>
-		<footer class="maq-ley-pie"><span><b>Arriba</b>: cuántos trabajan, cuántas cosas esperan tu OK (te lleva a la Bandeja) y las entregas de hoy.</span><span><b>Usarla</b>: arrastrá para girar · rueda para acercar · «Nombres» muestra qué es cada estación · tocá una estación o un agente para ver el detalle y actuar · pantalla completa abajo a la derecha de la barra.</span></footer>
+		<footer class="maq-ley-pie"><span><b>Arriba</b>: cuántos trabajan, cuántas cosas esperan tu OK (te lleva a la Bandeja) y las entregas de hoy.</span><span><b>Usarla</b>: arrastrá para mover la oficina · para girarla, botón derecho (en el celular, dos dedos) · rueda o pellizco para acercar · «Nombres» muestra los rótulos · «Interna» acerca la oficina con el detalle de cada puesto · tocá una sala o un agente (o elegilo en «Ir a…») para ver el detalle y actuar.</span></footer>
 	</div>`;
 }
 // Pantalla completa: la máquina con su cabecera ocupa toda la pantalla (y el navegador pasa a pantalla completa si lo deja).
@@ -218,12 +226,20 @@ function maqControlesHtml(m) {
 	const seg = (attr, ops, actual) => ops.map(([v, t, i]) => `<button class="${v === actual ? "on" : ""}" aria-pressed="${v === actual}" ${attr}="${v}" ${i ? `aria-label="${t}" data-tip="${t}"` : ""}>${i ? ic(i) : t}</button>`).join("");
 	const opciones = m.paquetes.filter(p => p.visible !== false).map(p => `<option value="${esc(p.id)}" ${maq.siguiendo === p.id ? "selected" : ""}>${esc(MAQ_ESTADO[p.estado] ?? "")} · ${esc(maqCorto(p.titulo, 48))}</option>`).join("");
 	// "Nombres" va primero: en el celular la barra se desliza y así queda siempre a la vista
-	return `${maq.lista ? "" : `<button class="maq-ctrl__b ${maq.nombres ? "on" : ""}" data-maq-nombres aria-pressed="${maq.nombres}" data-tip="${maq.nombres ? "Plegar los nombres de las estaciones" : "Ver qué es cada estación"}">Nombres</button>`}<div class="maq-ctrl__g" role="group" aria-label="Vista">${seg("data-maq-modo", [["general", "General"], ["interna", "Interna"]], maq.modo)}</div>
+	return `${maq.lista ? "" : `<button class="maq-ctrl__b ${maq.nombres ? "on" : ""}" data-maq-nombres aria-pressed="${maq.nombres}" data-tip="${maq.nombres ? "Plegar los nombres" : "Ver los nombres de las salas y los agentes"}">Nombres</button>`}<div class="maq-ctrl__g" role="group" aria-label="Vista">${seg("data-maq-modo", [["general", "General"], ["interna", "Interna"]], maq.modo)}</div>
 		<div class="maq-ctrl__g is-ic" role="group" aria-label="Cámara">${seg("data-maq-cam", [["general", "Vista general", "maximize-2"], ["lateral", "De costado", "monitor"]], maq.camara)}</div>
+		${maq.lista ? "" : maqIrHtml(m)}
 		<label class="maq-seguir"><select id="maq-seguir" aria-label="Seguir una tarea" ${opciones ? "" : "disabled"}><option value="">${opciones ? "Seguir una tarea…" : "No hay tareas para seguir"}</option>${opciones}</select></label>
 		<button class="maq-ctrl__b ${maq.pausa ? "on" : ""}" data-maq-pausa aria-pressed="${maq.pausa}" data-tip="${maq.pausa ? "Seguir el movimiento" : "Pausar el movimiento (no frena al equipo)"}" aria-label="${maq.pausa ? "Seguir el movimiento" : "Pausar el movimiento"}">${maq.pausa ? ic("chevron-right") : '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'}</button>
 		${maqTactil() && !maq.lista ? `<button class="maq-ctrl__b ${maq.explorar ? "on" : ""}" data-maq-explorar aria-pressed="${maq.explorar}">${ic("move")}<span>${maq.explorar ? "Listo" : "Mover"}</span></button>` : ""}
 		<button class="maq-ctrl__b ${maq.full ? "on" : ""}" data-maq-full aria-pressed="${maq.full}" aria-label="${maq.full ? "Salir de pantalla completa" : "Pantalla completa"}" data-tip="${maq.full ? "Salir de pantalla completa (Esc)" : "Pantalla completa"}">${maq.full ? MAQ_FULL_SALIR : MAQ_FULL_ENTRAR}</button>`;
+}
+
+/** "Ir a…": elegir una sala o un agente de una lista (en el celular, sin pelear con objetos chiquitos; y con teclado). */
+function maqIrHtml(m) {
+	const salas = m.estaciones.map(e => `<option value="estacion:${esc(e.id)}">${esc(e.nombre)}</option>`).join("");
+	const gente = m.estaciones.flatMap(e => [...(e.agente ? [e.agente] : []), ...(e.agentes ?? [])].map(a => ({ a, e }))).map(({ a, e }) => `<option value="agente:${esc(a.id)}">${esc(a.nombre)} · ${esc(e.tipo === "coord" ? "Coordinación" : e.nombre)}</option>`).join("");
+	return `<label class="maq-seguir maq-ir"><select id="maq-ir" aria-label="Ir a una sala o a un agente"><option value="">Ir a…</option><optgroup label="Salas">${salas}</optgroup>${gente ? `<optgroup label="Agentes">${gente}</optgroup>` : ""}</select></label>`;
 }
 
 /** Los contadores de la cabecera: lo que espera tu OK lleva a la Bandeja y las entregas, a "Info sobre entregas". */
@@ -239,7 +255,7 @@ function maqPanelHtml(m, sel) {
 	const fila = p => `<li><button class="maq-fila" data-maq-elegir="paquete:${esc(p.id)}"><i class="maq-punto is-${p.estado}" aria-hidden="true"></i><span><b>${esc(p.titulo)}</b><small>${esc(MAQ_ESTADO[p.estado] ?? "")}${p.quien ? ` · ${esc(who(p.quien))}` : ""}${p.piloto ? " · lo aprobó el piloto" : ""}</small></span></button></li>`;
 	if (sel.tipo === "paquete") {
 		const p = m.paquetes.find(x => x.id === sel.id);
-		if (!p) return `<div class="maq-panel__in">${cerrar}<p class="maq-vacio">Esa tarea ya no está en la máquina: terminó o se movió.</p></div>`;
+		if (!p) return `<div class="maq-panel__in">${cerrar}<p class="maq-vacio">Esa tarea ya no está en la oficina: terminó o se movió.</p></div>`;
 		const est = m.estaciones.find(e => e.id === p.estacion);
 		const acc = [];
 		if (p.ref.tipo === "agente") acc.push(`<button class="b go" data-agent="${esc(p.ref.id)}">Abrir conversación</button>`);
@@ -248,7 +264,7 @@ function maqPanelHtml(m, sel) {
 		if (p.ref.tipo === "archivo") acc.push(`<button class="b go" data-file="${esc(p.ref.file)}">Ver entregable</button>`);
 		if (p.ref.tipo === "juan") acc.push(`<button class="b go" data-maq-juan="${esc(p.ref.id)}">Ver en Juan IA</button>`);
 		if (p.quien && p.ref.tipo !== "agente") acc.push(`<button class="b" data-agent="${esc(p.quien)}">Abrir conversación</button>`);
-		return `<div class="maq-panel__in">${cerrar}<p class="maq-panel__ojo">Tarea · ${esc(est?.nombre ?? "")}</p><h2>${esc(p.titulo)}</h2><p class="maq-estado-l"><i class="maq-punto is-${p.estado}" aria-hidden="true"></i>${esc(MAQ_ESTADO[p.estado] ?? "")}${p.paso ? ` · ${esc(p.paso)}` : ""}</p>${p.quien ? `<p class="maq-dato">Responsable: <b>${esc(who(p.quien))}</b></p>` : ""}${p.estado === "espera" ? `<p class="maq-dato">Está detenida en el control: no avanza hasta que la apruebes.</p>` : ""}<div class="maq-acc">${acc.join("")}<button class="b" data-maq-seguir-id="${esc(p.id)}">${maq.siguiendo === p.id ? "Dejar de seguir" : "Seguirla"}</button></div></div>`;
+		return `<div class="maq-panel__in">${cerrar}<p class="maq-panel__ojo">Tarea · ${esc(est?.nombre ?? "")}</p><h2>${esc(p.titulo)}</h2><p class="maq-estado-l"><i class="maq-punto is-${p.estado}" aria-hidden="true"></i>${esc(MAQ_ESTADO[p.estado] ?? "")}${p.paso ? ` · ${esc(p.paso)}` : ""}</p>${p.quien ? `<p class="maq-dato">Responsable: <b>${esc(who(p.quien))}</b></p>` : ""}${p.estado === "espera" ? `<p class="maq-dato">Espera en la sala de aprobaciones: no avanza hasta que la apruebes.</p>` : ""}<div class="maq-acc">${acc.join("")}<button class="b" data-maq-seguir-id="${esc(p.id)}">${maq.siguiendo === p.id ? "Dejar de seguir" : "Seguirla"}</button></div></div>`;
 	}
 	if (sel.tipo === "agente") {
 		const a = (state.agents ?? []).find(x => x.id === sel.id);
@@ -293,7 +309,7 @@ function maqPanelHtml(m, sel) {
 /** La misma máquina, como lista: para el teclado, el lector de pantalla y si el navegador no tiene WebGL. */
 function maqListaHtml(m) {
 	if (!maq.lista) return "";
-	const aviso = maq.error === "sin-webgl" ? `<p class="maq-aviso">Este navegador no puede mostrar la máquina en 3D: la ves como lista, con los mismos datos.</p>` : maq.error ? `<p class="maq-aviso">No se pudo armar la vista 3D. <button class="lnk" data-maq-reintentar>Reintentar</button></p>` : "";
+	const aviso = maq.error === "sin-webgl" ? `<p class="maq-aviso">Este navegador no puede mostrar la oficina en 3D: la ves como lista, con los mismos datos.</p>` : maq.error ? `<p class="maq-aviso">No se pudo armar la vista 3D. <button class="lnk" data-maq-reintentar>Reintentar</button></p>` : "";
 	return `${aviso}<ol class="maq-l">${m.estaciones.map(e => {
 		const suyos = m.paquetes.filter(p => p.estacion === e.id);
 		return `<li class="maq-l__e ${e.activa ? "activa" : ""}"><button class="maq-l__cab" data-maq-elegir="estacion:${esc(e.id)}"><span class="maq-l__n">${esc(String(e.pantalla.numero))}</span><span><b>${esc(e.nombre)}</b><small>${esc(e.pantalla.linea)}</small></span></button>${suyos.length ? `<ul>${suyos.map(p => `<li><button class="maq-fila" data-maq-elegir="paquete:${esc(p.id)}"><i class="maq-punto is-${p.estado}" aria-hidden="true"></i><span><b>${esc(p.titulo)}</b><small>${esc(MAQ_ESTADO[p.estado] ?? "")}</small></span></button></li>`).join("")}</ul>` : ""}</li>`;
@@ -307,7 +323,11 @@ function maquinaActualizar() {
 	maq.modelo = m;
 	const firma = JSON.stringify(m);
 	if (maq.escena) {
-		if (firma !== maq.firma) maq.escena.actualizar(m);
+		if (firma !== maq.firma) {
+			maq.escena.actualizar(m);
+			// el globito del mouse no queda viejo si el agente cambió de estado debajo
+			if (maq.tipUlt) maq.tipPasar?.(...maq.tipUlt);
+		}
 		if (maq.tema !== temaOscuro()) maq.escena.tema((maq.tema = temaOscuro()));
 	}
 	maq.firma = firma;
@@ -320,8 +340,9 @@ function maquinaActualizar() {
 	setHtml("maq-resumen", maqResumenHtml(m));
 	setHtml("maq-ctrl", maqControlesHtml(m));
 	setHtml("maq-panel", maqPanelHtml(m, maq.sel));
+	maqReservarPanel();
 	setHtml("maq-lista", maqListaHtml(m));
-	setHtml("maq-estado", maq.cargando ? `<p>Armando la máquina…</p>` : "");
+	setHtml("maq-estado", maq.cargando ? `<p>Armando la oficina…</p>` : "");
 	setHtml("maq-leyenda", maqLeyendaHtml());
 	maqCtrlBorde();
 	if (maq.siguiendo && !m.paquetes.some(p => p.id === maq.siguiendo)) {
@@ -364,11 +385,11 @@ async function maquinaIniciar(lienzo) {
 	maq.cargando = true;
 	maquinaActualizar();
 	try {
-		const { crearMaquina } = await import("/ui/maquina/escena.js");
+		const { crearOficina } = await import("/ui/oficina/escena.js");
 		maq.cargando = false;
 		const actual = document.getElementById("maq-lienzo");
 		if (!actual || !maqEnVista()) return;
-		maq.escena = crearMaquina(actual, {
+		maq.escena = crearOficina(actual, {
 			oscuro: temaOscuro(),
 			movil: matchMedia("(pointer: coarse)").matches || innerWidth < 760,
 			quieto: matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -387,9 +408,12 @@ async function maquinaIniciar(lienzo) {
 			alElegir: d => {
 				maq.sel = d;
 				maq.escena?.elegir(d);
+				// tocar un agente o una sala en la oficina la acerca, con el mismo panel de siempre
 				maquinaActualizar();
+				if (d && (d.tipo === "agente" || d.tipo === "estacion")) maq.escena?.camara("estacion", d.id);
 			},
-			alPasar: (d, x, y) => {
+			alPasar: (maq.tipPasar = (d, x, y) => {
+				maq.tipUlt = d ? [d, x, y] : null;
 				const tip = document.getElementById("maq-tip");
 				if (!tip) return;
 				const m = maq.modelo;
@@ -401,7 +425,7 @@ async function maquinaIniciar(lienzo) {
 					tip.textContent = maqCorto(texto, 60);
 					tip.style.transform = `translate(${Math.round(x + 14)}px, ${Math.round(y + 14)}px)`;
 				}
-			},
+			}),
 		});
 		maq.tema = temaOscuro();
 		maq.escena.alPerderContexto(() => {
@@ -416,7 +440,7 @@ async function maquinaIniciar(lienzo) {
 		maq.escena.explorar(maq.explorar);
 		if (maq.sel) maq.escena.elegir(maq.sel);
 	} catch (e) {
-		console.warn("Máquina de trabajo: no se pudo armar la vista 3D", e);
+		console.warn("Oficina 3D: no se pudo armar la vista 3D", e);
 		maq.cargando = false;
 		maq.error = "fallo";
 		maq.lista = true;
@@ -424,9 +448,22 @@ async function maquinaIniciar(lienzo) {
 	maquinaActualizar();
 }
 
+/** Le dice a la escena cuánto del lienzo tapa el panel (a la derecha en PC, abajo en el celular). */
+function maqReservarPanel() {
+	const lienzo = document.getElementById("maq-lienzo");
+	const panel = document.getElementById("maq-panel");
+	if (!maq.escena || !lienzo || !panel) return;
+	const l = lienzo.getBoundingClientRect();
+	const p = panel.getBoundingClientRect();
+	const abierto = maq.sel && p.width > 0 && p.height > 0 && l.width > 0 && l.height > 0;
+	const abajo = abierto && p.width > l.width * 0.8;
+	maq.escena.reservar(abierto && !abajo ? (l.right - p.left) / l.width : 0, abajo ? (l.bottom - p.top) / l.height : 0);
+}
+
 function maquinaDestruir() {
 	maq.escena?.destruir();
 	maq.escena = null;
+	maq.tipUlt = null;
 	maq.firma = "";
 }
 
@@ -532,6 +569,15 @@ document.addEventListener("click", e => {
 	maquinaActualizar();
 });
 document.addEventListener("change", e => {
+	if (e.target.id === "maq-ir") {
+		const [tipo, ...resto] = (e.target.value || "").split(":");
+		if (!tipo) return;
+		maq.sel = { tipo, id: resto.join(":") };
+		maq.escena?.elegir(maq.sel);
+		maquinaActualizar();
+		if (maq.escena && !maq.lista) maq.escena.camara("estacion", maq.sel.id);
+		return;
+	}
 	if (e.target.id !== "maq-seguir") return;
 	maq.siguiendo = e.target.value;
 	maq.sel = maq.siguiendo ? { tipo: "paquete", id: maq.siguiendo } : maq.sel;
