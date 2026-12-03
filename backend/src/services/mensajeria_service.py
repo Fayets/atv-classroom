@@ -657,12 +657,25 @@ class MensajeriaServices:
             cid = canal.id
             hay_mas = False
             if despues_de is not None:
-                # Recupero tras una reconexión: lo nuevo, en orden, con tope.
+                # Recupero tras una reconexión: lo nuevo, en orden, con tope. Por hora y no por id: si el último
+                # mensaje era de Discord (id negativo), "id > último" traía 200 mensajes de cualquier fecha y el
+                # scroll quedaba con huecos (Cris, 03-12-2026: bajando desde el 20-11 saltaba a otra fecha).
                 desde = int(despues_de)
                 tope = _RECUPERO_MAX
-                lista = list(MensajeCanal.select_by_sql(
-                    f"SELECT * FROM {tabla} WHERE canal = $cid AND NOT borrado AND id > $desde ORDER BY id LIMIT $tope"
-                ))
+                cursor = MensajeCanal.get(id=desde) if desde else None
+                if cursor is not None and cursor.canal.id == cid:
+                    t = cursor.creado_en
+                    lista = list(MensajeCanal.select_by_sql(
+                        f"SELECT * FROM {tabla} WHERE canal = $cid AND NOT borrado AND (creado_en, id) > ($t, $desde) "
+                        "ORDER BY creado_en, id LIMIT $tope"
+                    ))
+                elif not desde:
+                    # Canal vacío en el cliente: lo primero que entre.
+                    lista = list(MensajeCanal.select_by_sql(
+                        f"SELECT * FROM {tabla} WHERE canal = $cid AND NOT borrado ORDER BY creado_en, id LIMIT $tope"
+                    ))
+                else:
+                    lista = []
             else:
                 # Por hora y no por id: lo que se importa de Discord tiene ids negativos y puede ser más nuevo
                 # que lo escrito en el classroom (cuando se escribe en los dos lados durante la migración).

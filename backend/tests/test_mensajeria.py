@@ -179,6 +179,28 @@ def test_paginacion_y_recupero(coach):
     assert [m["id"] for m in nuevos["mensajes"]] == ids[-2:]
 
 
+
+def test_recupero_con_ultimo_de_discord_va_por_hora(coach):
+    """Si lo último del canal vino de Discord (id negativo), el recupero no trae mensajes viejos sueltos."""
+    from datetime import timedelta
+
+    from src.models import Canal, MensajeCanal
+
+    canal = _canal_de(_cliente(CLI_A))
+    viejo, _ = svc.enviar(coach, canal, "escrito en el classroom hace rato", None)
+    with db_session:
+        c = Canal[canal]
+        previo = MensajeCanal[viejo["id"]]
+        base = previo.creado_en + timedelta(minutes=5)
+        neg = -(900000000 + secrets.randbelow(1000000))
+        MensajeCanal(id=neg, canal=c, autor_tipo=previo.autor_tipo, autor_id=previo.autor_id, autor_nombre="Discord", texto="de discord", creado_en=base)
+    nuevo, _ = svc.enviar(coach, canal, "despues", None)
+    with db_session:
+        MensajeCanal[nuevo["id"]].creado_en = base + timedelta(minutes=1)
+    r = svc.mensajes(coach, canal, despues_de=neg)
+    assert [m["id"] for m in r["mensajes"]] == [nuevo["id"]]
+    assert svc.mensajes(coach, canal, despues_de=nuevo["id"])["mensajes"] == []
+
 def test_websocket_entrega_en_vivo(coach, monkeypatch):
     import main
 
