@@ -267,3 +267,11 @@ Las capturas y su registro están en `auditoria/cinta-glass-referentes/capturas/
 - Verificación con Git contra el checkpoint: motor del cerebro, formulario, muestras e imágenes originales sin cambios. Los únicos cambios de asociación de retratos están en los datos compartidos de referentes.
 
 El navegador integrado sigue fallando con los metadatos `sandboxPolicy`, por lo que la revisión se realizó con Chrome local y Playwright. Se mantienen los límites de dispositivos y navegadores ya documentados. No se desplegó ni se modificaron los proyectos A y 01 desde esta tarea.
+
+## Entregables sin etiquetas debajo de las tarjetas · 03/12/2026
+
+Por indicación de Bruno, se retiró «Ejemplo» del pie de las cuatro portadas de `#entregables`. Quedan el índice y el título, con el espacio ajustado automáticamente al eliminar la etiqueta. Se conservaron las portadas, sus botones accesibles, el visor y la CTA.
+
+Archivos: `web/src/components/juan/Secciones.tsx`, `web/src/estilos/ajustes.css` y la comprobación existente de biblioteca en `web/tests/ajustes.spec.ts`. Se eliminaron los estilos sin uso de `.libro-ejemplo`. El contenido del visor sigue identificando los materiales ilustrativos.
+
+Verificación: build estático y TypeScript aprobados; prueba específica de biblioteca aprobada, incluida la ausencia de «ejemplo(s)», las cuatro tarjetas, apertura por teclado del visor y acceso al formulario. Export local de 5195 actualizado. Se conservaron los informes anteriores y solo se modificó B.

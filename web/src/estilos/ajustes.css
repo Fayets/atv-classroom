@@ -164,7 +164,7 @@
   }
 }
 
-/* Biblioteca: título y etiqueta discreta, sin renglones de acciones secundarios. */
+/* Biblioteca: solo el índice y el título debajo de cada portada. */
 .libro-indice {
   flex-direction: row;
   align-items: baseline;
@@ -173,11 +173,6 @@
   margin-top: 28px;
   padding: 16px 0 0;
   border-top: 1px solid var(--linea);
-}
-.libro-ejemplo {
-  font: 11px var(--mono);
-  color: #625c53;
-  flex: none;
 }
 .entregables-pie {
   justify-content: center;
@@ -534,9 +529,6 @@
     gap: 8px;
     margin-top: 24px;
     padding-top: 14px;
-  }
-  .libro-ejemplo {
-    font-size: 10px;
   }
   .entregables-pie {
     margin-top: 30px;

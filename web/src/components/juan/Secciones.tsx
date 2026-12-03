@@ -115,7 +115,6 @@ function Portada({
           <b>{String(indice + 1).padStart(2, "0")}</b>{" "}
           {p.id === "roadmap" ? "Tu Roadmap" : p.titulo.join(" ")}
         </span>
-        <span className="libro-ejemplo">Ejemplo</span>
       </button>
     </article>
   );

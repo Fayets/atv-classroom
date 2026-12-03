@@ -63,10 +63,9 @@ test("biblioteca limpia: portadas accesibles, muestras intactas y CTA disponible
   await page.goto("/");
   const biblioteca = page.locator("#entregables");
   await expect(biblioteca).not.toContainText(
-    /Explorar los ejemplos|Ver ejemplos?|Ejemplos ilustrativos\.|Los tuyos se arman con tu negocio/,
+    /ejemplos?|Los tuyos se arman con tu negocio/i,
   );
   await expect(biblioteca.locator(".libro-indice")).toHaveCount(4);
-  await expect(biblioteca.locator(".libro-ejemplo")).toHaveCount(4);
   await expect(biblioteca.locator(".entregables-pie > *")).toHaveCount(1);
   await biblioteca.locator(".libro-enlace--roadmap button").focus();
   await page.keyboard.press("Enter");
