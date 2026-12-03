@@ -1,0 +1,67 @@
+/* =====================================================================
+   Ventas · Oportunidades de Leverage, en el teléfono (Bandeja.tsx). Mismos tonos que la app (papel, carbón, rojo).
+   ===================================================================== */
+.op { height: 100%; display: flex; flex-direction: column; background: #fbfaf7; color: #1d1d1f; font-family: var(--sans); font-size: 12px; }
+.op-barra { flex: none; display: flex; align-items: center; gap: 10px; padding: 2px 12px 8px; border-bottom: 1px solid rgba(29, 29, 31, 0.08); }
+.op-menu { display: grid; gap: 3px; width: 16px; }
+.op-menu i { height: 1.5px; border-radius: 2px; background: #1d1d1f; }
+.op-logo { display: flex; align-items: center; gap: 6px; font-weight: 500; font-size: 14px; letter-spacing: -0.02em; }
+.op-logo img { width: 14px; height: 14px; }
+.op-bandeja { margin-left: auto; padding: 4px 9px; border-radius: 999px; background: #f6e1de; color: #c0392b; font-size: 11px; font-weight: 600; }
+.op-scroll { flex: 1; min-height: 0; overflow: hidden; position: relative; }
+.op-scroll::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: linear-gradient(rgba(251, 250, 247, 0), #fbfaf7); pointer-events: none; }
+.op-desliza { padding: 12px 14px 30px; display: grid; gap: 11px; animation: op-baja 34s ease-in-out infinite alternate; }
+.op-scroll:hover .op-desliza { animation-play-state: paused; }
+@keyframes op-baja { 0%, 8% { transform: translateY(0); } 92%, 100% { transform: translateY(calc(-100% + 560px)); } }
+.op-cab b { display: block; font-size: 19px; font-weight: 500; letter-spacing: -0.03em; }
+.op-cab small { font-size: 11.5px; color: #6b6863; }
+.op-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 14px; background: #efece6; box-shadow: inset 0 0 0 1px rgba(29, 29, 31, 0.06); }
+.op-tabs span { text-align: center; padding: 7px 4px; border-radius: 999px; font-size: 11.5px; color: #3a3a3c; }
+.op-tabs span.on { background: #242321; color: #fff; }
+.op-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; padding: 4px 4px; }
+.op-kpis span { display: flex; align-items: baseline; gap: 5px; font-size: 11.5px; color: #3a3a3c; }
+.op-kpis b { font-size: 17px; font-weight: 500; letter-spacing: -0.04em; color: #1d1d1f; }
+.op-kpis b.r { color: #c0392b; }
+.op-buscar { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px rgba(29, 29, 31, 0.08); color: #8a867f; font-size: 12px; }
+.op-buscar svg { width: 13px; height: 13px; }
+.op-vista { display: flex; align-items: center; gap: 8px; }
+.op-filtros { padding: 6px 10px; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(29, 29, 31, 0.1); background: #fff; font-size: 11.5px; }
+.op-vista small { margin-left: auto; color: #6b6863; font-size: 11px; }
+.op-seg { display: flex; padding: 2px; border-radius: 999px; background: #efece6; }
+.op-seg span { padding: 5px 10px; border-radius: 999px; font-size: 11px; }
+.op-seg span.on { background: #242321; color: #fff; }
+.op-lista { display: grid; gap: 14px; }
+.op-etapa { display: grid; gap: 7px; }
+.op-etapa-cab { display: flex; align-items: center; gap: 10px; padding: 0 2px 7px; border-bottom: 1px solid rgba(29, 29, 31, 0.1); }
+.op-etapa-cab b { font-size: 13.5px; font-weight: 500; letter-spacing: -0.01em; }
+.op-etapa-cab i { font-style: normal; font-size: 11px; font-weight: 600; }
+.op-etapa-cab i.v { min-width: 18px; height: 18px; border-radius: 999px; background: #1f8a4c; color: #fff; display: grid; place-items: center; padding: 0 5px; }
+.op-ficha { display: grid; gap: 7px; padding: 10px 11px; border-radius: 13px; background: #fffefb; box-shadow: inset 0 0 0 1px rgba(29, 29, 31, 0.09); }
+.op-ficha-arriba { display: grid; grid-template-columns: 30px 1fr auto; gap: 9px; align-items: center; }
+.op-av { width: 30px; height: 30px; border-radius: 50%; background: #efece6; display: grid; place-items: center; font-size: 12px; font-weight: 500; }
+.op-nombre { display: block; height: 9px; border-radius: 5px; background: #cfc9bf; filter: blur(1.4px); margin-bottom: 5px; }
+.op-ficha small { font-size: 10.5px; color: #6b6863; }
+.op-punto { width: 9px; height: 9px; border-radius: 50%; background: #c0392b; box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.15); }
+.op-accion { display: flex; gap: 5px; font-size: 12px; line-height: 1.3; }
+.op-accion span { color: #c0392b; }
+.op-pie { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 10.5px; color: #8a867f; }
+.op-llamada { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; background: #efece6; color: #3a3a3c; font-weight: 500; }
+.op-llamada svg { width: 11px; height: 11px; }
+.op-llamada.ok { background: rgba(31, 138, 76, 0.12); color: #1f8a4c; }
+.op-llamada.r { background: rgba(192, 57, 43, 0.1); color: #c0392b; }
+@media (prefers-reduced-motion: reduce) { .op-desliza { animation: none; } }
+
+/* El logo de ATV como foto de perfil en los teléfonos (charla de la automatización y feed de anuncios) */
+.dm-cab .av, .post-cab .a { background: #111 url("/logo/atv-blanco.svg") center / 64% no-repeat; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08); }
+
+/* Pestañas Oportunidades / Reporte: el Reporte (captura real de la app en el celular) entra desde la derecha */
+.op { position: relative; overflow: hidden; }
+.op-tabs button { text-align: center; padding: 7px 4px; border-radius: 999px; font: inherit; font-size: 11.5px; color: #3a3a3c; cursor: pointer; transition: background 0.3s, color 0.3s; }
+.op-tabs button.on { background: #242321; color: #fff; }
+.op-reporte { position: absolute; left: 0; right: 0; bottom: 0; top: 33px; display: block; padding: 0; border: 0; background: #fbfaf7; cursor: pointer; text-align: left; transform: translateX(102%); transition: transform 0.6s var(--curva); --visible: 606px; --dur: 24s; }
+.op.en-reporte .op-reporte { transform: none; }
+@media (prefers-reduced-motion: reduce) { .op-reporte { transition: none; } }
+/* En el celular la ventana del reporte no entra bien: el reporte vive adentro del teléfono (pestaña Reporte) */
+@media (max-width: 700px) { .dms-rep .rep { display: none; } }
+/* El reporte arranca a bajar desde arriba cada vez que entra (no a mitad de camino) */
+.op:not(.en-reporte) .op-reporte img { animation: none; }

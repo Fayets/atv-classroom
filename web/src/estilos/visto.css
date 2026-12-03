@@ -1,0 +1,26 @@
+/* =====================================================================
+   Funciones vistas: botón flotante abajo a la derecha, con la forma de Leverage (Pie.tsx · Visto)
+   ===================================================================== */
+.visto { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 55; display: grid; justify-items: end; gap: 12px; pointer-events: none; }
+.visto-boton { position: relative; width: 60px; height: 60px; border-radius: 50%; background: var(--carbon); display: grid; place-items: center; box-shadow: 0 18px 34px -14px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06) inset; opacity: 0; transform: translateY(20px) scale(0.8); transition: opacity 0.45s var(--curva), transform 0.5s var(--curva); pointer-events: none; }
+.visto.on .visto-boton { opacity: 1; transform: none; pointer-events: auto; }
+.visto-boton img { width: 20px; height: 20px; filter: invert(1); }
+.visto-anillo { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); transform: rotate(-90deg); }
+.visto-anillo circle { fill: none; stroke: rgba(243, 240, 233, 0.14); stroke-width: 3; }
+.visto-anillo circle.arco { stroke: var(--rojo); stroke-linecap: round; transition: stroke-dashoffset 0.7s var(--curva); }
+.visto-globo { position: absolute; top: -4px; right: -6px; min-width: 24px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--rojo); color: #fff; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; display: grid; place-items: center; box-shadow: 0 0 0 3px var(--hueso); animation: globo 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes globo { 40% { transform: scale(1.28); } }
+@media (hover: hover) { .visto-boton:hover { transform: translateY(-2px); } }
+
+.visto-tarjeta { width: 260px; padding: 16px 16px 14px; border-radius: 18px; background: var(--papel); color: var(--carbon); box-shadow: 0 0 0 1px var(--linea-2), 0 28px 56px -26px rgba(36, 35, 33, 0.55); display: grid; gap: 10px; opacity: 0; transform: translateY(10px) scale(0.97); transform-origin: 100% 100%; transition: opacity 0.3s var(--curva), transform 0.35s var(--curva); pointer-events: none; }
+.visto.on.abierto .visto-tarjeta { opacity: 1; transform: none; pointer-events: auto; }
+.visto-cab { display: flex; align-items: baseline; gap: 8px; }
+.visto-cab b { font-size: 30px; font-weight: 500; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.visto-cab b span { font-size: 15px; color: var(--piedra-2); letter-spacing: -0.02em; }
+.visto-cab > span { font-size: 14px; color: var(--carbon-2); }
+.visto-barra { height: 4px; border-radius: 4px; background: var(--hueso-2); overflow: hidden; }
+.visto-barra i { display: block; height: 100%; background: var(--rojo); transform-origin: 0 50%; transition: transform 0.6s var(--curva); }
+.visto-tarjeta p { font-size: 13.5px; color: var(--carbon-2); }
+.visto-cta { display: inline-flex; justify-content: space-between; align-items: center; height: 40px; padding: 0 14px; border-radius: 12px; background: var(--carbon); color: var(--hueso); font-size: 14px; font-weight: 500; transition: background 0.25s; }
+.visto-cta:hover { background: var(--rojo); color: #fff; }
+@media (max-width: 520px) { .visto { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); } .visto-boton { width: 54px; height: 54px; } }
