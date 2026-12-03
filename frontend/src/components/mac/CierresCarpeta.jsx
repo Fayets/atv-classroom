@@ -92,7 +92,7 @@ function Respuestas({ c }) {
 }
 
 // Un cliente con varios creadores tiene un formulario por creador: se abren uno al lado del otro.
-function DelCliente({ g }) {
+export function DelCliente({ g }) {
   if (g.items.length === 1) return <Respuestas c={g.items[0]} />
   return (
     <div className="ci-lado" style={{ gridTemplateColumns: `repeat(${g.items.length}, minmax(0, 1fr))` }}>

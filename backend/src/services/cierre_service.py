@@ -74,6 +74,30 @@ def _creador(texto) -> str:
     return " ".join(str(texto or "").split())[:80]
 
 
+def cierres_de_cliente(cliente_id: int) -> list[dict]:
+    """Los cierres de mes que se le mandaron a un cliente, del más nuevo al más viejo: si lo completó, con sus
+    respuestas (una por creador), en el mismo formato que la carpeta "Cierres de mes". Para su ficha."""
+    with db_session:
+        envios = [e for e in list(CierreEnvio.select()) if cliente_id in json.loads(e.destinatarios_json or "[]")]
+        if not envios:
+            return []
+        resp: dict[str, list] = {}
+        for r in CierreRespuesta.select_by_sql(f'SELECT * FROM "{DB_SCHEMA}"."cierres_respuestas" WHERE cliente_id = $cliente_id'):
+            resp.setdefault(r.periodo, []).append(r)
+        c = ClienteExterno.get(id=cliente_id)
+        nombre = _nombre(c) if c else f"Cliente {cliente_id}"
+        salida = []
+        for e in sorted(envios, key=lambda e: e.periodo, reverse=True):
+            items = []
+            for x in sorted(resp.get(e.periodo, []), key=lambda x: x.completado_en):
+                r = json.loads(x.respuestas_json)
+                items.append({"id": x.id, "cliente_id": cliente_id, "nombre": nombre, "creador": x.creador or None, "plan": c.plan_actual if c else None,
+                              "completado_en": _iso(x.completado_en), "respuestas": r, "tasas": tasas(r)})
+            salida.append({"periodo": e.periodo, "mes": nombre_mes(e.periodo), "vence_en": _iso(e.vence_en), "vencido": datetime.utcnow() > e.vence_en,
+                           "importado": e.importado, "completado_en": items[0]["completado_en"] if items else None, "items": items})
+        return salida
+
+
 _REMITE = re.compile(r"\b(el mismo|la misma|los mismos|las mismas|mismo de|igual que|igual al|sigue igual|no cambi)", re.I)
 
 

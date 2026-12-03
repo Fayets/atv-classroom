@@ -320,3 +320,23 @@ a.fd-boton { text-decoration: none; display: inline-block; }
 .ci-lado { flex: 1; min-height: 0; display: grid; }
 .ci-lado > .ci-vista { min-height: 0; border-left: 1px solid rgba(0, 0, 0, 0.08); }
 .ci-lado > .ci-vista:first-child { border-left: 0; }
+
+/* Ficha: onboarding y cierre de mes como archivos, abiertos adentro de la ficha */
+.fd-archivo .fd-archivo__icono { display: grid; place-items: center; height: 54px; overflow: visible; }
+.fd-archivo > span:last-child { display: flex; flex-direction: column; align-items: center; gap: 1px; -webkit-line-clamp: unset; }
+.fd-archivo__ok, .fd-archivo__falta { font-size: 10.5px; font-weight: 600; }
+.fd-archivo__ok { color: #1f9d3a; }
+.fd-archivo__falta { color: #8e8e93; }
+.fd-wa { color: #1f9d3a; font-weight: 600; text-decoration: none; }
+.fd-wa:hover { text-decoration: underline; }
+.fd-ficha--archivo { max-width: none; height: 100%; padding: 0; display: flex; flex-direction: column; }
+.fd-ficha--archivo > .ob-vista, .fd-ficha--archivo > .fd-cierre { flex: 1; min-height: 0; }
+.fd-volver { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin: 8px 10px; padding: 4px 8px; border: 0; border-radius: 6px; background: none; color: #0a64d8; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.fd-volver:hover { background: rgba(10, 100, 216, 0.08); }
+.fd-volver svg { width: 7px; height: 11px; }
+.fd-cierre { display: flex; flex-direction: column; border-top: 1px solid rgba(0, 0, 0, 0.08); }
+.fd-cierre > .ci-vista, .fd-cierre > .ci-lado, .fd-cierre > .ob-vista__vacia { flex: 1; min-height: 0; }
+.fd-cierre__meses { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; border-bottom: 1px solid rgba(0, 0, 0, 0.08); background: #fafafa; }
+.fd-cierre__meses button { padding: 3px 10px; border: 1px solid #d1d1d6; border-radius: 999px; background: #fff; color: #6e6e73; font: inherit; font-size: 12px; cursor: pointer; }
+.fd-cierre__meses button.is-ok { color: #1f9d3a; }
+.fd-cierre__meses button[aria-selected='true'] { border-color: #0a64d8; background: #0a64d8; color: #fff; }

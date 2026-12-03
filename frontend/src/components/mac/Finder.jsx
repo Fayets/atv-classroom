@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { cerrarDispositivoCliente, fetchCarpetaClientes, fetchDispositivosCliente, fetchFicha } from '../../api/clientes'
 import { Equipo, cuandoFue } from '../cuenta/dispositivos'
+import { DelCliente } from './CierresCarpeta'
+import { IconoPdf, Vista as VistaOnboarding } from './OnboardingsCarpeta'
 
 // Cada cuota pagada "usa" un pago con el mismo monto y la misma fecha; lo que sobra son pagos sueltos.
 function pagosSinCuota(pagos, cuotas) {
@@ -143,12 +145,45 @@ function Dispositivos({ clienteId }) {
   )
 }
 
+const mayus = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s)
+const diaMes = (iso) => (iso ? new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }) : '')
+
+// El cierre de mes abierto adentro de la ficha: arriba los meses que se le mandaron (✓ si lo completó).
+function CierreDeFicha({ cierres, inicial }) {
+  const [periodo, setPeriodo] = useState(inicial)
+  const m = cierres.find((x) => x.periodo === periodo) || cierres[0]
+  return (
+    <div className="fd-cierre">
+      {cierres.length > 1 ? (
+        <div className="fd-cierre__meses" role="tablist">
+          {cierres.map((x) => (
+            <button key={x.periodo} type="button" role="tab" aria-selected={x.periodo === m.periodo} className={x.items.length ? 'is-ok' : ''} onClick={() => setPeriodo(x.periodo)}>
+              {x.items.length ? '✓ ' : ''}{mayus(x.mes)}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {m.items.length ? (
+        <DelCliente g={{ items: m.items }} />
+      ) : (
+        <div className="ob-vista__vacia">
+          <IconoPdf tamano={96} apagado />
+          <b>Todavía no completó el cierre de {m.mes}</b>
+          <span>{m.importado ? 'Mes traído del Typeform.' : m.vencido ? `Se le venció el plazo el ${diaMes(m.vence_en)}.` : `Tiene plazo hasta el ${diaMes(m.vence_en)}.`}</span>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function Ficha({ id, alAbrirChat }) {
   const [ficha, setFicha] = useState(null)
   const [error, setError] = useState('')
+  const [abierto, setAbierto] = useState(null) // 'onboarding' | 'cierre': el archivo abierto adentro de la ficha
   useEffect(() => {
     let vivo = true
     setError('')
+    setAbierto(null)
     fetchFicha(id)
       .then((f) => vivo && setFicha(f))
       .catch((e) => vivo && setError(e.message || 'No se pudo abrir la ficha.'))
@@ -164,6 +199,19 @@ function Ficha({ id, alAbrirChat }) {
   const adeudado = Number(c.total_adeudado_usd || 0)
   const sueltos = pagosSinCuota(ficha.pagos, ficha.cuotas)
   const archivos = [...(ficha.chat ? [{ tipo: 'chat', titulo: 'Chat del classroom', chat: ficha.chat }] : []), ...ficha.archivos]
+  const ultimoCierre = ficha.cierres?.[0]
+
+  if (abierto) {
+    return (
+      <div className="fd-ficha fd-ficha--archivo">
+        <button type="button" className="fd-volver" onClick={() => setAbierto(null)}>
+          <svg viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2L2 8l6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          Ficha de {c.nombre || c.email}
+        </button>
+        {abierto === 'onboarding' ? <VistaOnboarding id={ficha.onboarding.id} /> : <CierreDeFicha cierres={ficha.cierres} inicial={ultimoCierre.periodo} />}
+      </div>
+    )
+  }
 
   return (
     <div className="fd-ficha">
@@ -179,7 +227,7 @@ function Ficha({ id, alAbrirChat }) {
         </div>
       </header>
 
-      {archivos.length ? (
+      {archivos.length || ficha.onboarding || ultimoCierre ? (
         <div className="fd-archivos" role="list">
           {archivos.map((a, i) =>
             a.chat ? (
@@ -194,6 +242,21 @@ function Ficha({ id, alAbrirChat }) {
               </a>
             ),
           )}
+          {ficha.onboarding ? (
+            <button type="button" role="listitem" className="fd-archivo" onClick={() => setAbierto('onboarding')} title={ficha.onboarding.completo ? 'Abrir el formulario de onboarding' : 'Todavía no completó el formulario'}>
+              <span className="fd-archivo__icono"><IconoPdf tamano={54} apagado={!ficha.onboarding.completo} /></span>
+              <span>Onboarding{ficha.onboarding.completo ? null : <small className="fd-archivo__falta">Sin completar</small>}</span>
+            </button>
+          ) : null}
+          {ultimoCierre ? (
+            <button type="button" role="listitem" className="fd-archivo" onClick={() => setAbierto('cierre')} title={ultimoCierre.completado_en ? `Completó el ${diaMes(ultimoCierre.completado_en)}` : 'Todavía no lo completó'}>
+              <span className="fd-archivo__icono"><IconoPdf tamano={54} apagado={!ultimoCierre.items.length} /></span>
+              <span>
+                Cierre de {ultimoCierre.mes.split(' ')[0]}
+                {ultimoCierre.items.length ? <small className="fd-archivo__ok">Completo</small> : <small className="fd-archivo__falta">Sin completar</small>}
+              </span>
+            </button>
+          ) : null}
         </div>
       ) : null}
 
@@ -201,6 +264,7 @@ function Ficha({ id, alAbrirChat }) {
         <dl className="fd-datos">
           <Dato nombre="Mail">{c.email}</Dato>
           <Dato nombre="Otros mails">{c.otros_mails?.join(', ')}</Dato>
+          <Dato nombre="WhatsApp">{ficha.whatsapp ? <a href={ficha.whatsapp.link} target="_blank" rel="noopener noreferrer" className="fd-wa">{ficha.whatsapp.numero}</a> : null}</Dato>
           <Dato nombre="Responsable">{c.responsable}</Dato>
           <Dato nombre="Inicio">{fecha(c.fecha_inicio)}</Dato>
           <Dato nombre="Vence">{fecha(c.fecha_vencimiento)}</Dato>

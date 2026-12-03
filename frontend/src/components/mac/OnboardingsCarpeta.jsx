@@ -53,7 +53,7 @@ function Avance({ pasos }) {
   )
 }
 
-function Vista({ id, alEnviar, enviando, alAbrirChat }) {
+export function Vista({ id, alEnviar, enviando, alAbrirChat }) {
   const [d, setD] = useState(null)
   const [url, setUrl] = useState(null)
   const [error, setError] = useState('')
@@ -124,8 +124,8 @@ function Vista({ id, alEnviar, enviando, alAbrirChat }) {
               <button type="button" aria-pressed={modo === 'pizarra'} onClick={() => elegir('pizarra')}>✏️ Pizarra</button>
             </div>
           ) : null}
-          {d.mail_pendiente ? <button type="button" className="fd-boton" onClick={() => alEnviar(d)} disabled={enviando}>{enviando ? 'Enviando…' : 'Enviar link de onboarding'}</button> : null}
-          {d.canal_id ? <button type="button" className="fd-boton is-suave" onClick={() => alAbrirChat(`/mensajes?c=${d.canal_id}`)}>Abrir su chat</button> : null}
+          {d.mail_pendiente && alEnviar ? <button type="button" className="fd-boton" onClick={() => alEnviar(d)} disabled={enviando}>{enviando ? 'Enviando…' : 'Enviar link de onboarding'}</button> : null}
+          {d.canal_id && alAbrirChat ? <button type="button" className="fd-boton is-suave" onClick={() => alAbrirChat(`/mensajes?c=${d.canal_id}`)}>Abrir su chat</button> : null}
           {d.pasos.formulario ? <button type="button" className="fd-boton" onClick={bajar} disabled={bajando}>{bajando ? 'Generando…' : 'Descargar PDF'}</button> : null}
         </div>
       </div>
