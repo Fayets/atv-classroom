@@ -738,6 +738,52 @@ def test_resumen_del_cliente_con_plata_solo_con_permiso(http, base, clave, plata
     assert conn.sesion == {"readonly": True, "autocommit": False} and conn.rollback_hecho and conn.cerrada
 
 
+def _responder_sin_ficha(formularios, mails=("ana@x.com", None)):
+    def responder(sql, params):
+        if "cerebro_onboarding" in sql:
+            return ["respondido_en", "ficha_json"], []
+        if "SELECT email, emails_json FROM clients.clientes WHERE id" in sql:
+            return ["email", "emails_json"], [mails]
+        if "onboarding.forms" in sql:
+            return ["nombre", "mail", "form_data", "submitted_at"], formularios
+        return _responder_resumen(sql, params)
+
+    return responder
+
+
+FORM = json.dumps({"5": "Mentoría para nutricionistas", "31": "Llegar a 10k por mes"})
+
+
+def test_sin_ficha_del_cerebro_busca_el_formulario_por_mail_en_el_momento(http, base):
+    conn = base(_responder_sin_ficha([("Otra persona", "nada@x.com", "{}", AHORA), ("Ana B", "ana@x.com", FORM, AHORA)]))
+    cuerpo = _pedir(http, "get", "/api/agentes/clientes/8/resumen", None, CLAVE).json()
+    assert cuerpo["onboarding"] == {"respondido": True, "respondido_en": "2026-11-03T12:00:00Z", "ficha": {"oferta": "Mentoría para nutricionistas", "objetivo": "Llegar a 10k por mes"}}
+    assert conn.rollback_hecho
+
+
+def test_el_mail_extra_del_cliente_tambien_encuentra_el_formulario():
+    forms = [{"nombre": "X", "mail": "ana.vieja@x.com", "form_data": FORM, "submitted_at": AHORA}]
+    assert svc.formulario_de("Ana", {"ana@x.com", "ana.vieja@x.com"}, forms) is forms[0]
+
+
+def test_por_nombre_solo_si_hay_uno_solo_que_encaja():
+    f = lambda nombre: {"nombre": nombre, "mail": "otro@x.com", "form_data": FORM, "submitted_at": AHORA}
+    assert svc.formulario_de("Ana Pérez", set(), [f("ana perez gomez"), f("Juan Pérez")])["nombre"] == "ana perez gomez"
+    # Dos que encajan: no se adivina.
+    assert svc.formulario_de("Ana Pérez", set(), [f("Ana Perez"), f("Ana Pérez López")]) is None
+    # Con una sola palabra no alcanza.
+    assert svc.formulario_de("Ana", set(), [f("Ana Gómez")]) is None
+    # "Walter y Andy" no es "Walter Gómez".
+    assert svc.formulario_de("Walter y Andy", set(), [f("Walter Gómez")]) is None
+    assert svc.formulario_de("Walter y Andy", set(), [f("Andy y Walter")])["nombre"] == "Andy y Walter"
+
+
+def test_sin_formulario_queda_como_no_respondido(http, base):
+    base(_responder_sin_ficha([]))
+    cuerpo = _pedir(http, "get", "/api/agentes/clientes/8/resumen", None, CLAVE).json()
+    assert cuerpo["onboarding"] == {"respondido": False, "respondido_en": None, "ficha": None}
+
+
 def test_resumen_de_un_cliente_que_no_existe_da_404(http, base):
     base()
     assert _pedir(http, "get", "/api/agentes/clientes/8/resumen", None, CLAVE).status_code == 404

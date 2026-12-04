@@ -17,7 +17,9 @@ import hashlib
 import hmac
 import json
 import logging
+import re
 import time
+import unicodedata
 from contextlib import contextmanager
 from datetime import date, datetime
 
@@ -396,6 +398,57 @@ WHERE l.cliente_id = %(cliente)s ORDER BY l.inicio DESC NULLS LAST, l.id DESC LI
 
 _SQL_ONBOARDING = f'SELECT respondido_en, ficha_json FROM "{S}"."cerebro_onboarding" WHERE cliente_id = %(cliente)s'
 
+# Si el cerebro todavía no leyó su formulario (o lo llenó con otro mail), se busca en el momento.
+_SQL_MAILS_CLIENTE = "SELECT email, emails_json FROM clients.clientes WHERE id = %(cliente)s"
+_SQL_FORMULARIOS = """SELECT DISTINCT ON (s.id) s.client_name AS nombre, lower(coalesce(s.client_email, '')) AS mail,
+  f.form_data, f.submitted_at FROM onboarding.sessions s JOIN onboarding.forms f ON f.session_id = s.id
+ORDER BY s.id, f.submitted_at DESC NULLS LAST"""
+_SOBRAN = {"y", "e", "de", "del", "la", "las", "los", "el"}
+
+
+def _palabras(nombre) -> set[str]:
+    t = unicodedata.normalize("NFD", str(nombre or "").lower())
+    t = "".join(ch for ch in t if not unicodedata.combining(ch))
+    return {w for w in re.split(r"[^a-z0-9ñ]+", t) if len(w) > 1 and w not in _SOBRAN}
+
+
+def formulario_de(nombre, mails: set[str], formularios: list[dict]) -> dict | None:
+    """El formulario de onboarding del cliente: primero por cualquiera de sus mails; si no, por el nombre, solo si
+    hay uno solo que encaja (mismo nombre, o todas las palabras de uno dentro del otro, con al menos dos)."""
+    por_mail = [f for f in formularios if f["mail"] and f["mail"] in mails]
+    if por_mail:
+        return max(por_mail, key=lambda f: f["submitted_at"] or datetime.min)
+    suyo = _palabras(nombre)
+    if len(suyo) < 2:
+        return None
+    parecidos = []
+    for f in formularios:
+        otro = _palabras(f["nombre"])
+        if len(otro) >= 2 and (suyo <= otro or otro <= suyo):
+            parecidos.append(f)
+    return parecidos[0] if len(parecidos) == 1 else None
+
+
+def _onboarding_en_vivo(cur, cliente_id: int, nombre) -> dict | None:
+    from src.services.cerebro_onboarding import ficha_de
+
+    fila = next(iter(_filas(cur, _SQL_MAILS_CLIENTE, {"cliente": cliente_id})), None) or {}
+    mails = {str(fila.get("email") or "").strip().lower()}
+    try:
+        extra = json.loads(fila.get("emails_json") or "[]")
+        mails.update(str(e).strip().lower() for e in extra if isinstance(e, str))
+    except (TypeError, ValueError):
+        pass
+    mails.discard("")
+    f = formulario_de(nombre, mails, _filas(cur, _SQL_FORMULARIOS))
+    if not f:
+        return None
+    respuestas = f["form_data"]
+    if isinstance(respuestas, str):
+        respuestas = _json(respuestas)
+    ficha = ficha_de(respuestas) if isinstance(respuestas, dict) else {}
+    return {"respondido_en": f["submitted_at"], "ficha": ficha} if ficha else None
+
 
 def resumen_cliente(agente: dict, cliente_id: int, mensajes: int, llamadas: int) -> dict:
     plata = ve_plata(agente)
@@ -410,6 +463,12 @@ def resumen_cliente(agente: dict, cliente_id: int, mensajes: int, llamadas: int)
         chat = _mensajes(cur, canal["id"], mensajes) if canal else []
         lista_llamadas = _filas(cur, _SQL_LLAMADAS, {**p, "limite": llamadas})
         onboarding = next(iter(_filas(cur, _SQL_ONBOARDING, p)), None)
+        en_vivo = None
+        if not onboarding:
+            try:
+                en_vivo = _onboarding_en_vivo(cur, cliente_id, cliente.get("nombre"))
+            except psycopg2.Error:
+                logger.exception("No se pudo buscar el formulario de onboarding del cliente %s", cliente_id)
     if not plata:
         for c in _COLUMNAS_PLATA:
             cliente.pop(c, None)
@@ -425,9 +484,9 @@ def resumen_cliente(agente: dict, cliente_id: int, mensajes: int, llamadas: int)
         "mensajes": chat,
         "llamadas": [_limpio(f) for f in lista_llamadas],
         "onboarding": {
-            "respondido": onboarding is not None,
-            "respondido_en": _iso(onboarding["respondido_en"]) if onboarding else None,
-            "ficha": _json(onboarding["ficha_json"]) if onboarding else None,
+            "respondido": onboarding is not None or en_vivo is not None,
+            "respondido_en": _iso(onboarding["respondido_en"]) if onboarding else _iso(en_vivo["respondido_en"]) if en_vivo else None,
+            "ficha": _json(onboarding["ficha_json"]) if onboarding else en_vivo["ficha"] if en_vivo else None,
         },
     }
 
