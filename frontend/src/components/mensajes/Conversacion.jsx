@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import EquipoApilado from './EquipoApilado'
 import { ordenarEquipo } from '../../utils/equipo'
-import { borrarMensaje, buscarEnCanal, editarMensaje, reaccionar, enviarMensaje, fetchEnviarComo, fetchEquipoChat, fetchMensajes, fetchParticipantes, marcarLeido, marcarSugerenciaEnviada, marcarSugerenciaUsada, pedirSugerencia, subirAdjunto, tildarMensaje } from '../../api/mensajes'
+import { borrarMensaje, buscarEnCanal, editarMensaje, reaccionar, enviarMensaje, fetchEnviarComo, fetchEquipoChat, fetchMensajes, fetchParticipantes, marcarLeido, marcarSugerenciaEnviada, marcarSugerenciaUsada, pedirSugerencia, subirAdjunto, supportMensaje, tildarMensaje } from '../../api/mensajes'
 import { fetchVoz } from '../../api/cuenta'
 import { useAuth } from '../../context/AuthContext'
 import { useMensajeria } from '../../context/MensajeriaContext'
@@ -447,6 +447,8 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
           setMensajes((m) => m.map((x) => (x.id === ev.mensaje.id ? ev.mensaje : x)))
         } else if (ev.tipo === 'tildes' && ev.canal_id === canalId) {
           setMensajes((m) => m.map((x) => (x.id === ev.mensaje_id ? { ...x, tildes: ev.tildes } : x)))
+        } else if (ev.tipo === 'supports' && ev.canal_id === canalId) {
+          setMensajes((m) => m.map((x) => (x.id === ev.mensaje_id ? { ...x, supports: ev.supports } : x)))
         } else if (ev.tipo === 'reacciones' && ev.canal_id === canalId) {
           setMensajes((m) => m.map((x) => (x.id === ev.mensaje_id ? { ...x, reacciones: ev.reacciones } : x)))
         } else if (ev.tipo === 'borrado' && ev.mensaje.canal_id === canalId) {
@@ -1135,6 +1137,20 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
     }
   }
 
+  // Support: alguien del equipo respondió el renglón por el responsable. El tilde del renglón no se toca.
+  async function supportRenglon(mensajeId, clave, persona, activo) {
+    const cambiar = (supports) => setMensajes((m) => m.map((x) => (x.id === mensajeId ? { ...x, supports } : x)))
+    const antes = mensajesRef.current.find((x) => x.id === mensajeId)?.supports || []
+    const resto = antes.filter((s) => !(s.clave === clave && s.admin_id === persona.id))
+    cambiar(activo ? [...resto, { clave, admin_id: persona.id, nombre: persona.nombre }] : resto)
+    try {
+      const r = await supportMensaje(mensajeId, clave, persona.id, activo)
+      cambiar(r.supports)
+    } catch {
+      cambiar(antes)
+    }
+  }
+
   async function guardarEdicion(m, nuevo, menciones = []) {
     const limpio = conEmojis(nuevo.trim())
     setEditando(null)
@@ -1455,7 +1471,7 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
                       />
                     ) : (
                       <>
-                        {m.texto ? <TextoMensaje texto={m.texto} nombres={nombresEquipo} personas={personasChat} yo={meNombra(m) ? miPrimerNombre : null} canales={canales} onAbrirCanal={onAbrirCanal} secciones={esUpdates} tildes={m.tildes} onTildar={esUpdates && isEquipo ? (clave, hecho) => tildarRenglon(m.id, clave, hecho) : undefined} clienteId={isEquipo ? item?.cliente?.id ?? null : null} /> : null}
+                        {m.texto ? <TextoMensaje texto={m.texto} nombres={nombresEquipo} personas={personasChat} yo={meNombra(m) ? miPrimerNombre : null} canales={canales} onAbrirCanal={onAbrirCanal} secciones={esUpdates} tildes={m.tildes} onTildar={esUpdates && isEquipo ? (clave, hecho) => tildarRenglon(m.id, clave, hecho) : undefined} supports={m.supports} equipo={equipo} onSupport={esUpdates && isEquipo ? (clave, persona, activo) => supportRenglon(m.id, clave, persona, activo) : undefined} clienteId={isEquipo ? item?.cliente?.id ?? null : null} /> : null}
                         <Enlaces texto={m.texto} />
                         <Adjuntos adjuntos={m.adjuntos} alCargar={bajarSiEstabaAbajo} />
                       </>

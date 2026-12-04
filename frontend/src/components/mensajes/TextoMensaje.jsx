@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { conEmojis } from '../../utils/emojis'
 import { normal } from '../../utils/mensajes'
 import { nombreVisible } from '../../utils/canales'
@@ -97,7 +97,7 @@ function hrefPara(url, clienteId) {
   }
 }
 
-export default function TextoMensaje({ texto, nombres, personas, yo, canales, onAbrirCanal, secciones = false, tildes = [], onTildar, clienteId = null }) {
+export default function TextoMensaje({ texto, nombres, personas, yo, canales, onAbrirCanal, secciones = false, tildes = [], onTildar, supports = [], equipo = [], onSupport, clienteId = null }) {
   const limpio = conEmojis(texto)
   const linea = (t) => <Linea texto={t} nombres={nombres} personas={personas} yo={yo} canales={canales} onAbrirCanal={onAbrirCanal} clienteId={clienteId} />
   if (!secciones || !/(^|\n)@/.test(limpio)) return <p className="msj-texto">{linea(limpio)}</p>
@@ -105,6 +105,7 @@ export default function TextoMensaje({ texto, nombres, personas, yo, canales, on
   // update y cambia el contador o el ícono, lo tildado sigue tildado.
   const parrafos = texto.split(/\n{2,}/)
   const hechos = new Set(tildes.map(nucleo))
+  const supportsDe = (clave) => (supports || []).filter((x) => nucleo(x.clave) === clave)
   return (
     <div className="msj-texto msj-texto--secciones">
       {parrafos.map((par, i) => {
@@ -121,18 +122,15 @@ export default function TextoMensaje({ texto, nombres, personas, yo, canales, on
           <div key={i} className="msj-texto__bloque">
             <div>{linea(conEmojis(cabeza))}</div>
             {orden.map((x) => (
-              <div key={x.clave} className={`msj-texto__item${x.hecho ? ' is-hecho' : ''}`}>
-                <span>{linea(conEmojis(x.hecho ? comoHecho(x.r) : x.r))}</span>
-                {onTildar ? (
-                  <input
-                    type="checkbox"
-                    className="msj-tilde"
-                    checked={x.hecho}
-                    onChange={(e) => onTildar(x.clave, e.target.checked)}
-                    aria-label={x.hecho ? 'Marcar como pendiente' : 'Marcar como hecho'}
-                  />
-                ) : null}
-              </div>
+              <Renglon
+                key={x.clave}
+                x={x}
+                texto={linea(conEmojis(x.hecho ? comoHecho(x.r) : x.r))}
+                onTildar={onTildar}
+                supports={supportsDe(x.clave)}
+                equipo={equipo}
+                onSupport={onSupport}
+              />
             ))}
           </div>
         )
@@ -141,6 +139,87 @@ export default function TextoMensaje({ texto, nombres, personas, yo, canales, on
   )
 }
 
+
+// Un renglón de un update: su tilde y, debajo, los supports (quién lo respondió por el responsable), cada uno con
+// su subcheck en verde. Click derecho (o el botón que aparece al pasar) abre el menú para marcar un support.
+function Renglon({ x, texto, onTildar, supports, equipo, onSupport }) {
+  const [menu, setMenu] = useState(false)
+  const caja = useRef(null)
+  useEffect(() => {
+    if (!menu) return undefined
+    const fuera = (e) => !caja.current?.contains(e.target) && setMenu(false)
+    const tecla = (e) => e.key === 'Escape' && setMenu(false)
+    document.addEventListener('mousedown', fuera)
+    document.addEventListener('keydown', tecla)
+    return () => {
+      document.removeEventListener('mousedown', fuera)
+      document.removeEventListener('keydown', tecla)
+    }
+  }, [menu])
+  const marcados = new Set(supports.map((s) => s.admin_id))
+  return (
+    <div ref={caja} className="msj-renglon">
+      <div
+        className={`msj-texto__item${x.hecho ? ' is-hecho' : ''}`}
+        onContextMenu={onSupport ? (e) => { e.preventDefault(); setMenu(true) } : undefined}
+      >
+        <span>{texto}</span>
+        {onSupport ? (
+          <button type="button" className="msj-support-btn" onClick={() => setMenu((v) => !v)} aria-label="Support" title="Support">
+            Support
+          </button>
+        ) : null}
+        {onTildar ? (
+          <input
+            type="checkbox"
+            className="msj-tilde"
+            checked={x.hecho}
+            onChange={(e) => onTildar(x.clave, e.target.checked)}
+            aria-label={x.hecho ? 'Marcar como pendiente' : 'Marcar como hecho'}
+          />
+        ) : null}
+      </div>
+      {supports.map((s) => (
+        <div key={s.admin_id} className="msj-support">
+          <span aria-hidden="true">↳</span>
+          <input
+            type="checkbox"
+            className="msj-tilde msj-tilde--support"
+            checked
+            disabled={!onSupport}
+            onChange={() => onSupport?.(x.clave, { id: s.admin_id, nombre: s.nombre }, false)}
+            aria-label={`Sacar el support de ${s.nombre}`}
+            title="Sacar el support"
+          />
+          <span>Support · {primerNombreDe(s.nombre)}</span>
+        </div>
+      ))}
+      {menu ? (
+        <div className="msj-support-menu" role="menu">
+          <div className="msj-support-menu__titulo">Support — ¿quién lo respondió?</div>
+          {equipo.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              role="menuitemcheckbox"
+              aria-checked={marcados.has(p.id)}
+              className={marcados.has(p.id) ? 'is-on' : undefined}
+              onClick={() => {
+                onSupport(x.clave, p, !marcados.has(p.id))
+                setMenu(false)
+              }}
+            >
+              <span>{p.nombre}</span>
+              {marcados.has(p.id) ? <span aria-hidden="true">✓</span> : null}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+const primerNombreDe = (n) => (n || '').trim().split(/\s+/)[0]
 
 function Linea({ texto, nombres, personas, yo, canales, onAbrirCanal, clienteId }) {
   const partes = texto.split(URL)

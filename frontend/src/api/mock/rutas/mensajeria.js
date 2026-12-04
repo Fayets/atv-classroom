@@ -323,6 +323,18 @@ export const rutas = [
     m.tildes = b.hecho ? [...m.tildes.filter((t) => t !== renglon), renglon] : m.tildes.filter((t) => t !== renglon)
     return json({ mensaje_id: m.id, canal_id: m.canal_id, tildes: m.tildes })
   }],
+  ['PUT', /^\/api\/mensajes\/(\d+)\/supports$/, ([, id], opciones) => {
+    if (!esEquipo(opciones)) return prohibido('Solo el equipo de ATV marca supports.')
+    const m = buscarMensaje(id)
+    if (!m || m.borrado || !canalVisible(opciones, m.canal_id)) return sinMensaje()
+    const b = cuerpo(opciones)
+    const clave = String(b.clave || '').trim()
+    if (!clave || !(m.texto || '').includes(clave)) return error('Ese renglón no está en el mensaje.')
+    const persona = EQUIPO.find((a) => a.id === b.admin_id)
+    const resto = (m.supports || []).filter((x) => !(x.clave === clave && x.admin_id === b.admin_id))
+    m.supports = b.activo ? [...resto, { clave, admin_id: b.admin_id, nombre: persona?.nombre || "Equipo" }] : resto
+    return json({ mensaje_id: m.id, canal_id: m.canal_id, supports: m.supports })
+  }],
   ['GET', /^\/api\/mensajes\/(\d+)\/vistos$/, ([, id], opciones) => {
     if (!esEquipo(opciones)) return prohibido('Solo el equipo de ATV ve quién leyó un mensaje.')
     const m = buscarMensaje(id)

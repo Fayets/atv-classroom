@@ -17,7 +17,7 @@ from fastapi import HTTPException
 from pony.orm import db_session
 
 from src.db import DB_SCHEMA, db
-from src.models import Adjunto, Admin, Canal, ClienteExterno, LecturaCanal, Mencion, MensajeCanal, MensajeTilde, Reaccion
+from src.models import Adjunto, Admin, Canal, ClienteExterno, LecturaCanal, Mencion, MensajeCanal, MensajeSupport, MensajeTilde, Reaccion
 from src.storage import adjuntos as almacen
 from src.services.auth_service import _emails_del_cliente, _tiene_acceso, actualizar_plan_en_sesiones, es_equipo, ve_plata
 from src.services.cuenta_service import foto_de, fotos_de
@@ -264,6 +264,21 @@ def _tildes_de(mensaje_ids: list[int]) -> dict[int, list[str]]:
     return dict(por_mensaje)
 
 
+def _supports_de(mensaje_ids: list[int]) -> dict[int, list[dict]]:
+    """Los supports de varios updates: qué renglón, quién lo respondió por el responsable."""
+    if not mensaje_ids:
+        return {}
+    ids = ",".join(str(int(i)) for i in mensaje_ids)
+    por_mensaje: dict[int, list[dict]] = defaultdict(list)
+    filas = db.select(
+        f'SELECT s.mensaje_id, s.clave, s.admin_id, a.nombre FROM "{DB_SCHEMA}"."mensajes_supports" s '
+        f'LEFT JOIN "{DB_SCHEMA}"."admins" a ON a.id = s.admin_id WHERE s.mensaje_id IN ({ids}) ORDER BY s.id'
+    )
+    for mid, clave, admin_id, nombre in filas:
+        por_mensaje[int(mid)].append({"clave": clave, "admin_id": int(admin_id), "nombre": nombre or "Equipo"})
+    return dict(por_mensaje)
+
+
 def _autor(m, autores: _Autores) -> dict:
     """Quién escribió. En el historial de Discord manda el nombre que tenía allá (puede no tener cuenta)."""
     base = autores.de(m.autor_tipo, m.autor_id)
@@ -277,7 +292,7 @@ def _autor(m, autores: _Autores) -> dict:
     return base
 
 
-def _mensaje_dict(m: MensajeCanal, autores: _Autores, adjuntos: dict[int, list[dict]] | None = None, reacciones: dict[int, list[dict]] | None = None, menciones: dict[int, list[int]] | None = None, tildes: dict[int, list[str]] | None = None) -> dict:
+def _mensaje_dict(m: MensajeCanal, autores: _Autores, adjuntos: dict[int, list[dict]] | None = None, reacciones: dict[int, list[dict]] | None = None, menciones: dict[int, list[int]] | None = None, tildes: dict[int, list[str]] | None = None, supports: dict[int, list[dict]] | None = None) -> dict:
     respuesta = None
     if m.respuesta_a:
         original = MensajeCanal.get(id=m.respuesta_a)
@@ -301,6 +316,7 @@ def _mensaje_dict(m: MensajeCanal, autores: _Autores, adjuntos: dict[int, list[d
         "origen": "discord" if m.id < 0 else None,
         "menciones": (menciones if menciones is not None else _menciones_de([m.id])).get(m.id, []),
         "tildes": [] if m.borrado else (tildes if tildes is not None else _tildes_de([m.id])).get(m.id, []),
+        "supports": [] if m.borrado else (supports if supports is not None else _supports_de([m.id])).get(m.id, []),
     }
 
 
@@ -714,9 +730,10 @@ class MensajeriaServices:
             reacciones = _reacciones_de([m.id for m in lista], autores)
             menciones = _menciones_de([m.id for m in lista])
             tildes = _tildes_de([m.id for m in lista])
+            supports = _supports_de([m.id for m in lista])
             salida = []
             for m in lista:
-                salida.append(_mensaje_dict(m, autores, adjuntos, reacciones, menciones, tildes))
+                salida.append(_mensaje_dict(m, autores, adjuntos, reacciones, menciones, tildes, supports))
             return {
                 "canal": {"id": canal.id, "tipo": canal.tipo, "nombre": canal.nombre, "descripcion": canal.descripcion},
                 "mensajes": salida,
@@ -981,6 +998,30 @@ class MensajeriaServices:
                     t.delete()
             db.flush()
             evento = {"mensaje_id": mid, "canal_id": m.canal.id, "tildes": _tildes_de([mid]).get(mid, [])}
+            return evento, _info(m.canal)
+
+    def support(self, sesion: dict, mensaje_id: int, clave: str, admin_id: int, activo: bool) -> tuple[dict, dict]:
+        """Anota (o saca) que alguien del equipo respondió un renglón por el responsable. No toca el tilde."""
+        if not es_equipo(sesion) or sesion.get("miembro_id"):
+            raise HTTPException(status_code=403, detail="Solo el equipo de ATV marca supports.")
+        clave = clave.strip()
+        with db_session:
+            m = MensajeCanal.get(id=mensaje_id)
+            if m is None or m.borrado or not _ve(sesion, _info(m.canal)):
+                raise HTTPException(status_code=404, detail="Mensaje no encontrado.")
+            if not clave or clave not in (m.texto or ""):
+                raise HTTPException(status_code=422, detail="Ese renglón no está en el mensaje.")
+            quien = Admin.get(id=admin_id)
+            if quien is None or not quien.activo:
+                raise HTTPException(status_code=422, detail="Esa persona no está en el equipo.")
+            mid = m.id
+            ya = MensajeSupport.get(mensaje_id=mid, clave=clave, admin_id=admin_id)
+            if activo and ya is None:
+                MensajeSupport(mensaje_id=mid, canal_id=m.canal.id, clave=clave, admin_id=admin_id, marcado_por=sesion["usuario_id"])
+            elif not activo and ya is not None:
+                ya.delete()
+            db.flush()
+            evento = {"mensaje_id": mid, "canal_id": m.canal.id, "supports": _supports_de([mid]).get(mid, [])}
             return evento, _info(m.canal)
 
     @staticmethod

@@ -843,6 +843,22 @@ class MensajeTilde(db.Entity):
     composite_key(mensaje_id, clave)
 
 
+class MensajeSupport(db.Entity):
+    """Alguien del equipo que respondió por el responsable un renglón de un update (#updates). Ej: la consulta de
+    ads es de Juampi y la contesta Franco. Lo marca Mauri; el renglón sigue sin tildar hasta que se resuelva."""
+
+    _table_ = (DB_SCHEMA, "mensajes_supports")
+
+    id = PrimaryKey(int, auto=True)
+    mensaje_id = Required(int, index=True)
+    canal_id = Required(int)
+    clave = Required(str, 600)  # la misma clave que el tilde
+    admin_id = Required(int)  # quién dio el support
+    marcado_por = Required(int)  # quién lo anotó (Mauri)
+    creado_en = Required(datetime, default=datetime.utcnow)
+    composite_key(mensaje_id, clave, admin_id)
+
+
 class UpdateRenglon(db.Entity):
     """Un renglón de un update de #updates, desarmado para que el cerebro aprenda cómo lo arma Mauri: a quién se
     lo asigna, de qué cliente, qué tipo de cosa, cuánta urgencia le pone y qué mensaje del cliente lo originó.

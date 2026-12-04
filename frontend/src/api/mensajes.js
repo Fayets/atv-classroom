@@ -165,6 +165,10 @@ export function tildarMensaje(mensajeId, clave, hecho) {
   return request(`/api/mensajes/${mensajeId}/tildes`, { method: 'PUT', body: JSON.stringify({ clave, hecho }) })
 }
 
+export function supportMensaje(mensajeId, clave, adminId, activo) {
+  return request(`/api/mensajes/${mensajeId}/supports`, { method: 'PUT', body: JSON.stringify({ clave, admin_id: adminId, activo }) })
+}
+
 export function fetchVistos(mensajeId) {
   return request(`/api/mensajes/${mensajeId}/vistos`)
 }

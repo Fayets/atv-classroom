@@ -55,6 +55,12 @@ class ReaccionCuerpo(BaseModel):
     emoji: str = Field(min_length=1, max_length=16)
 
 
+class SupportCuerpo(BaseModel):
+    clave: str = Field(min_length=1, max_length=600)
+    admin_id: int
+    activo: bool
+
+
 class TildeCuerpo(BaseModel):
     clave: str = Field(min_length=1, max_length=600)
     hecho: bool
@@ -390,6 +396,13 @@ async def reaccionar(mensaje_id: int, body: ReaccionCuerpo, sesion: dict = Depen
 async def tildar(mensaje_id: int, body: TildeCuerpo, sesion: dict = Depends(sesion_mensajes)):
     evento, canal = await run_in_threadpool(service.tildar, sesion, mensaje_id, body.clave, body.hecho)
     await hub.emitir({"tipo": "tildes", **evento}, canal)
+    return evento
+
+
+@router.put("/{mensaje_id}/supports")
+async def support(mensaje_id: int, body: SupportCuerpo, sesion: dict = Depends(sesion_mensajes)):
+    evento, canal = await run_in_threadpool(service.support, sesion, mensaje_id, body.clave, body.admin_id, body.activo)
+    await hub.emitir({"tipo": "supports", **evento}, canal)
     return evento
 
 
