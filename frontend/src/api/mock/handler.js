@@ -13,6 +13,7 @@ import { rutas as rutasAdmin } from './rutas/admin'
 import { rutas as rutasCarpetas } from './rutas/carpetas'
 import { cambiosCuenta, dispositivosCerrados, rutas as rutasInicio, vozElegida } from './rutas/inicio'
 import { rutas as rutasMensajeria } from './rutas/mensajeria'
+import { rutas as rutasAvisos } from './rutas/avisos'
 
 let proximoId = 9000
 
@@ -278,7 +279,7 @@ const RUTAS = [
 ]
 
 // Las de este archivo primero; después las de cada área (rutas/*.js).
-const TODAS = [...RUTAS, ...rutasInicio, ...rutasAdmin, ...rutasCarpetas, ...rutasMensajeria]
+const TODAS = [...RUTAS, ...rutasInicio, ...rutasAdmin, ...rutasCarpetas, ...rutasMensajeria, ...rutasAvisos]
 
 const avisadas = new Set()
 

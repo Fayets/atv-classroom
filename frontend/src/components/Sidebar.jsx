@@ -29,6 +29,7 @@ const I = {
   roadmap: <><path d="M5 19c3-1 3-6 7-7s4-6 7-7" /><circle cx="5" cy="19" r="1.6" /><circle cx="19" cy="5" r="1.6" /></>,
   tools: <path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-3-1-1-3z" />,
   mensajes: <path d="M5 6h14v10H9l-4 3z" />,
+  avisos: <><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20a2 2 0 0 0 4 0" /></>,
   consultas: <><circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" /></>,
   cerebro: <><circle cx="12" cy="12" r="2.2" /><circle cx="5.5" cy="6.5" r="1.6" /><circle cx="18.5" cy="6.5" r="1.6" /><circle cx="6" cy="18" r="1.6" /><circle cx="18" cy="17.5" r="1.6" /><path d="M10.4 10.6 6.7 7.6M13.6 10.6l3.7-3M10.5 13.5 7.2 16.9M13.6 13.4l3.2 3.1" /></>,
   equipo: <><circle cx="9" cy="9" r="3" /><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5" /><circle cx="16.5" cy="8" r="2.4" /><path d="M16 13.2c2.3 0 4 1.2 4.5 3.8" /></>,
@@ -180,7 +181,7 @@ export default function Sidebar() {
           [
             ['/consultas', 'Consultas', 'consultas'],
             ...(isAdmin
-              ? [['/admin/cerebro', 'Cerebro', 'cerebro'], ['/admin/equipo', 'Equipo', 'equipo'], ['/admin', 'Módulos', 'modulos', null, true]]
+              ? [['/admin/cerebro', 'Cerebro', 'cerebro'], ['/admin/equipo', 'Equipo', 'equipo'], ['/admin/avisos', 'Avisos', 'avisos'], ['/admin', 'Módulos', 'modulos', null, true]]
               : []),
           ],
         ],

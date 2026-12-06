@@ -859,6 +859,77 @@ class MensajeSupport(db.Entity):
     composite_key(mensaje_id, clave, admin_id)
 
 
+class AvisoPersona(db.Entity):
+    """Los avisos por WhatsApp de una persona del equipo: su número (aparte del perfil), si lo verificó, si
+    aceptó recibirlos, si los pausó, y el estado de su lista de pendientes de #updates para no mandar de más:
+    la última versión estable (pasados los minutos de espera tras una edición) y cuándo le llegó el último."""
+
+    _table_ = (DB_SCHEMA, "avisos_personas")
+
+    admin_id = PrimaryKey(int)
+    whatsapp = Optional(str, nullable=True)  # solo dígitos, con código de país
+    estado = Required(str, default="desconectado")  # desconectado | sin_verificar | conectado | invalido
+    codigo_hash = Optional(str, nullable=True)
+    codigo_vence = Optional(datetime, nullable=True)
+    codigo_intentos = Required(int, default=0)
+    verificado_en = Optional(datetime, nullable=True)
+    acepta = Required(bool, default=False)
+    pausado = Required(bool, default=False)
+    candidata_hash = Optional(str, nullable=True)  # la lista como está ahora
+    candidata_en = Optional(datetime, nullable=True)  # desde cuándo está así (la espera tras editar)
+    estable_json = Optional(str, nullable=True)  # las claves que ya se pueden mandar
+    dia = Optional(str, nullable=True)  # "2026-12-06" en la zona de los avisos
+    envios_hoy = Required(int, default=0)
+    ultimo_envio_en = Optional(datetime, nullable=True)
+    estado_flujo = Optional(str, nullable=True)
+    actualizado_en = Required(datetime, default=datetime.utcnow)
+
+
+class AvisoAjustes(db.Entity):
+    """Plantillas y horarios de los avisos (una sola fila)."""
+
+    _table_ = (DB_SCHEMA, "avisos_ajustes")
+
+    id = PrimaryKey(int)
+    datos_json = Required(str)
+    actualizado_por = Optional(int, nullable=True)
+    actualizado_en = Required(datetime, default=datetime.utcnow)
+
+
+class AvisoEnvio(db.Entity):
+    """Un mensaje de WhatsApp de los avisos: el primero del día, un recordatorio o el código para verificar el
+    número. Lo manda el script del VPS por el número de Theo y avisa cómo le fue."""
+
+    _table_ = (DB_SCHEMA, "avisos_envios")
+
+    id = PrimaryKey(int, auto=True)
+    admin_id = Required(int, index=True)
+    tipo = Required(str)  # primero | recordatorio | codigo
+    clave = Required(str)  # "2026-12-06:2": el segundo del día; evita mandar dos veces el mismo
+    destino = Required(str)
+    texto = Optional(str, nullable=True)
+    items_json = Optional(str, nullable=True)  # las claves de los renglones que llevó
+    cantidad = Required(int, default=0)
+    estado = Required(str, default="pendiente")  # pendiente | enviando | enviado | fallido | cancelado
+    intentos = Required(int, default=0)
+    error = Optional(str, nullable=True)
+    creado_en = Required(datetime, default=datetime.utcnow)
+    enviado_en = Optional(datetime, nullable=True)
+    composite_key(admin_id, clave)
+
+
+class AvisoEvento(db.Entity):
+    """Cuándo se prendió, se frenó o se reanudó el aviso de alguien (y por qué)."""
+
+    _table_ = (DB_SCHEMA, "avisos_eventos")
+
+    id = PrimaryKey(int, auto=True)
+    admin_id = Required(int, index=True)
+    evento = Required(str)
+    detalle = Optional(str, nullable=True)
+    creado_en = Required(datetime, default=datetime.utcnow)
+
+
 class UpdateRenglon(db.Entity):
     """Un renglón de un update de #updates, desarmado para que el cerebro aprenda cómo lo arma Mauri: a quién se
     lo asigna, de qué cliente, qué tipo de cosa, cuánta urgencia le pone y qué mensaje del cliente lo originó.

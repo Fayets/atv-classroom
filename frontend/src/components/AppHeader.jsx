@@ -28,6 +28,7 @@ function BotonMenu() {
 const SECCIONES = [
   ['/admin/cerebro', 'Cerebro'],
   ['/admin/equipo', 'Equipo'],
+  ['/admin/avisos', 'Avisos'],
   ['/admin', 'Módulos'],
   ['/classroom', null], // Material (cliente) o Classroom (equipo)
   ['/roadmap', 'Roadmap'],
@@ -190,6 +191,7 @@ export default function AppHeader() {
           ? [
               ['/admin/cerebro', 'Cerebro'],
               ['/admin/equipo', 'Equipo'],
+              ['/admin/avisos', 'Avisos'],
               ['/admin', 'Módulos', null, true],
             ]
           : []),

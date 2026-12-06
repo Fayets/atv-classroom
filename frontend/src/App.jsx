@@ -29,6 +29,7 @@ import VigiaPantalla from './components/VigiaPantalla'
 import AdminPage from './pages/AdminPage'
 import CerebroPage from './pages/CerebroPage'
 import EquipoPage from './pages/EquipoPage'
+import AvisosPage from './pages/AvisosPage'
 import FrentePage from './pages/FrentePage'
 import HomePage from './pages/HomePage'
 import LeveragePage from './pages/LeveragePage'
@@ -141,6 +142,14 @@ function AppRoutes() {
           element={
             <AdminRoute>
               <CerebroPage />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/avisos"
+          element={
+            <AdminRoute>
+              <AvisosPage />
             </AdminRoute>
           }
         />

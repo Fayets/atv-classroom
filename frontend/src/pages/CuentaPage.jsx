@@ -9,6 +9,7 @@ import VozTab from '../components/cuenta/VozTab'
 import Credencial from '../components/cuenta/Credencial'
 import { NotificacionesCuenta } from '../components/Notificaciones'
 import FathomCuenta from '../components/cuenta/FathomCuenta'
+import WhatsappAvisos from '../components/cuenta/WhatsappAvisos'
 import { useAuth } from '../context/AuthContext'
 import '../styles/cuenta.css'
 import '../styles/cuenta-rediseno.css'
@@ -144,6 +145,11 @@ export default function CuentaPage() {
                 {esEquipo ? (
                   <Tarjeta titulo="Fathom" icono="fathom" bajada="Tus llamadas grabadas, conectadas al classroom.">
                     <FathomCuenta />
+                  </Tarjeta>
+                ) : null}
+                {esEquipo ? (
+                  <Tarjeta titulo="WhatsApp para avisos" icono="notificaciones" bajada="Tus pendientes de #updates, hasta que los tildes.">
+                    <WhatsappAvisos />
                   </Tarjeta>
                 ) : null}
                 {esEquipo && c.rol === 'admin' ? (

@@ -112,6 +112,7 @@ html .cuenta-root .cuenta-boton { padding: 9px 16px; border-radius: 999px; backg
 html .cuenta-root .cuenta-boton:hover:not(:disabled) { filter: brightness(1.07); }
 html .cuenta-root .cuenta-boton:active:not(:disabled) { transform: scale(0.97); }
 html .cuenta-root .cuenta-boton.is-suave { background: transparent; box-shadow: inset 0 0 0 1px var(--c-linea-2); color: var(--c-ink-2); }
+html .cuenta-root .cuenta-boton.is-peligro { background: transparent; color: var(--c-rojo); padding-left: 0; padding-right: 0; }
 
 /* ---------- Tu plan: la línea del programa ---------- */
 .cta-plan__arriba { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }

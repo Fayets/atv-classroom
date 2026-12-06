@@ -1,0 +1,45 @@
+.av-main { max-width: 1180px; display: flex; flex-direction: column; gap: 18px; }
+.av-cabeza { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+.av-cabeza .admin-page__title { margin: 0 0 4px; }
+.av-gris { color: var(--text-secondary, #8f8c85); font-size: 14px; margin: 0; }
+.av-pestanas { display: flex; gap: 4px; border-bottom: 1px solid var(--border, rgba(127, 127, 127, 0.2)); }
+.av-pestanas button { font: inherit; font-size: 14px; padding: 10px 14px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--text-secondary, #8f8c85); cursor: pointer; }
+.av-pestanas button.is-on { color: inherit; font-weight: 600; border-bottom-color: #c23b33; }
+.av-caja { border: 1px solid var(--border, rgba(127, 127, 127, 0.2)); border-radius: 14px; background: var(--surface, transparent); }
+.av-tabla { overflow-x: auto; }
+.av-tabla table { width: 100%; border-collapse: collapse; }
+.av-tabla th { font-size: 12px; font-weight: 600; text-align: left; color: var(--text-secondary, #8f8c85); padding: 10px 14px; border-bottom: 1px solid var(--border, rgba(127, 127, 127, 0.2)); white-space: nowrap; }
+.av-tabla td { font-size: 14px; padding: 12px 14px; border-bottom: 1px solid var(--border, rgba(127, 127, 127, 0.12)); white-space: nowrap; }
+.av-tabla tr:last-child td { border-bottom: 0; }
+.av-nombre { font-weight: 600; }
+.av-num { font-weight: 700; font-variant-numeric: tabular-nums; }
+.av-num.is-cero { font-weight: 400; color: var(--text-secondary, #8f8c85); }
+.av-chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+.av-chip.is-ok { background: rgba(52, 168, 83, 0.14); color: #2e8b47; }
+.av-chip.is-espera { background: rgba(230, 160, 30, 0.16); color: #9a6200; }
+.av-chip.is-mal { background: rgba(194, 59, 51, 0.13); color: #b8342c; }
+.av-chip.is-gris { background: rgba(127, 127, 127, 0.14); color: var(--text-secondary, #6f6c66); }
+.av-mini { font-size: 12px; font-weight: 600; }
+.av-mini.is-ok, .av-estado.is-ok { color: #2e8b47; }
+.av-mini.is-espera, .av-estado.is-espera { color: #9a6200; }
+.av-mini.is-mal, .av-estado.is-mal { color: #b8342c; }
+.av-estado { font-weight: 600; white-space: normal !important; }
+.av-boton { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border, rgba(127, 127, 127, 0.3)); background: transparent; color: inherit; cursor: pointer; }
+.av-boton.is-rojo { border-color: #c23b33; color: #c23b33; }
+.av-boton.is-lleno { background: #c23b33; border-color: #c23b33; color: #fff; padding: 10px 18px; }
+.av-boton:disabled { opacity: 0.5; cursor: default; }
+.av-ajustes { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.av-ajustes h2 { margin: 0; font-size: 16px; font-weight: 700; }
+.av-ajustes label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-secondary, #6f6c66); }
+.av-ajustes textarea, .av-ajustes input { font: inherit; font-size: 14px; font-weight: 400; color: inherit; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border, rgba(127, 127, 127, 0.3)); background: transparent; }
+.av-ajustes textarea { resize: vertical; }
+.av-col { flex: 1 1 520px; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.av-grilla { flex: 1 1 360px; min-width: 0; padding: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.av-grilla h2, .av-dias, .av-guardar { grid-column: 1 / -1; }
+.av-dias { display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-secondary, #6f6c66); }
+.av-dias div { display: flex; flex-wrap: wrap; gap: 6px; }
+.av-dias button { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 11px; border-radius: 8px; border: 1px solid var(--border, rgba(127, 127, 127, 0.3)); background: transparent; color: inherit; cursor: pointer; }
+.av-dias button.is-on { background: #1d1d1f; border-color: #1d1d1f; color: #fff; }
+.av-guardar { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+.av-ayuda { margin: 0; font-size: 12px; color: var(--text-secondary, #8f8c85); line-height: 1.5; }
+.av-error { color: #b8342c; margin: 0; }
