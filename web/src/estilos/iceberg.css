@@ -1,0 +1,90 @@
+/* ============ 06 · Iceberg ============ */
+.iceberg { overflow: hidden; padding-bottom: clamp(64px, 8vw, 110px); }
+.iceberg .titulo { max-width: 21ch; }
+
+.ib-escenario { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(330px, 420px); align-items: center; width: 100%; max-width: 1440px; min-height: clamp(580px, 50vw, 720px); margin: clamp(24px, 3vw, 40px) auto 0; padding-right: var(--margen); }
+.ib-lienzo { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 88%, transparent), linear-gradient(to right, transparent, #000 5%, #000 95%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 88%, transparent), linear-gradient(to right, transparent, #000 5%, #000 95%, transparent); mask-composite: intersect; }
+.ib-svg, .ib-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ib-canvas { opacity: 0; transition: opacity 1.1s ease; touch-action: pan-y; }
+.iceberg--3d .ib-canvas { opacity: 1; }
+.ib-svg { transition: opacity 1s ease 0.25s; }
+.iceberg--3d .ib-svg { opacity: 0; }
+.ib-svg-banda { fill: var(--rojo-vivo); opacity: 0; transition: opacity 0.6s; }
+.ib-svg-banda.activa { opacity: 0.3; }
+.ib-svg-estrato { stroke: rgba(200, 215, 230, 0.35); stroke-width: 0.02; }
+.ib-svg-agua { stroke: rgba(220, 230, 240, 0.7); stroke-width: 0.025; }
+
+/* conectores */
+.ib-conectores { position: absolute; left: 0; top: 0; z-index: 2; overflow: visible; pointer-events: none; }
+.ib-con path { fill: none; stroke: rgba(255, 255, 255, 0.2); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke 0.4s; }
+.ib-con.activa path { stroke: var(--rojo-vivo); stroke-width: 1.5; animation: ib-trazo 0.55s var(--ease) 0.05s both; }
+@keyframes ib-trazo { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .ib-con.activa path { animation: none; } }
+
+/* marcadores sobre el hielo (PC: puntos; celular: números) */
+.ib-marcadores { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.ib-marca { position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.75); box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1); opacity: 0; cursor: pointer; pointer-events: auto; transition: background-color 0.3s, box-shadow 0.3s, opacity 0.4s; }
+.ib-marca span { display: none; }
+.ib-marca.activa { background: var(--rojo-vivo); box-shadow: 0 0 0 6px rgba(224, 83, 63, 0.24), 0 0 24px rgba(224, 83, 63, 0.75); }
+
+/* rótulos (PC) */
+.ib-rotulos { position: relative; z-index: 4; grid-column: 2; display: grid; gap: 4px; padding-block: 24px; }
+.ib-rotulo button { position: relative; display: grid; gap: 4px; width: 100%; padding: 14px 18px 14px 34px; border: 0; border-radius: 16px; background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; transition: background-color 0.4s; }
+.ib-rotulo button:hover { background: rgba(255, 255, 255, 0.03); }
+.ib-rotulo.activa button { background: rgba(255, 255, 255, 0.05); }
+.ib-punto { position: absolute; left: 12px; top: 22px; width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.4); transition: background-color 0.3s, box-shadow 0.3s; }
+.ib-rotulo.activa .ib-punto { background: var(--rojo-vivo); box-shadow: 0 0 0 4px rgba(224, 83, 63, 0.22); }
+.ib-rotulo-cab { display: flex; gap: 10px; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gris-claro); white-space: nowrap; }
+.ib-n { color: var(--gris); }
+.activa .ib-n { color: var(--rojo-vivo); }
+.ib-cifra { font-size: clamp(30px, 2.9vw, 42px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.02; color: #f4f1ec; opacity: 0.5; transition: opacity 0.4s; white-space: nowrap; }
+.ib-cifra--tx { font-size: clamp(20px, 1.7vw, 24px); letter-spacing: -0.02em; line-height: 1.15; white-space: normal; }
+.activa .ib-cifra { opacity: 1; }
+.ib-texto { max-width: 42ch; font-size: 14px; line-height: 1.45; color: var(--gris-claro); opacity: 0.5; transition: opacity 0.35s 0.08s; }
+.ib-texto b { color: #e8e3db; font-weight: 500; }
+.activa .ib-texto { opacity: 1; }
+.ib-caras { display: flex; margin-top: 6px; opacity: 0.55; transition: opacity 0.4s; }
+.activa .ib-caras { opacity: 1; }
+.ib-caras img { width: 26px; height: 26px; margin-left: -6px; border-radius: 50%; border: 2px solid var(--noche); object-fit: cover; }
+.ib-caras img:first-child { margin-left: 0; }
+
+/* tarjeta (celular) */
+.ib-tarjeta-env { display: none; }
+
+.ib-pie { display: flex; justify-content: flex-end; margin-top: 28px; }
+.ib-pausa { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 99px; border: 1px solid var(--linea-o); background: transparent; color: var(--gris-claro); font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+.ib-pausa:hover { border-color: rgba(255, 255, 255, 0.25); color: #fff; }
+.ib-pausa svg { width: 13px; height: 13px; }
+
+@media (max-width: 1100px) {
+  .ib-escenario { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); }
+  .ib-texto { font-size: 13.5px; }
+}
+
+/* ---------- celular y tablet vertical: composición propia ---------- */
+@media (max-width: 899px) {
+  .ib-escenario { display: block; height: min(122vw, 600px); min-height: 430px; padding: 0; }
+  .ib-lienzo { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 6%, #000 92%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 6%, #000 92%, transparent); }
+  .ib-rotulos { display: none; }
+  .ib-con path { display: none; }
+  .ib-con.activa path { display: block; }
+  /* marcadores: un punto con aro (sin números), del tamaño cómodo para el dedo */
+  .ib-marca { display: grid; place-items: center; width: 30px; height: 30px; margin: -15px 0 0 -15px; border: 1px solid rgba(255, 255, 255, 0.38); background: rgba(14, 13, 12, 0.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); box-shadow: none; }
+  .ib-marca::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); }
+  .ib-marca.activa { border-color: var(--rojo-vivo); background: var(--rojo-vivo); box-shadow: 0 0 0 6px rgba(224, 83, 63, 0.24), 0 0 22px rgba(224, 83, 63, 0.6); }
+  .ib-marca.activa::after { background: #fff; }
+  .ib-tarjeta-env { display: block; margin-top: 6px; }
+  /* las pestañas: puntitos (el activo se alarga en rojo), sin números */
+  .ib-pestanas { display: flex; justify-content: center; gap: 2px; }
+  .ib-pestanas button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .ib-pestanas button::before { content: ""; width: 8px; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.26); transition: width 0.3s var(--ease), background-color 0.3s; }
+  .ib-pestanas button.activa::before { width: 24px; background: var(--rojo-vivo); }
+  .ib-tarjetas { display: grid; margin-top: 14px; }
+  .ib-tarjeta { grid-area: 1 / 1; display: grid; justify-items: center; align-content: center; gap: 6px; padding: 22px 20px 24px; border-radius: 20px; border: 1px solid var(--linea-o); background: var(--grafito); text-align: center; opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
+  .ib-tarjeta.activa { opacity: 1; visibility: visible; transition: opacity 0.4s; }
+  .ib-tarjeta .ib-cifra, .ib-tarjeta .ib-texto, .ib-tarjeta .ib-caras { opacity: 1; }
+  .ib-tarjeta .ib-cifra { font-size: clamp(38px, 11vw, 48px); }
+  .ib-tarjeta .ib-cifra--tx { font-size: 22px; }
+  .ib-tarjeta .ib-texto { font-size: 14.5px; }
+  .ib-pie { justify-content: center; text-align: center; }
+}

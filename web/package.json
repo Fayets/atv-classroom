@@ -1,0 +1,28 @@
+{
+  "name": "atv-landing-03",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 5203 -H localhost",
+    "build": "next build",
+    "start": "npx --yes serve@14.2.4 out -l 5204",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "resenas": "node herramientas/redactar-resenas.mjs"
+  },
+  "dependencies": {
+    "next": "16.2.11",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "three": "^0.181.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.181.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.11",
+    "typescript": "^5"
+  }
+}
