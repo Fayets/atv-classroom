@@ -976,13 +976,11 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
       .filter((p) => normal(p.nombre) !== normal(user?.nombre || ''))
       .filter((p) => !q || normal(p.nombre).split(/\s+/).some((x) => x.startsWith(q)))
       .map((p) => ({ ...p, id: p.clave, esCliente: true }))
-    const lista = [
-      ...todos,
-      ...delCliente,
-      ...equipo
-        .filter((m) => m.id !== (isEquipo ? user?.usuario_id : null))
-        .filter((m) => !q || normal(m.nombre).split(/\s+/).some((p) => p.startsWith(q))),
-    ].slice(0, 7)
+    const delEquipo = equipo
+      .filter((m) => m.id !== (isEquipo ? user?.usuario_id : null))
+      .filter((m) => !q || normal(m.nombre).split(/\s+/).some((p) => p.startsWith(q)))
+    // En un canal de la comunidad los clientes son muchos: el equipo va primero y los clientes aparecen al escribir.
+    const lista = (esGrupo ? [...todos, ...delEquipo, ...delCliente] : [...todos, ...delCliente, ...delEquipo]).slice(0, 7)
     return lista.length ? { lista, indice: 0, desde: antes.length - hallado[2].length - 1 } : null
   }
 

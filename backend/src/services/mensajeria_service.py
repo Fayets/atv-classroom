@@ -1469,6 +1469,22 @@ class MensajeriaServices:
     def participantes(self, sesion: dict, canal_id: int) -> list[dict]:
         with db_session:
             canal = _canal_visible(sesion, canal_id)
+            if canal.tipo == "grupo":
+                # En un canal de la comunidad (ej. #wins) el equipo etiqueta a los clientes que lo ven.
+                # Solo el equipo: a un cliente no se le muestra la lista de los demás.
+                if not es_equipo(sesion):
+                    return []
+                info = _info(canal)
+                clientes = [
+                    c for c in list(ClienteExterno.select())
+                    if _tiene_acceso(c) and puede_ver({"rol": c.plan_actual or "mentoria", "usuario_id": c.id, "tipo": "cliente"}, info)
+                ]
+                fotos = fotos_de("cliente", [c.id for c in clientes])
+                lista = [
+                    {"clave": f"c{c.id}", "nombre": c.nombre or c.email, "detalle": "Cliente", "foto_url": fotos.get(c.id)}
+                    for c in clientes if (c.nombre or c.email)
+                ]
+                return sorted(lista, key=lambda p: _normal(p["nombre"]))
             if canal.tipo != "cliente" or not canal.cliente_id:
                 return []
             from src.models import MiembroCliente
