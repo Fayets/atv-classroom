@@ -1484,6 +1484,17 @@ class MensajeriaServices:
                     {"clave": f"c{c.id}", "nombre": c.nombre or c.email, "detalle": "Cliente", "foto_url": fotos.get(c.id)}
                     for c in clientes if (c.nombre or c.email)
                 ]
+                # Y el equipo de cada uno (ej. Xime, la closer de Leonel Cata): ven el canal con la cuenta del cliente.
+                from src.models import MiembroCliente
+
+                de = {c.id: c for c in clientes}
+                miembros = [m for m in list(MiembroCliente.select_by_sql(f'SELECT * FROM "{DB_SCHEMA}"."miembros_cliente" ORDER BY id'))
+                            if m.cliente_id in de and (m.nombre or "").strip()]
+                fotos_m = fotos_de("miembro", [m.id for m in miembros])
+                lista += [
+                    {"clave": f"m{m.id}", "nombre": m.nombre.strip(), "detalle": f"Equipo de {de[m.cliente_id].nombre or de[m.cliente_id].email}", "foto_url": fotos_m.get(m.id)}
+                    for m in miembros
+                ]
                 return sorted(lista, key=lambda p: _normal(p["nombre"]))
             if canal.tipo != "cliente" or not canal.cliente_id:
                 return []
