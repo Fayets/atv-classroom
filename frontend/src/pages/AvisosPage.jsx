@@ -16,7 +16,7 @@ const ESTADOS = {
   invalido: ['Número inválido', 'mal'],
   sin_aceptar: ['No aceptó los avisos', 'espera'],
 }
-const TIPOS = { primero: 'Primero del día', recordatorio: 'Recordatorio', codigo: 'Código de verificación' }
+const TIPOS = { primero: 'Primero del día', recordatorio: 'Recordatorio', codigo: 'Código de verificación', copia: 'Copia a Mauri' }
 const ESTADO_ENVIO = { enviado: ['Entregado', 'ok'], fallido: ['No salió', 'mal'], enviando: ['Saliendo', 'espera'], pendiente: ['En cola', 'espera'], cancelado: ['Cancelado', 'gris'] }
 const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
 

@@ -34,6 +34,7 @@ class Ajustes(BaseModel):
     espera_min: int | None = None
     tope_dia: int | None = None
     pausa_general: bool | None = None
+    copia_a: list[int] | None = None
 
 
 class Pausa(BaseModel):

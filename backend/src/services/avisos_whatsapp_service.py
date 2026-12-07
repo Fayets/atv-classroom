@@ -49,6 +49,7 @@ AJUSTES_BASE = {
     "espera_min": 10,
     "tope_dia": 6,
     "pausa_general": False,
+    "copia_a": [1078],  # a quién le llega una copia de cada aviso que sale (Mauri)
 }
 
 
@@ -110,6 +111,8 @@ def guardar_ajustes(cambios: dict, admin_id: int) -> dict:
             datos["zona"] = cambios["zona"]
         if "pausa_general" in cambios:
             datos["pausa_general"] = bool(cambios["pausa_general"])
+        if "copia_a" in cambios:
+            datos["copia_a"] = sorted({int(x) for x in (cambios["copia_a"] or [])})
         fila = AvisoAjustes.get(id=1)
         if fila is None:
             AvisoAjustes(id=1, datos_json=json.dumps(datos, ensure_ascii=False), actualizado_por=admin_id)
@@ -299,7 +302,7 @@ def cola() -> list[dict]:
         for e in list(AvisoEnvio.select_by_sql(f'SELECT * FROM "{DB_SCHEMA}"."avisos_envios" WHERE estado = \'enviando\' AND creado_en < $colgado')):
             e.estado, e.error = "fallido", "Sin respuesta del script"
         # Códigos de verificación pendientes.
-        for e in list(AvisoEnvio.select_by_sql(f'SELECT * FROM "{DB_SCHEMA}"."avisos_envios" WHERE tipo = \'codigo\' AND estado = \'pendiente\' ORDER BY id')):
+        for e in list(AvisoEnvio.select_by_sql(f'SELECT * FROM "{DB_SCHEMA}"."avisos_envios" WHERE tipo IN (\'codigo\', \'copia\') AND estado = \'pendiente\' ORDER BY id')):
             if e.creado_en < vence_codigo:
                 e.estado = "cancelado"
                 continue
@@ -320,7 +323,7 @@ def cola() -> list[dict]:
                 AvisoEvento(admin_id=aid, evento=ev["estado"], detalle=f"{ev['pendientes']} pendientes")
                 p.estado_flujo = ev["estado"]
             # Un reintento pendiente va antes que uno nuevo.
-            ultimo = _primero(AvisoEnvio.select_by_sql(f'SELECT * FROM "{DB_SCHEMA}"."avisos_envios" WHERE admin_id = $aid AND tipo <> \'codigo\' ORDER BY id DESC LIMIT 1'))
+            ultimo = _primero(AvisoEnvio.select_by_sql(f'SELECT * FROM "{DB_SCHEMA}"."avisos_envios" WHERE admin_id = $aid AND tipo IN (\'primero\', \'recordatorio\') ORDER BY id DESC LIMIT 1'))
             if ultimo is not None and ultimo.estado == "enviando":
                 continue
             reintento = ultimo is not None and ultimo.estado == "fallido" and ultimo.intentos < REINTENTOS and ultimo.creado_en > reintento_desde
@@ -348,6 +351,21 @@ def cola() -> list[dict]:
     return salida
 
 
+def _copiar(e) -> None:
+    """Copia corta de un aviso que salió, para quien siga los avisos (ajuste copia_a: Mauri)."""
+    a = Admin.get(id=e.admin_id)
+    nombre = (a.nombre if a else "alguien").split()[0]
+    clientes = [m.group(1).strip() for m in re.finditer(r"^\d+\.\s*(?:URGENTE · |ESPERANDO [^·]*· )?([^\n]+)", e.texto or "", re.M)]
+    cuerpo = f"Theo le avisó a {nombre} ({'primer aviso del día' if e.tipo == 'primero' else 'recordatorio'}): {e.cantidad} pendientes en #updates."
+    if clientes:
+        cuerpo += "\n\n" + "\n".join(f"• {c}" for c in clientes[:15])
+    for aid in ajustes().get("copia_a") or []:
+        p = AvisoPersona.get(admin_id=int(aid))
+        if aid == e.admin_id or p is None or not p.whatsapp or p.estado != "conectado" or ("+" + p.whatsapp) == e.destino:
+            continue
+        AvisoEnvio(admin_id=int(aid), tipo="copia", clave=f"copia:{e.id}", destino="+" + p.whatsapp, texto=cuerpo, cantidad=e.cantidad)
+
+
 def resultado(envio_id: int, ok: bool, error: str | None) -> dict:
     with db_session:
         e = AvisoEnvio.get(id=envio_id)
@@ -356,13 +374,14 @@ def resultado(envio_id: int, ok: bool, error: str | None) -> dict:
         ahora = datetime.utcnow()
         if ok:
             e.estado, e.enviado_en, e.error = "enviado", ahora, None
-            if e.tipo != "codigo":
+            if e.tipo in ("primero", "recordatorio"):
                 p = _persona(e.admin_id)
                 p.envios_hoy += 1
                 p.ultimo_envio_en = ahora
+                _copiar(e)
         else:
             e.estado, e.error = "fallido", (error or "Error")[:500]
-            if e.tipo != "codigo" and e.intentos >= REINTENTOS:
+            if e.tipo in ("primero", "recordatorio") and e.intentos >= REINTENTOS:
                 # Se rinde por este turno: el próximo intento va recién en el siguiente intervalo.
                 p = _persona(e.admin_id)
                 p.ultimo_envio_en = ahora
@@ -396,7 +415,7 @@ def panel() -> dict:
             aid = a.id
             items = por_persona.get(a.id, [])
             ev = _evaluar(a, p, items, aj, ahora, guardar=False)
-            ultimo = _primero(AvisoEnvio.select_by_sql(f'SELECT * FROM "{DB_SCHEMA}"."avisos_envios" WHERE admin_id = $aid AND tipo <> \'codigo\' AND estado = \'enviado\' ORDER BY id DESC LIMIT 1'))
+            ultimo = _primero(AvisoEnvio.select_by_sql(f'SELECT * FROM "{DB_SCHEMA}"."avisos_envios" WHERE admin_id = $aid AND tipo IN (\'primero\', \'recordatorio\') AND estado = \'enviado\' ORDER BY id DESC LIMIT 1'))
             filas.append({
                 "id": a.id, "nombre": a.nombre, "rol": a.rol,
                 "whatsapp": _enmascarar(p.whatsapp if p else None),
