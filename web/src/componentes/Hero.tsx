@@ -2,9 +2,9 @@ import { CIFRAS } from "@/contenido/copy";
 import { CifraRotativa } from "./CifraRotativa";
 import { BotonCta } from "./piezas";
 
-/* 01 · Hero. La promesa aprobada en cuatro niveles: "Te voy a dar un" (chico) · "Roadmap y entregables" (lo más grande) ·
-   "para escalar tu negocio a" (chico) · la cifra en rojo, que gira como un dado. Sin sello ni tiempo de entrega
-   (pedido del dueño, 07/12). */
+/* 01 · Hero. La promesa aprobada en cuatro renglones, todos del mismo tamaño (pedido 07/12): "Te voy a dar un" ·
+   "Roadmap y entregables" (destacado: blanco y más grueso) · "para escalar tu negocio a" · la cifra en rojo, que gira
+   como un dado. Sin sello ni tiempo de entrega (pedido del dueño, 07/12). */
 export function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-titulo">

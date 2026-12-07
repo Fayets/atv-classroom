@@ -4,11 +4,15 @@ import { PilaModulos } from "./PilaModulos";
 
 /* 04 · "No solo es un plan. Son entregables." Módulos grandes numerados, tarjeta blanca con la maqueta de cada pieza
    (lenguaje de la referencia 1). Sin carteles de "ejemplo" (pedido del dueño, 07/12). En el celular se apilan al bajar
-   (PilaModulos, como en LANDING-02). */
+   (PilaModulos, como en LANDING-02).
+   Micro animaciones (pedido 07/12), una sola vez cuando la maqueta entra en pantalla (data-anima → clase "anima", la
+   pone Comportamiento): en el Roadmap las tareas hechas se tildan y se tachan de a una; en el Script los mensajes
+   llegan como en un chat, con "escribiendo…" antes de cada uno; en la Oferta se tacha el "Hoy" y la propuesta se
+   tilda punto por punto. Sin JS o con movimiento reducido se ven quietas, en el estado final. */
 
 function MaquetaRoadmap() {
   return (
-    <div className="mq mq-roadmap" aria-hidden="true">
+    <div className="mq mq-roadmap" data-anima aria-hidden="true">
       <div className="mq-hoja mq-hoja--atras2" />
       <div className="mq-hoja mq-hoja--atras" />
       <div className="mq-hoja">
@@ -21,12 +25,12 @@ function MaquetaRoadmap() {
             <span key={d} className={d < 7 ? "s1" : "s2"}>{d + 1}</span>
           ))}
         </div>
-        {ROADMAP.semanas.map((s) => (
+        {ROADMAP.semanas.map((s, si) => (
           <div key={s.n} className="mq-semana">
             <p><b>Semana {s.n}</b> {s.foco}</p>
             <ul>
-              {s.tareas.map((t) => (
-                <li key={t.texto} className={t.hecho ? "hecho" : undefined}><span className="mq-check">{t.hecho ? <Tilde /> : null}</span>{t.texto}</li>
+              {s.tareas.map((t, ti) => (
+                <li key={t.texto} className={t.hecho ? "hecho" : undefined} style={{ ["--k" as string]: si * s.tareas.length + ti }}><span className="mq-check">{t.hecho ? <Tilde /> : null}</span><span className="mq-tx">{t.texto}</span></li>
               ))}
             </ul>
           </div>
@@ -38,11 +42,14 @@ function MaquetaRoadmap() {
 
 function MaquetaScript() {
   return (
-    <div className="mq mq-script" aria-hidden="true">
+    <div className="mq mq-script" data-anima aria-hidden="true">
       {SCRIPT.map((s, i) => (
-        <div key={s.r} className={`mq-burbuja${i === 1 ? " mq-burbuja--der" : ""}`}>
-          <span className="mq-burbuja-r">{s.r}</span>
-          {s.t}
+        <div key={s.r} className={`mq-msj${i === 1 ? " mq-msj--der" : ""}`} style={{ ["--k" as string]: i }}>
+          <span className="mq-escribe"><i /><i /><i /></span>
+          <div className="mq-burbuja">
+            <span className="mq-burbuja-r">{s.r}</span>
+            {s.t}
+          </div>
         </div>
       ))}
     </div>
@@ -51,14 +58,14 @@ function MaquetaScript() {
 
 function MaquetaOferta() {
   return (
-    <div className="mq mq-oferta" aria-hidden="true">
+    <div className="mq mq-oferta" data-anima aria-hidden="true">
       <div className="mq-antes">
         <span className="mq-r">Hoy</span>
-        <p>{OFERTA.hoy}</p>
+        <p><span className="mq-tx">{OFERTA.hoy}</span></p>
       </div>
       <div className="mq-despues">
         <span className="mq-r mq-r--rojo">Propuesta</span>
-        <ul>{OFERTA.propuesta.map((p) => <li key={p}><span className="mq-check mq-check--rojo"><Tilde /></span>{p}</li>)}</ul>
+        <ul>{OFERTA.propuesta.map((p, k) => <li key={p} style={{ ["--k" as string]: k }}><span className="mq-check mq-check--rojo"><Tilde /></span>{p}</li>)}</ul>
       </div>
     </div>
   );

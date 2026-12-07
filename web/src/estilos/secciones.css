@@ -15,9 +15,12 @@
 .hero-luz { position: absolute; inset: -10% -20% auto; height: 120%; pointer-events: none; background: radial-gradient(48% 42% at 50% 46%, rgba(192, 57, 43, 0.16), transparent 72%); }
 .hero-env { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .hero-titulo { display: flex; flex-direction: column; align-items: center; font-weight: 500; }
-.hero-l1 { font-size: clamp(19px, 2.4vw, 32px); line-height: 1.2; letter-spacing: -0.025em; color: #d9d4cc; font-weight: 400; }
-.hero-oferta { margin: 0.1em 0 0.14em; font-size: clamp(24px, calc((100vw - 2 * var(--margen)) / 11.2), 104px); line-height: 1; letter-spacing: -0.045em; color: #fff; white-space: nowrap; }
-.cifra-rot { display: block; margin-top: 0.04em; font-size: clamp(56px, 9.2vw, 132px); line-height: 1; letter-spacing: -0.05em; color: var(--rojo-vivo); font-variant-numeric: tabular-nums; }
+/* toda la promesa del mismo tamaño (pedido 07/12): el tamaño lo pone el renglón más largo ("para escalar tu negocio a")
+   para que entre en una línea. "Roadmap y entregables" se destaca por color y peso, no por tamaño. */
+.hero-titulo { --hero-tam: clamp(24px, calc((100vw - 2 * var(--margen)) / 10.6), 88px); font-size: var(--hero-tam); line-height: 1.04; letter-spacing: -0.04em; }
+.hero-l1 { color: #a9a39a; font-weight: 400; white-space: nowrap; }
+.hero-oferta { color: #fff; font-weight: 600; white-space: nowrap; }
+.cifra-rot { display: block; font-size: 1em; line-height: 1; letter-spacing: -0.05em; color: var(--rojo-vivo); font-variant-numeric: tabular-nums; }
 /* la cifra como un dado: cada valor es una cara de un prisma que gira sobre su eje horizontal (la cara siguiente
    sube desde abajo). --paso y --radio los pone CifraRotativa según cuántas cifras hay (4 = un cubo). */
 .dado { display: inline-grid; padding: 0.02em 0.08em 0.06em; perspective: 6em; }
@@ -30,8 +33,7 @@
 /* PC con pantalla baja (1280×720, 1366×768): el hero se compacta para que el botón y el flujo entren sin scroll */
 @media (min-width: 900px) and (max-height: 820px) {
   .hero { padding-top: 36px; }
-  .hero-oferta { font-size: min(calc((100vw - 2 * var(--margen)) / 11.2), 104px, 11.5vh); }
-  .cifra-rot { font-size: min(9.2vw, 132px, 13vh); }
+  .hero-titulo { --hero-tam: min(calc((100vw - 2 * var(--margen)) / 10.6), 88px, 10vh); }
   .hero-cta { margin-top: 22px; }
 }
 
@@ -70,25 +72,90 @@
 .mq-semana p { margin: 12px 0 4px; font-size: 12.5px; }
 .mq-semana b { margin-right: 6px; color: var(--rojo); font-weight: 500; }
 .mq-semana li { display: flex; align-items: center; gap: 9px; padding: 6px 0; border-top: 1px solid var(--linea-c); font-size: 12.5px; color: #3a3734; }
-.mq-semana .hecho { color: var(--gris); text-decoration: line-through; text-decoration-color: rgba(20, 19, 18, 0.3); }
+.mq-semana .hecho { color: var(--gris); }
+/* el tachado es una línea de fondo (no text-decoration) para poder dibujarla de izquierda a derecha */
+.mq-tx { background: linear-gradient(var(--tacha, rgba(20, 19, 18, 0.35)), var(--tacha, rgba(20, 19, 18, 0.35))) no-repeat 0 58% / 0 1.5px; }
+.mq-semana .hecho .mq-tx, .mq-antes .mq-tx { background-size: 100% 1.5px; }
 .mq-semana .hecho .mq-check { background: var(--tinta); border-color: var(--tinta); color: #fff; }
 /* script */
 .mq-script { display: grid; gap: 10px; max-width: 340px; }
+.mq-msj { position: relative; display: grid; }
+.mq-msj--der { justify-items: end; }
+.mq-escribe { display: none; }
 .mq-burbuja { max-width: 92%; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: #fff; box-shadow: 0 8px 20px -12px rgba(20, 19, 18, 0.3); line-height: 1.4; }
-.mq-burbuja--der { justify-self: end; border-radius: 16px 16px 4px 16px; background: var(--tinta); color: #f4f1ec; }
+.mq-msj--der .mq-burbuja { border-radius: 16px 16px 4px 16px; background: var(--tinta); color: #f4f1ec; }
 .mq-burbuja-r { display: block; margin-bottom: 4px; font-size: 10.5px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--rojo); }
-.mq-burbuja--der .mq-burbuja-r { color: #f08a7b; }
+.mq-msj--der .mq-burbuja-r { color: #f08a7b; }
 /* oferta */
 .mq-oferta { display: grid; gap: 10px; max-width: 340px; }
 .mq-antes, .mq-despues { padding: 14px 16px; border-radius: 14px; background: #fff; }
 .mq-antes { opacity: 0.8; }
-.mq-antes p { color: var(--gris); text-decoration: line-through; text-decoration-color: rgba(192, 57, 43, 0.6); line-height: 1.4; }
+.mq-antes p { --tacha: rgba(192, 57, 43, 0.6); color: var(--gris); line-height: 1.4; }
 .mq-despues { border: 1px solid rgba(192, 57, 43, 0.25); box-shadow: 0 12px 28px -16px rgba(20, 19, 18, 0.35); }
 .mq-despues li { display: flex; align-items: flex-start; gap: 9px; padding: 5px 0; line-height: 1.35; }
 .mq-despues .mq-check { margin-top: 1px; }
 .mq-r { display: block; margin-bottom: 6px; font-size: 10.5px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gris); }
 .mq-r--rojo { color: var(--rojo); }
 /* perfil */
+/* micro animaciones de las maquetas (07/12). Solo con JS y sin movimiento reducido: antes de "anima" quedan en el
+   estado de partida y al recibirla corren una vez. Sin JS se ven en el estado final (las reglas de arriba). */
+@media (prefers-reduced-motion: no-preference) {
+  /* Roadmap: los días de la semana 1 se pintan en fila; después cada tarea hecha se tilda y se tacha */
+  html.js .mq-roadmap .mq-dias .s1 { transition: background-color 0.3s, color 0.3s; }
+  html.js .mq-roadmap:not(.anima) .mq-dias .s1 { background: var(--hueso); color: var(--gris); }
+  html.js .mq-roadmap.anima .mq-dias span:nth-child(1) { transition-delay: 0.05s; }
+  html.js .mq-roadmap.anima .mq-dias span:nth-child(2) { transition-delay: 0.1s; }
+  html.js .mq-roadmap.anima .mq-dias span:nth-child(3) { transition-delay: 0.15s; }
+  html.js .mq-roadmap.anima .mq-dias span:nth-child(4) { transition-delay: 0.2s; }
+  html.js .mq-roadmap.anima .mq-dias span:nth-child(5) { transition-delay: 0.25s; }
+  html.js .mq-roadmap.anima .mq-dias span:nth-child(6) { transition-delay: 0.3s; }
+  html.js .mq-roadmap.anima .mq-dias span:nth-child(7) { transition-delay: 0.35s; }
+  html.js .mq-semana .hecho { --t: calc(0.7s + var(--k) * 0.75s); }
+  html.js .mq-roadmap:not(.anima) .hecho { color: #3a3734; }
+  html.js .mq-roadmap:not(.anima) .hecho .mq-check { background: transparent; border-color: #cfc9c0; }
+  html.js .mq-roadmap:not(.anima) .hecho .mq-tx { background-size: 0 1.5px; }
+  html.js .mq-roadmap:not(.anima) .hecho .mq-check path { stroke-dashoffset: 14; }
+  html.js .mq-roadmap.anima .hecho { transition: color 0.4s var(--t); }
+  html.js .mq-roadmap.anima .hecho .mq-check { animation: mq-tilda 0.4s var(--ease) var(--t) both; }
+  html.js .mq-roadmap.anima .hecho .mq-tx { animation: mq-tacha 0.5s ease-in-out calc(var(--t) + 0.25s) both; }
+  html.js .mq-roadmap.anima .hecho .mq-check path { animation: mq-trazo 0.3s ease-out calc(var(--t) + 0.1s) both; }
+
+  /* Script: llegan como mensajes de chat; antes de cada uno, "escribiendo…" del lado de quien escribe */
+  html.js .mq-msj { --t: calc(0.3s + var(--k) * 1.5s); }
+  html.js .mq-script .mq-escribe { display: flex; position: absolute; top: 0; left: 0; gap: 4px; padding: 11px 13px; border-radius: 14px 14px 14px 4px; background: #fff; box-shadow: 0 8px 20px -12px rgba(20, 19, 18, 0.3); opacity: 0; }
+  html.js .mq-msj--der .mq-escribe { left: auto; right: 0; border-radius: 14px 14px 4px 14px; background: var(--tinta); }
+  html.js .mq-escribe i { width: 6px; height: 6px; border-radius: 50%; background: #b9b2a8; }
+  html.js .mq-msj--der .mq-escribe i { background: rgba(244, 241, 236, 0.55); }
+  html.js .mq-script:not(.anima) .mq-burbuja { opacity: 0; }
+  html.js .mq-script.anima .mq-escribe { animation: mq-escribe 0.95s var(--t) both; }
+  html.js .mq-script.anima .mq-escribe i { animation: mq-punto 0.6s ease-in-out calc(var(--t) + var(--p, 0s)) 2 both; }
+  html.js .mq-escribe i:nth-child(2) { --p: 0.12s; }
+  html.js .mq-escribe i:nth-child(3) { --p: 0.24s; }
+  html.js .mq-script.anima .mq-burbuja { transform-origin: 0 100%; animation: mq-llega 0.45s cubic-bezier(0.34, 1.5, 0.64, 1) calc(var(--t) + 0.95s) both; }
+  html.js .mq-script.anima .mq-msj--der .mq-burbuja { transform-origin: 100% 100%; }
+
+  /* Oferta: se tacha el "Hoy" y la propuesta se tilda punto por punto */
+  html.js .mq-oferta:not(.anima) .mq-antes { opacity: 1; }
+  html.js .mq-oferta:not(.anima) .mq-antes .mq-tx { background-size: 0 1.5px; }
+  html.js .mq-oferta.anima .mq-antes { transition: opacity 0.5s 1.2s; }
+  html.js .mq-oferta.anima .mq-antes .mq-tx { animation: mq-tacha 0.9s ease-in-out 0.4s both; }
+  html.js .mq-despues li { --t: calc(1.5s + var(--k) * 0.55s); }
+  html.js .mq-oferta:not(.anima) .mq-despues li { opacity: 0.35; }
+  html.js .mq-oferta:not(.anima) .mq-despues .mq-check { background: transparent; border-color: #cfc9c0; }
+  html.js .mq-oferta:not(.anima) .mq-despues .mq-check path { stroke-dashoffset: 14; }
+  html.js .mq-oferta.anima .mq-despues li { transition: opacity 0.4s var(--t); }
+  html.js .mq-oferta.anima .mq-despues .mq-check { animation: mq-tilda-rojo 0.4s var(--ease) var(--t) both; }
+  html.js .mq-oferta.anima .mq-despues .mq-check path { animation: mq-trazo 0.3s ease-out calc(var(--t) + 0.1s) both; }
+}
+.mq-check path { stroke-dasharray: 14; }
+@keyframes mq-tilda { 0% { background: transparent; border-color: #cfc9c0; transform: scale(1); } 45% { transform: scale(1.25); } 100% { background: var(--tinta); border-color: var(--tinta); transform: scale(1); } }
+@keyframes mq-tilda-rojo { 0% { background: transparent; border-color: #cfc9c0; transform: scale(1); } 45% { transform: scale(1.25); } 100% { background: var(--rojo); border-color: var(--rojo); transform: scale(1); } }
+@keyframes mq-trazo { from { stroke-dashoffset: 14; } to { stroke-dashoffset: 0; } }
+@keyframes mq-tacha { from { background-size: 0 1.5px; } to { background-size: 100% 1.5px; } }
+@keyframes mq-escribe { 0% { opacity: 0; transform: translateY(6px) scale(0.9); } 15%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(0.9); } }
+@keyframes mq-punto { 0%, 100% { transform: translateY(0); opacity: 0.5; } 50% { transform: translateY(-3px); opacity: 1; } }
+@keyframes mq-llega { from { opacity: 0; transform: translateY(8px) scale(0.86); } to { opacity: 1; transform: none; } }
+
 .mq-perfil { display: grid; place-items: center; }
 .mq-tel { width: min(100%, 260px); padding: 16px; border-radius: 22px; background: #fff; border: 1px solid var(--linea-c); box-shadow: 0 16px 36px -18px rgba(20, 19, 18, 0.4); }
 .mq-tel-cab { display: flex; align-items: center; gap: 12px; }
@@ -307,7 +374,8 @@
 .muro-boton img { width: 100%; height: auto; }
 .muro-borroso { position: relative; aspect-ratio: 1 / 0.86; overflow: hidden; border-radius: 18px; background: #111; box-shadow: 0 0 0 1px var(--linea-o), 0 24px 50px -26px rgba(0, 0, 0, 0.9); pointer-events: none; user-select: none; }
 .muro-borroso::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 13, 12, 0.55), transparent 22%, transparent 70%, rgba(14, 13, 12, 0.75)); }
-.muro-tira { display: grid; gap: 14px; padding: 7px 0; filter: blur(6px) saturate(0.9); transform: scale(1.06); animation: muro-sube 26s linear infinite; }
+/* sin desenfoque (pedido 07/12): las capturas se leen mientras suben */
+.muro-tira { display: grid; gap: 14px; padding: 7px 0; animation: muro-sube 26s linear infinite; }
 .muro-tira img { width: 100%; height: auto; }
 @keyframes muro-sube { from { translate: 0 0; } to { translate: 0 calc(-50% + 7px); } }
 @media (prefers-reduced-motion: reduce) { .muro-tira { animation: none; } }
@@ -354,25 +422,20 @@
 /* la página va por encima del cierre: la última sección termina redondeada y con sombra, y al subir deja ver el
    cierre, que está quieto detrás (cierre-capa--detras: sticky abajo; lo pone Comportamiento si entra en la pantalla) */
 .frente { position: relative; z-index: 1; overflow: clip; background: var(--noche); border-radius: 0 0 clamp(28px, 4vw, 52px) clamp(28px, 4vw, 52px); box-shadow: 0 40px 70px -30px rgba(0, 0, 0, 0.85); }
-.cierre-capa { position: relative; z-index: 0; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; background: var(--noche); }
+.cierre-capa { position: relative; z-index: 0; display: flex; flex-direction: column; background: var(--noche); }
 .cierre-capa--detras { position: sticky; bottom: 0; }
 /* grano fino sobre todo el cierre y el pie (puntitos claros muy tenues): el negro deja de verse liso */
 .cierre-capa::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.07; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.8 0 0 0 -0.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"); background-size: 180px 180px; }
 /* el piso: una cuadrícula tendida hacia el horizonte que se pierde arriba y a los costados, y avanza una baldosa cada
    pocos segundos hacia quien mira. Solo se mueve con la sección en pantalla y sin movimiento reducido. */
-.cierre-piso { position: absolute; left: 0; right: 0; bottom: 0; height: 44%; overflow: hidden; pointer-events: none; perspective: 640px; perspective-origin: 50% 0; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 62%), radial-gradient(80% 130% at 50% 100%, #000 45%, transparent 90%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent, #000 62%), radial-gradient(80% 130% at 50% 100%, #000 45%, transparent 90%); mask-composite: intersect; }
+.cierre-piso { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; overflow: hidden; pointer-events: none; perspective: 640px; perspective-origin: 50% 0; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 62%), radial-gradient(80% 130% at 50% 100%, #000 45%, transparent 90%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent, #000 62%), radial-gradient(80% 130% at 50% 100%, #000 45%, transparent 90%); mask-composite: intersect; }
 .cierre-piso i { position: absolute; left: -150%; right: -150%; top: -40px; height: 320%; transform-origin: 50% 0; transform: rotateX(72deg); background-image: linear-gradient(to right, rgba(255, 255, 255, 0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 1px, transparent 1px); background-size: 40px 40px; background-position: 50% 0; }
 .cierre-capa--vista .cierre-piso i { animation: cierre-avanza 5s linear infinite; }
 @keyframes cierre-avanza { from { transform: rotateX(72deg) translateY(0); } to { transform: rotateX(72deg) translateY(40px); } }
 @media (prefers-reduced-motion: reduce) { .cierre-capa--vista .cierre-piso i { animation: none; } }
-/* celular o pantalla baja: el cierre es más corto y el piso no debe subir hasta la bajada */
-@media (max-width: 560px), (max-height: 640px) { .cierre-piso { height: 34%; } }
-.cierre { position: relative; flex: 1; display: grid; align-content: center; padding: clamp(96px, 14vh, 150px) 0 clamp(48px, 8vh, 90px); overflow: hidden; text-align: center; }
+/* sin título ni botón (07/12): una franja con el piso que avanza y la luz roja */
+.cierre { position: relative; height: clamp(220px, 40vh, 420px); overflow: hidden; }
 .cierre-luz { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(52% 70% at 50% 100%, rgba(192, 57, 43, 0.26), transparent 72%); }
-.cierre-env { position: relative; }
-.cierre-iso { width: 30px; height: auto; margin: 0 auto 28px; color: var(--rojo-vivo); }
-.cierre .titulo { font-size: clamp(42px, 6.4vw, 90px); max-width: none; }
-.cierre .titulo .rojo { display: block; }
 .pie { position: relative; padding: 24px 0 calc(24px + env(safe-area-inset-bottom)); border-top: 1px solid var(--linea-o); font-size: 13.5px; color: var(--gris-claro); }
 .pie-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; }
 .pie-marca { display: block; }

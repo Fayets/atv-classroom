@@ -21,6 +21,12 @@ export function Comportamiento() {
     }, { rootMargin: "0px 0px -6% 0px", threshold: 0.01 });
     document.querySelectorAll(".revelar").forEach((el) => vistos.observe(el));
 
+    // maquetas de los entregables: su micro animación arranca cuando se ve casi la mitad (no apenas asoma la tarjeta)
+    const animas = new IntersectionObserver((es) => {
+      for (const e of es) if (e.isIntersecting) { e.target.classList.add("anima"); animas.unobserve(e.target); }
+    }, { threshold: 0.45 });
+    document.querySelectorAll("[data-anima]").forEach((el) => animas.observe(el));
+
     const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const alClic = (ev: MouseEvent) => {
       const a = (ev.target as Element | null)?.closest<HTMLAnchorElement>("a[data-cta]");
@@ -50,7 +56,7 @@ export function Comportamiento() {
     const cierreVisto = new IntersectionObserver(([e]) => capa?.classList.toggle("cierre-capa--vista", e.isIntersecting));
     if (capa) cierreVisto.observe(capa);
 
-    return () => { vistos.disconnect(); enForm.disconnect(); ro.disconnect(); cierreVisto.disconnect(); document.removeEventListener("click", alClic); removeEventListener("scroll", alBajar); removeEventListener("resize", medirCierre); };
+    return () => { vistos.disconnect(); animas.disconnect(); enForm.disconnect(); ro.disconnect(); cierreVisto.disconnect(); document.removeEventListener("click", alClic); removeEventListener("scroll", alBajar); removeEventListener("resize", medirCierre); };
   }, []);
   return null;
 }
