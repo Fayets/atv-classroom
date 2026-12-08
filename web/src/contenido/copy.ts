@@ -37,14 +37,14 @@ export const PILARES = [
 export const FLUJO = ["Tu negocio", "Juan IA", "Roadmap + entregables"];
 
 /* El circuito de la sección 02 (pedido del dueño, 08/12): tu negocio es la información, Juan IA la procesa y el
-   Roadmap con los entregables es lo que cambia tu negocio. Juan IA se alimenta de lo que compré, lo que hice y lo que
+   Roadmap con los entregables es lo que cambia tu negocio. Juan IA se alimenta de lo que invertí, lo que generé y lo que
    di (las cifras salen de PILARES, no se repiten acá). */
 export const CIRCUITO = {
   pasos: ["Es la información.", "La procesa.", "Cambia tu negocio."],
   alimento: "Lo alimenta",
   fuentes: [
-    { id: "conocimiento", verbo: "Lo que compré", detalle: "en formación" },
-    { id: "experiencia", verbo: "Lo que hice", detalle: "con mi marca" },
+    { id: "conocimiento", verbo: "Lo que invertí", detalle: "en formación" },
+    { id: "experiencia", verbo: "Lo que generé", detalle: "con mi marca" },
     { id: "clientes", verbo: "Lo que di", detalle: "a +225 negocios" },
   ],
   entregables: ["Oferta", "Perfil optimizado", "Script de setting"],

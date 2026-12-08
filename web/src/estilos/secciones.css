@@ -470,8 +470,9 @@
 /* testimonios en video (08/12): cuatro en fila arriba del muro; en celular y tablet, una fila que se desliza */
 .videos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: clamp(40px, 5vw, 60px); }
 .video { position: relative; overflow: hidden; border-radius: 18px; background: #000; box-shadow: 0 0 0 1px var(--linea-o), 0 24px 50px -26px rgba(0, 0, 0, 0.9); }
-.video video { display: block; width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: cover; background: #000; }
-.video-play { position: absolute; inset: 0; display: grid; place-items: center; padding: 0; border: 0; background: radial-gradient(circle at 50% 46%, rgba(0, 0, 0, 0.25), transparent 45%); color: #fff; cursor: pointer; }
+.video-play { position: relative; display: grid; place-items: center; width: 100%; padding: 0; border: 0; background: #000; color: #fff; cursor: pointer; }
+.video-play img { grid-area: 1 / 1; width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: cover; }
+.video-play .video-boton { grid-area: 1 / 1; }
 .video-boton { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--rojo-vivo); box-shadow: 0 0 0 8px rgba(224, 83, 63, 0.22), 0 14px 30px -10px rgba(0, 0, 0, 0.8); transition: transform 0.3s var(--ease), box-shadow 0.3s; }
 .video-boton svg { width: 24px; height: 24px; margin-left: 3px; fill: #fff; }
 .video-play:hover .video-boton, .video-play:focus-visible .video-boton { transform: scale(1.08); box-shadow: 0 0 0 12px rgba(224, 83, 63, 0.2), 0 14px 30px -10px rgba(0, 0, 0, 0.8); }
@@ -528,6 +529,7 @@
 .visor { max-width: min(94vw, 920px); max-height: 94vh; padding: 0; border: 0; background: transparent; overflow: visible; color: #f4f1ec; }
 .visor::backdrop { background: rgba(8, 8, 8, 0.88); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .visor img { display: block; width: auto; max-width: 100%; max-height: 86vh; margin: 0 auto; border-radius: 16px; }
+.visor--video video { display: block; width: min(92vw, 720px); height: auto; max-height: 86vh; border-radius: 16px; background: #000; }
 .visor-cerrar { position: fixed; top: 16px; right: 16px; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.08); cursor: pointer; }
 .visor-cerrar i { position: absolute; left: 14px; top: 23px; width: 20px; height: 1.5px; background: #fff; transform: rotate(45deg); }
 .visor-cerrar i + i { transform: rotate(-45deg); }
@@ -612,4 +614,9 @@
   .fu-fotos--icono { width: 50px; height: 50px; }
   .fu-fotos--icono svg { width: 24px; height: 24px; }
   .fu-nodo:not(.fu-nodo--destacado) .cqr-grande { width: 50px; height: 50px; }
+  /* "Tu negocio" a lo ancho y acostado (08/12): sola en media fila dejaba un hueco y las líneas quedaban feas */
+  .fu-nodo.fu-nodo--tuyo { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 16px; padding: 14px 16px; }
+  .fu-nodo--tuyo .fu-fotos { flex: none; place-items: center; }
+  .fu-nodo--tuyo .fu-nodo-tx { gap: 2px; }
+  .fu-nodo--tuyo .fu-cifra--tx { font-size: clamp(22px, 6.4vw, 26px); }
 }
