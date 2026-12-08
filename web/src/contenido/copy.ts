@@ -6,7 +6,7 @@
    entrega: no se sabe cuánto le lleva a Juan y a su equipo. */
 
 // Las cifras del hero NO son por mes (confirmado 02/12): no se agrega período.
-export const CIFRAS = ["US$10K", "US$50K", "US$100K", "US$250K"];
+export const CIFRAS = ["US$50K", "US$100K", "US$250K"]; // sin US$10K (pedido del dueño, 08/12)
 
 export const CTA = { largo: "Quiero mi Roadmap y entregables", corto: "Quiero mi Roadmap" };
 
@@ -15,6 +15,16 @@ export const REFERENTES = [
   { nombre: "Jeremy Haynes", foto: "/img/referentes/jh.webp" },
   { nombre: "Nik Setting", foto: "/img/referentes/ns.webp" },
   { nombre: "Jeremy Miner", foto: "/img/referentes/jm.webp" },
+];
+
+/* Casos de éxito para "Resultados con clientes" (pedido del dueño, 08/12: la foto del equipo "no va"; van fotos reales
+   de clientes, una cara que va cambiando). Son las 4 fotos que mandó el dueño el 08/12 (no son referentes: el
+   conocimiento lleva solo los 4 de arriba). Faltan los nombres; sin nombre no se muestra ninguno. */
+export const CASOS: { nombre: string; foto: string }[] = [
+  { nombre: "", foto: "/img/casos/c1.webp" },
+  { nombre: "", foto: "/img/casos/c2.webp" },
+  { nombre: "", foto: "/img/casos/c3.webp" },
+  { nombre: "", foto: "/img/casos/c4.webp" },
 ];
 
 /* Los tres pilares del conocimiento (respaldo confirmado por el dueño el 02/12). */
@@ -26,32 +36,39 @@ export const PILARES = [
 
 export const FLUJO = ["Tu negocio", "Juan IA", "Roadmap + entregables"];
 
-/* La pantalla del Roadmap de la sección 02: la de Leverage (vista de un proyecto), sin su menú y reducida a lo que
-   vende (pedido del dueño, 07/12: tenía demasiada información justo debajo del hero). Contenido de relleno, coherente
-   (5 + 4 + 2 = 11 tareas hechas de 21 → 52 %). No se marca como ejemplo (pedido del dueño, 07/12). */
-type TareaPantalla = { texto: string; quien: string; estado: "hecha" | "espera"; archivo?: string };
-export const PANTALLA_ROADMAP: {
-  titulo: string; meta: string;
-  hitos: { titulo: string; estado: "ok" | "ahora" | "luego"; hechas: number; total: number }[];
-  actual: { tareas: TareaPantalla[]; puerta: string };
-} = {
-  titulo: "Escalar el coaching a 10 clientes nuevos por mes",
-  meta: "10 clientes nuevos por mes antes del 31 de marzo",
-  hitos: [
-    { titulo: "Oferta y precio", estado: "ok", hechas: 5, total: 5 },
-    { titulo: "Perfil optimizado", estado: "ok", hechas: 4, total: 4 },
-    { titulo: "Script de setting", estado: "ahora", hechas: 2, total: 3 },
-    { titulo: "Contenido que vende", estado: "luego", hechas: 0, total: 5 },
-    { titulo: "Llamadas de venta", estado: "luego", hechas: 0, total: 4 },
+/* El circuito de la sección 02 (pedido del dueño, 08/12): tu negocio es la información, Juan IA la procesa y el
+   Roadmap con los entregables es lo que cambia tu negocio. Juan IA se alimenta de lo que compré, lo que hice y lo que
+   di (las cifras salen de PILARES, no se repiten acá). */
+export const CIRCUITO = {
+  pasos: ["Es la información.", "La procesa.", "Cambia tu negocio."],
+  alimento: "Lo alimenta",
+  fuentes: [
+    { id: "conocimiento", verbo: "Lo que compré", detalle: "en formación" },
+    { id: "experiencia", verbo: "Lo que hice", detalle: "con mi marca" },
+    { id: "clientes", verbo: "Lo que di", detalle: "a +225 negocios" },
   ],
-  actual: {
-    tareas: [
-      { texto: "Mensaje de apertura para tus historias", quien: "Juan IA", estado: "hecha", archivo: "apertura.md" },
-      { texto: "Tres preguntas para calificar", quien: "Juan IA", estado: "hecha" },
-      { texto: "Respuestas a «lo voy a pensar»", quien: "Juan IA", estado: "espera", archivo: "objeciones.md" },
-    ],
-    puerta: "El guion está escrito y lo probaste en 20 conversaciones.",
-  },
+  entregables: ["Oferta", "Perfil optimizado", "Script de setting"],
+} as const;
+
+/* El Roadmap de la sección 02, debajo del circuito: un camino de 5 hitos hasta la meta (pedido del dueño, 08/12: la
+   pantalla de la app que había acá hacía demasiado ruido y no se entendía). Contenido de relleno, sin cartel de
+   "ejemplo" (pedido del dueño, 07/12). El circuito usa los mismos hitos. */
+export const PANTALLA_ROADMAP: {
+  rotulo: string; meta: string; metaDetalle: string;
+  hitos: { titulo: string; estado: "ok" | "ahora" | "luego" }[];
+} = {
+  rotulo: "Tu Roadmap",
+  // meta concreta y con la cuenta a la vista (pedido del dueño, 08/12: "10 clientes nuevos por mes" era vago); sigue
+  // la primera cifra del hero y, como ella, sin período
+  meta: "Llegar a US$50K",
+  metaDetalle: "25 ventas de US$2.000",
+  hitos: [
+    { titulo: "Oferta y precio", estado: "ok" },
+    { titulo: "Perfil optimizado", estado: "ok" },
+    { titulo: "Script de setting", estado: "ahora" },
+    { titulo: "Contenido que vende", estado: "luego" },
+    { titulo: "Llamadas de venta", estado: "luego" },
+  ],
 };
 export const ROADMAP = {
   horizonte: "14 días",
@@ -79,12 +96,47 @@ export const ROADMAP = {
 };
 
 /* Los entregables (módulos numerados de la sección 04). */
+/* Sin bajada debajo de cada nombre (pedido del dueño, 08/12: "hay muchos rellenos"): el nombre y la maqueta alcanzan.
+   Los tres de contenido se sumaron el 08/12. `app`: dónde se recibe cada uno (Miro, Google Docs o Google Sheets), para
+   la carpeta de "Recibís" en la sección de fuentes. */
 export const ENTREGABLES = [
-  { n: "01", id: "roadmap", nombre: "Roadmap", descripcion: "Las prioridades de tu negocio, en orden, semana a semana, con el entregable de cada etapa." },
-  { n: "02", id: "setting", nombre: "Script de setting", descripcion: "Cómo abrir la conversación, calificar, responder objeciones y hacer el seguimiento." },
-  { n: "03", id: "oferta", nombre: "Oferta", descripcion: "Tu propuesta reescrita para que se entienda qué se compra y por qué ahora." },
-  { n: "04", id: "perfil", nombre: "Perfil optimizado", descripcion: "Bio, destacados y enlace para que tu perfil convierta visitas en conversaciones." },
+  { n: "01", id: "roadmap", nombre: "Roadmap", app: "miro" },
+  { n: "02", id: "setting", nombre: "Script de setting", app: "docs" },
+  { n: "03", id: "oferta", nombre: "Oferta", app: "docs" },
+  { n: "04", id: "perfil", nombre: "Perfil optimizado", app: "docs" },
+  { n: "05", id: "calendario", nombre: "Calendario de contenido", app: "sheets" },
+  { n: "06", id: "reels", nombre: "Script de reels", app: "docs" },
+  { n: "07", id: "analisis", nombre: "Análisis de tu contenido", app: "sheets" },
 ] as const;
+
+/* Maquetas de los entregables de contenido (relleno coherente, sin cartel de "ejemplo"). */
+export const CALENDARIO = {
+  semana: "Semana 1",
+  dias: [
+    { d: "Lun", tipo: "Reel", tema: "Por qué no te compran" },
+    { d: "Mar", tipo: "Historias", tema: "El caso de una alumna" },
+    { d: "Mié", tipo: "Carrusel", tema: "3 pasos para agendar" },
+    { d: "Jue", tipo: "Reel", tema: "El mito de los seguidores" },
+    { d: "Vie", tipo: "Historias", tema: "Preguntas y respuestas" },
+  ],
+};
+export const REELS = {
+  titulo: "Reel · 30 s",
+  partes: [
+    { t: "0–3 s", r: "Gancho", x: "«Si vendés por llamada y nadie agenda, el problema no es el anuncio.»", ancho: 10 },
+    { t: "3–22 s", r: "Desarrollo", x: "Los 3 mensajes que llenaron mi agenda, uno por uno.", ancho: 63 },
+    { t: "22–30 s", r: "Cierre", x: "«Escribime AGENDA y te paso el guion.»", ancho: 27 },
+  ],
+};
+export const ANALISIS = {
+  periodo: "Tus últimos 30 días",
+  piezas: [
+    { tipo: "Reel", tema: "El error del nicho", vistas: "48,2 mil", nivel: 1, veredicto: "Repetir" },
+    { tipo: "Carrusel", tema: "5 pasos para vender", vistas: "3,1 mil", nivel: 0.32, veredicto: "Mejorar" },
+    { tipo: "Reel", tema: "Mi rutina de trabajo", vistas: "1,2 mil", nivel: 0.14, veredicto: "Cortar" },
+  ],
+  mejora: "Decí el resultado en los primeros 2 segundos, como en el reel que más funcionó.",
+};
 
 export const SCRIPT = [
   { r: "Apertura", t: "«Vi que respondiste la historia de ayer. ¿Qué te hizo escribir justo ahora?»" },

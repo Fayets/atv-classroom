@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-/* La cifra del hero (US$10K → 50K → 100K → 250K) gira como un dado: cada cifra es una cara de un prisma que rota
+/* La cifra del hero (US$50K → 100K → 250K) gira como un dado: cada cifra es una cara de un prisma que rota
    sobre su eje horizontal y muestra la cara siguiente (no aparece y desaparece). Todas las caras ocupan la misma celda
    (la más ancha define el ancho): el giro no mueve nada alrededor.
    - Para lectores de pantalla se lee la frase completa una sola vez.
@@ -19,7 +19,7 @@ export function CifraRotativa({ cifras, cada = 2600 }: { cifras: string[]; cada?
   }, [cada]);
   const activa = giro % n;
   const paso = 360 / n;
-  // distancia de cada cara al eje: con 4 caras, media altura (un cubo)
+  // distancia de cada cara al eje: con 3 caras, un prisma triangular
   const radio = 0.56 / Math.tan(Math.PI / n);
   return (
     <span className="cifra-rot">

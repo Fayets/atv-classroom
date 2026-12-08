@@ -1,142 +1,197 @@
-/* ============ 02 · Demo: el flujo y la pantalla del Roadmap (la de Leverage, sin su menú) ============ */
+/* ============ 02 · Cómo funciona: el circuito y el Roadmap como camino ============ */
 .demo { position: relative; padding-bottom: clamp(40px, 5vw, 64px); }
 
-/* Tu negocio → Juan IA → Roadmap + entregables. Una sola luz lo recorre de punta a punta y enciende cada palabra al
-   pasar (Flujo.tsx escribe --x y --luz en la lista y --b, de 0 a 1, en cada paso). Sin JS o con movimiento reducido
-   quedan encendidos "Juan IA" y el final. */
-.flujo { position: relative; display: flex; align-items: center; justify-content: center; width: max-content; max-width: 100%; margin: 0 auto clamp(22px, 3vw, 32px); }
-.flujo li { display: flex; align-items: center; white-space: nowrap; }
-.flujo-paso { --b: 0; display: flex; align-items: center; gap: 10px; font-size: 15px; color: color-mix(in srgb, #fff calc(var(--b) * 100%), #a9a39a); text-shadow: 0 0 calc(var(--b) * 16px) rgba(255, 255, 255, calc(var(--b) * 0.45)); transition: color 0.12s linear; }
-.flujo-juan .flujo-paso, .flujo-fin .flujo-paso { --b: 1; font-weight: 500; }
-.flujo-n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--rojo) calc(var(--b) * 100%), rgba(255, 255, 255, 0.18)); background: color-mix(in srgb, var(--rojo) calc(var(--b) * 100%), transparent); box-shadow: 0 0 calc(var(--b) * 14px) rgba(224, 83, 63, calc(var(--b) * 0.8)); font-size: 12px; color: color-mix(in srgb, #fff calc(var(--b) * 100%), var(--gris-claro)); }
-.flujo-fin .flujo-paso { color: color-mix(in srgb, var(--rojo-vivo) calc(55% + var(--b) * 45%), #a9a39a); text-shadow: 0 0 calc(var(--b) * 18px) rgba(224, 83, 63, calc(var(--b) * 0.75)); }
-/* la luz: un trazo rojo con halo que corre a la altura de las flechas; se esconde mientras cruza una palabra */
-.flujo::after { content: ""; position: absolute; left: 0; top: 50%; width: 30px; height: 2px; margin: -1px 0 0 -15px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--rojo-vivo) 40%, #ffc2b8 62%, transparent); filter: drop-shadow(0 0 5px rgba(224, 83, 63, 0.95)); opacity: 0; transform: translateX(var(--x, 0)); transition: opacity 0.12s linear; pointer-events: none; }
-.flujo--luz::after { opacity: var(--luz, 0); }
-.flujo-flecha { position: relative; width: clamp(28px, 5vw, 72px); height: 1px; margin: 0 14px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.4)); }
-.flujo-flecha::after { content: ""; position: absolute; right: 0; top: -3px; width: 7px; height: 7px; border-top: 1px solid rgba(255, 255, 255, 0.5); border-right: 1px solid rgba(255, 255, 255, 0.5); transform: rotate(45deg); }
+/* ---- el circuito (Circuito.tsx): tu negocio (la información) → Juan IA (la procesa, alimentado desde arriba por lo
+   que compré, lo que hice y lo que di) → Roadmap + entregables (cambia tu negocio). La misma forma en todos los
+   anchos: el cerebro siempre al centro, debajo de las tres fuentes. ---- */
+.ct { --ct-caja: 250px; --ct-cerebro: 124px; --ct-ciclo: 4.6s; max-width: 960px; margin: 0 auto clamp(34px, 4vw, 52px); }
 
-/* la ventana: marco claro, como la app */
-.ventana { max-width: 1120px; margin: 0 auto; border-radius: 22px; overflow: hidden; background: #f6f3ee; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 60px 120px -50px rgba(0, 0, 0, 0.95), 0 30px 60px -30px rgba(192, 57, 43, 0.18); }
-.ventana-barra { display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 16px; border-bottom: 1px solid rgba(36, 35, 33, 0.08); }
-.ventana-puntos { display: flex; gap: 7px; }
-.ventana-puntos i { width: 10px; height: 10px; border-radius: 50%; background: rgba(36, 35, 33, 0.14); }
-.ventana-puntos i:first-child { background: rgba(192, 57, 43, 0.55); }
-.ventana-puntos--fantasma { visibility: hidden; }
-.ventana-titulo { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; font-size: 13px; font-weight: 500; color: rgba(36, 35, 33, 0.72); white-space: nowrap; }
-.ventana-titulo img { border-radius: 5px; }
+.ct-arriba { width: min(540px, 100%); margin: 0 auto; }
+.ct-alimento { margin-bottom: 12px; text-align: center; font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gris); }
+.ct-fuentes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ct-fuente { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 12px 8px; border-radius: 14px; text-align: center; background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015)); box-shadow: inset 0 0 0 1px var(--linea-o); }
+.ct-verbo { font-size: 10.5px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--rojo-vivo); white-space: nowrap; }
+.ct-cifra { font-size: clamp(20px, 2.4vw, 28px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.1; color: #fff; }
+.ct-cifra small { margin-left: 4px; font-size: 0.42em; letter-spacing: 0.06em; color: var(--gris-claro); }
+.ct-detalle { font-size: 12.5px; line-height: 1.3; color: var(--gris-claro); }
+.ct-caras { display: flex; margin-top: 5px; }
+.ct-caras img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--noche); }
+.ct-caras img + img { margin-left: -9px; }
 
-/* ---- la pantalla (medidas y colores tomados de Leverage, vista "Roadmap › proyecto"), reducida a lo que vende:
-   proyecto y avance, hitos, y el hito en curso con tres tareas y el punto de encuentro (07/12) ---- */
-.rx {
-  --rx-fg: #242321; --rx-fg2: rgba(36, 35, 33, 0.72); --rx-mut: rgba(36, 35, 33, 0.5); --rx-line: rgba(36, 35, 33, 0.1);
-  --rx-line2: rgba(36, 35, 33, 0.16); --rx-hoja: #fffefb; --rx-papel: #f1ede6; --rx-rojo: #c0392b;
-  --rx-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --rx-oscuro: linear-gradient(180deg, #4b4844 0%, #2b2927 46%, #151413 100%);
-  display: grid; gap: 18px; padding: 22px 26px 26px; color: var(--rx-fg); color-scheme: light; font-size: 14px; letter-spacing: -0.01em;
-  background: radial-gradient(70% 55% at 0% 0%, rgba(192, 57, 43, 0.07), transparent 70%), var(--rx-hoja);
+/* las venas: de cada fuente al cerebro; el rojo corre por adentro */
+.ct-venas { width: 100%; height: auto; overflow: visible; }
+.ct-vena { fill: none; stroke: rgba(255, 255, 255, 0.14); stroke-width: 1.2; }
+.ct-flujo { fill: none; stroke: var(--rojo-vivo); stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 2 12; opacity: 0.85; filter: drop-shadow(0 0 3px rgba(224, 83, 63, 0.9)); }
+
+.ct-fila { display: flex; align-items: center; justify-content: center; padding-bottom: 26px; }
+
+/* las cajas de los costados */
+.ct-caja { flex: none; display: grid; gap: 12px; width: var(--ct-caja); padding: 16px 16px 14px; border-radius: 18px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015)); box-shadow: inset 0 0 0 1px var(--linea-o); }
+.ct-cab { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 500; line-height: 1.2; color: #fff; }
+.ct-n { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.22); font-size: 12px; color: var(--gris-claro); }
+.ct-que { padding-top: 10px; border-top: 1px solid var(--linea-o); font-size: 13px; color: var(--gris-claro); }
+
+/* 1 · tu negocio: renglones con su respuesta (una barra) */
+.ct-datos { display: grid; gap: 8px; }
+.ct-datos li { display: grid; grid-template-columns: 6px minmax(0, 1fr); align-items: center; gap: 5px 9px; font-size: 13px; line-height: 1.2; color: #d9d4cc; }
+.ct-datos li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); }
+.ct-datos i { grid-column: 2; height: 4px; width: var(--w); border-radius: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.08)); transform-origin: left; }
+
+/* los cables con su flecha; la luz va adentro de <i> */
+.ct-cable { position: relative; flex: 1 1 0; min-width: 28px; height: 1px; margin: 0 12px 0 10px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.38)); }
+.ct-cable::after { content: ""; position: absolute; right: 0; top: -3px; width: 7px; height: 7px; border-top: 1px solid rgba(255, 255, 255, 0.5); border-right: 1px solid rgba(255, 255, 255, 0.5); transform: rotate(45deg); }
+.ct-cable i { position: absolute; inset: -4px 0; overflow: hidden; }
+.ct-cable i::before { content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: 2px; margin-top: -1px; border-radius: 2px; background: linear-gradient(90deg, transparent 50%, var(--rojo-vivo) 90%, #ffc2b8 97%, transparent); filter: drop-shadow(0 0 4px rgba(224, 83, 63, 0.95)); transform: translateX(-100%); }
+
+/* 2 · Juan IA: el cerebro, con el tallo que baja de las venas */
+.ct-cerebro { position: relative; flex: none; align-self: stretch; display: flex; align-items: center; justify-content: center; width: calc(var(--ct-cerebro) + 40px); }
+.ct-cerebro::before, .ct-cerebro::after { content: ""; position: absolute; left: 50%; top: 0; width: 2px; margin-left: -1px; height: calc(50% - var(--ct-cerebro) / 2 - 14px); }
+.ct-cerebro::before { width: 1.2px; margin-left: -0.6px; background: rgba(255, 255, 255, 0.14); }
+.ct-cerebro::after { background: repeating-linear-gradient(180deg, var(--rojo-vivo) 0 2px, transparent 2px 14px); filter: drop-shadow(0 0 3px rgba(224, 83, 63, 0.9)); opacity: 0.85; }
+.ct-nucleo { position: relative; display: grid; place-items: center; width: var(--ct-cerebro); height: var(--ct-cerebro); border-radius: 50%; background: radial-gradient(circle at 50% 38%, #34312e, #131211 72%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 8px rgba(224, 83, 63, 0.06), 0 0 44px rgba(224, 83, 63, 0.3); }
+.ct-nucleo img { position: relative; width: 54%; height: 54%; }
+.ct-orbita { position: absolute; inset: -14px; border-radius: 50%; border: 1px dashed rgba(224, 83, 63, 0.5); }
+.ct-cerebro-tx { position: absolute; left: 50%; top: calc(50% + var(--ct-cerebro) / 2 + 24px); display: grid; justify-items: center; gap: 4px; white-space: nowrap; transform: translateX(-50%); }
+.ct-cerebro .ct-n { border-color: rgba(255, 255, 255, 0.5); color: #fff; }
+.ct-cerebro .ct-que { padding: 0; border: 0; }
+
+/* 3 · Roadmap + entregables: lo que sale, en rojo */
+.ct-salida { background: linear-gradient(180deg, rgba(224, 83, 63, 0.1), rgba(224, 83, 63, 0.02)); box-shadow: inset 0 0 0 1px rgba(224, 83, 63, 0.38), 0 0 34px -10px rgba(224, 83, 63, 0.4); }
+.ct-salida .ct-cab { color: var(--rojo-vivo); }
+.ct-salida .ct-n { border-color: var(--rojo); background: var(--rojo); color: #fff; box-shadow: 0 0 12px rgba(224, 83, 63, 0.7); }
+.ct-salida .ct-que { border-color: rgba(224, 83, 63, 0.2); color: #f0c9c2; }
+.ct-hitos { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+.ct-hitos::before { content: ""; position: absolute; left: 6px; right: 6px; top: 50%; height: 1px; background: rgba(255, 255, 255, 0.2); }
+.ct-hitos i { position: relative; width: 11px; height: 11px; border-radius: 50%; background: var(--grafito-3); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28); }
+.ct-hitos i.ok { background: #fff; box-shadow: none; }
+.ct-hitos i.ahora { background: var(--rojo-vivo); box-shadow: 0 0 0 4px rgba(224, 83, 63, 0.25), 0 0 10px rgba(224, 83, 63, 0.8); }
+.ct-entregas { display: grid; gap: 8px; }
+.ct-entregas li { display: flex; align-items: center; gap: 9px; font-size: 13.5px; line-height: 1.2; color: #f1eee8; }
+.ct-tic { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--rojo); }
+.ct-tic svg { width: 11px; height: 11px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 22; }
+
+/* movimiento: solo con JS (.anima la pone Comportamiento al verse) y sin "reducir movimiento"; quieto = estado final */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .ct .ct-flujo, html.js .ct .ct-cerebro::after { opacity: 0; }
+  html.js .ct.anima .ct-flujo { opacity: 0.85; animation: ct-fluir 1.1s linear infinite; animation-delay: calc(var(--i) * -0.37s); }
+  html.js .ct.anima .ct-cerebro::after { opacity: 0.85; animation: ct-bajar 1.1s linear infinite; }
+  html.js .ct.anima .ct-orbita { animation: ct-girar 22s linear infinite; }
+  html.js .ct.anima .ct-cable--1 i::before { animation: ct-luz-1 var(--ct-ciclo) linear infinite; }
+  html.js .ct.anima .ct-cable--2 i::before { animation: ct-luz-2 var(--ct-ciclo) linear infinite; }
+  html.js .ct.anima .ct-nucleo { animation: ct-latir var(--ct-ciclo) var(--ease) infinite; }
+  html.js .ct.anima .ct-salida { animation: ct-encender var(--ct-ciclo) ease-in-out infinite; }
+  /* una sola vez al aparecer: las respuestas se cargan y los entregables se tildan */
+  html.js .ct:not(.anima) .ct-datos i { transform: scaleX(0); }
+  html.js .ct.anima .ct-datos i { animation: ct-cargar 0.9s var(--ease) both; animation-delay: calc(0.15s + var(--i) * 0.12s); }
+  html.js .ct:not(.anima) .ct-tic { transform: scale(0); }
+  html.js .ct:not(.anima) .ct-tic svg { stroke-dashoffset: 22; }
+  html.js .ct.anima .ct-tic { animation: ct-tic-entra 0.45s var(--ease) both; animation-delay: calc(1.6s + var(--i) * 0.3s); }
+  html.js .ct.anima .ct-tic svg { animation: ct-tildar 0.4s ease-out both; animation-delay: calc(1.8s + var(--i) * 0.3s); }
 }
-.rx-ic { width: 16px; height: 16px; flex: none; }
-.rx-ic--check { stroke-width: 3; }
-
-.rx-cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px 28px; }
-.rx-cab-tx { display: grid; gap: 6px; min-width: 0; }
-.rx-titulo { font-size: 21px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.25; }
-.rx-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--rx-fg2); }
-.rx-meta .rx-ic { color: var(--rx-rojo); }
-.rx-meta b { font-weight: 500; color: var(--rx-fg); }
-.rx-avance { display: flex; align-items: center; gap: 12px; }
-.rx-avance > b { font-size: 22px; font-weight: 500; letter-spacing: -0.05em; line-height: 1; }
-.rx-avance > b small { font-size: 0.85em; color: var(--rx-fg2); }
-.rx-tira { display: flex; gap: 5px; }
-.rx-tira i { position: relative; width: 30px; height: 6px; overflow: hidden; border-radius: 3px; background: var(--rx-papel); }
-.rx-tira i::after { content: ""; position: absolute; inset: 0; border-radius: 3px; background: var(--rx-fg); transform-origin: left; transform: scaleX(var(--lleno)); transition: transform 0.9s var(--ease) 0.4s; }
-.rx-tira i.ahora::after { background: var(--rx-rojo); }
-
-/* los hitos: tarjetas en fila; la del hito en curso queda al centro y las otras se pierden hacia los bordes */
-.rx-riel { container-type: inline-size; overflow: hidden; margin: 0 -26px; padding: 4px 0 8px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-.rx-riel ol { --ancho: 222px; --sep: 10px; display: flex; gap: var(--sep); width: max-content; transform: translateX(calc(50cqw - (var(--activo) + 0.5) * var(--ancho) - var(--activo) * var(--sep))); }
-.rx-hito { flex: none; display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 10px; width: var(--ancho); padding: 12px; border-radius: 10px; background: var(--rx-hoja); box-shadow: inset 0 0 0 1px var(--rx-line); }
-.rx-hito.ahora { color: #fff; background: var(--rx-oscuro); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.22), 0 8px 16px rgba(0, 0, 0, 0.35); }
-.rx-punto { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 14px; font-weight: 600; background: var(--rx-papel); color: var(--rx-fg2); box-shadow: inset 0 0 0 1.5px var(--rx-line2); }
-.rx-punto .rx-ic { width: 16px; height: 16px; }
-.rx-hito.ok .rx-punto { background: var(--rx-fg); color: var(--rx-hoja); box-shadow: none; }
-.rx-hito.ahora .rx-punto { background: var(--rx-rojo); color: #fff; box-shadow: 0 0 0 4px rgba(192, 57, 43, 0.2); }
-.rx-hito-tx { display: grid; gap: 3px; min-width: 0; }
-.rx-hito-tx small { font-family: var(--rx-mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rx-fg2); white-space: nowrap; }
-.rx-hito.ahora .rx-hito-tx small { color: #f08a7b; }
-.rx-hito-tx b { font-size: 14.5px; font-weight: 500; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-/* el hito en curso: sus tareas a la izquierda y el punto de encuentro a la derecha */
-.rx-paso { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 20px; }
-.rx-principal { display: grid; gap: 10px; padding: 18px 20px 8px; border-radius: 18px; background: linear-gradient(180deg, rgba(192, 57, 43, 0.05), transparent 140px), var(--rx-hoja); box-shadow: inset 0 0 0 1px var(--rx-line); }
-.rx-ojo { display: flex; align-items: center; gap: 8px; font-family: var(--rx-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rx-fg2); white-space: nowrap; }
-.rx-chip { display: inline-flex; align-items: center; height: 21px; padding: 0 9px; border-radius: 999px; background: var(--rx-rojo); color: #fff; letter-spacing: 0.08em; }
-.rx-paso-t { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: -0.03em; }
-.rx-progreso { display: flex; align-items: center; gap: 14px; }
-.rx-barrita { position: relative; display: block; height: 6px; overflow: hidden; border-radius: 3px; background: var(--rx-papel); }
-.rx-barrita i { position: absolute; inset: 0; border-radius: 3px; background: var(--rx-rojo); transform-origin: left; transform: scaleX(var(--lleno)); transition: transform 0.9s var(--ease) 0.3s; }
-.rx-progreso .rx-barrita { flex: 0 1 300px; }
-.rx-progreso small { font-size: 12.5px; color: var(--rx-fg2); white-space: nowrap; }
-.rx-tareas { margin-top: 2px; }
-.rx-tarea { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--rx-line); transition: opacity 0.5s calc(0.5s + var(--i) * 0.1s); }
-.rx-check { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--rx-line2); color: var(--rx-hoja); }
-.rx-check .rx-ic { width: 11px; height: 11px; }
-.rx-tarea.hecha .rx-check { background: var(--rx-fg); border-color: var(--rx-fg); }
-.rx-tarea.espera .rx-check { border-color: var(--rx-rojo); }
-.rx-tarea-tx { display: grid; gap: 3px; min-width: 0; }
-.rx-t { font-size: 14px; line-height: 1.35; }
-.rx-tarea.hecha .rx-t { color: var(--rx-fg2); }
-.rx-tarea-tx small { display: flex; align-items: center; gap: 10px; font-size: 12px; line-height: 18px; color: var(--rx-mut); white-space: nowrap; }
-.rx-adjunto { display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 8px 0 6px; border-radius: 999px; background: var(--rx-papel); color: var(--rx-fg2); }
-.rx-adjunto .rx-ic { width: 12px; height: 12px; }
-.rx-ok { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(192, 57, 43, 0.1); color: var(--rx-rojo); font-size: 12px; font-weight: 600; white-space: nowrap; }
-
-.rx-puerta { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 18px 16px 16px; border-radius: 18px; background: var(--rx-oscuro); color: #fff; box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.6); }
-.rx-puerta > small:first-of-type { font-family: var(--rx-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); }
-.rx-rombo { position: absolute; top: 20px; right: 18px; width: 10px; height: 10px; background: var(--rx-rojo); transform: rotate(45deg); }
-.rx-puerta p { font-size: 16px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.35; }
-.rx-faltan { margin-top: auto; font-size: 12.5px; color: rgba(255, 255, 255, 0.6); }
-.rx-aprobar { display: grid; place-items: center; height: 42px; padding: 0 14px; border-radius: 10px; background: var(--rx-rojo); font-size: 13.5px; font-weight: 500; white-space: nowrap; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18); }
-
-/* al aparecer: las barras se llenan y las tareas entran de a una */
-html.js .ventana:not(.visto) .rx-barrita i, html.js .ventana:not(.visto) .rx-tira i::after { transform: scaleX(0); }
-html.js .ventana:not(.visto) .rx-tarea { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .rx-barrita i, .rx-tira i::after, .rx-tarea { transition: none !important; } }
-
-/* ---- tablet: el punto de encuentro pasa abajo, en una franja (texto a la izquierda, botón a la derecha) ---- */
-@media (max-width: 960px) {
-  .rx-paso { grid-template-columns: 1fr; gap: 14px; }
-  .rx-puerta { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 24px; padding: 16px 18px; }
-  .rx-puerta > small, .rx-puerta p { grid-column: 1; }
-  .rx-faltan { margin-top: 0; }
-  .rx-aprobar { grid-column: 2; grid-row: 1 / span 3; }
-  .rx-rombo { display: none; }
+@keyframes ct-fluir { to { stroke-dashoffset: -14; } }
+@keyframes ct-bajar { from { background-position: 0 0; } to { background-position: 0 14px; } }
+@keyframes ct-girar { to { transform: rotate(360deg); } }
+@keyframes ct-luz-1 { 0% { transform: translateX(-100%); } 30%, 100% { transform: translateX(100%); } }
+@keyframes ct-luz-2 { 0%, 42% { transform: translateX(-100%); } 72%, 100% { transform: translateX(100%); } }
+@keyframes ct-latir {
+  0%, 22%, 56%, 100% { transform: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 8px rgba(224, 83, 63, 0.06), 0 0 44px rgba(224, 83, 63, 0.3); }
+  34% { transform: scale(1.06); box-shadow: inset 0 0 0 1px rgba(255, 140, 120, 0.5), 0 0 0 14px rgba(224, 83, 63, 0.12), 0 0 80px rgba(224, 83, 63, 0.6); }
 }
-/* ---- celular: todavía más corta: sin la meta, sin el punto de encuentro, sin quién hizo cada tarea, y el panel del
-   hito sin repetir "Hito 3 de 5 · En curso · Script de setting" (lo dice la tarjeta del hito, justo arriba) ---- */
+@keyframes ct-encender {
+  0%, 64%, 100% { box-shadow: inset 0 0 0 1px rgba(224, 83, 63, 0.38), 0 0 34px -10px rgba(224, 83, 63, 0.4); }
+  76% { box-shadow: inset 0 0 0 1px rgba(255, 120, 100, 0.8), 0 0 60px -6px rgba(224, 83, 63, 0.75); }
+}
+@keyframes ct-cargar { from { transform: scaleX(0); } }
+@keyframes ct-tic-entra { from { transform: scale(0); } }
+@keyframes ct-tildar { from { stroke-dashoffset: 22; } to { stroke-dashoffset: 0; } }
+
+/* tablet: cajas más angostas */
+@media (max-width: 900px) {
+  .ct { --ct-caja: 212px; --ct-cerebro: 104px; }
+  .ct-datos li { font-size: 12.5px; }
+}
+/* celular: la misma forma, más chica; en las cajas quedan los dibujos (barras, hitos y tildes) y no los textos largos */
 @media (max-width: 640px) {
-  .ventana { border-radius: 18px; }
-  .ventana-barra { height: 40px; }
-  .ventana-puntos { display: none; }
-  .rx { gap: 14px; padding: 16px 14px 14px; }
-  .rx-cab { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .rx-titulo { font-size: 17.5px; }
-  .rx-meta, .rx-puerta, .rx-tarea-tx small, .rx-ojo, .rx-paso-t { display: none; }
-  .rx-avance > b { font-size: 19px; }
-  .rx-tira i { width: 26px; }
-  .rx-riel { margin: 0 -14px; -webkit-mask-image: linear-gradient(90deg, transparent 2%, #000 16%, #000 84%, transparent 98%); mask-image: linear-gradient(90deg, transparent 2%, #000 16%, #000 84%, transparent 98%); }
-  .rx-riel ol { --ancho: 200px; }
-  .rx-hito { padding: 10px; }
-  .rx-principal { gap: 8px; padding: 14px 14px 4px; border-radius: 16px; }
-  .rx-progreso { gap: 12px; }
-  .rx-tarea { gap: 10px; padding: 10px 0; }
-  .rx-t { font-size: 13.5px; }
-  .rx-ok { height: 24px; padding: 0 8px; font-size: 11.5px; }
+  .ct { --ct-caja: calc((100% - 164px) / 2); --ct-cerebro: 64px; }
+  .ct-fuentes { gap: 6px; }
+  .ct-fuente { padding: 10px 4px; border-radius: 12px; }
+  .ct-verbo { font-size: 8.5px; letter-spacing: 0.08em; }
+  .ct-cifra { font-size: 19px; }
+  .ct-detalle { font-size: 10.5px; }
+  .ct-caras img { width: 18px; height: 18px; }
+  .ct-fila { padding-bottom: 34px; }
+  .ct-caja { gap: 9px; padding: 11px 10px 10px; border-radius: 14px; }
+  .ct-cab { flex-direction: column; align-items: flex-start; gap: 6px; font-size: clamp(11.5px, 3.3vw, 12.5px); letter-spacing: -0.01em; }
+  .ct-n { width: 20px; height: 20px; font-size: 10.5px; }
+  .ct-que { padding-top: 7px; font-size: 11px; line-height: 1.25; }
+  .ct-datos { gap: 7px; }
+  .ct-datos li { gap: 0 6px; }
+  .ct-datos li span { display: none; }
+  .ct-datos i { grid-row: 1; }
+  .ct-hitos i { width: 8px; height: 8px; }
+  .ct-hitos i.ahora { box-shadow: 0 0 0 3px rgba(224, 83, 63, 0.25), 0 0 8px rgba(224, 83, 63, 0.8); }
+  .ct-cable { min-width: 14px; margin: 0 8px 0 6px; }
+  .ct-cerebro { width: calc(var(--ct-cerebro) + 32px); }
+  .ct-orbita { inset: -9px; }
+  .ct-cerebro::before, .ct-cerebro::after { height: calc(50% - var(--ct-cerebro) / 2 - 9px); }
+  .ct-cerebro-tx { top: calc(50% + var(--ct-cerebro) / 2 + 16px); gap: 3px; }
+  .ct-cerebro .ct-cab { flex-direction: row; gap: 6px; }
+  .ct-entregas { display: flex; gap: 5px; }
+  .ct-entrega { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-@media (max-width: 560px) {
-  .flujo-paso { gap: 0; font-size: clamp(12px, 3.5vw, 14.5px); }
-  .flujo-n { display: none; }
-  .flujo-flecha { width: clamp(14px, 4.4vw, 24px); margin: 0 clamp(6px, 2vw, 10px); }
-  .flujo::after { width: 22px; margin-left: -11px; }
+
+/* ---- el Roadmap como camino (Demo.tsx): 5 hitos y la meta. Hecho = blanco con tilde, en curso = rojo que late,
+   después = apagado. La línea se llena hasta el hito en curso (--hasta) al verse. ---- */
+.camino { --punto: 34px; max-width: 960px; margin: 0 auto; padding: clamp(22px, 3vw, 32px) clamp(14px, 3vw, 32px) clamp(24px, 3vw, 32px); border-radius: 22px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012)); box-shadow: inset 0 0 0 1px var(--linea-o); }
+.camino-rotulo { margin-bottom: 24px; text-align: center; font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gris); }
+.camino-pasos { --col: calc(100% / (var(--n) + 1)); position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+/* la vía: de la primera columna a la última; el lleno, hasta el hito en curso */
+.camino-pasos::before, .camino-pasos::after { content: ""; position: absolute; top: calc(var(--punto) / 2 - 1px); left: calc(var(--col) / 2); height: 2px; border-radius: 2px; }
+.camino-pasos::before { right: calc(var(--col) / 2); background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0 6px, transparent 6px 11px); }
+.camino-pasos::after { width: calc(var(--col) * var(--hasta)); background: linear-gradient(90deg, rgba(255, 255, 255, 0.85), var(--rojo-vivo)); box-shadow: 0 0 10px rgba(224, 83, 63, 0.45); transform-origin: left; }
+
+.camino-paso { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 6px; text-align: center; }
+.camino-punto { position: relative; z-index: 1; display: grid; place-items: center; width: var(--punto); height: var(--punto); border-radius: 50%; font-size: 14px; font-weight: 500; background: var(--grafito-2); color: var(--gris-claro); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.2); }
+.camino-punto svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.camino-paso.ok .camino-punto { background: #f1eee8; color: var(--tinta); box-shadow: none; }
+.camino-paso.ahora .camino-punto { background: var(--rojo); color: #fff; box-shadow: 0 0 0 5px rgba(224, 83, 63, 0.2), 0 0 22px rgba(224, 83, 63, 0.7); }
+.camino-meta .camino-punto { color: var(--rojo-vivo); background: var(--noche); box-shadow: inset 0 0 0 1.5px rgba(224, 83, 63, 0.6); }
+.camino-meta .camino-punto svg { stroke-width: 2; }
+.camino-tx { display: grid; gap: 4px; }
+.camino-tx b { font-size: 14.5px; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; color: #f1eee8; }
+.camino-tx small { font-size: 10.5px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gris); }
+.camino-paso.luego .camino-tx b { color: var(--gris-claro); }
+.camino-paso.ahora .camino-tx small, .camino-meta .camino-tx small { color: var(--rojo-vivo); }
+.camino-meta .camino-tx b { color: #fff; }
+.camino-detalle { font-size: 12.5px; line-height: 1.25; color: var(--gris-claro); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js .camino:not(.anima) .camino-pasos::after { transform: scaleX(0); }
+  html.js .camino.anima .camino-pasos::after { animation: camino-llenar 1.3s var(--ease) 0.2s both; }
+  html.js .camino:not(.anima) .camino-punto { transform: scale(0.4); opacity: 0; }
+  html.js .camino.anima .camino-punto { animation: camino-punto 0.5s var(--ease) both; animation-delay: calc(0.15s + var(--i) * 0.13s); }
+  html.js .camino.anima .camino-paso.ahora .camino-punto::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--rojo-vivo); animation: camino-latir 2s ease-out 1.4s infinite; }
 }
+@keyframes camino-llenar { from { transform: scaleX(0); } }
+@keyframes camino-punto { from { transform: scale(0.4); opacity: 0; } }
+@keyframes camino-latir { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.9); opacity: 0; } }
+
+/* celular: el camino de arriba hacia abajo */
+@media (max-width: 640px) {
+  .camino { --punto: 30px; --fila: 54px; padding: 20px 18px 18px; border-radius: 18px; }
+  .camino-rotulo { margin-bottom: 12px; }
+  .camino-pasos { grid-auto-flow: row; grid-auto-rows: var(--fila); grid-auto-columns: auto; }
+  .camino-pasos::before, .camino-pasos::after { top: calc(var(--fila) / 2); left: calc(var(--punto) / 2 - 1px); width: 2px; height: auto; }
+  .camino-pasos::before { right: auto; bottom: calc(var(--fila) / 2); background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0 6px, transparent 6px 11px); }
+  .camino-pasos::after { height: calc(var(--fila) * var(--hasta)); background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), var(--rojo-vivo)); transform-origin: top; }
+  html.js .camino:not(.anima) .camino-pasos::after { transform: scaleY(0); }
+  .camino-paso { flex-direction: row; gap: 14px; padding: 0; text-align: left; }
+  .camino-punto { flex: none; font-size: 13px; }
+  .camino-tx { gap: 2px; }
+  .camino-tx b { font-size: 14px; }
+  .camino-tx small { font-size: 9.5px; }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  html.js .camino.anima .camino-pasos::after { animation-name: camino-bajar; }
+}
+@keyframes camino-bajar { from { transform: scaleY(0); } }
