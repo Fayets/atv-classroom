@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 /* Las líneas del diagrama de fuentes. Se calculan con las posiciones reales de los nodos (así funcionan en cualquier
    ancho): en PC las fuentes entran por la izquierda al centro y sale una línea a la derecha; en tablet todo baja en
-   columna por un bus a la izquierda; en el celular (grilla de 2 × 2) bajan dos líneas que se juntan en Juan IA. Las líneas "fluyen" hacia Juan IA solo cuando el diagrama está en pantalla. */
+   columna por un bus a la izquierda; en el celular (grilla de 2 columnas) baja una sola línea por el medio a Juan IA. Las líneas "fluyen" hacia Juan IA solo cuando el diagrama está en pantalla. */
 type Linea = { d: string; salida?: boolean };
 
 export function Conexiones() {
@@ -36,13 +36,10 @@ export function Conexiones() {
         });
         ls.push({ d: `M${c.r + 8},${c.cy} L${s.l - 8},${c.cy}`, salida: true });
       } else if (new Set(fuentes.map((f) => Math.round(f.cx))).size > 1) {
-        // celular: las fuentes en grilla de 2 columnas (la destacada a lo ancho, arriba). De abajo de cada columna baja
-        // una línea y se juntan en Juan IA
+        // celular: las fuentes en grilla de 2 columnas, con la destacada arriba y "Tu negocio" abajo, las dos a lo ancho
+        // (08/12: las líneas que bajaban de cada columna quedaban feas). Baja una sola línea por el medio a Juan IA.
         const fondo = Math.max(...fuentes.map((f) => f.b)) + 6;
-        const yApp = c.t - 10;
-        const medio = (fondo + yApp) / 2;
-        const columnas = [...new Set(fuentes.map((f) => Math.round(f.cx)))];
-        columnas.forEach((x) => ls.push({ d: `M${x},${fondo} C${x},${medio} ${c.cx},${medio} ${c.cx},${yApp}` }));
+        ls.push({ d: `M${c.cx},${fondo} L${c.cx},${c.t - 10}` });
         ls.push({ d: `M${c.cx},${yNombre} L${c.cx},${s.t - 6}`, salida: true });
       } else {
         // tablet: un bus vertical a la izquierda que junta las fuentes y baja al centro

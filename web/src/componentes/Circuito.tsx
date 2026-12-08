@@ -71,7 +71,7 @@ export function Circuito() {
             <span className="ct-orbita" aria-hidden="true" />
             <img src="/logo/juan-ia.svg" alt="" width="64" height="64" />
           </span>
-          <p className="ct-cerebro-tx"><span className="ct-cab"><span className="ct-n">2</span>{FLUJO[1]}</span><span className="ct-que">{C.pasos[1]}</span></p>
+          <p className="ct-cerebro-tx"><span className="ct-n">2</span><span className="ct-cerebro-col"><span className="ct-cab">{FLUJO[1]}</span><span className="ct-que">{C.pasos[1]}</span></span></p>
         </div>
 
         <span className="ct-cable ct-cable--2" aria-hidden="true"><i /></span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type SyntheticEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { RESENAS, VIDEOS, type Resena, type Video } from "@/contenido/resenas";
 
 /* 08 · Reseñas: primero 4 testimonios en video (08/12), después el muro de capturas reales de WhatsApp de usuarios
@@ -40,27 +40,19 @@ const ORDEN_MOVIL = (() => {
 const MOVIL = "(max-width: 899px)"; // el mismo corte que la fila deslizable del CSS
 const MAS = ["ana", "laura", "criterio"]; // capturas que pasan borrosas (la tira se repite para que el giro no se corte)
 
-/* Un testimonio en video: la portada con el botón de play; al tocarlo arranca con sonido y aparecen los controles del
-   navegador. Si arranca otro, este se pausa (ver alReproducir). Sin cargar nada del video hasta el play. */
-function VideoTestimonio({ v, n }: { v: Video; n: number }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [activo, setActivo] = useState(false);
-  const play = () => { setActivo(true); ref.current?.play().catch(() => {}); }; // si el navegador no deja, quedan los controles
+/* Un testimonio en video: la portada con el botón de play. Al tocarlo, el video se abre en un pop-up (el <dialog> de
+   abajo) y arranca con sonido (pedido del dueño, 08/12). La tarjeta no cambia de clase: si cambiara, React le borraría
+   la clase "visto" que pone Comportamiento y la tarjeta desaparecería (pasó el 08/12). */
+function VideoTestimonio({ v, n, abrir }: { v: Video; n: number; abrir: (v: Video) => void }) {
   return (
-    <li className={`video revelar${activo ? " video--activo" : ""}`} style={{ ["--d" as string]: `${n * 0.06}s` } as CSSProperties}>
-      <video ref={ref} src={`/videos/${v.id}.mp4`} poster={`/videos/${v.id}.webp`} width={480} height={400} preload="none" playsInline controls={activo} onPlay={alReproducir} />
-      {activo ? null : (
-        <button type="button" className="video-play" onClick={play} aria-label={`Ver el testimonio en video ${n + 1} (${v.duracion})`}>
-          <span className="video-boton" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" /></svg></span>
-          <span className="video-dura num">{v.duracion}</span>
-        </button>
-      )}
+    <li className="video revelar" style={{ ["--d" as string]: `${n * 0.06}s` } as CSSProperties}>
+      <button type="button" className="video-play" onClick={() => abrir(v)} aria-label={`Ver el testimonio en video ${n + 1} (${v.duracion})`}>
+        <img src={`/videos/${v.id}.webp`} width={480} height={400} alt="" loading="lazy" decoding="async" />
+        <span className="video-boton" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" /></svg></span>
+        <span className="video-dura num">{v.duracion}</span>
+      </button>
     </li>
   );
-}
-// un solo video sonando a la vez
-function alReproducir(e: SyntheticEvent<HTMLVideoElement>) {
-  document.querySelectorAll<HTMLVideoElement>(".videos video").forEach((o) => { if (o !== e.currentTarget) o.pause(); });
 }
 
 export function Resenas() {
@@ -76,6 +68,15 @@ export function Resenas() {
     return () => mq.removeEventListener("change", ver);
   }, []);
   const cerrar = () => dlg.current?.close();
+
+  // el pop-up de los videos (también en el celular). Al cerrarlo se desmonta el video, así deja de sonar.
+  const dlgVideo = useRef<HTMLDialogElement>(null);
+  const [video, setVideo] = useState<Video | null>(null);
+  const abrirVideo = (v: Video) => { setVideo(v); dlgVideo.current?.showModal(); };
+  const cerrarVideo = () => dlgVideo.current?.close();
+  const elVideo = useRef<HTMLVideoElement>(null);
+  // arranca solo al abrirse (el toque en la portada cuenta como permiso para sonar); si el navegador no deja, quedan los controles
+  useEffect(() => { if (video) elVideo.current?.play().catch(() => {}); }, [video]);
   const porId = Object.fromEntries(RESENAS.map((r) => [r.id, r]));
 
   // celular: qué captura se está viendo en la fila (para los puntitos)
@@ -107,7 +108,7 @@ export function Resenas() {
         <h2 className="titulo revelar" id="resenas-titulo">Lo que dicen quienes<span className="tenue"> ya usan Juan IA.</span></h2>
 
         <ul className="videos" aria-label="Testimonios en video">
-          {VIDEOS.map((v, n) => <VideoTestimonio key={v.id} v={v} n={n} />)}
+          {VIDEOS.map((v, n) => <VideoTestimonio key={v.id} v={v} n={n} abrir={abrirVideo} />)}
         </ul>
 
         <div className="muro" ref={muro}>
@@ -152,6 +153,11 @@ export function Resenas() {
       <dialog ref={dlg} className="visor" aria-label="Reseña" onClick={(e) => { if (e.target === e.currentTarget) cerrar(); }} onClose={() => setAbierta(null)}>
         {abierta ? <img src={`/resenas/${abierta.id}-900.webp`} width={abierta.ancho} height={abierta.alto} alt={abierta.alt} /> : null}
         <button type="button" className="visor-cerrar" onClick={cerrar} aria-label="Cerrar"><i /><i /></button>
+      </dialog>
+
+      <dialog ref={dlgVideo} className="visor visor--video" aria-label="Testimonio en video" onClick={(e) => { if (e.target === e.currentTarget) cerrarVideo(); }} onClose={() => setVideo(null)}>
+        {video ? <video ref={elVideo} key={video.id} src={`/videos/${video.id}.mp4`} poster={`/videos/${video.id}.webp`} width={480} height={400} controls playsInline /> : null}
+        <button type="button" className="visor-cerrar" onClick={cerrarVideo} aria-label="Cerrar"><i /><i /></button>
       </dialog>
     </section>
   );

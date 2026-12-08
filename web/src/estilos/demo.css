@@ -51,7 +51,9 @@
 .ct-nucleo { position: relative; display: grid; place-items: center; width: var(--ct-cerebro); height: var(--ct-cerebro); border-radius: 50%; background: radial-gradient(circle at 50% 38%, #34312e, #131211 72%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 8px rgba(224, 83, 63, 0.06), 0 0 44px rgba(224, 83, 63, 0.3); }
 .ct-nucleo img { position: relative; width: 54%; height: 54%; }
 .ct-orbita { position: absolute; inset: -14px; border-radius: 50%; border: 1px dashed rgba(224, 83, 63, 0.5); }
-.ct-cerebro-tx { position: absolute; left: 50%; top: calc(50% + var(--ct-cerebro) / 2 + 24px); display: grid; justify-items: center; gap: 4px; white-space: nowrap; transform: translateX(-50%); }
+/* "La procesa." va debajo de "Juan IA", alineado con el nombre y no con el número (pedido 08/12) */
+.ct-cerebro-tx { position: absolute; left: 50%; top: calc(50% + var(--ct-cerebro) / 2 + 24px); display: flex; align-items: flex-start; gap: 9px; white-space: nowrap; transform: translateX(-50%); }
+.ct-cerebro-col { display: grid; justify-items: start; gap: 4px; padding-top: 3px; }
 .ct-cerebro .ct-n { border-color: rgba(255, 255, 255, 0.5); color: #fff; }
 .ct-cerebro .ct-que { padding: 0; border: 0; }
 
@@ -134,7 +136,8 @@
   .ct-cerebro { width: calc(var(--ct-cerebro) + 32px); }
   .ct-orbita { inset: -9px; }
   .ct-cerebro::before, .ct-cerebro::after { height: calc(50% - var(--ct-cerebro) / 2 - 9px); }
-  .ct-cerebro-tx { top: calc(50% + var(--ct-cerebro) / 2 + 16px); gap: 3px; }
+  .ct-cerebro-tx { top: calc(50% + var(--ct-cerebro) / 2 + 16px); gap: 7px; }
+  .ct-cerebro-col { gap: 3px; padding-top: 2px; }
   .ct-cerebro .ct-cab { flex-direction: row; gap: 6px; }
   .ct-entregas { display: flex; gap: 5px; }
   .ct-entrega { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
