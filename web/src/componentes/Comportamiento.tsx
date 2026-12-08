@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { guardarUtm, medir } from "@/lib/medir";
+import { rastrearSecciones, rastrearVisita } from "@/lib/rastro";
 
 /* Comportamiento común de la página (una sola vez, sin re-renderizar nada):
    - guarda los UTM de la visita para mandarlos con el formulario;
@@ -15,6 +16,8 @@ import { guardarUtm, medir } from "@/lib/medir";
 export function Comportamiento() {
   useEffect(() => {
     guardarUtm();
+    rastrearVisita();
+    const soltarSecciones = rastrearSecciones();
 
     const vistos = new IntersectionObserver((es) => {
       for (const e of es) if (e.isIntersecting) { e.target.classList.add("visto"); vistos.unobserve(e.target); }
@@ -56,7 +59,7 @@ export function Comportamiento() {
     const cierreVisto = new IntersectionObserver(([e]) => capa?.classList.toggle("cierre-capa--vista", e.isIntersecting));
     if (capa) cierreVisto.observe(capa);
 
-    return () => { vistos.disconnect(); animas.disconnect(); enForm.disconnect(); ro.disconnect(); cierreVisto.disconnect(); document.removeEventListener("click", alClic); removeEventListener("scroll", alBajar); removeEventListener("resize", medirCierre); };
+    return () => { soltarSecciones(); vistos.disconnect(); animas.disconnect(); enForm.disconnect(); ro.disconnect(); cierreVisto.disconnect(); document.removeEventListener("click", alClic); removeEventListener("scroll", alBajar); removeEventListener("resize", medirCierre); };
   }, []);
   return null;
 }

@@ -37,16 +37,16 @@ const TERMINOS: [string, string[]][] = [
 
 const PRIVACIDAD: [string, string[]][] = [
   ["Qué datos pedimos", [
-    "Lo que nos contás de tu negocio (qué vendés, tu rango de facturación, tu objetivo y lo que te frena), tu nombre, tu email y, si lo dejás, tu WhatsApp. También guardamos de qué campaña llegaste (los parámetros UTM del enlace), sin datos personales.",
+    "Lo que nos contás de tu negocio (qué vendés, tu facturación y tus números de ventas, tu equipo, tu meta y lo que ya probaste), tu nombre y tu WhatsApp. También guardamos de qué campaña llegaste (los parámetros UTM del enlace), sin datos personales.",
     "No pedimos datos sensibles ni bancarios. No hace falta que nos cuentes nada que no quieras.",
   ]],
   ["Para qué los usamos", [
-    "Para preparar tu Roadmap y tus entregables, enviártelos y contactarte sobre él por email o WhatsApp, y para entender qué tipo de negocios nos escriben.",
+    "Para preparar tu Roadmap y tus entregables, enviártelos y contactarte sobre él por WhatsApp, y para entender qué tipo de negocios nos escriben.",
     "No vendemos ni cedemos tus datos. No los compartimos con plataformas de publicidad.",
   ]],
   ["En tu navegador", [
-    "Mientras completás el formulario, las respuestas sobre tu negocio quedan guardadas en tu navegador hasta que cerrás la pestaña, para no perderlas si recargás la página. Tu nombre, email y WhatsApp no se guardan ahí.",
-    "La página mide de forma anónima qué secciones se ven y en qué paso del formulario se queda la gente, sin tu nombre, tu email, tu WhatsApp ni lo que escribiste.",
+    "Mientras completás el formulario, las respuestas sobre tu negocio quedan guardadas en tu navegador, para que puedas seguir después si cerrás la página. Al enviarlo se borran de ahí y queda solo una marca (tu primer nombre y la fecha) para no pedírtelo de nuevo. Tu WhatsApp no se guarda en el navegador.",
+    "La página mide de forma anónima de dónde llegaste (la campaña o el sitio anterior), si entrás desde el celular o la compu, qué secciones ves y en qué paso del formulario se queda la gente. Para eso guarda en tu navegador un número al azar, sin tu nombre, tu WhatsApp ni lo que escribiste.",
   ]],
   ["Tus derechos", [
     "Podés pedirnos ver, corregir o borrar tus datos en cualquier momento, respondiendo el mensaje que te enviemos.",

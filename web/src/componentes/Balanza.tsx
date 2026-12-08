@@ -22,11 +22,12 @@ const CADA = 850; // ms entre un entregable y el siguiente
 /* Un ícono por pregunta del formulario (por su renglón en formulario.ts). Si se agrega una pregunta que no está acá,
    su ficha lleva un tilde. */
 const ICONO_PREGUNTA: Record<string, React.ReactNode> = {
-  "Lo que vendés": <><path d="M5 8h14l-1.2 12H6.2z" /><path d="M9 8V6.5a3 3 0 0 1 6 0V8" /></>,
-  "Lo que facturás hoy": <><path d="M4 20h16" /><path d="M7 16v-4M12 16V8M17 16v-6" /></>,
-  "A dónde querés llegar": <><path d="M6 21V4" /><path d="M6 4.5h11l-2.2 3.6L17 11.7H6" /></>,
-  "Lo que te frena": <><circle cx="12" cy="12" r="8" /><path d="M6.4 6.4l11.2 11.2" /></>,
-  "Te lo enviamos a": <><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="M4 7l8 6 8-6" /></>,
+  "Tu negocio": <><path d="M5 8h14l-1.2 12H6.2z" /><path d="M9 8V6.5a3 3 0 0 1 6 0V8" /></>,
+  "Tus datos": <><rect x="6.5" y="3" width="11" height="18" rx="2.5" /><path d="M10.5 18h3" /></>,
+  "Tus números": <><path d="M4 20h16" /><path d="M7 16v-4M12 16V8M17 16v-6" /></>,
+  "Tu equipo y tu tiempo": <><circle cx="9" cy="8.5" r="3" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0" /><circle cx="17" cy="9.5" r="2.4" /><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5" /></>,
+  "A dónde vas": <><path d="M6 21V4" /><path d="M6 4.5h11l-2.2 3.6L17 11.7H6" /></>,
+  "Lo que probaste": <><circle cx="12" cy="12" r="8" /><path d="M6.4 6.4l11.2 11.2" /></>,
 };
 const TILDE = <path d="M5 12.5l4.2 4.2L19 7" />;
 

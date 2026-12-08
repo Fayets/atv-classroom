@@ -7,7 +7,19 @@
    Eventos (LANDING 03): cta_clic {ubicacion} · form_inicio · form_paso {paso} · form_envio_ok {segmento, prueba} ·
    form_envio_error {tipo} · form_abandono {paso} · iceberg_capa {capa} (solo cuando la persona la elige). */
 
+import { rastro } from "@/lib/rastro";
+
 type Datos = Record<string, string | number | boolean | undefined>;
+
+/* Los mismos eventos van también a la base de Juan IA (panel → Landing), con nombres cortos y solo lo que se cuenta. */
+const A_LA_BASE: Record<string, (d: Datos) => [string, Record<string, unknown>][]> = {
+  cta_clic: (d) => [["cta", { ubicacion: d.ubicacion }]],
+  form_inicio: () => [["form_inicio", {}], ["form_paso", { paso: 1 }]],
+  form_paso: (d) => [["form_paso", { paso: d.paso }]],
+  form_envio_ok: (d) => [["form_fin", { seg: d.segundos ?? 0 }]],
+  form_envio_error: (d) => [["form_error", { tipo: d.tipo }]],
+  iceberg_capa: (d) => [["iceberg", { capa: d.capa }]],
+};
 const unaVez = new Set<string>();
 
 export function medir(evento: string, datos: Datos = {}, opciones: { unaVez?: boolean } = {}) {
@@ -17,6 +29,7 @@ export function medir(evento: string, datos: Datos = {}, opciones: { unaVez?: bo
   const carga = { event: `atv_${evento}`, ...datos };
   w.dataLayer?.push(carga);
   window.dispatchEvent(new CustomEvent("atv:medicion", { detail: carga }));
+  for (const [e, d] of A_LA_BASE[evento]?.(datos) ?? []) rastro(e, d);
   if (process.env.NODE_ENV !== "production") console.debug("[medición]", carga);
 }
 
