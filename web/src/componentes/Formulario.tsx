@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { EMBUDO, segmentoDe, type Segmento } from "@/contenido/embudo";
-import { POR_HOJA, RENGLONES, TOTAL_PREGUNTAS } from "@/contenido/formulario";
+import { AVANCE, POR_HOJA, RENGLONES, TOTAL_PREGUNTAS } from "@/contenido/formulario";
 import { leerUtm, medir } from "@/lib/medir";
 import { Flecha, Tilde } from "./piezas";
 
@@ -223,7 +223,7 @@ export function Formulario() {
     <aside className="fp-hoja" aria-label="Tu Roadmap, con lo que vas respondiendo">
       <div className="fp-hoja-cab">
         <span className="fp-hoja-marca"><img src="/logo/juan-ia.svg" alt="" width="20" height="20" />Juan IA</span>
-        <span className="fp-hoja-estado" aria-live="polite">{fin ? "Recibido" : estado === "enviando" ? "Enviando…" : `${hechas} de ${TOTAL} respuestas`}</span>
+        <span className="fp-hoja-estado" aria-live="polite">{fin ? "Recibido" : estado === "enviando" ? "Enviando…" : `${AVANCE[hechas]}% listo`}</span>
       </div>
       <p className="fp-hoja-titulo">{nombre ? `El Roadmap de ${nombre}` : "El Roadmap de tu negocio"}</p>
       <ol className="fp-renglones" key={verHoja} start={primero + 1}>
@@ -287,8 +287,9 @@ export function Formulario() {
       <div className="fp-charla">
         <form ref={raiz} className="form" noValidate onSubmit={alEnviar} onFocusCapture={empezar} aria-label="Armemos tu Roadmap">
           <div className="form-progreso">
-            <p>Paso <b>{paso + 1}</b> de {TOTAL}</p>
-            <span className="form-linea" aria-hidden="true"><i style={{ transform: `scaleX(${(paso + 1) / TOTAL})` }} /></span>
+            {/* porcentaje en vez de "Paso 1 de N": sube rápido al principio (ver AVANCE en formulario.ts) */}
+            <p><b>{AVANCE[paso]}%</b> completado</p>
+            <span className="form-linea" aria-hidden="true"><i style={{ transform: `scaleX(${AVANCE[paso] / 100})` }} /></span>
           </div>
 
           <div className="form-cuerpo" key={paso}>

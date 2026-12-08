@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { RESENAS, type Resena } from "@/contenido/resenas";
+import { useEffect, useRef, useState, type CSSProperties, type SyntheticEvent } from "react";
+import { RESENAS, VIDEOS, type Resena, type Video } from "@/contenido/resenas";
 
-/* 08 · Reseñas: capturas reales de WhatsApp de usuarios de la beta, sin editar el texto (teléfonos y fotos de perfil
-   tapados). Sin nombres ni textos de aclaración (pedido del dueño, 07/12). Tres columnas fijas (como la marca del
-   dueño): Laura y Vincent | Carlos y "más reseñas" | Lorena y Ana. Tocar una captura la abre grande en un <dialog>
+/* 08 · Reseñas: primero 4 testimonios en video (08/12), después el muro de capturas reales de WhatsApp de usuarios
+   de la beta, sin editar el texto (teléfonos tapados; las fotos de perfil se ven). Sin nombres ni textos de aclaración (pedido del dueño, 07/12). Tres columnas fijas (como la marca del
+   dueño), repartidas solas por altura (ver COLUMNAS). Tocar una captura la abre grande en un <dialog>
    nativo (Escape o tocar afuera cierra).
    "Más reseñas": una tarjeta borrosa con capturas que suben solas, como un chat que se mueve. Da la idea de que hay
    más (las hay, pero no nos las pasaron). No se puede abrir ni leer: es decorado (aria-hidden, sin botón).
@@ -14,11 +14,54 @@ import { RESENAS, type Resena } from "@/contenido/resenas";
    Ahí las capturas NO se abren al tocarlas (pedido del dueño, 07/12): ya se leen en la fila, y así tocar para deslizar
    no abre una por error. No son botones (ni con el teclado) y, por las dudas, el CSS les saca el toque. */
 
-const COLUMNAS: (string | "mas")[][] = [["laura", "vincent-nick"], ["carlos", "mas"], ["lorena", "ana"]];
-// orden en el celular (la fila que se desliza): intercalado, y "más reseñas" al final
-const ORDEN_MOVIL = ["laura", "carlos", "lorena", "vincent-nick", "ana", "mas"];
+/* Columnas de la PC armadas solas (08/12, al pasar de 5 a 13 capturas): cada captura, en el orden de RESENAS, va a
+   la columna más corta; "más reseñas" cierra la más corta del final (es la que sigue de largo bajo el borde). */
+const COLUMNAS: (string | "mas")[][] = (() => {
+  const cols: string[][] = [[], [], []];
+  const alto = [0, 0, 0];
+  for (const r of RESENAS) {
+    const c = alto.indexOf(Math.min(...alto));
+    cols[c].push(r.id);
+    alto[c] += r.alto / r.ancho + 0.06; // alto relativo al ancho de la columna, más el espacio entre capturas
+  }
+  cols[alto.indexOf(Math.min(...alto))].push("mas");
+  return cols;
+})();
+/* orden en el celular (la fila que se desliza): el de RESENAS, pero las capturas anchas de mucho texto (se leen
+   chiquitas en el celular) no van primeras: cada una entra después de dos que se leen bien. "Más reseñas" al final. */
+const LETRA_CHICA = ["carlos-semana", "evergreen"];
+const ORDEN_MOVIL = (() => {
+  const legibles = RESENAS.map((r) => r.id).filter((id) => !LETRA_CHICA.includes(id));
+  const chicas = RESENAS.map((r) => r.id).filter((id) => LETRA_CHICA.includes(id));
+  const orden: string[] = [];
+  legibles.forEach((id, k) => { orden.push(id); if (k % 2 === 1 && chicas.length) orden.push(chicas.shift()!); });
+  return [...orden, ...chicas, "mas"];
+})();
 const MOVIL = "(max-width: 899px)"; // el mismo corte que la fila deslizable del CSS
-const MAS = ["ana", "laura"]; // capturas que pasan borrosas (la tira se repite para que el giro no se corte)
+const MAS = ["ana", "laura", "criterio"]; // capturas que pasan borrosas (la tira se repite para que el giro no se corte)
+
+/* Un testimonio en video: la portada con el botón de play; al tocarlo arranca con sonido y aparecen los controles del
+   navegador. Si arranca otro, este se pausa (ver alReproducir). Sin cargar nada del video hasta el play. */
+function VideoTestimonio({ v, n }: { v: Video; n: number }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [activo, setActivo] = useState(false);
+  const play = () => { setActivo(true); ref.current?.play().catch(() => {}); }; // si el navegador no deja, quedan los controles
+  return (
+    <li className={`video revelar${activo ? " video--activo" : ""}`} style={{ ["--d" as string]: `${n * 0.06}s` } as CSSProperties}>
+      <video ref={ref} src={`/videos/${v.id}.mp4`} poster={`/videos/${v.id}.webp`} width={480} height={400} preload="none" playsInline controls={activo} onPlay={alReproducir} />
+      {activo ? null : (
+        <button type="button" className="video-play" onClick={play} aria-label={`Ver el testimonio en video ${n + 1} (${v.duracion})`}>
+          <span className="video-boton" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" /></svg></span>
+          <span className="video-dura num">{v.duracion}</span>
+        </button>
+      )}
+    </li>
+  );
+}
+// un solo video sonando a la vez
+function alReproducir(e: SyntheticEvent<HTMLVideoElement>) {
+  document.querySelectorAll<HTMLVideoElement>(".videos video").forEach((o) => { if (o !== e.currentTarget) o.pause(); });
+}
 
 export function Resenas() {
   const dlg = useRef<HTMLDialogElement>(null);
@@ -63,11 +106,15 @@ export function Resenas() {
       <div className="env">
         <h2 className="titulo revelar" id="resenas-titulo">Lo que dicen quienes<span className="tenue"> ya usan Juan IA.</span></h2>
 
+        <ul className="videos" aria-label="Testimonios en video">
+          {VIDEOS.map((v, n) => <VideoTestimonio key={v.id} v={v} n={n} />)}
+        </ul>
+
         <div className="muro" ref={muro}>
           {COLUMNAS.map((col, c) => (
             <ul key={c} className="muro-col">
               {col.map((id, i) => {
-                const estilo = { ["--o" as string]: ORDEN_MOVIL.indexOf(id), ["--d" as string]: `${(c * 2 + i) * 0.06}s` } as CSSProperties;
+                const estilo = { ["--o" as string]: ORDEN_MOVIL.indexOf(id), ["--d" as string]: `${Math.min(c + i * 3, 8) * 0.06}s` } as CSSProperties;
                 if (id === "mas") return (
                   <li key="mas" className="muro-item muro-item--mas revelar" style={estilo} aria-hidden="true">
                     <div className="muro-borroso">

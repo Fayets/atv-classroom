@@ -35,8 +35,9 @@ export function Conexiones() {
           ls.push({ d: `M${x0},${f.cy} C${m},${f.cy} ${m},${y} ${x1},${y}` });
         });
         ls.push({ d: `M${c.r + 8},${c.cy} L${s.l - 8},${c.cy}`, salida: true });
-      } else if (fuentes.length > 1 && fuentes[1].l > fuentes[0].r) {
-        // celular: las fuentes en grilla de 2 columnas. De abajo de cada columna baja una línea y se juntan en Juan IA
+      } else if (new Set(fuentes.map((f) => Math.round(f.cx))).size > 1) {
+        // celular: las fuentes en grilla de 2 columnas (la destacada a lo ancho, arriba). De abajo de cada columna baja
+        // una línea y se juntan en Juan IA
         const fondo = Math.max(...fuentes.map((f) => f.b)) + 6;
         const yApp = c.t - 10;
         const medio = (fondo + yApp) / 2;

@@ -214,7 +214,7 @@ export function SeccionIceberg() {
                 <span className="ib-rotulo-cab"><span className="ib-n">{c.n}</span>{c.rotulo}</span>
                 {c.cifra ? <span className="ib-cifra num">{c.cifra}<span className="mon">{c.moneda}</span></span> : <span className="ib-cifra ib-cifra--tx">{c.titulo}</span>}
                 <span className="ib-texto">{c.cifra ? <><b>{c.titulo}.</b> {c.texto}</> : c.texto}</span>
-                {c.id === "conocimiento" ? <span className="ib-caras">{REFERENTES.map((r) => <img key={r.nombre} src={r.foto} alt="" width="26" height="26" loading="lazy" />)}</span> : null}
+                {c.id === "conocimiento" ? <span className="ib-caras">{REFERENTES.map((r) => <img key={r.foto} src={r.foto} alt="" width="26" height="26" loading="lazy" />)}</span> : null}
               </button>
             </li>
           ))}
@@ -234,7 +234,7 @@ export function SeccionIceberg() {
               <p className="rotulo">{c.rotulo}</p>
               {c.cifra ? <p className="ib-cifra num">{c.cifra}<span className="mon">{c.moneda}</span></p> : <p className="ib-cifra ib-cifra--tx">{c.titulo}</p>}
               <p className="ib-texto">{c.cifra ? <><b>{c.titulo}.</b> {c.texto}</> : c.texto}</p>
-              {c.id === "conocimiento" ? <span className="ib-caras">{REFERENTES.map((r) => <img key={r.nombre} src={r.foto} alt="" width="26" height="26" loading="lazy" />)}</span> : null}
+              {c.id === "conocimiento" ? <span className="ib-caras">{REFERENTES.map((r) => <img key={r.foto} src={r.foto} alt="" width="26" height="26" loading="lazy" />)}</span> : null}
             </div>
           ))}
         </div>

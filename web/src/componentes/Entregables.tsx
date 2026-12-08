@@ -1,4 +1,4 @@
-import { ENTREGABLES, OFERTA, PERFIL, ROADMAP, SCRIPT } from "@/contenido/copy";
+import { ANALISIS, CALENDARIO, ENTREGABLES, OFERTA, PERFIL, REELS, ROADMAP, SCRIPT } from "@/contenido/copy";
 import { BotonCta, Tilde } from "./piezas";
 import { PilaModulos } from "./PilaModulos";
 
@@ -8,7 +8,10 @@ import { PilaModulos } from "./PilaModulos";
    Micro animaciones (pedido 07/12), una sola vez cuando la maqueta entra en pantalla (data-anima → clase "anima", la
    pone Comportamiento): en el Roadmap las tareas hechas se tildan y se tachan de a una; en el Script los mensajes
    llegan como en un chat, con "escribiendo…" antes de cada uno; en la Oferta se tacha el "Hoy" y la propuesta se
-   tilda punto por punto. Sin JS o con movimiento reducido se ven quietas, en el estado final. */
+   tilda punto por punto. Los de contenido (08/12): en el Calendario cada día recibe su pieza; en el Script de reels
+   una línea de tiempo corre y enciende gancho, desarrollo y cierre; en el Análisis se llenan las barras de vistas y
+   aparece el veredicto de cada pieza y la mejora. Sin JS o con movimiento reducido se ven quietas, en el estado final.
+   Sin bajada debajo del nombre (pedido del dueño, 08/12: "hay muchos rellenos"). */
 
 function MaquetaRoadmap() {
   return (
@@ -100,7 +103,62 @@ function MaquetaPerfil() {
   );
 }
 
-const MAQUETAS = { roadmap: MaquetaRoadmap, setting: MaquetaScript, oferta: MaquetaOferta, perfil: MaquetaPerfil };
+function MaquetaCalendario() {
+  return (
+    <div className="mq mq-cal" data-anima aria-hidden="true">
+      <div className="mq-cal-cab"><span className="mq-marca"><img src="/logo/juan-ia.svg" alt="" width="16" height="16" />Contenido</span><span>{CALENDARIO.semana}</span></div>
+      <ul>
+        {CALENDARIO.dias.map((d, k) => (
+          <li key={d.d} style={{ ["--k" as string]: k }}>
+            <span className="mq-cal-dia">{d.d}</span>
+            <span className="mq-cal-pieza"><span className={`mq-tipo mq-tipo--${d.tipo.toLowerCase()}`}>{d.tipo}</span><span className="mq-cal-tema">{d.tema}</span></span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function MaquetaReels() {
+  return (
+    <div className="mq mq-reel" data-anima aria-hidden="true">
+      <div className="mq-reel-cab"><span className="mq-reel-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" /></svg></span>{REELS.titulo}</div>
+      <div className="mq-reel-linea">
+        {REELS.partes.map((p, k) => <span key={p.r} style={{ ["--ancho" as string]: p.ancho, ["--k" as string]: k }} />)}
+        <i className="mq-reel-cabezal" />
+      </div>
+      <ol>
+        {REELS.partes.map((p, k) => (
+          <li key={p.r} style={{ ["--k" as string]: k }}>
+            <span className="mq-r mq-r--rojo">{p.r}<span className="mq-reel-t">{p.t}</span></span>
+            <p>{p.x}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function MaquetaAnalisis() {
+  return (
+    <div className="mq mq-ana" data-anima aria-hidden="true">
+      <div className="mq-ana-tarjeta">
+        <span className="mq-r">{ANALISIS.periodo}</span>
+        <ul>
+          {ANALISIS.piezas.map((p, k) => (
+            <li key={p.tema} style={{ ["--k" as string]: k, ["--nivel" as string]: p.nivel }}>
+              <span className="mq-ana-tx"><b>{p.tema}</b><small>{p.tipo} · {p.vistas} vistas</small><span className="mq-ana-barra"><i /></span></span>
+              <span className={`mq-veredicto mq-veredicto--${p.veredicto.toLowerCase()}`}>{p.veredicto}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="mq-ana-mejora"><span className="mq-r mq-r--rojo">Mejora</span>{ANALISIS.mejora}</p>
+    </div>
+  );
+}
+
+const MAQUETAS = { roadmap: MaquetaRoadmap, setting: MaquetaScript, oferta: MaquetaOferta, perfil: MaquetaPerfil, calendario: MaquetaCalendario, reels: MaquetaReels, analisis: MaquetaAnalisis };
 
 export function Entregables() {
   return (
@@ -120,7 +178,6 @@ export function Entregables() {
                 <div className="modulo-tx">
                   <span className="modulo-n num">{e.n}</span>
                   <h3 className="modulo-nombre">{e.nombre}</h3>
-                  <p className="modulo-desc">{e.descripcion}</p>
                 </div>
                 <div className="modulo-vista">
                   <M />

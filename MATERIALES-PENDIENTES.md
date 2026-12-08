@@ -30,6 +30,7 @@ Lo que falta conseguir o confirmar. Actualizado: **07/12/2026**.
 - **Prioridad:** alta. **Imprescindible:** sí, si la página va a recibir tráfico pago.
 
 ## 3 · Autorización de las reseñas
+- **08/12: el dueño confirmó que hay permiso** de las personas de las capturas y de los 4 videos («Si tenemos permiso»).
 - **Sección:** 08 Reseñas.
 - **Para qué:** son capturas reales de WhatsApp de la beta. Se ven los nombres de Laura, Vincent, Nick Xanderz, Carlos
   Berrios, Lorena Sánchez y Ana Scheffer (teléfonos y fotos ya tapados). Publicarlas en una página comercial necesita
@@ -68,6 +69,8 @@ Lo que falta conseguir o confirmar. Actualizado: **07/12/2026**.
 
 ## 7 · Más reseñas
 - **Sección:** 08 Reseñas.
+- **08/12:** el dueño mandó 8 capturas más (ya montadas: el muro tiene 13). Dice que hay muchas más: pedírselas a
+  Franco. También van a venir 4 videos de testimonios.
 - **Para qué:** el dueño dijo que hay más pero no se las pasaron. Hoy una tarjeta desenfocada da la idea de que hay
   más. Con más capturas reales se puede reemplazar o sumar.
 - **Formato:** capturas de WhatsApp originales (PNG o JPG, sin recortar ni editar), con la autorización del punto 3.
