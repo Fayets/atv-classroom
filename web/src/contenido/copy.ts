@@ -71,18 +71,6 @@ export const PANTALLA_ROADMAP: {
   ],
 };
 
-/* Los entregables de antes (lista de 7). Ya no se usan en la sección 04 (rediseño 09/12, ver contenido/entregables.ts):
-   quedan solo para la carpeta "Recibís" de la sección de fuentes, que no se tocó. `app`: dónde se recibe cada uno. */
-export const ENTREGABLES = [
-  { n: "01", id: "roadmap", nombre: "Roadmap", app: "miro" },
-  { n: "02", id: "setting", nombre: "Script de setting", app: "docs" },
-  { n: "03", id: "oferta", nombre: "Oferta", app: "docs" },
-  { n: "04", id: "perfil", nombre: "Perfil optimizado", app: "docs" },
-  { n: "05", id: "calendario", nombre: "Calendario de contenido", app: "sheets" },
-  { n: "06", id: "reels", nombre: "Script de reels", app: "docs" },
-  { n: "07", id: "analisis", nombre: "Análisis de tu contenido", app: "sheets" },
-] as const;
-
 /* El iceberg: la punta y las tres capas de abajo. */
 export const CAPAS = [
   { id: "punta", n: "↑", rotulo: "Arriba del agua", titulo: "Lo que cualquiera encuentra", cifra: "", moneda: "", texto: "Consejos sueltos, videos gratis y respuestas genéricas de IA. Sirven, pero no conocen tu negocio." },

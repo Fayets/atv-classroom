@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
-import { CASOS, ENTREGABLES, PILARES, REFERENTES } from "@/contenido/copy";
+import { CASOS, PILARES, REFERENTES } from "@/contenido/copy";
+import { RECIBIS, type Recibis } from "@/contenido/entregables";
 import { RESUMEN_PREGUNTAS, TOTAL_PREGUNTAS } from "@/contenido/formulario";
 import { CarasQueRotan } from "./CarasQueRotan";
 import { Conexiones } from "./Conexiones";
@@ -12,9 +13,10 @@ import { Conexiones } from "./Conexiones";
    referente que va cambiando (CarasQueRotan, solo los 4 referentes) y la fila con todos; en el celular ocupa el ancho
    entero. "Resultados con clientes" ya no lleva la foto del equipo: la cara de cada caso de éxito (CASOS) va
    cambiando; sin casos, un ícono de crecimiento.
-   "Recibís" (pedido del dueño, 08/12: "lo veo vago, pueden ser mil cosas"): ya no es una lista con puntos sino la
-   carpeta que te llega, con cada entregable como archivo de la app donde lo recibís (Miro, Google Docs, Google
-   Sheets). Al verla, la carpeta se abre, los archivos caen uno por uno y cada uno se tilda. */
+   "Recibís" (pedido del dueño, 08/12: "lo veo vago, pueden ser mil cosas"): la carpeta que te llega, con los tres
+   entregables de la sección 04 (alineado el 09/12; antes eran 7 archivos de Miro, Docs y Sheets): diagnóstico, Roadmap
+   y cuadernos, cada uno con un dibujito que repite el de su sección (embudo, calendario, cuaderno de cartón). Al verla,
+   la carpeta se abre, los entregables caen uno por uno y cada uno se tilda. */
 
 /* Tu negocio: una hojita de respuestas con tildes, otra detrás, y el número de preguntas en rojo */
 function IconoRespuestas() {
@@ -65,26 +67,38 @@ function IconoCarpeta() {
   );
 }
 
-const NOMBRE_APP = { miro: "Tablero de Miro", docs: "Google Docs", sheets: "Google Sheets" } as const;
-
-/* Marcas dibujadas simples (no el archivo oficial de cada logo): la hoja azul con renglones de Docs, la hoja verde con
-   grilla de Sheets y el cuadrado amarillo con las rayas de Miro */
-function LogoApp({ app }: { app: keyof typeof NOMBRE_APP }) {
-  if (app === "miro") return (
-    <svg className="fs-logo" viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="2" y="2" width="20" height="20" rx="5" fill="#FFD02F" />
-      <path d="M8.6 6.5L11 6.5L9.2 17.5L6.8 17.5zM12.4 6.5L14.8 6.5L13 17.5L10.6 17.5zM16.2 6.5L18.6 6.5L16.8 17.5L14.4 17.5z" fill="#050038" transform="skewX(-8) translate(1.6 0)" />
-    </svg>
-  );
-  const docs = app === "docs";
+/* Un dibujito por entregable, con los colores de su sección: el embudo en crema con la etapa rota en rojo, el calendario con el
+   bloque rojo arriba y los días en crema, y el cuaderno de cartón con su goma */
+function IconoEntregable({ id }: { id: Recibis }) {
   return (
-    <svg className="fs-logo" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M6 1.5h8.5l5.5 5.5v13.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-17a2 2 0 0 1 2-2z" fill={docs ? "#4285F4" : "#0F9D58"} />
-      <path d="M14.5 1.5V7H20z" fill={docs ? "#A1C2FA" : "#87CEAC"} />
-      {docs
-        ? <g fill="#fff"><rect x="7.5" y="11" width="9" height="1.6" rx=".5" /><rect x="7.5" y="14" width="9" height="1.6" rx=".5" /><rect x="7.5" y="17" width="6" height="1.6" rx=".5" /></g>
-        : <g><rect x="7.3" y="10.5" width="9.4" height="8" rx=".6" fill="#fff" /><path d="M7.3 13.2h9.4M7.3 15.8h9.4M11 10.5v8" stroke="#0F9D58" strokeWidth="1.1" /></g>}
-    </svg>
+    <span className="fs-ic" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        {id === "diagnostico" ? (
+          <>
+            <path d="M3 4.5h18l-2 4.6H5z" fill="#ece6dc" />
+            <path d="M5.6 10.4h12.8l-2 4.6H7.6z" fill="#e0533f" />
+            <path d="M8.4 16.3h7.2v4.4H8.4z" fill="#ece6dc" opacity=".45" />
+          </>
+        ) : id === "roadmap" ? (
+          <>
+            <rect x="3" y="3.5" width="18" height="5" rx="1.5" fill="#c93b2d" />
+            <rect x="3" y="10" width="18" height="4.6" rx="1.4" fill="#f7f2e8" />
+            <rect x="3" y="16.2" width="18" height="4.6" rx="1.4" fill="#f7f2e8" />
+            <rect x="4.6" y="11.4" width="1.9" height="1.9" rx=".5" fill="#2c2a27" />
+            <rect x="4.6" y="17.6" width="1.9" height="1.9" rx=".5" fill="#2c2a27" />
+            <path d="M8.2 12.3h7M8.2 18.5h9.5" stroke="#b5ada1" strokeWidth="1.1" strokeLinecap="round" />
+          </>
+        ) : (
+          <>
+            <rect x="6.2" y="3.6" width="13.4" height="17.6" rx="1.8" fill="#efe4cf" />
+            <rect x="4.6" y="2.6" width="13.4" height="17.6" rx="1.8" fill="#c4965f" />
+            <path d="M4.6 4.4a1.8 1.8 0 0 1 1.8-1.8h.6v17.6h-.6a1.8 1.8 0 0 1-1.8-1.8z" fill="#a87c4a" />
+            <rect x="14.3" y="1.9" width="1.7" height="19" rx=".85" fill="#cf3a2b" />
+            <path d="M8.6 15.6h3.8" stroke="#5a3a17" strokeWidth="1.2" strokeLinecap="round" opacity=".7" />
+          </>
+        )}
+      </svg>
+    </span>
   );
 }
 
@@ -134,15 +148,15 @@ export function Fuentes() {
               </span>
             </div>
             <ul className="fs-archivos">
-              {ENTREGABLES.map((e, i) => (
+              {RECIBIS.map((e, i) => (
                 <li key={e.id} style={{ "--i": i } as CSSProperties}>
-                  <LogoApp app={e.app} />
-                  <span className="fs-nombre">{e.nombre}<span className="fs-app">{NOMBRE_APP[e.app]}</span></span>
+                  <IconoEntregable id={e.id} />
+                  <span className="fs-nombre">{e.nombre}<span className="fs-app">{e.detalle}</span></span>
                   <span className="fs-ok" aria-label="listo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 8.4l2.4 2.4 5.2-5.4" /></svg></span>
                 </li>
               ))}
             </ul>
-            <p className="fs-pie"><span className="fs-barra" aria-hidden="true"><i /></span>{ENTREGABLES.length} archivos listos</p>
+            <p className="fs-pie"><span className="fs-barra" aria-hidden="true"><i /></span>Todo listo para usar</p>
           </div>
         </div>
       </div>

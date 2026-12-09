@@ -133,13 +133,13 @@ Lo que falta conseguir o confirmar. Actualizado: **09/12/2026**.
 - **Pedírselo a:** Juan (el caso y las promesas) y Franco (el contenido de los cuadernos).
 - **Prioridad:** alta. **Imprescindible:** sí, el punto 1.
 
-## 13 · "Tu carpeta" (fuentes) y la balanza (valor) con los entregables de antes (09/12)
-- **Sección:** 05 Fuentes ("Recibís · Tu carpeta") y 07 Valor (la balanza).
-- **Para qué:** siguen nombrando los entregables de antes (Roadmap, Script de setting, Oferta, Perfil optimizado,
-  Calendario, Script de reels, Análisis). Ahora la sección 04 muestra diagnóstico, Roadmap y cuadernos. No se tocaron
-  porque el pedido era solo la sección 04. Hay que decidir si se alinean.
+## 13 · Las frases de "Tu carpeta" (09/12)
+- **Sección:** 05 Fuentes ("Recibís · Tu carpeta"). La carpeta y la balanza (07 Valor) ya muestran los tres
+  entregables nuevos (alineadas el 09/12, a pedido del dueño).
+- **Para qué:** confirmar las frases cortas de cada entregable: "Dónde se frena tu negocio" (diagnóstico), "Qué hacer
+  cada día" (Roadmap) y "Guiones y mensajes listos" (cuadernos). Se cambian en `RECIBIS` (`contenido/entregables.ts`).
 - **Pedírselo a:** Juan.
-- **Prioridad:** media. **Imprescindible:** no.
+- **Prioridad:** baja. **Imprescindible:** no.
 
 ---
 

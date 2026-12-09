@@ -46,9 +46,9 @@ Juan IA es el único producto (nada de Leverage, Classroom, 17 agentes ni ecosis
 | 02 | Tu Roadmap | noche | "Tu negocio → Juan IA → Roadmap + entregables" con la luz de LANDING-01 + la pantalla del Roadmap como en Leverage, reducida a lo que vende (proyecto y avance, hitos, hito en curso con 3 tareas y punto de encuentro; en el celular sin meta ni punto de encuentro), sin el menú, con contenido de relleno. No es un video |
 | 03 | Formulario | noche | "Armemos tu Roadmap. Son N preguntas." (N sale de `formulario.ts`) · pregunta actual + hoja de "lo que Juan IA ya sabe", de a 5 renglones como en LANDING-02 |
 | 04 | Entregables | hueso | "No solo es un plan. **Son entregables.**" · 01 diagnóstico (embudo), 02 Roadmap (calendario de 2 semanas), 03 cuadernos (tapas y cuaderno abierto), del Loom del 09/12. Cada uno en un panel a todo el ancho que se apila al bajar (como LANDING-02) |
-| 05 | Fuentes | hueso | "Todo ese conocimiento, **aplicado a tu negocio.**" · diagrama con fotos |
+| 05 | Fuentes | hueso | "Todo ese conocimiento, **aplicado a tu negocio.**" · diagrama con fotos · "Tu carpeta" con diagnóstico, Roadmap y cuadernos |
 | 06 | Iceberg 3D | noche | "Un consejo genérico es la punta. **Juan IA trabaja con lo que está abajo.**" |
-| 07 | Valor | hueso | Balanza animada: lo que das (un ícono por pregunta) vs. lo que recibís (Roadmap, Script de setting, Oferta, Perfil): los entregables caen y la balanza se inclina |
+| 07 | Valor | hueso | Balanza animada: lo que das (un ícono por pregunta) vs. lo que recibís (diagnóstico, Roadmap y cuadernos, los de la sección 04): los entregables caen y la balanza se inclina |
 | 08 | Reseñas | noche | Muro de capturas reales, tapadas donde hace falta, con zoom |
 | 09 | FAQ | hueso | 5 preguntas con respuesta de una línea |
 | 10 | Cierre + pie | noche | Por detrás de la página: "Tu Roadmap. **Tus entregables.**" · botón · pie con logo, "Juan IA | Hecho por el equipo de ATV", Términos, Privacidad y © 2026 |

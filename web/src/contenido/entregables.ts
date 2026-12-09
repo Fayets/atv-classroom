@@ -152,3 +152,13 @@ export const SECCION_ENTREGABLES = {
     cuadernos: { n: "03", rotulo: "Cuadernos", titulo: "Recibí el trabajo avanzado.", texto: "Guiones y mensajes escritos para tu negocio. Abrí uno." },
   },
 };
+
+/* Lo que recibís, resumido: los tres entregables de esta sección, para la carpeta "Recibís" de la sección de fuentes y
+   la balanza de la sección de valor (alineadas el 09/12; antes nombraban los 7 entregables viejos). Sin "14 días" ni
+   "7 cuadernos": eso es del caso de demostración y falta confirmarlo (MATERIALES-PENDIENTES.md, punto 12). */
+export const RECIBIS = [
+  { id: "diagnostico", nombre: "Diagnóstico", detalle: "Dónde se frena tu negocio" },
+  { id: "roadmap", nombre: "Roadmap", detalle: "Qué hacer cada día" },
+  { id: "cuadernos", nombre: "Cuadernos", detalle: "Guiones y mensajes listos" },
+] as const;
+export type Recibis = (typeof RECIBIS)[number]["id"];

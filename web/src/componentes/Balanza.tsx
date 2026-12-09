@@ -2,21 +2,18 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { RENGLONES, TOTAL_PREGUNTAS } from "@/contenido/formulario";
+import { RECIBIS } from "@/contenido/entregables";
 
 /* La balanza de la sección 07 (lenguaje de la referencia 4). En un platillo, lo que das: tus respuestas (una ficha con
    ícono por pregunta del formulario). En el otro, lo que recibís: al entrar en pantalla los entregables caen de a uno
    y con cada peso la balanza se mueve hacia ese lado (con un pequeño rebote, como un peso de verdad). Arranca
    inclinada hacia tus respuestas, que son lo único que hay. Al salir de la pantalla se vacía para repetirse.
-   Sin JS o con movimiento reducido se ve ya cargada e inclinada hacia lo que recibís. */
+   Sin JS o con movimiento reducido se ve ya cargada e inclinada hacia lo que recibís.
+   Lo que recibís son los tres entregables de la sección 04 (RECIBIS en contenido/entregables.ts; alineado el 09/12,
+   antes eran Roadmap, Script de setting, Oferta y Perfil): diagnóstico oscuro, Roadmap rojo y cuadernos de cartón. */
 
-const RECIBIS = [
-  { id: "roadmap", largo: "Roadmap", corto: "Roadmap" },
-  { id: "setting", largo: "Script de setting", corto: "Script" },
-  { id: "oferta", largo: "Oferta", corto: "Oferta" },
-  { id: "perfil", largo: "Perfil optimizado", corto: "Perfil" },
-];
 const GIRO_VACIA = -4; // grados: sin entregables pesan más tus respuestas
-const PASO = 2.75; // cuánto se inclina con cada entregable (con los 4: 7°)
+const PASO = 11 / RECIBIS.length; // cuánto se inclina con cada entregable (con todos: 7°)
 const CADA = 850; // ms entre un entregable y el siguiente
 
 /* Un ícono por pregunta del formulario (por su renglón en formulario.ts). Si se agrega una pregunta que no está acá,
@@ -32,17 +29,16 @@ const TILDE = <path d="M5 12.5l4.2 4.2L19 7" />;
 
 function Icono({ id }: { id: string }) {
   const d: Record<string, React.ReactNode> = {
+    diagnostico: <path d="M3.5 5h17l-6.2 7.2v5.6l-4.6 2.4v-8z" />,
     roadmap: <><circle cx="6" cy="18" r="2.2" /><circle cx="18" cy="6" r="2.2" /><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8" /></>,
-    setting: <><path d="M4 5h16v11H10l-6 4z" /><path d="M8 9.5h8M8 12.5h5" /></>,
-    oferta: <><path d="M3.5 12.2V4h8.2l8.8 8.8-8.2 8.2z" /><circle cx="8" cy="8.5" r="1.6" /></>,
-    perfil: <><circle cx="12" cy="9" r="3.6" /><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5" /></>,
+    cuadernos: <><rect x="5" y="3" width="13" height="18" rx="2" /><path d="M8.5 3v18" /><path d="M15 2.5v19" /></>,
   };
   return <svg className="bz-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{d[id]}</svg>;
 }
 
 export function Balanza() {
   const ref = useRef<HTMLDivElement>(null);
-  const [cargados, setCargados] = useState(RECIBIS.length);
+  const [cargados, setCargados] = useState<number>(RECIBIS.length);
   useEffect(() => {
     const el = ref.current;
     if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -69,7 +65,7 @@ export function Balanza() {
       className="balanza revelar"
       style={{ ["--giro" as string]: `${giro}deg` } as CSSProperties}
       role="img"
-      aria-label={`Una balanza. De un lado, lo que das: tu negocio en ${TOTAL_PREGUNTAS} respuestas. Del otro, lo que recibís: ${RECIBIS.map((r) => r.largo).join(", ")}. Juan IA es el punto de apoyo y la balanza se inclina hacia lo que recibís.`}
+      aria-label={`Una balanza. De un lado, lo que das: tu negocio en ${TOTAL_PREGUNTAS} respuestas. Del otro, lo que recibís: ${RECIBIS.map((r) => r.nombre.toLowerCase()).join(", ")}. Juan IA es el punto de apoyo y la balanza se inclina hacia lo que recibís.`}
     >
       <div className="bz-brazo"><span className="bz-barra" /></div>
       <div className="bz-plato bz-plato--izq">
@@ -88,12 +84,12 @@ export function Balanza() {
         <div className="bz-carga bz-carga--recibis">
           {RECIBIS.map((r, i) => (
             <span key={r.id} className={`bz-bloque bz-bloque--${r.id}${i < cargados ? " puesto" : ""}`}>
-              <Icono id={r.id} /><span className="bz-largo">{r.largo}</span><span className="bz-corto">{r.corto}</span>
+              <Icono id={r.id} /><span>{r.nombre}</span>
             </span>
           ))}
         </div>
         <span className="bz-disco" />
-        <p className="bz-nombre"><span className="rotulo">Lo que recibís</span>Roadmap y entregables</p>
+        <p className="bz-nombre"><span className="rotulo">Lo que recibís</span>Tus entregables</p>
       </div>
       <div className="bz-apoyo">
         <span className="bz-eje"><img src="/logo/juan-ia.svg" alt="" width="64" height="64" /></span>

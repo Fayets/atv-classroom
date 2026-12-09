@@ -96,8 +96,8 @@ Orden de la página: Cabecera → Hero → Demo (Roadmap) → Formulario → Ent
   que vende). Contenido de relleno
   ("Escalar el coaching a 10 clientes nuevos por mes") sin marcarlo como ejemplo. Nada de la pantalla es un botón de
   verdad.
-- **Lo que das / Lo que recibís:** una balanza con íconos (uno por pregunta de un lado; Roadmap, Script de setting,
-  Oferta y Perfil optimizado del otro). Al entrar en pantalla los entregables caen de a uno y la balanza se va
+- **Lo que das / Lo que recibís:** una balanza con íconos (uno por pregunta de un lado; del otro, los entregables:
+  desde la fase 15, diagnóstico, Roadmap y cuadernos). Al entrar en pantalla los entregables caen de a uno y la balanza se va
   inclinando hacia lo que recibís, con un pequeño rebote. Se repite cada vez que vuelve a entrar.
 - **Formulario:** "Son 5 preguntas" y todo lo que cuenta preguntas ("Paso 2 de 5", "5 respuestas", la balanza) sale de
   `formulario.ts`. La hoja del costado va de a 5 renglones, como en LANDING-02: si se agregan preguntas aparecen más
@@ -211,7 +211,8 @@ commits:
   "Lo que invertí / Lo que generé / Lo que di" y un camino de 5 pasos hacia la meta.
 - **Formulario:** "Te lo envío en 1 minuto" y el avance en %.
 - **Fuentes:** Conocimiento destacado con los 4 referentes, Resultados con caras de clientes que rotan
-  (`CarasQueRotan.tsx`) y "Recibís" como una carpeta con los archivos (Miro, Google Docs, Google Sheets). En el celular,
+  (`CarasQueRotan.tsx`) y "Recibís" como una carpeta con los archivos (Miro, Google Docs, Google Sheets; desde la fase 15, los tres entregables
+  de la sección 04). En el celular,
   "Tu negocio" va a lo ancho.
 - **Reseñas:** 13 capturas, fotos de perfil a la vista y 4 testimonios en video que se abren en un pop-up.
 - **Cierre:** sin título, sin botón y sin la cuadrícula.
@@ -394,6 +395,24 @@ todo muy cargado", "que se entienda y se sepa qué se va a entregar, pero sin de
   `entregables.ts`: globo de chat en el 04, onda de audio en el 05, tres pasos unidos en el 06). En tapas negras la
   tinta es clara. Más grande que antes: 15 a 20 px en PC, 12,5 px en el celular (11,5 en 320).
   - Probado: en 12 tamaños el nombre no se sale de la tapa ni tapa el número; regresión de los 13 anchos limpia.
+
+### 15 · Fuentes y la balanza con los entregables nuevos (09/12/2026)
+Pedido del dueño: "alineá Fuentes y la balanza con los entregables nuevos". Hasta ahora nombraban los 7 entregables de
+antes (Roadmap, Script de setting, Oferta, Perfil, Calendario, Script de reels, Análisis); la sección 04 muestra tres.
+- **Una sola lista:** `RECIBIS` en `contenido/entregables.ts` (diagnóstico, Roadmap, cuadernos, con una frase corta
+  cada uno). La usan la carpeta y la balanza; si cambian los entregables, se cambia ahí. Se sacó `ENTREGABLES` de
+  `copy.ts` (ya no lo usaba nadie).
+- **"Tu carpeta" (05 Fuentes):** tres filas en vez de siete. Ya no van los logos de Miro, Docs y Sheets (decían dónde se
+  recibía cada archivo, y eso ya no aplica): cada fila lleva un dibujito con los colores de su sección (embudo crema con
+  la etapa rota en rojo, calendario con el bloque rojo, cuaderno de cartón con goma) y una frase: "Dónde se frena tu
+  negocio", "Qué hacer cada día", "Guiones y mensajes listos". El pie dice "Todo listo para usar" (antes "7 archivos
+  listos"). La animación es la misma: la carpeta se abre, caen de a uno y se tildan.
+- **La balanza (07 Valor):** caen tres bloques: diagnóstico (oscuro), Roadmap (rojo) y cuadernos (cartón, letra oscura).
+  Con los tres se inclina igual que antes (7°). El platillo dice "Tus entregables" (antes "Roadmap y entregables", que
+  repetía el bloque del Roadmap). Ya no hace falta un nombre corto en el celular: los tres entran enteros en 320.
+- Sin "14 días" ni "7 cuadernos": son del caso de demostración y falta que Juan los confirme (pendientes, punto 12).
+- Probado: regresión de los 13 anchos limpia; en 12 anchos (320 a 1920) ningún texto de la carpeta ni de la balanza se
+  sale ni se parte en dos renglones; con movimiento reducido la balanza aparece cargada e inclinada y la carpeta entera.
 
 ---
 
