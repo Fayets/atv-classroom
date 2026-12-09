@@ -79,10 +79,13 @@ export const CAPAS = [
   { id: "clientes", n: "03", rotulo: "Resultados con clientes", titulo: "Generados para clientes", cifra: "+20M", moneda: "USD", texto: "En más de 225 negocios. Estrategias, errores y aprendizajes de casos reales." },
 ] as const;
 
+/* Preguntas frecuentes, alineadas el 09/12 con los entregables de la sección 04 (diagnóstico, Roadmap y cuadernos).
+   Sin "14 días" ni "7 cuadernos": son del caso de demostración y falta confirmarlos (MATERIALES-PENDIENTES.md, 12). */
 export const PREGUNTAS: [string, string][] = [
-  ["¿Qué voy a recibir?", "Un Roadmap personalizado y los entregables que tu negocio necesita para avanzar."],
-  ["¿Es otro plan genérico de IA?", "No. Juan IA analiza tu negocio, su situación actual y tus objetivos para armar materiales adaptados a vos."],
-  ["¿Sirve para mi negocio?", "Tu Roadmap se adapta a lo que vendés, a cuánto facturás hoy y al objetivo que querés alcanzar."],
-  ["¿Qué pasa después?", "Te indicamos los próximos pasos disponibles según la situación de tu negocio."],
+  ["¿Qué voy a recibir?", "Un diagnóstico de dónde se frena tu negocio, un Roadmap con qué hacer cada día y cuadernos con guiones y mensajes listos."],
+  ["¿Qué son los cuadernos?", "Guiones y mensajes ya escritos para tu negocio, listos para copiar y usar."],
+  ["¿Es otro plan genérico de IA?", "No. Juan IA lee tus números, te marca qué resolver primero y escribe los guiones para tu negocio."],
+  ["¿Sirve para mi negocio?", "El diagnóstico, el Roadmap y los cuadernos se arman con lo que vendés, lo que facturás hoy y a dónde querés llegar."],
+  ["¿Qué pasa después?", "Empezás por lo que marca el diagnóstico y seguís el Roadmap día por día. Después te indicamos los próximos pasos según tu negocio."],
 ];
 

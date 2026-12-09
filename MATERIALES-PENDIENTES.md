@@ -133,11 +133,13 @@ Lo que falta conseguir o confirmar. Actualizado: **09/12/2026**.
 - **Pedírselo a:** Juan (el caso y las promesas) y Franco (el contenido de los cuadernos).
 - **Prioridad:** alta. **Imprescindible:** sí, el punto 1.
 
-## 13 · Las frases de "Tu carpeta" (09/12)
+## 13 · Las frases de "Tu carpeta" y las preguntas frecuentes (09/12)
 - **Sección:** 05 Fuentes ("Recibís · Tu carpeta"). La carpeta y la balanza (07 Valor) ya muestran los tres
   entregables nuevos (alineadas el 09/12, a pedido del dueño).
 - **Para qué:** confirmar las frases cortas de cada entregable: "Dónde se frena tu negocio" (diagnóstico), "Qué hacer
   cada día" (Roadmap) y "Guiones y mensajes listos" (cuadernos). Se cambian en `RECIBIS` (`contenido/entregables.ts`).
+- **También:** las 5 respuestas de las preguntas frecuentes (09 FAQ), reescritas con los tres entregables, sobre todo
+  la nueva "¿Qué son los cuadernos?" y "¿Qué pasa después?". Se cambian en `PREGUNTAS` (`contenido/copy.ts`).
 - **Pedírselo a:** Juan.
 - **Prioridad:** baja. **Imprescindible:** no.
 

@@ -50,7 +50,7 @@ Juan IA es el único producto (nada de Leverage, Classroom, 17 agentes ni ecosis
 | 06 | Iceberg 3D | noche | "Un consejo genérico es la punta. **Juan IA trabaja con lo que está abajo.**" |
 | 07 | Valor | hueso | Balanza animada: lo que das (un ícono por pregunta) vs. lo que recibís (diagnóstico, Roadmap y cuadernos, los de la sección 04): los entregables caen y la balanza se inclina |
 | 08 | Reseñas | noche | Muro de capturas reales, tapadas donde hace falta, con zoom |
-| 09 | FAQ | hueso | 5 preguntas con respuesta de una línea |
+| 09 | FAQ | hueso | 5 preguntas con respuestas cortas, sobre diagnóstico, Roadmap y cuadernos |
 | 10 | Cierre + pie | noche | Por detrás de la página: "Tu Roadmap. **Tus entregables.**" · botón · pie con logo, "Juan IA | Hecho por el equipo de ATV", Términos, Privacidad y © 2026 |
 
 **Cambios del dueño (07/12/2026):** sin aclaraciones ni carteles de "ejemplo" en la landing (lo legal queda en

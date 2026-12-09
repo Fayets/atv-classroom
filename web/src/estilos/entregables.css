@@ -410,8 +410,8 @@
   .cd-hojas::before { display: none; }
   .cd-hoja { padding-left: 14px; }
   .cd-hoja p:not(.cd-rotulo) { font-size: 15px; line-height: 1.55; }
-  .cd-abierto:not(.cd-abierto--entero) .cd-hojas { max-height: 340px; overflow: hidden; }
-  .cd-abierto--recortado .cd-hojas::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(rgba(247, 242, 232, 0), var(--crema) 85%); pointer-events: none; }
+  .cd-abierto:not([data-entero]) .cd-hojas { max-height: 340px; overflow: hidden; }
+  .cd-abierto[data-recortado] .cd-hojas::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(rgba(247, 242, 232, 0), var(--crema) 85%); pointer-events: none; }
   .cd-mas { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; margin-top: 6px; padding: 0 18px; border-radius: 99px; border: 1px solid rgba(20, 19, 18, 0.16); background: #fff; color: var(--tinta); font-size: 14.5px; font-weight: 500; cursor: pointer; }
 }
 /* el recorte de "Leer el cuaderno entero" solo existe en el celular: en PC las hojas se ven enteras */

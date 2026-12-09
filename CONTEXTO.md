@@ -414,6 +414,28 @@ antes (Roadmap, Script de setting, Oferta, Perfil, Calendario, Script de reels, 
 - Probado: regresión de los 13 anchos limpia; en 12 anchos (320 a 1920) ningún texto de la carpeta ni de la balanza se
   sale ni se parte en dos renglones; con movimiento reducido la balanza aparece cargada e inclinada y la carpeta entera.
 
+### 16 · Preguntas frecuentes y el hueco de los cuadernos en el celular (09/12/2026)
+Pedido del dueño: "alineá también las preguntas frecuentes con los entregables nuevos" y "solucioná el espacio que queda
+en mobile en esta sección" (con captura: debajo de los lomos, un hueco blanco hasta el botón).
+- **Preguntas frecuentes** (`PREGUNTAS` en `copy.ts`): de 4 a 5, con diagnóstico, Roadmap y cuadernos. "¿Qué voy a
+  recibir?" nombra los tres; nueva "¿Qué son los cuadernos?" ("Guiones y mensajes ya escritos para tu negocio, listos
+  para copiar y usar"); "¿Es otro plan genérico?" usa lo de la sección 04 (lee tus números, marca qué resolver primero,
+  escribe los guiones); "¿Sirve para mi negocio?" y "¿Qué pasa después?" hablan de los tres. Sin "14 días" ni
+  "7 cuadernos".
+- **El hueco no era espacio vacío: era el cuaderno abierto, invisible.** `Comportamiento` le suma la clase `anima` al
+  verlo (eso lo hace aparecer); al tocar otra tapa, React reescribía el `className` del cuaderno (por
+  `cd-abierto--recortado` / `--entero`) y se la borraba, y como el observador ya lo había soltado, quedaba en
+  opacidad 0 para siempre, ocupando su alto. Arreglo: la clase queda fija (`cd-abierto`) y los estados van en
+  `data-recortado` / `data-entero`. Regla para lo que venga: **un elemento con `data-anima` o `revelar` no puede
+  tener un `className` que cambie con el estado** (hoy no hay otro).
+- **Otro detalle del mismo cuaderno:** el alto se medía con `scrollHeight` justo cuando la hoja gira al cambiar de
+  cuaderno; el giro lo agrandaba y un cuaderno que entraba entero quedaba "recortado": el fundido tapaba el último
+  mensaje ("Si no confirma") y aparecía "Leer el cuaderno entero" sin hacer falta. Ahora se mide con
+  `offsetTop + offsetHeight` de las hojas (sin transformaciones). Con los textos resumidos, los tres entran enteros.
+- Probado: en 12 anchos, pasando 04 → 05 → 06 → 04 → 05 → 06 → 04, el cuaderno queda visible y solo se marca
+  recortado si de verdad no entra; debajo del cuaderno queda el margen del panel (~60 px) y el botón. Copiar sigue
+  andando ("Copiado"); las 5 preguntas abren sin salirse en 320, 390 y 1440; regresión de los 13 anchos limpia.
+
 ---
 
 ## Pruebas de la fase 13 (09/12/2026)

@@ -1,7 +1,8 @@
 import { PREGUNTAS } from "@/contenido/copy";
 import { BotonCta } from "./piezas";
 
-/* 09 · Preguntas frecuentes: renglones finos con "+", <details> nativo (accesible y sin JS). Respuestas de una línea. */
+/* 09 · Preguntas frecuentes: renglones finos con "+", <details> nativo (accesible y sin JS). Respuestas cortas, con los
+   entregables de la sección 04 (diagnóstico, Roadmap y cuadernos) desde el 09/12. */
 export function Preguntas() {
   return (
     <section className="seccion seccion--clara preguntas" aria-labelledby="preguntas-titulo">

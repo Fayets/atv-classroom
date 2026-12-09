@@ -54,7 +54,12 @@ export function Cuadernos() {
   useEffect(() => {
     const el = hojas.current;
     if (!el) return;
-    const medir = () => setLargo(el.scrollHeight > el.clientHeight + 4);
+    // el alto de las hojas sin transformaciones (offsetTop + offsetHeight): con scrollHeight, si se medía mientras la hoja
+    // giraba al cambiar de cuaderno, el giro lo agrandaba y un cuaderno corto quedaba "recortado" con el fundido encima
+    const medir = () => {
+      const alto = Math.max(0, ...Array.from(el.children, (h) => (h as HTMLElement).offsetTop + (h as HTMLElement).offsetHeight));
+      setLargo(alto > el.clientHeight + 4);
+    };
     const ro = new ResizeObserver(medir);
     ro.observe(el);
     medir();
@@ -128,8 +133,10 @@ export function Cuadernos() {
         ) : null}
       </div>
 
+      {/* la clase del cuaderno abierto queda fija: Comportamiento le suma "anima" al verlo y, si React la reescribiera al
+          cambiar de cuaderno, se la borraría y quedaría invisible (el hueco en el celular, 09/12). Los estados van en data-. */}
       {c?.paginas ? (
-        <article className={`cd-abierto${largo && !entero ? " cd-abierto--recortado" : ""}${entero ? " cd-abierto--entero" : ""}`} id="cd-abierto" aria-labelledby="cd-abierto-t" data-anima>
+        <article className="cd-abierto" data-recortado={largo && !entero ? "" : undefined} data-entero={entero ? "" : undefined} id="cd-abierto" aria-labelledby="cd-abierto-t" data-anima>
           <header className="cd-abierto-cab">
             <div>
               <p className="cd-abierto-n num">N.º {c.n} · Abierto</p>
