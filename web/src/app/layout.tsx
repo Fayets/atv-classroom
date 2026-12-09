@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { preload } from "react-dom";
 import "@/estilos/base.css";
 import "@/estilos/secciones.css";
+import "@/estilos/entregables.css";
 import "@/estilos/demo.css";
 import "@/estilos/formulario.css";
 import "@/estilos/iceberg.css";

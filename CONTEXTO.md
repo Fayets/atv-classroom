@@ -1,7 +1,7 @@
 # CONTEXTO · ATV LANDING 03 · Juan IA
 
 Landing nueva, desde cero, para que la gente pida su **Roadmap y entregables** a Juan IA.
-Se actualiza al cerrar cada fase. Última actualización: **07/12/2026**.
+Se actualiza al cerrar cada fase. Última actualización: **09/12/2026**.
 
 - Carpeta: `C:\Users\Bruno\Desktop\ATV LANDING 03` (la web está en `web\`).
 - Copy y lógica: `D:\Landings - Copy\ATV\ATV Landings Utilizadas\ATV-LANDING-01` (solo lectura, no se tocó).
@@ -42,14 +42,16 @@ consola). No publicar sin conectar el servicio.
 | Pieza | Archivo |
 |---|---|
 | Página y orden de secciones | `web/src/app/page.tsx` |
-| Todo el texto de la página | `web/src/contenido/copy.ts` |
+| Todo el texto de la página | `web/src/contenido/copy.ts` (menos la sección 04) |
+| Sección 04 Entregables: el caso del Loom (diagnóstico, Roadmap, cuadernos y sus textos) | `web/src/contenido/entregables.ts` |
+| Sección 04: componentes | `web/src/componentes/Entregables.tsx` + `web/src/componentes/entregables/` (`Pila`, `Diagnostico`, `Roadmap`, `Cuadernos`) |
 | Preguntas del formulario (cuántas son) | `web/src/contenido/formulario.ts` |
 | Rangos, segmentos A/B, endpoint, contrato del POST | `web/src/contenido/embudo.ts` |
 | Reseñas (capturas) | `web/src/contenido/resenas.ts` + `web/public/resenas/` |
 | Iceberg 3D | `web/src/iceberg/` (escena, forma, controlador, sección) |
 | Eventos de medición | `web/src/lib/medir.ts` |
 | Términos y privacidad | `web/src/app/terminos/page.tsx` |
-| Estilos | `web/src/estilos/` (`base`, `secciones`, `demo`, `formulario`, `iceberg`, `legal`) |
+| Estilos | `web/src/estilos/` (`base`, `secciones`, `entregables`, `demo`, `formulario`, `iceberg`, `legal`) |
 
 Orden de la página: Cabecera → Hero → Demo (Roadmap) → Formulario → Entregables → Fuentes → Iceberg → Valor
 (balanza) → Reseñas → Preguntas → Cierre + pie (por detrás).
@@ -200,6 +202,248 @@ Orden de la página: Cabecera → Hero → Demo (Roadmap) → Formulario → Ent
   de cada persona sigue pendiente en `MATERIALES-PENDIENTES.md`.
 - No se sube: `material-sin-usar` (fotos y portadas que no usa la página; queda en esta PC) ni `node_modules`,
   `.next`, `out` y `*.tsbuildinfo`.
+
+### 11 · Cambios del 07/12 a la tarde y del 08/12 (Laureano, en `landing-v3`)
+Se bajaron del repo el 09/12 (commits `fac00b0`, `65bd220` y `b74104f`). Este resumen sale de los mensajes de esos
+commits:
+- **Hero:** los cuatro renglones de la promesa del mismo tamaño. Cifras US$50K / US$100K / US$250K.
+- **Sección 02:** se sacó `Flujo.tsx`. Ahora es un circuito (`Circuito.tsx`): tu negocio → Juan IA → Roadmap + entregables, con
+  "Lo que invertí / Lo que generé / Lo que di" y un camino de 5 pasos hacia la meta.
+- **Formulario:** "Te lo envío en 1 minuto" y el avance en %.
+- **Fuentes:** Conocimiento destacado con los 4 referentes, Resultados con caras de clientes que rotan
+  (`CarasQueRotan.tsx`) y "Recibís" como una carpeta con los archivos (Miro, Google Docs, Google Sheets). En el celular,
+  "Tu negocio" va a lo ancho.
+- **Reseñas:** 13 capturas, fotos de perfil a la vista y 4 testimonios en video que se abren en un pop-up.
+- **Cierre:** sin título, sin botón y sin la cuadrícula.
+- **Entregables:** micro animaciones y 7 módulos (con calendario, script de reels y análisis). Todo eso se reemplazó en la
+  fase 12.
+- Hay otra rama, **`landing-v3-roadmaps`** (Franco). Tiene todo lo de arriba más el formulario real de 20 preguntas, la
+  medición para el panel y `juan-ia.atvos.io`. **No se toca:** el dueño eligió trabajar en `landing-v3`, porque esos
+  cambios tienen que aprobarse aparte.
+
+### 12 · Entregables reales, según el Loom del producto (09/12/2026)
+**Pedido de Juan y Franco:** dejar de mostrar entregables supuestos y mostrar lo que Juan IA entrega de verdad, tomado
+del Loom del producto.
+- **Referencia:** el Loom del producto que mandaron Juan y Franco con el pedido del 09/12 (1:21; el link no se sube al repo). Los fotogramas están en
+  `D:\FEEDBACK-JUAN-02`: `Fotogramas\captura_0001–0161.jpg`, uno cada 0,5 s, y `Agrupadas\grupo_001–027.jpg`, de 6 en 6.
+  Qué hay en cada tramo:
+  - 0:00–0:01: el cuestionario.
+  - 0:02–0:11: el tablero interno.
+  - 0:11–0:24: el diagnóstico.
+  - 0:24–0:48: el Roadmap.
+  - 0:48–1:13: los cuadernos. Se abren el 04 (0:57), el 06 (1:01–1:05) y el 05 (1:09).
+- **Lo que recibe el cliente** (el link le llega por WhatsApp o email):
+  1. **Diagnóstico:** un titular del caso, tres cifras, el embudo de 4 etapas con la tasa entre cada una y dónde se
+     rompe.
+  2. **Roadmap:** lo primero que hay que hacer (bloque rojo), 2 semanas con un foco cada una, una tarjeta por día con
+     sus tareas, "Durante la semana" y "Cómo sabés que funcionó".
+  3. **Cuadernos:** 7 cuadernos de cartón con goma, número y etiqueta. Al abrir uno se ven dos hojas con el material
+     escrito para ese negocio y el botón "Copiar el cuaderno".
+- **Lo que NO se muestra:** el tablero interno de Roadmaps (visitas, formularios, borradores, enviados, aperturas,
+  ventas, el menú de Leverage y el uso de Claude). Es del equipo, no del cliente. Tampoco se muestran links de
+  seguimiento, URLs privadas ni el nombre del cliente de la demo.
+- **Estructura nueva** (`Entregables.tsx`): el título y la bajada de siempre ("No solo es un plan. **Son
+  entregables.**"), con la bajada nueva "Tu negocio, analizado. Tu Roadmap, desarrollado. Tus recursos, listos para
+  usar.". Después vienen tres partes, en el orden del producto, y el mismo botón de siempre al formulario:
+  - **01 · "Sabé qué está frenando tu negocio."** Texto a la izquierda, pantalla a la derecha (`Diagnostico.tsx`).
+  - **02 · "Tené claro qué hacer cada día."** Pantalla a la izquierda, texto a la derecha (`Roadmap.tsx`).
+  - **03 · "Recibí el trabajo avanzado."** + "Escritos para tu negocio. Listos para usar." A lo ancho: título a la
+    izquierda, bajada a la derecha y los cuadernos debajo (`Cuadernos.tsx`).
+- **Decisiones de diseño:**
+  - Diagnóstico y Roadmap van como pantallas oscuras (como el producto) sobre el hueso de la sección. Los cuadernos van
+    directo sobre la sección, sin tarjeta.
+  - **Embudo:** cuatro trapecios bordó (con `clip-path`). La etapa rota (Shows) va en rojo y titila dos veces al entrar.
+    Las tasas van a la derecha, entre etapa y etapa, con un punto de color (verde bien, rojo mal, amarillo después) y "lo
+    sano". Cada etapa es un botón que cambia la nota de abajo. Arranca en la rota, así se entiende sin tocar nada.
+  - **Calendario:**
+    - PC (más de 860 px): dos pestañas de semana y los días en 5 columnas. La semana 2 tiene solo el lunes en el Loom,
+      así que va el lunes y al lado "Durante la semana". **No se inventaron días.**
+    - Tablet chica y celular: las tarjetas se deslizan de costado con imán (scroll nativo) y hay una fila de días
+      arriba. Tocar un día lleva a su tarjeta, y el día marcado sigue al deslizamiento.
+  - **Cuadernos:**
+    - Tapas en CSS puro: cartón kraft o negro con grano (ruido SVG en línea), el lomo marcado a la izquierda, el bloque
+      de hojas y la contratapa asomando (el grosor), la goma (roja, negra o kraft, como en el Loom), el número en mono y
+      la etiqueta blanca.
+    - Los que se abren en el Loom (04, 05 y 06) van de frente y son botones. Los otros cuatro (01, 02, 03 y 07) van
+      acostados en una pila, con el título en el lomo: se ve que el caso trae 7 sin inventar el texto de los que no se
+      vieron. Si un cuaderno recibe `paginas` en `entregables.ts`, pasa solo a la fila de los que se abren.
+    - El 04 arranca abierto. Al abrir otro, la hoja derecha se da vuelta desde el lomo.
+    - "Copiar el cuaderno" copia de verdad el texto del cuaderno (con un respaldo si el navegador no deja usar el
+      portapapeles), cambia a "Copiado" durante 2 s y lo avisa al lector de pantalla.
+  - **Sin carteles de "ejemplo"** (regla del dueño, 07/12). Para que se entienda que son los números de un caso y no
+    una promesa, el diagnóstico dice arriba "Plan de una clínica estética · 14 días", como el "Plan de Martín · 14
+    días" del Loom. La cifra "+US$ 6.000 por mes" lleva su supuesto al lado: "si el show sube a 65 %, con el mismo
+    cierre y ticket, sin más anuncios".
+- **Contenido usado** (en `web/src/contenido/entregables.ts`):
+  - Textos del Loom tal cual, salvo el nombre del cliente de la demo, que se cambió por "[tu nombre]" o "tu audio".
+  - El título del cuaderno 05 queda "Guion del audio que llega apenas se agenda".
+  - Se acortaron el texto del bloque rojo y la tarea del pago al setter.
+  - Los subtítulos de los cuadernos son los del Loom, un poco más prolijos.
+  - Lo que falta validar está en `MATERIALES-PENDIENTES.md`, puntos 12 y 13.
+- **Archivos:**
+  - Nuevos: `contenido/entregables.ts`, `componentes/entregables/Diagnostico.tsx`, `Roadmap.tsx`, `Cuadernos.tsx` y
+    `estilos/entregables.css` (importado en `app/layout.tsx`).
+  - Reescrito: `componentes/Entregables.tsx`.
+  - Borrado: `componentes/PilaModulos.tsx` (la pila del celular de los módulos viejos).
+  - `copy.ts`: se sacaron los datos de las maquetas viejas (`ROADMAP`, `CALENDARIO`, `REELS`, `ANALISIS`, `SCRIPT`,
+    `OFERTA` y `PERFIL`, el Instagram de Juan de la fase 06). Siguen en git, commit `b74104f`. `ENTREGABLES` queda,
+    porque lo usa la carpeta de Fuentes.
+  - `secciones.css`: se sacaron los estilos de los módulos y maquetas viejos.
+- **Celular (pedido explícito: "mobile es la experiencia principal"):**
+  - El embudo es más angosto, con las tasas en una columna de 104 px (94 px en 320) y los números a 18 px.
+  - La etapa rota y la nota se ven sin tocar nada.
+  - Las pestañas de semana muestran solo "Semana 1 / 2" y el foco va abajo. La fila de días tiene botones de 48 px de
+    alto y las tarjetas del 84 % del ancho, con texto a 14 px.
+  - Hay 3 tapas por fila, sin subtítulo en la etiqueta. En 320 las tapas son más altas para que la etiqueta no tape el
+    número.
+  - El cuaderno abierto va en una sola columna, a 15 px, recortado a 430 px con un fundido y "Leer el cuaderno
+    entero".
+  - Todo lo que se toca mide 44 px o más, nada depende del hover y no hay desborde horizontal.
+- **Movimiento y velocidad:**
+  - Todo se anima una sola vez, al entrar en pantalla (`data-anima`, la misma utilidad de antes):
+    - las etapas caen de a una;
+    - después aparecen las tasas y la nota;
+    - las tarjetas de días entran en fila.
+  - Con movimiento reducido o sin JS, todo se ve quieto y en su estado final.
+  - No se agregaron dependencias ni imágenes. Las texturas son SVG en línea de menos de 1 KB, y los componentes nuevos
+    son livianos y sin 3D.
+
+### 13 · Entregables: menos texto, micro animaciones y pila a pantalla completa (09/12/2026)
+**Pedido del dueño:** "que no le metamos tanto texto y ruido visual a esa sección, que sea más cosas visuales y texto
+algo resumido (tampoco tanto)", "alguna micro animación a alguno de los entregables" y que cada entregable, al bajar,
+tenga "el efecto de stack que teníamos en la landing 02, pero en toda la pantalla, todo el ancho".
+- **Menos texto y adorno** (todo en `contenido/entregables.ts`):
+  - Diagnóstico: se sacaron las tres cifras de arriba (incluida "+US$ 6.000 por mes") y el "lo sano" debajo de cada
+    tasa. Quedan el caso, el titular, el embudo con sus tasas y una nota corta por etapa.
+  - Roadmap: el bloque rojo queda solo con el rótulo y el título. Las tareas y "Durante la semana" van en una frase
+    corta cada una (se sacó "Escuchás las llamadas" como ítem aparte: quedó "Escuchás 4 llamadas que no cerraron").
+  - Cuadernos: las tapas llevan solo el título (sin el subtítulo) y las hojas abiertas van recortadas a lo esencial.
+  - Cada panel tiene un rótulo ("01 — Diagnóstico"), un título y **una** línea.
+- **La pila** (`componentes/entregables/Pila.tsx`, la cuenta de `PilaEntregables` de LANDING-02):
+  - Cada entregable es un panel a todo el ancho de la sección y con el alto de la pantalla (menos la cabecera). Se
+    pega debajo de la cabecera, 14 px más abajo que el anterior. El que llega lo tapa con sus esquinas redondeadas y
+    el de atrás se achica (hasta 90 %) y se oscurece de a poco. La página scrollea normal: no se secuestra la rueda ni
+    el dedo.
+  - Fondos: diagnóstico en hueso oscuro, Roadmap en grafito (oscuro) y cuadernos en blanco, para que se note cada capa.
+  - Agregado sobre LANDING-02: si un panel es más alto que la pantalla (celular, celular acostado, cuadernos en PC),
+    primero se recorre entero y recién se pega cuando su borde de abajo llega al de la pantalla. Por eso el `top` de
+    cada panel lo calcula `Pila.tsx`.
+  - Con el teclado: si el foco cae en un panel tapado, la página sube lo justo para destaparlo.
+  - En todos los tamaños. Con movimiento reducido o sin JS los paneles van uno debajo del otro, sin pegarse.
+- **Micro animaciones** (una vez, al verse; con movimiento reducido o sin JS, quietas y en su estado final):
+  - Diagnóstico: los números del embudo cuentan desde 0 mientras caen las etapas (el lector de pantalla lee el número
+    final); después aparecen las tasas y Shows titila.
+  - Roadmap: las tareas se tildan de a una, de lunes a viernes (también al pasar a la semana 2).
+  - Cuadernos: al abrir uno, la goma se suelta hacia el canto con un pequeño rebote.
+
+### 14 · Entregables en el celular, sin detalles (09/12/2026)
+**Pedido del dueño** (con una captura del Roadmap en el celular): "queda mal cómo está el Roadmap en mobile", "se ve
+todo muy cargado", "que se entienda y se sepa qué se va a entregar, pero sin detalles".
+- **Roadmap en tablet chica y celular (≤ 860 px):** fuera las pestañas de semana, la fila de días, las tarjetas que se
+  deslizaban (se cortaban a la derecha) y "Cómo sabés que funcionó". Queda el bloque rojo de lo primero y una lista
+  corta: un renglón por día de la semana 1, con su casilla que se tilda al verse ("Reactivar a los 18", "Seguir a los
+  9", "Grabar el audio", "Secuencia activa", "Planilla de agendas"), y un renglón punteado y sin tildar para la semana 2
+  ("Medir y ajustar"). Los textos cortos están en `entregables.ts` (`corta` en cada día, `corto` en la semana 2) y
+  son de un renglón hasta en 320 px. En PC sigue el calendario con pestañas y tarjetas.
+  - Se sacó el código del carrusel (la fila de días, el imán y el seguimiento del deslizamiento): ya no hace falta.
+- **Cuadernos en el celular:** los 4 de la pila van solo como lomos con su número (el título queda para el lector de
+  pantalla), y el cuaderno abierto se ve hasta 250 px con "Leer el cuaderno entero" (antes 430).
+- **Resultado:** la sección baja de unos 3340 a unos 3100 px en 390, y en 390 el Roadmap entra entero en la pantalla,
+  así que ahora se pega en la pila como el diagnóstico.
+- **Sin corte al principio** (pedido del dueño, con captura: "no me gusta que se corte así, ni en mobile ni en PC, que no
+  se note desde un principio"): el panel del diagnóstico ahora es del mismo hueso que la sección, sin sombra y sin
+  esquinas redondeadas, y su contenido va arriba, cerca del título. Las esquinas se redondean de a poco recién cuando
+  lo empieza a tapar el Roadmap (`Pila.tsx` escribe `--pila-hondo`, de 0 a 1). Los paneles que llegan después sí
+  muestran su borde: es el efecto de la pila. Menos espacio entre la bajada y el primer panel.
+  - Probado: al principio, en 1920, 1440, 1024 y 390, borde 0 y sin sombra; a medio tapar, borde a la mitad; tapado,
+    borde entero. La regresión de los 13 anchos sigue limpia.
+- **Entradas al verse cada entregable** (pedido del dueño: "micro animaciones al cargar su sección a cada entregable").
+  Una vez, cuando se ve casi la mitad de cada pieza (`data-anima`, la misma utilidad de antes, ahora también en el texto
+  de cada panel, en la mesa de cuadernos y en el cuaderno abierto). Se suman a las que ya estaban (embudo que cae y
+  cuenta, casillas que se tildan, goma que se suelta):
+  - **Texto de cada panel:** el rótulo, su rayita que se estira, el título y la línea suben de a uno.
+  - **Diagnóstico y Roadmap:** la pantalla sube y se asienta (de 98 % a 100 %). En el diagnóstico, "Llenar las llamadas
+    que ya pagás" se pinta de izquierda a derecha. En el Roadmap, el bloque rojo entra de costado, después las
+    pestañas (PC) y al final "Cómo sabés que funcionó".
+  - **Cuadernos:** las tres tapas caen sobre la mesa de a una, con un rebotecito; los lomos se apilan desde la
+    derecha; el cuaderno abierto sube y su hoja se da vuelta.
+  - Se mueven con `translate`, `scale` y `rotate` sueltos (no con `transform`), para no pisar la inclinación de las
+    tapas y los lomos. Con movimiento reducido o sin JS, nada se mueve y todo se ve.
+  - Probado: fotos de cada panel con las animaciones congeladas en 0,12 s, 0,38 s, 0,7 s y 2,5 s (1440 y 390); en
+    movimiento reducido no corre ninguna animación y no queda nada transparente ni corrido; la regresión de los 13
+    anchos sigue limpia con las animaciones terminadas. Ojo para próximas pruebas: en Edge sin ventana el reloj de las
+    animaciones avanza solo al sacar una foto, así que para medir el estado final hay que terminarlas
+    (`animation.finish()`) o congelarlas en un tiempo.
+- **Cuadernos con menos texto** (pedido del dueño, con captura de las tapas, los lomos y la hoja abierta: "estaría
+  bueno resumir eso, es mucho texto"):
+  - Cada cuaderno tiene un nombre corto (`corto` en `entregables.ts`) para la etiqueta de la tapa y el lomo:
+    "Agendar en el chat", "Audio al agendar", "Hasta la llamada", "Reactivación", "Seguimiento", "Calificación" y
+    "Planilla de agendas". El título largo queda arriba del cuaderno abierto y en lo que lee el lector de pantalla
+    ("Abrir el cuaderno 04: …"). Se sacó `para`, que ya no se usaba.
+  - Las hojas abiertas dicen solo la frase clave de cada paso. El 06 quedó en 4 pasos (al agendar, día anterior, 1
+    hora antes, a los 5 minutos). "Copiar el cuaderno" copia lo mismo que se ve.
+  - Etiquetas de las tapas más grandes (13 a 15,5 px en PC, 11 px en el celular) y en renglones parejos; los lomos en
+    un renglón.
+  - En el celular el cuaderno abierto se recorta a 340 px, pero con el texto corto los tres entran enteros y ya no
+    aparece "Leer el cuaderno entero" (queda por si se agrega un cuaderno largo).
+  - Probado: en 12 tamaños ningún nombre se sale de su tapa o lomo; abrir el 05, el 06 y el 04 muestra el texto
+    corto; copiar pasa a "Copiado"; la regresión de los 13 anchos sigue limpia.
+- **Tapas sin etiqueta blanca** (pedido del dueño, con captura: "a estas palabras las mostraría de otra forma, no sobre
+  un fondo blanco cuadrado, dejarlo más bonito"): el nombre va estampado en el cartón, en tinta marrón con un filo de
+  luz abajo (como hundido), con una línea fina arriba y un ícono de trazo según el cuaderno (`icono` en
+  `entregables.ts`: globo de chat en el 04, onda de audio en el 05, tres pasos unidos en el 06). En tapas negras la
+  tinta es clara. Más grande que antes: 15 a 20 px en PC, 12,5 px en el celular (11,5 en 320).
+  - Probado: en 12 tamaños el nombre no se sale de la tapa ni tapa el número; regresión de los 13 anchos limpia.
+
+---
+
+## Pruebas de la fase 13 (09/12/2026)
+Edge sin ventana y silenciado, sobre la versión final (`web/out`).
+- **Regresión de la sección** (desborde, renglones partidos, piezas fuera, etiquetas que tapan el número, tasas
+  encimadas, botones de menos de 44 px): ninguno en 320×568, 360, 375×667, 390×844, 393, 414, 430, 844×390, 768, 1024,
+  1280, 1440 y 1920.
+- **La pila, en 6 puntos del scroll** (diagnóstico pegado, Roadmap a medio tapar, Roadmap pegado, cuadernos entrando,
+  cuadernos arriba y la pila yéndose) en 1440×900, 1920×1080, 1280×720, 1024×768, 768×1024, 390×844, 375×667, 320×568
+  y 844×390: cada panel se pega donde debe, el de atrás llega a 90 % y 0,54 de oscuro, y no hay desborde horizontal.
+- **Interacciones:** los números terminan en 172/30/12/3; las 7 casillas de la semana 1 quedan tildadas; tocar una
+  etapa cambia la nota; los días y la semana 2 andan igual que antes; abrir el 05 suelta su goma; "Leer el cuaderno
+  entero" sigue andando.
+- **Foco tapado:** con el Roadmap pegado encima del diagnóstico, enfocar "Cierres" sube la página y el botón queda a
+  la vista (en Edge sin ventana el foco no dispara el evento solo, así que se probó disparándolo a mano).
+- **Movimiento reducido:** paneles sin pegarse ni achicarse, números finales y casillas tildadas desde el principio.
+- **No se pudo probar:** teléfonos reales (sobre todo Safari en iPhone, por `position: sticky` con la barra de
+  direcciones que se esconde) ni el teclado real.
+- **Después de la fase 14:** la regresión de los 13 anchos sigue limpia (también los renglones de la lista nueva, que
+  no se parten en ningún ancho); la pila se volvió a probar en 390, 320, 768 y 1440; en el celular se ven la lista y no
+  las pestañas ni "Cómo sabés que funcionó", y las 5 casillas terminan tildadas; en PC "Semana 2" sigue andando; con
+  movimiento reducido las casillas se ven tildadas desde el principio.
+
+---
+
+## Pruebas de la fase 12 (09/12/2026)
+Edge sin ventana y silenciado, sobre la versión final (`web/out`).
+- **Desborde horizontal, renglones partidos (botones, rótulos, cifras, días, números), piezas fuera de la pantalla,
+  etiquetas que tapan el número, tasas encimadas y botones de menos de 44 px:** ninguno en 320×568, 360, 375×667,
+  390×844, 393, 414, 430, 844×390 (celular acostado), 768, 1024, 1280, 1440 y 1920. Se corrigió el rótulo del caso,
+  que en 320 y 360 se partía, y la etiqueta del 05, que en 320 tapaba el número.
+- **Toda la página** (la regresión de 10 anchos de antes): sin desborde ni renglones partidos.
+- **Interacciones** (celular 390):
+  - tocar una etapa cambia la nota y la marca;
+  - tocar un día desliza hasta su tarjeta, y al deslizar a mano el día marcado sigue a la tarjeta;
+  - "Semana 2" muestra Lun 8 y "Durante la semana";
+  - tocar el 06 lo abre (y deja de estar marcado el 04);
+  - "Copiar el cuaderno" pasa a "Copiado" y vuelve a los 2 s;
+  - "Leer el cuaderno entero" pasa de 430 a 1024 px y desaparece;
+  - el botón "Quiero mi Roadmap" de la sección baja al formulario y pone el foco en la pregunta.
+- **Capturas revisadas:** 1440, 1024, 768, 390 y 320 (diagnóstico, otra etapa elegida, semanas 1 y 2, cuadernos 04,
+  05 y 06 abiertos, recorte y "Leer entero").
+- **Movimiento reducido:** todo visible (nada con opacidad menor a 1) y sin animación de hojas.
+- **Sin errores en la consola.**
+- **No se pudo probar:**
+  - Teléfonos reales (iPhone/Safari, Android/Chrome): el deslizamiento con el dedo, el imán y el portapapeles en
+    Safari se probaron emulando.
+  - Medir de nuevo LCP, CLS e INP: la sección está debajo del primer pantallazo y no suma imágenes ni librerías, pero
+    conviene medirla en un teléfono real.
 
 ---
 

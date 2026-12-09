@@ -15,7 +15,7 @@ Se toma el **lenguaje**, no el contenido ni el producto de Jeremy.
 | Titulares centrados, cortos, que terminan en punto; segunda mitad en gris | Todos los títulos de sección: frase fuerte en blanco/negro + remate en gris |
 | Alternancia de secciones oscuras (grafito) y claras (gris muy claro, tarjetas blancas) | Noche → hueso → noche → hueso → noche, con el rojo ATV solo para lo que importa |
 | Formulario de postulación embebido temprano (tarjeta con columna izquierda + pregunta tipo Typeform) | Sección 03: el formulario de 5 pasos de LANDING-01, con la hoja de "lo que Juan IA ya sabe" a la izquierda |
-| Módulos numerados grandes, tarjeta blanca con maqueta del producto (ref. 1: "08 Use case library", "09 Community") | Sección 04: 01 Roadmap · 02 Script de setting · 03 Oferta · 04 Perfil optimizado, cada uno con su maqueta |
+| Módulos numerados grandes, tarjeta blanca con maqueta del producto (ref. 1: "08 Use case library", "09 Community") | Sección 04 (desde el 09/12): 01 Diagnóstico · 02 Roadmap · 03 Cuadernos, cada uno con el producto real del Loom (ver CONTEXTO, fase 12) |
 | Diagrama de fuentes que entran a una app central (ref. 2) | Sección 05: tres fuentes aprobadas + tu negocio → Juan IA → tus entregables |
 | Iceberg "arriba del agua / abajo del agua" (ref. 3) | Sección 06: **iceberg 3D real** (Three.js), capas = los tres pilares aprobados |
 | Balanza de valor (ref. 4) | Sección 07: balanza "Lo que das / Lo que recibís", sin precios ni garantías |
@@ -45,7 +45,7 @@ Juan IA es el único producto (nada de Leverage, Classroom, 17 agentes ni ecosis
 | 01 | Hero | noche | "Te voy a dar un / **Roadmap y entregables** / para escalar tu negocio a / **US$10K→50K→100K→250K**" (la cifra gira como un dado) · botón |
 | 02 | Tu Roadmap | noche | "Tu negocio → Juan IA → Roadmap + entregables" con la luz de LANDING-01 + la pantalla del Roadmap como en Leverage, reducida a lo que vende (proyecto y avance, hitos, hito en curso con 3 tareas y punto de encuentro; en el celular sin meta ni punto de encuentro), sin el menú, con contenido de relleno. No es un video |
 | 03 | Formulario | noche | "Armemos tu Roadmap. Son N preguntas." (N sale de `formulario.ts`) · pregunta actual + hoja de "lo que Juan IA ya sabe", de a 5 renglones como en LANDING-02 |
-| 04 | Entregables | hueso | "No solo es un plan. **Son entregables.**" · 4 módulos numerados con maqueta |
+| 04 | Entregables | hueso | "No solo es un plan. **Son entregables.**" · 01 diagnóstico (embudo), 02 Roadmap (calendario de 2 semanas), 03 cuadernos (tapas y cuaderno abierto), del Loom del 09/12. Cada uno en un panel a todo el ancho que se apila al bajar (como LANDING-02) |
 | 05 | Fuentes | hueso | "Todo ese conocimiento, **aplicado a tu negocio.**" · diagrama con fotos |
 | 06 | Iceberg 3D | noche | "Un consejo genérico es la punta. **Juan IA trabaja con lo que está abajo.**" |
 | 07 | Valor | hueso | Balanza animada: lo que das (un ícono por pregunta) vs. lo que recibís (Roadmap, Script de setting, Oferta, Perfil): los entregables caen y la balanza se inclina |

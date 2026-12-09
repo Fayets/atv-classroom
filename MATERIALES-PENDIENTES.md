@@ -1,9 +1,9 @@
 # MATERIALES PENDIENTES · ATV LANDING 03 · Juan IA
 
-Lo que falta conseguir o confirmar. Actualizado: **07/12/2026**.
+Lo que falta conseguir o confirmar. Actualizado: **09/12/2026**.
 "Imprescindible" = no se puede publicar sin esto.
 
-**Resumen:** para publicar hacen falta 1, 2, 3, 4, 5 y 6. El resto mejora la página o cierra decisiones.
+**Resumen:** para publicar hacen falta 1, 2, 3, 4, 5, 6 y el OK del caso de los entregables (12.1). El resto mejora la página o cierra decisiones.
 
 ---
 
@@ -114,6 +114,32 @@ Lo que falta conseguir o confirmar. Actualizado: **07/12/2026**.
 - **Calidad:** completa, sin el menú de la izquierda.
 - **Pedírselo a:** Franco.
 - **Prioridad:** baja. **Imprescindible:** no.
+
+## 12 · Entregables: validar el caso de demostración (09/12)
+- **Sección:** 04 Entregables (`web/src/contenido/entregables.ts`).
+- **Para qué:** el diagnóstico, el Roadmap y los cuadernos salen del Loom del producto (09/12), que está en prueba. Hay
+  que confirmar:
+  1. Que se puede mostrar **ese caso** (clínica estética, Argentina y Chile, ticket de US$ 3.000 y sus números del
+     embudo). El nombre del cliente de la demo ya se sacó: va "[tu nombre]" o "tu audio".
+  2. El **contenido de los cuadernos 01, 02, 03 y 07**: en el Loom solo se abren el 04, el 05 y el 06. Los otros cuatro
+     se muestran cerrados (en la pila, con su título). Si pasan su texto, se agrega y quedan abribles solos.
+  3. La tarea "Revisá cómo le pagás al setter" se acortó (el original sigue con la escala de 4 %, 6 % y 8 %).
+  4. Los textos de los cuadernos 04, 05 y 06 están **resumidos** a una frase por paso, y cada cuaderno tiene un nombre
+     corto en la tapa ("Agendar en el chat", "Audio al agendar", "Hasta la llamada"…). Confirmar que ese resumen
+     representa bien lo que se entrega.
+  5. Si el plan es siempre de **14 días** y si los cuadernos son siempre **7**. La landing lo muestra solo como parte
+     del caso ("Plan de una clínica estética · 14 días"), sin prometerlo.
+- **Formato:** un OK por escrito y, si existe, el texto de los cuadernos que faltan.
+- **Pedírselo a:** Juan (el caso y las promesas) y Franco (el contenido de los cuadernos).
+- **Prioridad:** alta. **Imprescindible:** sí, el punto 1.
+
+## 13 · "Tu carpeta" (fuentes) y la balanza (valor) con los entregables de antes (09/12)
+- **Sección:** 05 Fuentes ("Recibís · Tu carpeta") y 07 Valor (la balanza).
+- **Para qué:** siguen nombrando los entregables de antes (Roadmap, Script de setting, Oferta, Perfil optimizado,
+  Calendario, Script de reels, Análisis). Ahora la sección 04 muestra diagnóstico, Roadmap y cuadernos. No se tocaron
+  porque el pedido era solo la sección 04. Hay que decidir si se alinean.
+- **Pedírselo a:** Juan.
+- **Prioridad:** media. **Imprescindible:** no.
 
 ---
 
