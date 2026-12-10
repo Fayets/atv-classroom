@@ -17,7 +17,7 @@ from fastapi import HTTPException
 from pony.orm import db_session
 
 from src.db import DB_SCHEMA, db
-from src.models import Adjunto, Admin, Canal, ClienteExterno, LecturaCanal, Mencion, MensajeCanal, MensajeSupport, MensajeTilde, Reaccion
+from src.models import Adjunto, Admin, Canal, ClienteExterno, Encuesta, EncuestaVoto, LecturaCanal, Mencion, MensajeCanal, MensajeSupport, MensajeTilde, Reaccion
 from src.storage import adjuntos as almacen
 from src.services.auth_service import _emails_del_cliente, _tiene_acceso, actualizar_plan_en_sesiones, es_equipo, ve_plata
 from src.services.cuenta_service import foto_de, fotos_de
@@ -264,6 +264,40 @@ def _tildes_de(mensaje_ids: list[int]) -> dict[int, list[str]]:
     return dict(por_mensaje)
 
 
+MAX_OPCIONES_ENCUESTA = 10
+MAX_TEXTO_OPCION = 80
+
+
+def _encuestas_de(mensaje_ids: list[int]) -> dict[int, dict]:
+    """Las encuestas de varios mensajes con sus votos, en dos consultas. Cada opción lleva quiénes la votaron
+    (las mismas claves que las reacciones) para que cada uno vea la suya marcada."""
+    if not mensaje_ids:
+        return {}
+    ids = ",".join(str(int(i)) for i in mensaje_ids)
+    encuestas = list(Encuesta.select_by_sql(f'SELECT * FROM "{DB_SCHEMA}"."encuestas" WHERE mensaje_id IN ({ids})'))
+    if not encuestas:
+        return {}
+    votos: dict[int, list] = defaultdict(list)
+    for mid, quien, opcion in db.select(f'SELECT mensaje_id, quien, opcion FROM "{DB_SCHEMA}"."encuestas_votos" WHERE mensaje_id IN ({ids}) ORDER BY id'):
+        votos[int(mid)].append((quien, int(opcion)))
+    ahora = datetime.utcnow()
+    salida = {}
+    for e in encuestas:
+        textos = json.loads(e.opciones_json)
+        opciones = [{"texto": t, "votos": 0, "quienes": []} for t in textos]
+        for quien, i in votos.get(e.mensaje_id, []):
+            if 0 <= i < len(opciones):
+                opciones[i]["votos"] += 1
+                opciones[i]["quienes"].append(quien)
+        salida[e.mensaje_id] = {
+            "opciones": opciones,
+            "total": sum(o["votos"] for o in opciones),
+            "cierra_en": _iso(e.cierra_en),
+            "cerrada": bool(e.cierra_en and ahora >= e.cierra_en),
+        }
+    return salida
+
+
 def _supports_de(mensaje_ids: list[int]) -> dict[int, list[dict]]:
     """Los supports de varios updates: qué renglón, quién lo respondió por el responsable."""
     if not mensaje_ids:
@@ -292,7 +326,7 @@ def _autor(m, autores: _Autores) -> dict:
     return base
 
 
-def _mensaje_dict(m: MensajeCanal, autores: _Autores, adjuntos: dict[int, list[dict]] | None = None, reacciones: dict[int, list[dict]] | None = None, menciones: dict[int, list[int]] | None = None, tildes: dict[int, list[str]] | None = None, supports: dict[int, list[dict]] | None = None) -> dict:
+def _mensaje_dict(m: MensajeCanal, autores: _Autores, adjuntos: dict[int, list[dict]] | None = None, reacciones: dict[int, list[dict]] | None = None, menciones: dict[int, list[int]] | None = None, tildes: dict[int, list[str]] | None = None, supports: dict[int, list[dict]] | None = None, encuestas: dict[int, dict] | None = None) -> dict:
     respuesta = None
     if m.respuesta_a:
         original = MensajeCanal.get(id=m.respuesta_a)
@@ -317,6 +351,7 @@ def _mensaje_dict(m: MensajeCanal, autores: _Autores, adjuntos: dict[int, list[d
         "menciones": (menciones if menciones is not None else _menciones_de([m.id])).get(m.id, []),
         "tildes": [] if m.borrado else (tildes if tildes is not None else _tildes_de([m.id])).get(m.id, []),
         "supports": [] if m.borrado else (supports if supports is not None else _supports_de([m.id])).get(m.id, []),
+        "encuesta": None if m.borrado else (encuestas if encuestas is not None else _encuestas_de([m.id])).get(m.id),
     }
 
 
@@ -731,9 +766,10 @@ class MensajeriaServices:
             menciones = _menciones_de([m.id for m in lista])
             tildes = _tildes_de([m.id for m in lista])
             supports = _supports_de([m.id for m in lista])
+            encuestas = _encuestas_de([m.id for m in lista])
             salida = []
             for m in lista:
-                salida.append(_mensaje_dict(m, autores, adjuntos, reacciones, menciones, tildes, supports))
+                salida.append(_mensaje_dict(m, autores, adjuntos, reacciones, menciones, tildes, supports, encuestas))
             return {
                 "canal": {"id": canal.id, "tipo": canal.tipo, "nombre": canal.nombre, "descripcion": canal.descripcion},
                 "mensajes": salida,
@@ -763,7 +799,7 @@ class MensajeriaServices:
             autores = _Autores()
             return {"total": total, "resultados": [
                 {"id": d["id"], "texto": d["texto"], "autor": d["autor"], "creado_en": d["creado_en"]}
-                for d in (_mensaje_dict(m, autores, {}, {}, {}, {}) for m in lista)
+                for d in (_mensaje_dict(m, autores, {}, {}, {}, {}, {}, {}) for m in lista)
             ]}
 
     def texto_completo(self, sesion: dict, canal_id: int) -> dict:
@@ -834,10 +870,27 @@ class MensajeriaServices:
         menciones: list[int] | None = None,
         adjuntos: list[int] | None = None,
         automatico: bool = False,
+        encuesta: dict | None = None,
     ) -> tuple[dict, dict]:
         """automatico: lo manda #seguimiento a nombre de otra cuenta. Sin freno de ráfaga, no cierra las
-        alertas de esa persona ni cuenta como su voz para el aprendizaje."""
+        alertas de esa persona ni cuenta como su voz para el aprendizaje.
+        encuesta: {"opciones": [...], "dias": n | None}; el texto es la pregunta. Solo el equipo, en la comunidad."""
         texto = (texto or "").strip()
+        opciones_encuesta = None
+        if encuesta is not None:
+            if not es_equipo(sesion) or sesion.get("miembro_id"):
+                raise HTTPException(status_code=403, detail="Las encuestas las crea el equipo de ATV.")
+            if not texto:
+                raise HTTPException(status_code=422, detail="Escribí la pregunta de la encuesta.")
+            opciones_encuesta = [" ".join(str(o or "").split())[:MAX_TEXTO_OPCION] for o in (encuesta.get("opciones") or [])]
+            opciones_encuesta = [o for o in opciones_encuesta if o]
+            if len(opciones_encuesta) < 2 or len(opciones_encuesta) > MAX_OPCIONES_ENCUESTA:
+                raise HTTPException(status_code=422, detail=f"La encuesta lleva entre 2 y {MAX_OPCIONES_ENCUESTA} opciones.")
+            if len({_normal(o) for o in opciones_encuesta}) != len(opciones_encuesta):
+                raise HTTPException(status_code=422, detail="Hay dos opciones iguales.")
+            dias = encuesta.get("dias")
+            if dias is not None and not (isinstance(dias, int) and 1 <= dias <= 30):
+                raise HTTPException(status_code=422, detail="La encuesta cierra entre 1 y 30 días.")
         adjuntos = list(dict.fromkeys(adjuntos or []))
         if not texto and not adjuntos:
             raise HTTPException(status_code=422, detail="El mensaje está vacío.")
@@ -852,6 +905,8 @@ class MensajeriaServices:
             canal = _canal_visible(sesion, canal_id)
             if not self._puede_escribir(sesion, canal):
                 raise HTTPException(status_code=403, detail="En este canal escribe solo el equipo.")
+            if opciones_encuesta is not None and canal.tipo not in ("grupo", "anuncios"):
+                raise HTTPException(status_code=422, detail="Las encuestas van en los canales de la comunidad.")
             if respuesta_a is not None:
                 original = MensajeCanal.get(id=respuesta_a)
                 if original is None or original.canal.id != canal.id:
@@ -883,6 +938,10 @@ class MensajeriaServices:
                     m.autor_nombre = propio
             canal.ultimo_mensaje_en = datetime.utcnow()
             db.flush()
+            if opciones_encuesta is not None:
+                dias = encuesta.get("dias")
+                Encuesta(mensaje_id=m.id, canal_id=canal.id, opciones_json=json.dumps(opciones_encuesta, ensure_ascii=False),
+                         cierra_en=m.creado_en + timedelta(days=dias) if dias else None)
             for a in propios:
                 a.mensaje_id = m.id
             self._marcar(canal.id, yo, m.id)
@@ -975,6 +1034,34 @@ class MensajeriaServices:
             db.flush()
             evento = {"mensaje_id": mid, "canal_id": m.canal.id, "reacciones": _reacciones_de([mid], _Autores()).get(mid, [])}
             return evento, _info(m.canal)
+
+    def votar(self, sesion: dict, mensaje_id: int, opcion: int) -> tuple[dict, dict]:
+        """Vota una opción de una encuesta. Una por persona: votar otra la cambia y votar la misma la saca."""
+        quien = _quien(sesion)
+        with db_session:
+            m = MensajeCanal.get(id=mensaje_id)
+            if m is None or m.borrado or not _ve(sesion, _info(m.canal)):
+                raise HTTPException(status_code=404, detail="Mensaje no encontrado.")
+            if sesion.get("pausa"):
+                raise HTTPException(status_code=423, detail="Tu cuenta está en pausa.")
+            e = Encuesta.get(mensaje_id=m.id)
+            if e is None:
+                raise HTTPException(status_code=404, detail="Ese mensaje no es una encuesta.")
+            if e.cierra_en and datetime.utcnow() >= e.cierra_en:
+                raise HTTPException(status_code=409, detail="La encuesta ya cerró.")
+            if not 0 <= opcion < len(json.loads(e.opciones_json)):
+                raise HTTPException(status_code=422, detail="Opción inválida.")
+            previo = EncuestaVoto.get(mensaje_id=m.id, quien=quien)
+            if previo is not None and previo.opcion == opcion:
+                previo.delete()
+            elif previo is not None:
+                previo.opcion = opcion
+                previo.creado_en = datetime.utcnow()
+            else:
+                EncuestaVoto(mensaje_id=m.id, quien=quien, opcion=opcion)
+            db.flush()
+            mid = m.id
+            return {"mensaje_id": mid, "canal_id": m.canal.id, "encuesta": _encuestas_de([mid]).get(mid)}, _info(m.canal)
 
     def tildar(self, sesion: dict, mensaje_id: int, clave: str, hecho: bool) -> tuple[dict, dict]:
         """Tilda (o destilda) un renglón de un update. Solo el equipo de ATV; lo ven todos en vivo."""

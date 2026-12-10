@@ -291,6 +291,23 @@ export const rutas = [
     for (const lista of Object.values(MENSAJES)) for (const x of lista) if (x.respuesta_a?.id === m.id) x.respuesta_a = { ...x.respuesta_a, texto: null }
     return json({ ...m })
   }],
+  ['PUT', /^\/api\/mensajes\/(\d+)\/voto$/, ([, id], opciones) => {
+    const m = buscarMensaje(id)
+    if (!m || m.borrado || !canalVisible(opciones, m.canal_id)) return sinMensaje()
+    if (!m.encuesta) return error('Ese mensaje no es una encuesta.', 404)
+    if (m.encuesta.cerrada) return error('La encuesta ya cerró.', 409)
+    const opcion = Number(cuerpo(opciones).opcion)
+    if (!(opcion >= 0 && opcion < m.encuesta.opciones.length)) return error('Opción inválida.')
+    const quienEs = clave(persona(opciones))
+    const previa = m.encuesta.opciones.findIndex((o) => o.quienes.includes(quienEs))
+    m.encuesta.opciones = m.encuesta.opciones.map((o, i) => {
+      const quienes = o.quienes.filter((q) => q !== quienEs)
+      if (i === opcion && previa !== opcion) quienes.push(quienEs)
+      return { ...o, quienes, votos: quienes.length }
+    })
+    m.encuesta.total = m.encuesta.opciones.reduce((t, o) => t + o.votos, 0)
+    return json({ mensaje_id: m.id, canal_id: m.canal_id, encuesta: m.encuesta })
+  }],
   ['PUT', /^\/api\/mensajes\/(\d+)\/reacciones$/, ([, id], opciones) => {
     const m = buscarMensaje(id)
     if (!m || m.borrado || !canalVisible(opciones, m.canal_id)) return sinMensaje()

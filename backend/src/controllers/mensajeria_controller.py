@@ -38,12 +38,22 @@ def sesion_mensajes(sesion: dict = Depends(obtener_sesion_desde_request)) -> dic
     return sesion
 
 
+class EncuestaNueva(BaseModel):
+    opciones: list[str] = Field(min_length=2, max_length=10)
+    dias: int | None = Field(default=None, ge=1, le=30)  # sin días: queda abierta
+
+
 class MensajeNuevo(BaseModel):
     texto: str = Field(default="", max_length=MAX_TEXTO)
     respuesta_a: int | None = None
     menciones: list[int] = Field(default_factory=list, max_length=20)
     adjuntos: list[int] = Field(default_factory=list, max_length=10)
     como: int | None = None  # área VA: a nombre de qué cuenta del equipo sale
+    encuesta: EncuestaNueva | None = None  # el texto es la pregunta
+
+
+class VotoCuerpo(BaseModel):
+    opcion: int = Field(ge=0, le=9)
 
 
 class MensajeEdicion(BaseModel):
@@ -329,7 +339,8 @@ def resolver(mencion_id: int, sesion: dict = Depends(sesion_mensajes)):
 async def enviar(canal_id: int, body: MensajeNuevo, sesion: dict = Depends(sesion_mensajes)):
     sesion = await run_in_threadpool(service.sesion_como, sesion, body.como, canal_id)
     mensaje, canal = await run_in_threadpool(
-        service.enviar, sesion, canal_id, body.texto, body.respuesta_a, body.menciones, body.adjuntos
+        service.enviar, sesion, canal_id, body.texto, body.respuesta_a, body.menciones, body.adjuntos,
+        False, body.encuesta.model_dump() if body.encuesta else None,
     )
     # Primero se habilita el canal a los coaches etiquetados, así también les llega el mensaje.
     for admin_id in mensaje.get("menciones", []):
@@ -389,6 +400,13 @@ async def editar(mensaje_id: int, body: MensajeEdicion, sesion: dict = Depends(s
 async def reaccionar(mensaje_id: int, body: ReaccionCuerpo, sesion: dict = Depends(sesion_mensajes)):
     evento, canal = await run_in_threadpool(service.reaccionar, sesion, mensaje_id, body.emoji)
     await hub.emitir({"tipo": "reacciones", **evento}, canal)
+    return evento
+
+
+@router.put("/{mensaje_id}/voto")
+async def votar(mensaje_id: int, body: VotoCuerpo, sesion: dict = Depends(sesion_mensajes)):
+    evento, canal = await run_in_threadpool(service.votar, sesion, mensaje_id, body.opcion)
+    await hub.emitir({"tipo": "encuesta", **evento}, canal)
     return evento
 
 

@@ -52,11 +52,16 @@ export function fetchMensajes(canalId, { antesDe, despuesDe, hasta } = {}) {
   return request(`/api/mensajes/canales/${canalId}/mensajes${sufijo}`)
 }
 
-export function enviarMensaje(canalId, texto, respuestaA = null, menciones = [], adjuntos = [], como = null) {
+export function enviarMensaje(canalId, texto, respuestaA = null, menciones = [], adjuntos = [], como = null, encuesta = null) {
   return request(`/api/mensajes/canales/${canalId}/mensajes`, {
     method: 'POST',
-    body: JSON.stringify({ texto, respuesta_a: respuestaA, menciones, adjuntos, ...(como ? { como } : {}) }),
+    body: JSON.stringify({ texto, respuesta_a: respuestaA, menciones, adjuntos, ...(como ? { como } : {}), ...(encuesta ? { encuesta } : {}) }),
   })
+}
+
+// Encuestas (canales de la comunidad): votar otra opción cambia el voto; la misma lo saca.
+export function votarEncuesta(mensajeId, opcion) {
+  return request(`/api/mensajes/${mensajeId}/voto`, { method: 'PUT', body: JSON.stringify({ opcion }) })
 }
 
 // Área VA: las cuentas del equipo a nombre de las que puede escribir (vacío para el resto).

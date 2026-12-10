@@ -1488,3 +1488,37 @@ html .app-header__menu-logout:hover { background: rgba(215, 0, 21, 0.06); color:
 /* Casillas y desplegables de #seguimiento con el rojo de la app */
 .seg input[type='checkbox'] { accent-color: var(--m-acento); }
 .seg select { padding: 8px 12px; border: 1px solid var(--m-linea2); border-radius: 10px; background: var(--m-tarjeta); color: var(--m-t1); font: inherit; font-size: 13px; }
+
+/* Encuestas (canales de la comunidad): barras con porcentaje en vivo; la tuya, con tilde y borde rojo. */
+.msj-encuesta { max-width: 440px; margin-top: 6px; padding: 10px; border-radius: 12px; background: var(--m-tarjeta, #fff); box-shadow: 0 0 0 0.5px rgba(var(--m-osc, 0, 0, 0), 0.14); }
+.msj-encuesta__opciones { display: flex; flex-direction: column; gap: 6px; }
+.msj-encuesta__opcion { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; padding: 7px 11px; border: 0; border-radius: 8px; background: rgba(var(--m-osc, 0, 0, 0), 0.04); box-shadow: inset 0 0 0 1px rgba(var(--m-osc, 0, 0, 0), 0.08); color: var(--m-t1); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; overflow: hidden; transition: transform 120ms ease; }
+.msj-encuesta__opcion:active:not(:disabled) { transform: scale(0.985); }
+.msj-encuesta__opcion:disabled { cursor: default; }
+.msj-encuesta__barra { position: absolute; inset: 0; background: rgba(var(--m-osc, 0, 0, 0), 0.07); transform-origin: left center; transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.msj-encuesta__opcion.is-mia { box-shadow: inset 0 0 0 1px rgba(255, 37, 24, 0.5); }
+.msj-encuesta__opcion.is-mia .msj-encuesta__barra { background: rgba(255, 37, 24, 0.13); }
+.msj-encuesta__texto { position: relative; display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.msj-encuesta__opcion.is-mia .msj-encuesta__texto svg { color: #e0301e; flex: none; }
+.msj-encuesta__cuenta { position: relative; flex: none; color: var(--m-t3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.msj-encuesta__pie { margin: 8px 2px 0; font-size: 11.5px; color: var(--m-t3); }
+@media (hover: hover) { .msj-encuesta__opcion:not(:disabled):hover { box-shadow: inset 0 0 0 1px rgba(var(--m-osc, 0, 0, 0), 0.2); } .msj-encuesta__opcion.is-mia:hover { box-shadow: inset 0 0 0 1px rgba(255, 37, 24, 0.7); } }
+
+.msj-clip.is-on { background: rgba(255, 37, 24, 0.1); color: #e0301e; }
+.msj-crear-encuesta { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; padding: 12px; border-radius: 14px; background: var(--m-tarjeta, #fff); box-shadow: 0 0 0 0.5px rgba(var(--m-osc, 0, 0, 0), 0.14); animation: msj-reac-in 140ms ease-out; }
+.msj-crear-encuesta__cabeza { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--m-t3); text-transform: uppercase; }
+.msj-crear-encuesta input { width: 100%; box-sizing: border-box; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: rgba(var(--m-osc, 0, 0, 0), 0.05); color: var(--m-t1); font: inherit; font-size: 14px; }
+.msj-crear-encuesta input:focus { outline: none; box-shadow: 0 0 0 2px rgba(255, 37, 24, 0.35); }
+.msj-crear-encuesta__pregunta { font-weight: 600; }
+.msj-crear-encuesta__fila { display: flex; gap: 6px; }
+.msj-crear-encuesta__fila button, .msj-crear-encuesta__cerrar { flex: none; width: 30px; border: 0; border-radius: 8px; background: none; color: var(--m-t3); font: inherit; cursor: pointer; }
+.msj-crear-encuesta__fila button:hover, .msj-crear-encuesta__cerrar:hover { background: rgba(var(--m-osc, 0, 0, 0), 0.06); color: var(--m-t1); }
+.msj-crear-encuesta__sumar { align-self: flex-start; padding: 4px 8px; border: 0; border-radius: 6px; background: none; color: var(--m-t2); font: inherit; font-size: 13px; cursor: pointer; }
+.msj-crear-encuesta__sumar:hover { background: rgba(var(--m-osc, 0, 0, 0), 0.05); color: var(--m-t1); }
+.msj-crear-encuesta__pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.msj-crear-encuesta__dias { display: flex; flex-wrap: wrap; gap: 4px; }
+.msj-crear-encuesta__dias button { height: 28px; padding: 0 10px; border: 0; border-radius: 14px; background: rgba(var(--m-osc, 0, 0, 0), 0.05); color: var(--m-t2); font: inherit; font-size: 12.5px; cursor: pointer; }
+.msj-crear-encuesta__dias button.is-on { background: rgba(255, 37, 24, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 37, 24, 0.45); color: #e0301e; }
+.msj-crear-encuesta__crear { height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: #e0301e; color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.msj-crear-encuesta__crear:disabled { opacity: 0.6; cursor: default; }
+.msj-crear-encuesta__error { margin: 0; font-size: 12px; color: #e0301e; }

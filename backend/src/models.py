@@ -843,6 +843,32 @@ class MensajeTilde(db.Entity):
     composite_key(mensaje_id, clave)
 
 
+class Encuesta(db.Entity):
+    """Una encuesta en un canal de la comunidad: el mensaje es la pregunta y esto, sus opciones. La crea el equipo
+    y vota cualquiera que vea el canal (una opción por persona, se puede cambiar)."""
+
+    _table_ = (DB_SCHEMA, "encuestas")
+
+    mensaje_id = PrimaryKey(int)
+    canal_id = Required(int, index=True)
+    opciones_json = Required(str)  # ["Martes 19 h", "Jueves 19 h", ...]
+    cierra_en = Optional(datetime)  # sin fecha: queda abierta
+    creado_en = Required(datetime, default=datetime.utcnow)
+
+
+class EncuestaVoto(db.Entity):
+    """El voto de una persona: quien como en las reacciones ("equipo:5", "cliente:12", "miembro:3")."""
+
+    _table_ = (DB_SCHEMA, "encuestas_votos")
+
+    id = PrimaryKey(int, auto=True)
+    mensaje_id = Required(int, index=True)
+    quien = Required(str)
+    opcion = Required(int)
+    creado_en = Required(datetime, default=datetime.utcnow)
+    composite_key(mensaje_id, quien)
+
+
 class MensajeSupport(db.Entity):
     """Alguien del equipo que respondió por el responsable un renglón de un update (#updates). Ej: la consulta de
     ads es de Juampi y la contesta Franco. Lo marca Mauri; el renglón sigue sin tildar hasta que se resuelva."""

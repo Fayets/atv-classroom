@@ -40,6 +40,14 @@ const crearMensaje = (canalId, datos, sesion = 'admin') => {
     origen: null,
     menciones: datos.menciones || [],
     tildes: [],
+    encuesta: datos.encuesta
+      ? {
+          opciones: datos.encuesta.opciones.map((texto) => ({ texto, votos: 0, quienes: [] })),
+          total: 0,
+          cierra_en: datos.encuesta.dias ? new Date(Date.now() + datos.encuesta.dias * 86400000).toISOString() : null,
+          cerrada: false,
+        }
+      : null,
   }
   MENSAJES[canalId] = [...(MENSAJES[canalId] || []), nuevo]
   const canal = CANALES.find((c) => c.id === canalId)

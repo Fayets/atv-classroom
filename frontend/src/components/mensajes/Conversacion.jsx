@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import EquipoApilado from './EquipoApilado'
 import { ordenarEquipo } from '../../utils/equipo'
-import { borrarMensaje, buscarEnCanal, editarMensaje, reaccionar, enviarMensaje, fetchEnviarComo, fetchEquipoChat, fetchMensajes, fetchParticipantes, marcarLeido, marcarSugerenciaEnviada, marcarSugerenciaUsada, pedirSugerencia, subirAdjunto, supportMensaje, tildarMensaje } from '../../api/mensajes'
+import { borrarMensaje, buscarEnCanal, editarMensaje, reaccionar, enviarMensaje, fetchEnviarComo, fetchEquipoChat, fetchMensajes, fetchParticipantes, marcarLeido, marcarSugerenciaEnviada, marcarSugerenciaUsada, pedirSugerencia, subirAdjunto, supportMensaje, tildarMensaje, votarEncuesta } from '../../api/mensajes'
 import { fetchVoz } from '../../api/cuenta'
 import { useAuth } from '../../context/AuthContext'
 import { useMensajeria } from '../../context/MensajeriaContext'
@@ -14,6 +14,7 @@ import Avatar from './Avatar'
 import { esCanalWins, nombreVisible } from '../../utils/canales'
 import IconoCanal from './IconoCanal'
 import Enlaces from './Enlaces'
+import { CrearEncuesta, EncuestaMensaje } from './Encuesta'
 import GrabarAudio, { puedeGrabar } from './GrabarAudio'
 import SelectorEmojis from './SelectorEmojis'
 import TextoMensaje from './TextoMensaje'
@@ -305,6 +306,7 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
   const [sugerencias, setSugerencias] = useState(null) // { lista, indice, desde }
   const [atajos, setAtajos] = useState(null) // ":fu" → { lista, indice, desde }, como en Discord
   const [verEmojis, setVerEmojis] = useState(false)
+  const [armandoEncuesta, setArmandoEncuesta] = useState(false)
   const mencionados = useRef(new Map()) // "@Nombre" escrito → id del miembro
   const [archivos, setArchivos] = useState([]) // { clave, nombre, tamano, progreso, adjunto, error, vista }
   // "Enviar como" (solo área VA): para que Mauri no tenga que cambiar de cuenta para escribir como otro.
@@ -449,6 +451,8 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
           setMensajes((m) => m.map((x) => (x.id === ev.mensaje_id ? { ...x, tildes: ev.tildes } : x)))
         } else if (ev.tipo === 'supports' && ev.canal_id === canalId) {
           setMensajes((m) => m.map((x) => (x.id === ev.mensaje_id ? { ...x, supports: ev.supports } : x)))
+        } else if (ev.tipo === 'encuesta' && ev.canal_id === canalId) {
+          setMensajes((m) => m.map((x) => (x.id === ev.mensaje_id ? { ...x, encuesta: ev.encuesta } : x)))
         } else if (ev.tipo === 'reacciones' && ev.canal_id === canalId) {
           setMensajes((m) => m.map((x) => (x.id === ev.mensaje_id ? { ...x, reacciones: ev.reacciones } : x)))
         } else if (ev.tipo === 'borrado' && ev.mensaje.canal_id === canalId) {
@@ -1161,6 +1165,31 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
     }
   }
 
+  async function votar(m, opcion) {
+    // Al instante en pantalla: votar otra opción cambia el voto, la misma lo saca.
+    const previa = m.encuesta.opciones.findIndex((o) => o.quienes.includes(yoReaccion))
+    const opciones = m.encuesta.opciones.map((o, i) => {
+      const quienes = o.quienes.filter((q) => q !== yoReaccion)
+      if (i === opcion && previa !== opcion) quienes.push(yoReaccion)
+      return { ...o, quienes, votos: quienes.length }
+    })
+    const local = { ...m.encuesta, opciones, total: opciones.reduce((t, o) => t + o.votos, 0) }
+    setMensajes((lista) => lista.map((x) => (x.id === m.id ? { ...x, encuesta: local } : x)))
+    try {
+      const r = await votarEncuesta(m.id, opcion)
+      setMensajes((lista) => lista.map((x) => (x.id === r.mensaje_id ? { ...x, encuesta: r.encuesta } : x)))
+    } catch (err) {
+      setMensajes((lista) => lista.map((x) => (x.id === m.id ? { ...x, encuesta: m.encuesta } : x)))
+      setError(err.message)
+    }
+  }
+
+  async function crearEncuesta(pregunta, opciones, dias) {
+    const real = await enviarMensaje(canalId, pregunta, null, [], [], comoId, { opciones, dias })
+    setMensajes((m) => agregarSinDuplicar(m, [real]))
+    setArmandoEncuesta(false)
+  }
+
   async function alternarReaccion(m, emoji) {
     setEligiendo(null)
     // Al instante en pantalla; la respuesta del servidor (y el evento en vivo) deja la versión buena.
@@ -1221,6 +1250,8 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
   // 2K: su chat es solo para pedir las sesiones 1 a 1 (los coaches no dan consultas por acá).
   const solo1a1 = esPrivado && !isEquipo && (user?.permisos?.chat ?? (user?.rol === '2k' ? '1a1' : 'si')) === '1a1'
   const esGrupo = canal.tipo === 'grupo'
+  // Encuestas: las crea el equipo de ATV (no el equipo de un cliente) en los canales de la comunidad.
+  const puedeEncuesta = isEquipo && !user?.miembro && (esGrupo || canal.tipo === 'anuncios')
   // Privado entre clientes: se ve como un directo, pero con otro cliente (y el equipo de ATV no lo ve).
   const entreClientes = canal.tipo === 'privado'
   // dm: alguien del equipo con un cliente, solo ellos dos.
@@ -1472,6 +1503,7 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
                         {m.texto ? <TextoMensaje texto={m.texto} nombres={nombresEquipo} personas={personasChat} yo={meNombra(m) ? miPrimerNombre : null} canales={canales} onAbrirCanal={onAbrirCanal} secciones={esUpdates} tildes={m.tildes} onTildar={esUpdates && isEquipo ? (clave, hecho) => tildarRenglon(m.id, clave, hecho) : undefined} supports={m.supports} equipo={equipo} onSupport={esUpdates && isEquipo ? (clave, persona, activo) => supportRenglon(m.id, clave, persona, activo) : undefined} clienteId={isEquipo ? item?.cliente?.id ?? null : null} /> : null}
                         <Enlaces texto={m.texto} />
                         <Adjuntos adjuntos={m.adjuntos} alCargar={bajarSiEstabaAbajo} />
+                        {m.encuesta ? <EncuestaMensaje encuesta={m.encuesta} yo={yoReaccion} onVotar={(i) => (real ? votar(m, i) : null)} /> : null}
                       </>
                     )}
                     {m.editado && !m.borrado ? <span className="msj-editado">(editado)</span> : null}
@@ -1723,6 +1755,7 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
               </button>
             </div>
           ) : null}
+          {armandoEncuesta ? <CrearEncuesta onCrear={crearEncuesta} onCerrar={() => setArmandoEncuesta(false)} /> : null}
           {grabando ? (
             <div className="msj-redactar__caja is-grabando">
               <GrabarAudio onMandar={mandarAudio} onCerrar={cerrarGrabacion} />
@@ -1745,6 +1778,13 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
                 <path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9" />
               </svg>
             </button>
+            {puedeEncuesta ? (
+              <button type="button" className={`msj-clip${armandoEncuesta ? ' is-on' : ''}`} onClick={() => setArmandoEncuesta((x) => !x)} aria-label="Crear encuesta" title="Crear encuesta">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+                </svg>
+              </button>
+            ) : null}
             <label htmlFor="msj-texto" className="sr-only">
               Mensaje para #{nombreCanal}
             </label>
