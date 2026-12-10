@@ -59,11 +59,16 @@ def tasas(r: dict) -> dict:
     return {"agendamiento": pct("agendas", "conversaciones"), "asistencia": pct("llamadas", "agendas"), "cierre": pct("ventas", "llamadas")}
 
 
-def _recibe(c: ClienteExterno) -> bool:
+def _chats_fuera() -> set[int]:
+    """Clientes con el chat en Inactivos o Vencidos: no les toca el cierre aunque la ficha siga vigente."""
+    return set(db.select(f'SELECT cliente_id FROM "{DB_SCHEMA}"."canales" WHERE tipo = \'cliente\' AND cliente_id IS NOT NULL AND (inactivo OR vencido)'))
+
+
+def _recibe(c: ClienteExterno, fuera: set[int] = frozenset()) -> bool:
     """Le toca el cierre: tiene acceso y ya hizo el onboarding (una seña todavía no tiene canal y no cuenta). El plan 2K
-    no: solo consume el contenido de Skool."""
-    return (_tiene_acceso(c) and bool((c.canal_discord or "").strip()) and (c.plan_actual or "").lower() != "2k"
-            and not (c.email or "").endswith("@atvos-prueba.com"))
+    no (solo consume el contenido de Skool), ni el DFY (se lo hacemos nosotros), ni quien está en Inactivos o Vencidos."""
+    return (_tiene_acceso(c) and bool((c.canal_discord or "").strip()) and (c.plan_actual or "").lower() not in ("2k", "dfy")
+            and c.id not in fuera and not (c.email or "").endswith("@atvos-prueba.com"))
 
 
 def _nombre(c: ClienteExterno) -> str:
@@ -225,7 +230,8 @@ class CierreServices:
             total = len(json.loads(e.destinatarios_json))
             salida.append({"periodo": e.periodo, "mes": nombre_mes(e.periodo), "enviado_en": _iso(e.enviado_en), "vence_en": _iso(e.vence_en),
                            "total": total, "completaron": respondieron.get(e.periodo, 0), "importado": e.importado})
-        activos = sum(1 for c in list(ClienteExterno.select()) if _recibe(c))
+        fuera = _chats_fuera()
+        activos = sum(1 for c in list(ClienteExterno.select()) if _recibe(c, fuera))
         sugerido = periodo_sugerido()
         return {"meses": salida, "sugerido": sugerido, "sugerido_mes": nombre_mes(sugerido), "activos": activos}
 
@@ -274,6 +280,8 @@ class CierreServices:
         completaron, faltan = [], []
         for cid in ids:
             c = clientes.get(cid)
+            if c is None and cid not in resp:
+                continue  # ficha borrada en atv-clients (ej. un duplicado): no hay a quién pedírselo
             nombre = _nombre(c) if c else f"Cliente {cid}"
             if cid in resp:
                 for x in resp[cid]:
@@ -294,7 +302,8 @@ class CierreServices:
         """Lo manda a todos los clientes con acceso que ya hicieron el onboarding (las señas no). Si el mes ya se envió,
         suma a los clientes nuevos."""
         periodo = _valido(periodo)
-        activos = [c.id for c in list(ClienteExterno.select()) if _recibe(c)]
+        fuera = _chats_fuera()
+        activos = [c.id for c in list(ClienteExterno.select()) if _recibe(c, fuera)]
         e = CierreEnvio.get(periodo=periodo)
         ahora = datetime.utcnow()
         if e is not None and e.importado:
