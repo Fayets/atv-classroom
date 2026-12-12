@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { request } from '../../api/client'
 
@@ -424,7 +425,10 @@ export default function ContextoCliente({ clienteId, abierto, alCerrar }) {
   const elegidoEv = elegido ? eventos.find((e) => e.id === elegido) : null
   const ultimoMsj = diasDesde(c?.ultimo_mensaje)
 
-  return (
+  // Ocupa toda la ventana de Mensajes: se monta en .msj-layout aunque el botón viva en el panel del cliente
+  // (adentro del panel quedaba del ancho de esa columna y las tres columnas se partían palabra por palabra).
+  const destino = document.querySelector('.msj-layout')
+  const vista = (
     <div className={`ctx${visible ? ' is-visible' : ''}`}>
       <section ref={hoja} className="ctx-hoja" role="dialog" aria-label="Contexto del cliente" tabIndex={-1}>
         <header className="ctx-cabeza">
@@ -586,4 +590,5 @@ export default function ContextoCliente({ clienteId, abierto, alCerrar }) {
       </section>
     </div>
   )
+  return destino ? createPortal(vista, destino) : vista
 }
