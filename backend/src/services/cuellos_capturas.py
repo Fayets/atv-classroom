@@ -148,17 +148,55 @@ def preparar(id_loom: str | None, token: str, texto: str) -> None:
 
 # ---------- qué cuadro va (Franco, 14-12-2026) ----------
 # Jeremy elige el minuto por lo que el cliente DICE (lee la transcripción, no ve el video): en el Loom de Julian Lucero
-# las cuatro capturas eran el mismo Google Doc. Acá se miran los cuadros alrededor de cada minuto y la IA elige el que
-# MUESTRA lo del párrafo; si ninguno lo muestra, la captura se saca. Solo cambia el minuto de la marca: el texto no.
+# las cuatro capturas eran el mismo Google Doc. Mirar solo ±45 s del minuto marcado dejó una foto de cuatro (el perfil
+# de Instagram estaba en otro minuto). Ahora la IA ve el Loom entero, un cuadro cada 15 s, y a cada párrafo que Jeremy
+# marcó le asigna la pantalla que lo muestra, sin repetir; si ninguna lo muestra, la captura se saca. El texto no cambia.
 
-DESPLAZAMIENTOS = (-45, -30, -20, -10, 0, 10, 20, 30, 45)
+PASO = 15  # segundos entre cuadros
+TOPE_CUADROS = 96
+POR_HOJA = 16  # 4 x 4
 
-CONSIGNA_ELEGIR = """Estos son cuadros del Loom de un cliente, marcados con letras. En un diagnóstico, debajo de este párrafo va una captura:
+CONSIGNA_ELEGIR = """Te paso el Loom de un cliente como hojas de cuadros numerados (#número y minuto), de principio a fin. Abajo van párrafos de un diagnóstico que se le manda; debajo de cada uno va una captura del Loom.
+
+Para cada párrafo elegí el cuadro donde en pantalla SE VE lo que dice el párrafo: el perfil o las historias si habla de eso, el reel, el anuncio, la planilla o el tablero con esos números, el chat, la landing. Un documento de notas sirve solo si lo que dice el párrafo está escrito y visible en ese documento.
+- No repitas pantallas: dos párrafos no pueden llevar el mismo cuadro ni dos cuadros casi iguales.
+- Si ningún cuadro muestra lo del párrafo, poné null. Es mejor sin foto que una foto que no tiene que ver.
+
+Párrafos:
+{parrafos}
+
+Respondé solo JSON, una clave por párrafo: {{"P1": número de cuadro o null, "P2": ...}}"""
+
+
+CONSIGNA_VERIFICAR = """Esta es una captura del Loom de un cliente. Va debajo de este párrafo de su diagnóstico:
 
 "{parrafo}"
 
-Elegí el cuadro donde en pantalla SE VE lo que dice el párrafo (el perfil, la historia, el reel, el anuncio, la planilla, el chat o el número del que habla). Si en todos se ve lo mismo genérico (un documento de notas, la cara) y nada muestra lo del párrafo, respondé NINGUNO. Evitá repetir una pantalla igual a las ya elegidas en otras capturas ({ya}).
-Respondé solo JSON: {{"letra": "A".."I" o "NINGUNO", "por_que": "una frase"}}"""
+¿En la pantalla se ve concretamente algo de lo que dice el párrafo (el perfil, la historia, el reel, el anuncio, la planilla o el tablero con esos números, el chat, o el texto citado escrito y legible en un documento)? Una pantalla genérica (un documento de notas que no muestra eso, la cara, un menú) no cuenta.
+Respondé solo JSON: {{"muestra": true o false}}"""
+
+
+def _verificar(p: Path, parrafo: str, ver) -> bool:
+    """La captura elegida, en grande: si no muestra lo del párrafo, no va."""
+    import json
+
+    try:
+        resp = ver([p.read_bytes()], CONSIGNA_VERIFICAR.format(parrafo=parrafo[:800]))
+        m = re.search(r"\{.*\}", resp or "", re.S)
+        return bool(m and json.loads(m.group(0)).get("muestra") is True)
+    except Exception:  # noqa: BLE001 — si no se puede verificar, mejor sin foto
+        logger.exception("Capturas: no se pudo verificar la captura")
+        return False
+
+
+def duracion(video: tuple[str, str | None]) -> float:
+    """Cuánto dura el Loom, de lo que informa ffmpeg al abrirlo."""
+    url, cookies = video
+    r = subprocess.run([_ffmpeg(), *(["-cookies", cookies] if cookies else []), "-i", url], capture_output=True, text=True, timeout=60)
+    m = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", r.stderr or "")
+    if not m:
+        raise ValueError("No se pudo leer cuánto dura el Loom.")
+    return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
 
 
 def _parrafo(lineas: list[str], i: int) -> str:
@@ -169,25 +207,32 @@ def _parrafo(lineas: list[str], i: int) -> str:
     return ""
 
 
-def _hoja(cuadros: list[tuple[int, Path]]) -> bytes:
-    """Los cuadros en una sola imagen, con su letra y su minuto."""
+def _hojas(cuadros: list[tuple[int, int, Path]]) -> list[bytes]:
+    """Los cuadros (número, segundo, archivo) en hojas de 4 x 4, cada uno con su número y su minuto."""
     import io
 
     from PIL import Image, ImageDraw
 
-    hoja = Image.new("RGB", (3 * 480, 3 * 290), "white")
-    for k, (s, p) in enumerate(cuadros):
-        x, y = (k % 3) * 480, (k // 3) * 290
-        hoja.paste(Image.open(p).convert("RGB").resize((470, 264)), (x, y + 22))
-        ImageDraw.Draw(hoja).text((x + 4, y + 4), f"{chr(65 + k)}  ({s // 60:02d}:{s % 60:02d})", fill="black")
-    buf = io.BytesIO()
-    hoja.save(buf, "JPEG", quality=80)
-    return buf.getvalue()
+    ancho, alto = 384, 216
+    salida = []
+    for a in range(0, len(cuadros), POR_HOJA):
+        tanda = cuadros[a:a + POR_HOJA]
+        hoja = Image.new("RGB", (4 * (ancho + 8), ((len(tanda) + 3) // 4) * (alto + 26)), "white")
+        dibujo = ImageDraw.Draw(hoja)
+        for k, (n, s, p) in enumerate(tanda):
+            x, y = (k % 4) * (ancho + 8), (k // 4) * (alto + 26)
+            hoja.paste(Image.open(p).convert("RGB").resize((ancho, alto)), (x, y + 22))
+            dibujo.rectangle([x, y, x + 120, y + 20], fill="black")
+            dibujo.text((x + 5, y + 4), f"#{n}  {s // 60:02d}:{s % 60:02d}", fill="white")
+        buf = io.BytesIO()
+        hoja.save(buf, "JPEG", quality=82)
+        salida.append(buf.getvalue())
+    return salida
 
 
 def elegir(id_loom: str, texto: str, ver) -> str:
-    """El documento con cada [captura] en el minuto que muestra lo de su párrafo, o sin ella. `ver(jpeg, consigna)`
-    devuelve lo que contesta la IA. Si algo falla con una marca, esa queda como la puso Jeremy."""
+    """El documento con cada [captura] en el cuadro del Loom que muestra lo de su párrafo, o sin ella.
+    `ver(hojas_jpeg, consigna)` devuelve lo que contesta la IA. Si algo falla, el texto queda como vino."""
     import json
     from concurrent.futures import ThreadPoolExecutor
 
@@ -196,40 +241,58 @@ def elegir(id_loom: str, texto: str, ver) -> str:
     if not marcas_:
         return texto
     video = url_video(id_loom)
-    pedidos = sorted({max(s + d, 0) for _, s in marcas_ for d in DESPLAZAMIENTOS})
+    largo = duracion(video)
+    paso = max(PASO, int(largo // TOPE_CUADROS) + 1)
+    pedidos = sorted(set(range(2, max(int(largo) - 1, 3), paso)) | {s for _, s in marcas_ if s < largo})
     with tempfile.TemporaryDirectory() as tmp:
         def uno(s):
             p = Path(tmp) / f"{s}.jpg"
             try:
                 return s, p if _cuadro(video, s, p) > 3000 else None
-            except Exception:  # noqa: BLE001 — pasado el final del video no hay cuadro
+            except Exception:  # noqa: BLE001
                 return s, None
 
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            cuadros = {s: p for s, p in pool.map(uno, pedidos) if p}
-        elegidos: list[int] = []
-        nuevas: dict[int, int | None] = {}
-        for i, seg in marcas_:
-            cands = [(s, cuadros[s]) for s in dict.fromkeys(max(seg + d, 0) for d in DESPLAZAMIENTOS) if s in cuadros]
-            if not cands:
-                continue
-            try:
-                ya = ", ".join(f"{s // 60:02d}:{s % 60:02d}" for s in elegidos) or "ninguna"
-                resp = ver(_hoja(cands), CONSIGNA_ELEGIR.format(parrafo=_parrafo(lineas, i), ya=ya))
-                m = re.search(r"\{.*\}", resp or "", re.S)
-                letra = str((json.loads(m.group(0)) if m else {}).get("letra", "")).strip().upper()
-            except Exception:  # noqa: BLE001
-                logger.exception("Capturas: no se pudo elegir el cuadro del %s", seg)
-                continue
-            if letra == "NINGUNO":
-                nuevas[i] = None
-            elif len(letra) == 1 and 0 <= ord(letra) - 65 < len(cands):
-                nuevas[i] = cands[ord(letra) - 65][0]
-                elegidos.append(nuevas[i])
-    salida = []
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            hechos = [(s, p) for s, p in pool.map(uno, pedidos) if p]
+        if not hechos:
+            return texto
+        cuadros = [(n + 1, s, p) for n, (s, p) in enumerate(hechos)]
+        por_numero = {n: s for n, s, _ in cuadros}
+        # Párrafos: uno por marca (si dos marcas quedan bajo el mismo párrafo, cuentan una vez).
+        parrafos: dict[str, int] = {}  # P1 → línea de la primera marca de ese párrafo
+        clave_de: dict[str, str] = {}  # texto del párrafo → P1
+        de_marca: dict[int, str] = {}
+        for i, _ in marcas_:
+            par = _parrafo(lineas, i) or f"(sin texto {i})"
+            if par not in clave_de:
+                clave_de[par] = f"P{len(clave_de) + 1}"
+                parrafos[clave_de[par]] = i
+            de_marca[i] = clave_de[par]
+        lista = "\n".join(f"{k}: {_parrafo(lineas, i)[:600]}" for k, i in parrafos.items())
+        resp = ver(_hojas(cuadros), CONSIGNA_ELEGIR.format(parrafos=lista))
+        m = re.search(r"\{.*\}", resp or "", re.S)
+        if not m:
+            raise ValueError("La IA no devolvió qué cuadro va en cada captura.")
+        crudo = json.loads(m.group(0))
+        archivo = {n: p for n, _, p in cuadros}
+        elegidos = {}
+        for clave, n in crudo.items():
+            if isinstance(n, int) and n in archivo and clave in parrafos and _verificar(archivo[n], _parrafo(lineas, parrafos[clave]), ver):
+                elegidos[clave] = n
+    usados: set[int] = set()
+    salida, vistos = [], set()
     for i, l in enumerate(lineas):
-        if i not in nuevas:
+        if i not in de_marca:
             salida.append(l)
-        elif nuevas[i] is not None:
-            salida.append(f"[captura {nuevas[i] // 60:02d}:{nuevas[i] % 60:02d}]")
-    return "\n".join(salida)
+            continue
+        clave = de_marca[i]
+        if clave in vistos:  # una sola captura por párrafo
+            continue
+        vistos.add(clave)
+        n = elegidos.get(clave)
+        s = por_numero.get(n) if isinstance(n, int) else None
+        if s is not None and s not in usados:
+            usados.add(s)
+            salida.append(f"[captura {s // 60:02d}:{s % 60:02d}]")
+    # Sin la captura no quedan renglones en blanco de más.
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(salida))

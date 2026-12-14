@@ -499,16 +499,15 @@ def _llamar(sistema: str, usuario: str, modelo: str = MODELO, max_tokens: int = 
     return "".join(b.text for b in r.content if getattr(b, "type", "") == "text").strip()
 
 
-def _ver(jpeg: bytes, consigna: str, modelo: str = MODELO) -> str:
-    """Una imagen y una consigna: para elegir qué cuadro del Loom va en cada captura."""
+def _ver(jpegs: list[bytes], consigna: str, modelo: str = MODELO) -> str:
+    """Imágenes y una consigna: para elegir qué cuadro del Loom va en cada captura."""
     import base64
 
     from anthropic import Anthropic
 
-    r = Anthropic(api_key=config("ANTHROPIC_API_KEY", default=""), timeout=120).messages.create(
-        model=modelo, max_tokens=600, messages=[{"role": "user", "content": [
-            {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(jpeg).decode()}},
-            {"type": "text", "text": consigna}]}])
+    partes = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(j).decode()}} for j in jpegs]
+    r = Anthropic(api_key=config("ANTHROPIC_API_KEY", default=""), timeout=180).messages.create(
+        model=modelo, max_tokens=4000, messages=[{"role": "user", "content": [*partes, {"type": "text", "text": consigna}]}])
     try:
         gasto_ia.registrar("cuellos", r.usage)
     except Exception:  # noqa: BLE001
@@ -528,7 +527,7 @@ def ubicar_capturas(diag_id: int, loom: str, token: str, salida: str, ver=_ver) 
         d = CuelloDiagnostico.get(id=diag_id)
         if d is None or d.version_jeremy != salida:  # llegó otra respuesta de Jeremy mientras tanto
             return
-        d.version_jeremy = nuevo
+        d.version_jeremy, d.capturas_jeremy = nuevo, salida  # lo que marcó Jeremy queda guardado
         if d.version_final == salida:
             d.version_final = nuevo
         if d.estado == "esperando":

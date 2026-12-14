@@ -1031,6 +1031,7 @@ class CuelloDiagnostico(db.Entity):
     error = Optional(str, nullable=True)
     token = Required(str, unique=True)  # va en la dirección de vuelta de Jeremy
     version_jeremy = Optional(str, nullable=True)
+    capturas_jeremy = Optional(str, nullable=True)  # lo que devolvió Jeremy antes de ubicar las capturas
     version_cerebro = Optional(str, nullable=True)  # se muestra recién cuando Juan aprueba
     version_final = Optional(str, nullable=True)
     coincidencia_jeremy = Optional(float, nullable=True)  # 0..1 contra la final de Juan
