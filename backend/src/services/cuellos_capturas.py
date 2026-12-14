@@ -72,22 +72,38 @@ def _ffmpeg() -> str:
         return shutil.which("ffmpeg") or "ffmpeg"
 
 
-def url_video(id_loom: str) -> str:
+def url_video(id_loom: str) -> tuple[str, str | None]:
+    """El video del Loom para ffmpeg: (dirección, cookies). Antes Loom entregaba el MP4 por transcoded-url; desde
+    diciembre-2026 responde 204 y el video sale por raw-url como HLS firmado: la lista de la variante de video y las
+    firmas de CloudFront como cookies, que ffmpeg manda también a cada pedazo."""
     r = httpx.post(f"https://www.loom.com/api/campaigns/sessions/{id_loom}/transcoded-url", json={}, timeout=20)
+    if r.status_code == 200 and (r.json() or {}).get("url"):
+        return r.json()["url"], None
+    r = httpx.post(f"https://www.loom.com/api/campaigns/sessions/{id_loom}/raw-url", json={}, timeout=20)
     r.raise_for_status()
-    url = (r.json() or {}).get("url")
+    datos = r.json() or {}
+    url, firmas = datos.get("url"), datos.get("part_credentials") or {}
     if not url:
         raise ValueError("Loom no devolvió el video.")
-    return url
+    if ".m3u8" not in url.split("?")[0] or not firmas:
+        return url, None
+    lista = httpx.get(url, timeout=20)
+    lista.raise_for_status()
+    variante = next((l.strip() for l in lista.text.splitlines() if l.strip() and not l.startswith("#") and "video" in l), None)
+    base = url.split("?")[0].rsplit("/", 1)[0]
+    cookies = "".join(f"CloudFront-{k}={firmas[k]}; path=/; domain=.loom.com;\n" for k in ("Policy", "Signature", "Key-Pair-Id") if firmas.get(k))
+    return (f"{base}/{variante}" if variante else url), cookies
 
 
-def _cuadro(video: str, segundo: float, destino: Path) -> int:
-    subprocess.run([_ffmpeg(), "-loglevel", "error", "-y", "-ss", f"{max(segundo, 0):.1f}", "-i", video, "-frames:v", "1",
+def _cuadro(video: tuple[str, str | None], segundo: float, destino: Path) -> int:
+    url, cookies = video
+    entrada = (["-cookies", cookies] if cookies else []) + ["-ss", f"{max(segundo, 0):.1f}", "-i", url]
+    subprocess.run([_ffmpeg(), "-loglevel", "error", "-y", *entrada, "-frames:v", "1",
                     "-vf", "scale=1280:-2", "-q:v", "4", str(destino)], check=True, timeout=60, capture_output=True)
     return destino.stat().st_size if destino.exists() else 0
 
 
-def sacar(id_loom: str, token: str, segundo: int, video: str | None = None) -> Path:
+def sacar(id_loom: str, token: str, segundo: int, video: tuple[str, str | None] | None = None) -> Path:
     """El cuadro de ese minuto. Saca tres alrededor y se queda con el de más detalle: un cuadro con la página todavía
     cargando o en blanco pesa mucho menos que uno con contenido."""
     destino = CAPTURAS_DIR / f"{token}-{segundo}.jpg"
