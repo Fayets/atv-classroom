@@ -499,6 +499,44 @@ def _llamar(sistema: str, usuario: str, modelo: str = MODELO, max_tokens: int = 
     return "".join(b.text for b in r.content if getattr(b, "type", "") == "text").strip()
 
 
+def _ver(jpeg: bytes, consigna: str, modelo: str = MODELO) -> str:
+    """Una imagen y una consigna: para elegir qué cuadro del Loom va en cada captura."""
+    import base64
+
+    from anthropic import Anthropic
+
+    r = Anthropic(api_key=config("ANTHROPIC_API_KEY", default=""), timeout=120).messages.create(
+        model=modelo, max_tokens=600, messages=[{"role": "user", "content": [
+            {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(jpeg).decode()}},
+            {"type": "text", "text": consigna}]}])
+    try:
+        gasto_ia.registrar("cuellos", r.usage)
+    except Exception:  # noqa: BLE001
+        pass
+    return "".join(b.text for b in r.content if getattr(b, "type", "") == "text").strip()
+
+
+def ubicar_capturas(diag_id: int, loom: str, token: str, salida: str, ver=_ver) -> None:
+    """Corre en segundo plano cuando vuelve Jeremy: cada captura al cuadro que muestra lo de su párrafo, recién ahí
+    el diagnóstico pasa a borrador (así Juan nunca abre uno con las capturas viejas). Si falla, queda como vino."""
+    nuevo = salida
+    try:
+        nuevo = cuellos_capturas.elegir(loom, salida, ver)
+    except Exception:  # noqa: BLE001
+        logger.exception("Cuello %s: no se pudieron ubicar las capturas", diag_id)
+    with db_session:
+        d = CuelloDiagnostico.get(id=diag_id)
+        if d is None or d.version_jeremy != salida:  # llegó otra respuesta de Jeremy mientras tanto
+            return
+        d.version_jeremy = nuevo
+        if d.version_final == salida:
+            d.version_final = nuevo
+        if d.estado == "esperando":
+            d.estado = "borrador"
+    if cuellos_capturas.marcas(nuevo):
+        cuellos_capturas.preparar(loom, token, nuevo)
+
+
 def _mandar_a_jeremy(payload: dict) -> None:
     if not (JEREMY_URL and JEREMY_SECRET):
         raise RuntimeError("Falta configurar Juan AI (JEREMY_BOTTLENECK_URL y JEREMY_BOTTLENECK_SECRET).")
@@ -620,6 +658,17 @@ def para_roadmap(diag_id: int, cliente_id: int) -> str:
         return cuellos_capturas.sin_marcas(d.version_final or "").strip()
 
 
+def _destrabar() -> None:
+    """Jeremy ya respondió pero las capturas no terminaron de ubicarse (se reinició el servidor): a los 10 minutos
+    el diagnóstico pasa a borrador con las capturas como vinieron."""
+    with db_session:
+        tope = datetime.utcnow() - timedelta(minutes=10)
+        for d in CuelloDiagnostico.select_by_sql(
+                f'SELECT * FROM "{DB_SCHEMA}"."cuellos_diagnosticos" WHERE estado = \'esperando\' '
+                "AND version_jeremy IS NOT NULL AND respondido_en IS NOT NULL AND respondido_en < $tope"):
+            d.estado = "borrador"
+
+
 def _en_segundo_plano(diag_id: int) -> None:
     threading.Thread(target=procesar, args=(diag_id,), daemon=True).start()
 
@@ -699,11 +748,13 @@ class CuellosServices:
             d.version_jeremy = salida
             if not d.version_final:
                 d.version_final = d.version_jeremy
-            d.estado, d.error, d.respondido_en = "borrador", None, datetime.utcnow()
-            falta_cerebro = not d.version_cerebro
             loom, token = id_loom(d.loom_url), d.token
-        if loom and cuellos_capturas.marcas(salida):
-            threading.Thread(target=cuellos_capturas.preparar, args=(loom, token, salida), daemon=True).start()
+            con_capturas = bool(loom and cuellos_capturas.marcas(salida))
+            # Con capturas sigue "esperando" hasta que se ubican (ubicar_capturas lo pasa a borrador).
+            d.estado, d.error, d.respondido_en = ("esperando" if con_capturas else "borrador"), None, datetime.utcnow()
+            falta_cerebro = not d.version_cerebro
+        if con_capturas:
+            threading.Thread(target=ubicar_capturas, args=(d.id, loom, token, salida), daemon=True).start()
         if falta_cerebro:
             threading.Thread(target=armar_cerebro, args=(d.id,), daemon=True).start()
         return {"ok": True}
@@ -826,12 +877,14 @@ class CuellosServices:
                     "aprobados": [{"id": d.id, "aprobado_en": d.aprobado_en.isoformat() + "Z", "cuello": cuello(d.version_final)} for d in aprobados]}
 
     def lista(self) -> dict:
+        _destrabar()
         with db_session:
             filas = list(CuelloDiagnostico.select_by_sql(f'SELECT * FROM "{DB_SCHEMA}"."cuellos_diagnosticos" ORDER BY id DESC LIMIT 200'))
             nombres = _nombres_clientes({d.cliente_id for d in filas})
             return {"diagnosticos": [_resumen(d, nombres) for d in filas], "jeremy": bool(JEREMY_URL and JEREMY_SECRET)}
 
     def detalle(self, diag_id: int) -> dict:
+        _destrabar()
         with db_session:
             d = CuelloDiagnostico.get(id=diag_id)
             if d is None:
