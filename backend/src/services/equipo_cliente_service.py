@@ -1,6 +1,8 @@
-"""El equipo de cada cliente: socios, setters, closers y demás que el cliente suma a su chat.
+"""El equipo de cada cliente: socios, setters, closers y demás que entran a su chat.
 
-- El cliente los carga desde "Mi cuenta" con mail, nombre y rol. Entran con su mail y la MISMA clave
+- Desde el 15-12-2026 los carga el equipo de ATV (acción rápida del chat del cliente), no el cliente: el cliente
+  los ve en "Mi cuenta" y para sumar o sacar a alguien escribe por el chat o por WhatsApp (pedido de Franco).
+- Entran con su mail y la MISMA clave
   del cliente (no hay invitación ni clave propia).
 - Cuántos puede sumar depende del plan (tabla limites_equipo; si el plan no está, LIMITE_POR_DEFECTO).
 - Ven solo el chat privado del cliente (no la comunidad ni los anuncios) y todo el classroom, como el cliente.
@@ -29,6 +31,7 @@ ROLES = {
     "otro": "Equipo",
 }
 
+SOLO_ATV = "Para sumar o sacar a alguien de tu equipo, escribinos por el chat o por WhatsApp y lo hacemos nosotros."
 _MAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -72,10 +75,10 @@ def _mail_libre(email: str, cliente_id: int, miembro_id: int | None = None) -> N
     if any(c.id != cliente_id for c in fichas):
         raise HTTPException(status_code=409, detail="Ese mail ya es de un cliente de ATV: entra con su propia cuenta.")
     if any((c.email or "").strip().lower() == email for c in fichas):
-        raise HTTPException(status_code=409, detail="Ese es el mail principal de tu cuenta: con ese entrás vos.")
+        raise HTTPException(status_code=409, detail="Ese es el mail principal de la cuenta del cliente: con ese entra el titular.")
     otro = MiembroCliente.get(email=email)
     if otro and otro.id != miembro_id:
-        detalle = "Esa persona ya está en tu equipo." if otro.cliente_id == cliente_id else "Ese mail ya está en el equipo de otro cliente."
+        detalle = "Esa persona ya está en el equipo." if otro.cliente_id == cliente_id else "Ese mail ya está en el equipo de otro cliente."
         raise HTTPException(status_code=409, detail=detalle)
 
 
@@ -116,40 +119,48 @@ class EquipoClienteServices:
             }
 
     def agregar(self, sesion: dict, email: str, nombre: str, rol: str) -> dict:
-        cliente_id = _duenio(sesion)
+        _duenio(sesion)
+        raise HTTPException(status_code=403, detail=SOLO_ATV)
+
+    def editar(self, sesion: dict, miembro_id: int, email: str, nombre: str, rol: str) -> dict:
+        _duenio(sesion)
+        raise HTTPException(status_code=403, detail=SOLO_ATV)
+
+    def quitar(self, sesion: dict, miembro_id: int) -> dict:
+        _duenio(sesion)
+        raise HTTPException(status_code=403, detail=SOLO_ATV)
+
+    # ---------- ATV: el equipo de un cliente ----------
+    def de_cliente(self, cliente_id: int) -> dict:
+        with db_session:
+            cliente = ClienteExterno.get(id=cliente_id)
+            if cliente is None:
+                raise HTTPException(status_code=404, detail="No existe ese cliente.")
+            return {
+                "maximo": limite_de(cliente.plan_actual),
+                "miembros": [_dict(m) for m in _de_cliente(cliente_id)],
+                "roles": [{"id": k, "nombre": v} for k, v in ROLES.items()],
+            }
+
+    def sumar_a(self, cliente_id: int, email: str, nombre: str, rol: str) -> dict:
         email, nombre, rol = _limpiar(email, nombre, rol)
         with db_session:
             cliente = ClienteExterno.get(id=cliente_id)
-            maximo = limite_de(cliente.plan_actual if cliente else None)
+            if cliente is None:
+                raise HTTPException(status_code=404, detail="No existe ese cliente.")
+            maximo = limite_de(cliente.plan_actual)
             if len(_de_cliente(cliente_id)) >= maximo:
-                raise HTTPException(status_code=422, detail=f"Tu plan permite sumar hasta {maximo} personas.")
+                raise HTTPException(status_code=422, detail=f"Su plan permite hasta {maximo} personas.")
             _mail_libre(email, cliente_id)
             m = MiembroCliente(cliente_id=cliente_id, email=email, nombre=nombre, rol=rol)
             m.flush()
             return _dict(m)
 
-    def editar(self, sesion: dict, miembro_id: int, email: str, nombre: str, rol: str) -> dict:
-        cliente_id = _duenio(sesion)
-        email, nombre, rol = _limpiar(email, nombre, rol)
+    def sacar_de(self, cliente_id: int, miembro_id: int) -> dict:
         with db_session:
             m = MiembroCliente.get(id=miembro_id)
             if m is None or m.cliente_id != cliente_id:
-                raise HTTPException(status_code=404, detail="No está en tu equipo.")
-            cambio_mail = m.email != email
-            if cambio_mail:
-                _mail_libre(email, cliente_id, m.id)
-            m.email, m.nombre, m.rol = email, nombre, rol
-            datos = _dict(m)
-        if cambio_mail:
-            cerrar_sesiones_de_miembro(miembro_id)
-        return datos
-
-    def quitar(self, sesion: dict, miembro_id: int) -> dict:
-        cliente_id = _duenio(sesion)
-        with db_session:
-            m = MiembroCliente.get(id=miembro_id)
-            if m is None or m.cliente_id != cliente_id:
-                raise HTTPException(status_code=404, detail="No está en tu equipo.")
+                raise HTTPException(status_code=404, detail="No está en el equipo de ese cliente.")
             m.delete()
         cerrar_sesiones_de_miembro(miembro_id)
         return {"ok": True}

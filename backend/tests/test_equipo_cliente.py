@@ -52,7 +52,7 @@ def _base(monkeypatch):
 
 def test_el_setter_entra_con_su_mail_y_la_clave_del_cliente_y_se_corta_al_sacarlo():
     svc = eq.EquipoClienteServices()
-    m = svc.agregar(TITULAR, " Leo@Atvos-Prueba.com ", "Leonardo", "setter")
+    m = svc.sumar_a(CLIENTE_ID, " Leo@Atvos-Prueba.com ", "Leonardo", "setter")
     assert m["email"] == "leo@atvos-prueba.com" and m["rol_nombre"] == "Setter"
     with pytest.raises(HTTPException):
         auth.login("leo@atvos-prueba.com", "otra.clave")
@@ -61,26 +61,29 @@ def test_el_setter_entra_con_su_mail_y_la_clave_del_cliente_y_se_corta_al_sacarl
     sesion = auth._validar_token(r["token"])
     assert sesion["miembro_id"] == m["id"] and sesion["miembro_rol"] == "setter"
     assert auth.persona(sesion) == ("miembro", m["id"])
-    svc.quitar(TITULAR, m["id"])
+    svc.sacar_de(CLIENTE_ID, m["id"])
     with pytest.raises(HTTPException) as e:
         auth._validar_token(r["token"])
     assert e.value.status_code == 401
 
 
-def test_solo_el_titular_maneja_el_equipo_y_respeta_el_cupo_del_plan():
+def test_solo_atv_maneja_el_equipo_y_respeta_el_cupo_del_plan():
     svc = eq.EquipoClienteServices()
     with db_session:
         assert svc.listar(TITULAR)["maximo"] == eq.limite_de("boost")  # el cupo configurado (o el de por defecto)
     svc.guardar_limites({"boost": 2})
-    svc.agregar(TITULAR, "a@atvos-prueba.com", "A", "closer")
-    m = svc.agregar(TITULAR, "b@atvos-prueba.com", "B", "socio")
+    svc.sumar_a(CLIENTE_ID, "a@atvos-prueba.com", "A", "closer")
+    m = svc.sumar_a(CLIENTE_ID, "b@atvos-prueba.com", "B", "socio")
     with pytest.raises(HTTPException) as e:
-        svc.agregar(TITULAR, "c@atvos-prueba.com", "C", "editor")
+        svc.sumar_a(CLIENTE_ID, "c@atvos-prueba.com", "C", "editor")
     assert "hasta 2" in e.value.detail
     with pytest.raises(HTTPException):
-        svc.agregar(TITULAR, "a@atvos-prueba.com", "A otra vez", "closer")  # repetido
+        svc.sumar_a(CLIENTE_ID, "a@atvos-prueba.com", "A otra vez", "closer")  # repetido
     with pytest.raises(HTTPException) as e:
-        svc.agregar({**TITULAR, "miembro_id": m["id"]}, "d@atvos-prueba.com", "D", "otro")
+        svc.agregar(TITULAR, "d@atvos-prueba.com", "D", "otro")  # el cliente ya no suma: lo hace ATV (15-12-2026)
+    assert e.value.status_code == 403 and "escribinos" in e.value.detail
+    with pytest.raises(HTTPException) as e:
+        svc.quitar(TITULAR, m["id"])
     assert e.value.status_code == 403
     with pytest.raises(HTTPException):
         svc.guardar_limites({"boost": -1})
@@ -120,13 +123,13 @@ def test_un_segundo_mail_de_la_misma_ficha_se_suma_y_entra_con_su_nombre(monkeyp
     svc = eq.EquipoClienteServices()
     antes = auth.login("lina@atvos-prueba.com", "prueba.equipo")
     assert antes["nombre"] == "Cliente Equipo"  # sin estar en el equipo, entra como la cuenta
-    m = svc.agregar(TITULAR, "lina@atvos-prueba.com", "Lina Castillo", "socio")
+    m = svc.sumar_a(CLIENTE_ID, "lina@atvos-prueba.com", "Lina Castillo", "socio")
     r = auth.login("lina@atvos-prueba.com", "prueba.equipo")
     assert r["usuario_id"] == CLIENTE_ID and r["nombre"] == "Lina Castillo" and r["miembro"]["rol"] == "socio"
     assert auth._validar_token(r["token"])["miembro_id"] == m["id"]
     # El mail principal sigue siendo del titular: no se suma.
     with pytest.raises(HTTPException) as e:
-        svc.agregar(TITULAR, "titular@atvos-prueba.com", "Otro", "setter")
+        svc.sumar_a(CLIENTE_ID, "titular@atvos-prueba.com", "Otro", "setter")
     assert e.value.status_code == 409
 
 
@@ -141,5 +144,5 @@ def test_el_mail_de_otro_cliente_no_se_suma(monkeypatch):
     monkeypatch.setattr(auth, "ClienteExterno", _ConOtro)
     monkeypatch.setattr(eq, "ClienteExterno", _ConOtro)
     with pytest.raises(HTTPException) as e:
-        eq.EquipoClienteServices().agregar(TITULAR, "otro@atvos-prueba.com", "Otro", "setter")
+        eq.EquipoClienteServices().sumar_a(CLIENTE_ID, "otro@atvos-prueba.com", "Otro", "setter")
     assert "otro cliente" not in e.value.detail and e.value.status_code == 409

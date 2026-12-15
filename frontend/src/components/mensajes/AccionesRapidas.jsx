@@ -5,6 +5,7 @@ import { darPruebaBoost, enviarMensaje, fetchPruebaBoost, fetchTextoCanal, termi
 import Alerta from './Alerta'
 import CuelloBotella from './CuelloBotella'
 import OnboardingEquipoModal from './OnboardingEquipoModal'
+import EquipoClienteModal from './EquipoClienteModal'
 import { fetchOnboardingEquipo } from '../../api/onboardingEquipo'
 
 const ESPERA = 4 // segundos para deshacer antes de que salga el mensaje
@@ -349,6 +350,9 @@ export default function AccionesRapidas({ canalId, cliente, plan = null, alCrear
   const [equipo, setEquipo] = useState([])
   const [viendoEquipo, setViendoEquipo] = useState(false)
   const cerrarEquipo = useCallback(() => setViendoEquipo(false), [])
+  const [gestionando, setGestionando] = useState(false)
+  const cerrarGestion = useCallback(() => setGestionando(false), [])
+  const [vuelta, setVuelta] = useState(0) // al sumar o sacar a alguien se vuelve a pedir la lista
   useEffect(() => {
     setEquipo([])
     if (!clienteId) return
@@ -357,7 +361,7 @@ export default function AccionesRapidas({ canalId, cliente, plan = null, alCrear
     return () => {
       vivo = false
     }
-  }, [clienteId])
+  }, [clienteId, vuelta])
   useEffect(() => {
     fetchAcciones()
       .then(setDatos)
@@ -469,6 +473,14 @@ export default function AccionesRapidas({ canalId, cliente, plan = null, alCrear
               </button>
             </li>
           ) : null}
+          {clienteId ? (
+            <li className="msj-accion is-fija">
+              <button type="button" className="msj-accion__boton" onClick={() => setGestionando(true)} title="Sumar o sacar gente del equipo del cliente (socios, setters, closers)">
+                <span>Equipo del cliente</span>
+                {equipo.length ? <em>{equipo.length}</em> : null}
+              </button>
+            </li>
+          ) : null}
           {equipo.length ? (
             <li className="msj-accion is-fija">
               <button type="button" className="msj-accion__boton" onClick={() => setViendoEquipo(true)} title="Pedirle su propio onboarding a alguien del equipo del cliente">
@@ -499,6 +511,7 @@ export default function AccionesRapidas({ canalId, cliente, plan = null, alCrear
         </button>
       ) : null}
 
+      {gestionando ? <EquipoClienteModal clienteId={clienteId} cliente={cliente} alCambiar={() => setVuelta((n) => n + 1)} alCerrar={cerrarGestion} /> : null}
       {viendoEquipo ? <OnboardingEquipoModal miembros={equipo} alCambiar={setEquipo} alCerrar={cerrarEquipo} /> : null}
       {cuello ? (
         <CuelloBotella
