@@ -25,6 +25,9 @@ logger = logging.getLogger("flex")
 DESDE = datetime(2026, 12, 1, 3, 0, 0)
 MODELO = config("FLEX_MODEL", default="claude-haiku-5-5")
 LOTE = 25  # mensajes por llamada a la IA
+# Versión de la regla para varias wins en un mensaje. Al subirla, lo que la IA contó como varias con una regla
+# anterior se relee una vez (sin descontar la win). 2 = cada punto tiene que ser un logro concreto y ya hecho.
+REGLA = 2
 
 RANGOS = [
     {"clave": "rookie", "nombre": "Rookie", "wins": 1},
@@ -97,7 +100,9 @@ Un logro nuevo del mismo tipo (otra venta, otra semana) sí suma.
 
 VARIAS WINS EN UN MISMO MENSAJE: si un mensaje trae varias wins distintas ("Win 1… Win 2…", o una lista de \
 logros diferentes), cada una suma por separado: decí cuántas en "wins". Detalles o partes de un mismo logro no son \
-wins distintas. Si no cuenta, "wins" va en 0.
+wins distintas. Cada punto tiene que ser por sí mismo un logro concreto y ya hecho: no suman los que están en curso \
+("ya estoy terminando…", "estoy armando…"), los planes, las reflexiones o aprendizajes sin un resultado ("me hizo \
+más responsable", "ahora tengo más claridad") ni los que el propio cliente duda que cuenten. Si no cuenta, "wins" va en 0.
 
 Respondé SOLO con JSON, sin texto antes ni después:
 {"mensajes": [{"id": 123, "cuenta": true, "wins": 1, "resumen": "cerró 3 ventas por cuotas", "motivo": "venta nueva"}]}
@@ -256,9 +261,11 @@ def _pendientes(limite: int) -> list:
         f"WHERE m.canal IN ({lista}) AND m.autor_tipo = 'cliente' AND m.autor_id > 0 AND m.id > 0 AND NOT m.borrado "
         "AND m.creado_en >= $desde AND (f.mensaje_id IS NULL OR (f.origen = 'ia' AND m.editado_en IS NOT NULL AND m.editado_en > f.revisado_en) "
         # Contadas antes de que existiera "cantidad": una relectura para saber cuántas wins trae cada una.
-        "OR (f.origen = 'ia' AND f.cuenta AND f.cantidad IS NULL)) "
+        "OR (f.origen = 'ia' AND f.cuenta AND f.cantidad IS NULL) "
+        # Varias wins contadas con una regla anterior: se releen una vez con la regla de ahora.
+        "OR (f.origen = 'ia' AND f.cuenta AND f.cantidad > 1 AND coalesce(f.regla, 1) < $regla)) "
         "ORDER BY m.creado_en, m.id LIMIT $limite",
-        {"desde": DESDE, "limite": int(limite)},
+        {"desde": DESDE, "limite": int(limite), "regla": REGLA},
     ))
 
 
@@ -370,8 +377,9 @@ def _revisar(limite: int) -> list[dict]:
                 f = FlexWin.get(mensaje_id=d["id"])
                 if f is not None and f.origen != "ia":
                     continue  # el equipo ya decidió mientras tanto
-                if f is not None and f.cuenta and f.cantidad is None and not editado.get(d["id"]):
-                    # Relectura solo para saber cuántas wins trae: lo que ya contaba sigue contando (vale al menos 1).
+                if f is not None and f.cuenta and not editado.get(d["id"]):
+                    # Relectura solo para saber cuántas wins trae (cantidad vacía, o varias contadas con una regla
+                    # anterior): lo que ya contaba sigue contando (vale al menos 1).
                     f.cantidad = r["cantidad"] if r["cuenta"] else 1
                     if r["cuenta"] and r["resumen"]:
                         f.resumen = r["resumen"]
@@ -381,6 +389,7 @@ def _revisar(limite: int) -> list[dict]:
                         f = FlexWin(mensaje_id=d["id"], cliente_id=d["cliente_id"], cuenta=r["cuenta"])
                     f.cuenta, f.resumen, f.motivo, f.revisado_en = r["cuenta"], r["resumen"] if r["cuenta"] else None, r["motivo"], datetime.utcnow()
                     f.cantidad = r["cantidad"]
+                f.regla = REGLA
                 cambios.append({"mensaje_id": d["id"], "canal_id": canal_de[d["id"]], "cliente_id": d["cliente_id"],
                                 "win": {"cuenta": f.cuenta, "origen": f.origen, "resumen": f.resumen, "cantidad": cantidad_de(f.cuenta, f.cantidad)}})
         if len(respuesta) < len(datos):

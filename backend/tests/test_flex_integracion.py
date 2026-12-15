@@ -6,6 +6,7 @@ ficticios (999999301…) y todo lo creado se borra al final."""
 
 import re
 import secrets
+import time
 from datetime import datetime, timedelta
 
 import pytest
@@ -230,6 +231,7 @@ def test_editar_una_win_la_vuelve_a_leer(canales):
     mid = _enviar(_cli(B), canales["wins"], "Hoy no hice nada?")
     fx.revisar()
     assert _win(mid)["cuenta"] is False
+    time.sleep(0.05)  # en Windows el reloj puede dar la misma hora a la lectura y a la edición si van seguidas
     svc.editar(_cli(B), mid, "Hoy cerré mi primer cliente con el setter")
     with db_session:
         assert any(m.id == mid for m in fx._pendientes(100))
@@ -300,6 +302,29 @@ def test_si_al_releer_la_ia_dice_que_no_cuenta_igual_sigue_contando(canales, mon
     with db_session:
         assert FlexWin[mid].cuenta is True and FlexWin[mid].cantidad == 1
     assert _wins(D) == antes
+
+
+def test_las_multiples_de_una_regla_anterior_se_releen_una_vez(canales, monkeypatch):
+    from src.models import FlexWin
+
+    mid = _enviar(_cli(D), canales["wins"], "win 1 cerré cliente, win 2 estoy terminando el VSL, win 3 me siento mejor")
+    uno = _enviar(_cli(D), canales["wins"], "Cerré otro cliente hoy")
+    fx.revisar()
+    with db_session:
+        assert FlexWin[mid].cantidad == 3 and FlexWin[mid].regla == fx.REGLA
+        # Como quedaron las contadas antes de la regla nueva.
+        FlexWin[mid].regla = None
+        FlexWin[uno].regla = None
+        pend = {m.id for m in fx._pendientes(100)}
+    assert mid in pend and uno not in pend, "solo se releen las que valían varias"
+    antes = _wins(D)
+    monkeypatch.setattr(fx, "_preguntar", lambda u: '{"mensajes": [%s]}' % ",".join(
+        f'{{"id": {i}, "cuenta": true, "wins": 1, "resumen": "cerró cliente", "motivo": "x"}}' for i in re.findall(r"\[id (\d+)\]", u)))
+    fx.revisar()
+    with db_session:
+        assert FlexWin[mid].cantidad == 1 and FlexWin[mid].cuenta is True and FlexWin[mid].regla == fx.REGLA
+        assert not any(m.id == mid for m in fx._pendientes(100)), "una sola vez"
+    assert _wins(D) == antes - 2
 
 
 # --- Corrección del equipo -------------------------------------------------------------------------------------------
