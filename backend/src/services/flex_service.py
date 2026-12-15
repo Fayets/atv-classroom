@@ -76,10 +76,13 @@ contrató a alguien, armó un proceso).
 como logro (o no tiene texto), cuenta.
 - Un comentario que ayudó de verdad a otro miembro: un consejo concreto, un recurso, cómo lo resolvió él. \
 No alcanza con felicitar.
+- Un logro de su negocio aunque lo haya hecho alguien de su equipo o su socio ("@Christian creó una app para \
+nuestros clientes", "sumamos setter y closer", "mi closer cerró 4"): es la win del cliente que lo comparte.
 No hace falta que sea plata, ni un texto largo, ni que mencione a ATV, ni un número de facturación.
 
 NO CUENTA:
 - Felicitaciones, aplausos, "vamos crack", "qué bueno", emojis, agradecimientos.
+- Felicitar o destacar el logro de OTRO cliente de la comunidad (no de su propio equipo).
 - Preguntas, dudas, pedidos de ayuda, quejas, planes a futuro ("esta semana voy a...") sin nada logrado.
 - La misma win que ese cliente ya contó antes (te paso sus wins anteriores): si repite el mismo logro, no suma. \
 Un logro nuevo del mismo tipo (otra venta, otra semana) sí suma.
