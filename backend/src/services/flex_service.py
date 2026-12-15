@@ -56,6 +56,16 @@ def insignia(wins: int) -> dict | None:
     }
 
 
+MAX_POR_MENSAJE = 10  # tope de wins que puede sumar un solo mensaje
+
+
+def cantidad_de(cuenta, cantidad) -> int:
+    """Cuántas wins suma un mensaje: 0 si no cuenta; si cuenta y todavía no se sabe cuántas trae, 1."""
+    if not cuenta:
+        return 0
+    return max(1, int(cantidad or 1))
+
+
 def es_nombre_wins(nombre: str | None) -> bool:
     """"🏆︙wins" sí; "🙌︙wins-personales" no."""
     return re.sub(r"[^a-z]", "", (nombre or "").lower()) == "wins"
@@ -85,10 +95,16 @@ NO CUENTA:
 Un logro nuevo del mismo tipo (otra venta, otra semana) sí suma.
 - Varias partes de una misma win en mensajes seguidos del mismo cliente: cuenta una sola (la primera).
 
+VARIAS WINS EN UN MISMO MENSAJE: si un mensaje trae varias wins distintas ("Win 1… Win 2…", o una lista de \
+logros diferentes), cada una suma por separado: decí cuántas en "wins". Detalles o partes de un mismo logro no son \
+wins distintas. Si no cuenta, "wins" va en 0.
+
 Respondé SOLO con JSON, sin texto antes ni después:
-{"mensajes": [{"id": 123, "cuenta": true, "resumen": "cerró 3 ventas por cuotas", "motivo": "venta nueva"}]}
+{"mensajes": [{"id": 123, "cuenta": true, "wins": 1, "resumen": "cerró 3 ventas por cuotas", "motivo": "venta nueva"}]}
 - Un objeto por cada mensaje que te paso, con su id.
-- resumen: la win en 3 a 8 palabras, en tercera persona y en castellano rioplatense; vacío si no cuenta.
+- wins: cuántas wins distintas trae el mensaje (1 si es una; 0 si no cuenta).
+- resumen: la win en 3 a 8 palabras, en tercera persona y en castellano rioplatense (si son varias, todas \
+juntas, cortas, separadas por " · "); vacío si no cuenta.
 - motivo: en pocas palabras por qué cuenta o no ("felicitación a otro", "repite la win del 02-12")."""
 
 
@@ -141,8 +157,14 @@ def leer_respuesta(texto: str, ids: list[int]) -> dict[int, dict]:
             continue
         if mid not in pedidos or not isinstance(x.get("cuenta"), bool):
             continue
+        try:
+            cantidad = int(x.get("wins") or 1)
+        except (TypeError, ValueError):
+            cantidad = 1
         salida[mid] = {
             "cuenta": x["cuenta"],
+            # Una win que cuenta vale al menos 1; el tope evita que un número disparatado infle el rango.
+            "cantidad": min(max(cantidad, 1), MAX_POR_MENSAJE) if x["cuenta"] else 0,
             "resumen": " ".join(str(x.get("resumen") or "").split())[:140] or None,
             "motivo": " ".join(str(x.get("motivo") or "").split())[:200] or None,
         }
@@ -182,7 +204,7 @@ def wins_por_cliente() -> dict[int, int]:
         if time.time() < _cache["hasta"]:
             return _cache["wins"]
     filas = db.select(
-        f'SELECT f.cliente_id, count(*) FROM "{DB_SCHEMA}"."flex_wins" f JOIN "{DB_SCHEMA}"."mensajes_canal" m ON m.id = f.mensaje_id '
+        f'SELECT f.cliente_id, sum(greatest(coalesce(f.cantidad, 1), 1)) FROM "{DB_SCHEMA}"."flex_wins" f JOIN "{DB_SCHEMA}"."mensajes_canal" m ON m.id = f.mensaje_id '
         "WHERE f.cuenta AND NOT m.borrado AND m.creado_en >= $desde GROUP BY f.cliente_id",
         {"desde": DESDE},
     )
@@ -212,12 +234,12 @@ def wins_de_mensajes(mensaje_ids: list[int]) -> dict[int, dict]:
         return {}
     try:
         filas = db.select(
-            f'SELECT mensaje_id, cuenta, origen, resumen FROM "{DB_SCHEMA}"."flex_wins" WHERE mensaje_id IN ({",".join(map(str, ids))})'
+            f'SELECT mensaje_id, cuenta, origen, resumen, cantidad FROM "{DB_SCHEMA}"."flex_wins" WHERE mensaje_id IN ({",".join(map(str, ids))})'
         )
     except Exception:
         logger.exception("Flex: no se pudieron leer las wins de los mensajes")
         return {}
-    return {int(mid): {"cuenta": bool(c), "origen": o, "resumen": r} for mid, c, o, r in filas}
+    return {int(mid): {"cuenta": bool(c), "origen": o, "resumen": r, "cantidad": cantidad_de(c, n)} for mid, c, o, r, n in filas}
 
 
 def _pendientes(limite: int) -> list:
@@ -232,7 +254,9 @@ def _pendientes(limite: int) -> list:
     return list(MensajeCanal.select_by_sql(
         f'SELECT m.* FROM "{DB_SCHEMA}"."mensajes_canal" m LEFT JOIN "{DB_SCHEMA}"."flex_wins" f ON f.mensaje_id = m.id '
         f"WHERE m.canal IN ({lista}) AND m.autor_tipo = 'cliente' AND m.autor_id > 0 AND m.id > 0 AND NOT m.borrado "
-        "AND m.creado_en >= $desde AND (f.mensaje_id IS NULL OR (f.origen = 'ia' AND m.editado_en IS NOT NULL AND m.editado_en > f.revisado_en)) "
+        "AND m.creado_en >= $desde AND (f.mensaje_id IS NULL OR (f.origen = 'ia' AND m.editado_en IS NOT NULL AND m.editado_en > f.revisado_en) "
+        # Contadas antes de que existiera "cantidad": una relectura para saber cuántas wins trae cada una.
+        "OR (f.origen = 'ia' AND f.cuenta AND f.cantidad IS NULL)) "
         "ORDER BY m.creado_en, m.id LIMIT $limite",
         {"desde": DESDE, "limite": int(limite)},
     ))
@@ -246,7 +270,9 @@ def _anteriores(cliente_ids: set[int], salvo: set[int]) -> dict[int, list[str]]:
     filas = db.select(
         f'SELECT f.cliente_id, f.resumen, m.creado_en FROM "{DB_SCHEMA}"."flex_wins" f JOIN "{DB_SCHEMA}"."mensajes_canal" m ON m.id = f.mensaje_id '
         f"WHERE f.cuenta AND NOT m.borrado AND m.creado_en >= $desde AND f.cliente_id IN ({','.join(map(str, cliente_ids))}) "
-        "ORDER BY m.creado_en",
+        # Sin los que se están leyendo ahora: si no, al releer uno la IA lo vería como repetido de sí mismo.
+        + (f"AND f.mensaje_id NOT IN ({','.join(map(str, salvo))}) " if salvo else "")
+        + "ORDER BY m.creado_en",
         {"desde": DESDE},
     )
     salida: dict[int, list[str]] = {}
@@ -324,6 +350,9 @@ def _revisar(limite: int) -> list[dict]:
             datos = _como_prompt(pendientes)
             anteriores = _anteriores({m.autor_id for m in pendientes}, {m.id for m in pendientes})
             canal_de = {m.id: m.canal.id for m in pendientes}
+            # Editado después de leerlo: se decide todo de nuevo (no es solo una relectura para la cantidad).
+            leidos = {f.mensaje_id: f.revisado_en for f in FlexWin.select(lambda f: f.mensaje_id in list(canal_de))}
+            editado = {m.id: bool(m.editado_en and leidos.get(m.id) and m.editado_en > leidos[m.id]) for m in pendientes}
         limite -= len(pendientes)
         try:
             respuesta = leer_respuesta(_preguntar(armar_prompt(datos, anteriores)), [d["id"] for d in datos])
@@ -341,11 +370,19 @@ def _revisar(limite: int) -> list[dict]:
                 f = FlexWin.get(mensaje_id=d["id"])
                 if f is not None and f.origen != "ia":
                     continue  # el equipo ya decidió mientras tanto
-                if f is None:
-                    f = FlexWin(mensaje_id=d["id"], cliente_id=d["cliente_id"], cuenta=r["cuenta"])
-                f.cuenta, f.resumen, f.motivo, f.revisado_en = r["cuenta"], r["resumen"] if r["cuenta"] else None, r["motivo"], datetime.utcnow()
+                if f is not None and f.cuenta and f.cantidad is None and not editado.get(d["id"]):
+                    # Relectura solo para saber cuántas wins trae: lo que ya contaba sigue contando (vale al menos 1).
+                    f.cantidad = r["cantidad"] if r["cuenta"] else 1
+                    if r["cuenta"] and r["resumen"]:
+                        f.resumen = r["resumen"]
+                    f.revisado_en = datetime.utcnow()
+                else:
+                    if f is None:
+                        f = FlexWin(mensaje_id=d["id"], cliente_id=d["cliente_id"], cuenta=r["cuenta"])
+                    f.cuenta, f.resumen, f.motivo, f.revisado_en = r["cuenta"], r["resumen"] if r["cuenta"] else None, r["motivo"], datetime.utcnow()
+                    f.cantidad = r["cantidad"]
                 cambios.append({"mensaje_id": d["id"], "canal_id": canal_de[d["id"]], "cliente_id": d["cliente_id"],
-                                "win": {"cuenta": f.cuenta, "origen": f.origen, "resumen": f.resumen}})
+                                "win": {"cuenta": f.cuenta, "origen": f.origen, "resumen": f.resumen, "cantidad": cantidad_de(f.cuenta, f.cantidad)}})
         if len(respuesta) < len(datos):
             break  # lo que faltó se reintenta en la próxima vuelta, no ahora en bucle
     if cambios:
@@ -384,8 +421,11 @@ def _corregir(mensaje_id: int, cuenta: bool, admin_id: int) -> dict:
         f.cuenta, f.origen, f.decidido_por, f.revisado_en = bool(cuenta), "equipo", admin_id, datetime.utcnow()
         if cuenta and not f.resumen:
             f.resumen = " ".join((m.texto or "Captura").split())[:80]
+        if cuenta and not f.cantidad:
+            f.cantidad = 1  # la IA la había descartado (0) o no la leyó: el equipo la cuenta como una
+
         cambio = {"mensaje_id": m.id, "canal_id": m.canal.id, "cliente_id": m.autor_id,
-                  "win": {"cuenta": f.cuenta, "origen": f.origen, "resumen": f.resumen}}
+                  "win": {"cuenta": f.cuenta, "origen": f.origen, "resumen": f.resumen, "cantidad": cantidad_de(f.cuenta, f.cantidad)}}
     invalidar()
     return cambio
 
@@ -464,20 +504,21 @@ def detalle(sesion: dict, cliente_id: int) -> dict:
         if c is None:
             raise HTTPException(status_code=404, detail="Cliente no encontrado.")
         filas = db.select(
-            f'SELECT m.id, m.canal, m.texto, m.creado_en, m.autor_nombre, f.cuenta, f.resumen, f.motivo, f.origen '
+            f'SELECT m.id, m.canal, m.texto, m.creado_en, m.autor_nombre, f.cuenta, f.resumen, f.motivo, f.origen, f.cantidad '
             f'FROM "{DB_SCHEMA}"."flex_wins" f JOIN "{DB_SCHEMA}"."mensajes_canal" m ON m.id = f.mensaje_id '
             "WHERE f.cliente_id = $cid AND NOT m.borrado AND m.creado_en >= $desde ORDER BY m.creado_en DESC",
             {"cid": cliente_id, "desde": DESDE},
         )
         wins, descartadas = [], []
-        for mid, canal, texto, cuando, autor_nombre, cuenta, resumen, motivo, origen in filas:
+        for mid, canal, texto, cuando, autor_nombre, cuenta, resumen, motivo, origen, cantidad in filas:
             item = {"mensaje_id": int(mid), "canal_id": int(canal), "texto": texto, "resumen": resumen,
-                    "creado_en": cuando.isoformat(timespec="seconds") + "Z", "origen": origen, "autor_nombre": autor_nombre}
+                    "creado_en": cuando.isoformat(timespec="seconds") + "Z", "origen": origen, "autor_nombre": autor_nombre,
+                    "cantidad": cantidad_de(cuenta, cantidad)}
             if cuenta:
                 wins.append(item)
             elif equipo:
                 descartadas.append({**item, "motivo": motivo})
-        total = len(wins)
+        total = sum(w["cantidad"] for w in wins)
         return {
             "cliente": {"id": c.id, "nombre": nombre_titular(c.id) or c.nombre or c.email, "foto_url": foto_de("cliente", c.id)},
             "insignia": insignia(total),

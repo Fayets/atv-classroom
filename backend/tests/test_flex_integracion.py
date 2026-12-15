@@ -25,7 +25,8 @@ from src.services.mensajeria_service import MensajeriaServices  # noqa: E402
 _P = f"test-flex-{secrets.token_hex(3)}"
 svc = MensajeriaServices()
 A, B, C = 999999301, 999999302, 999999303  # A y B boost (ven #wins); C es 2K (no ve la comunidad)
-IDS = (A, B, C)
+D = 999999304  # boost, solo para las wins múltiples (no toca los conteos de A y B)
+IDS = (A, B, C, D)
 
 
 def _cli(cid, rol="boost", **extra):
@@ -47,7 +48,7 @@ def _base():
     from src.models import ClienteExterno, MiembroCliente
 
     with db_session:
-        for cid, plan in ((A, "boost"), (B, "boost"), (C, "2k")):
+        for cid, plan in ((A, "boost"), (B, "boost"), (C, "2k"), (D, "boost")):
             if ClienteExterno.get(id=cid) is None:
                 ClienteExterno(id=cid, nombre=f"Cliente {cid}", email=f"{cid}@flex-prueba.com", plan_actual=plan, estado_cliente="activo")
         MiembroCliente(cliente_id=A, email=f"{_P}-setter@flex-prueba.com", nombre="Setter de A", rol="setter")
@@ -113,7 +114,8 @@ def _ia_falsa(monkeypatch):
         for mid, texto in re.findall(r"\[id (\d+)\][^\n]*\n([^\n]*)", usuario):
             t = texto.lower()
             cuenta = not ("felicit" in t or "?" in t)
-            salida.append(f'{{"id": {mid}, "cuenta": {str(cuenta).lower()}, "resumen": "{texto[:25] if cuenta else ""}", "motivo": "{"logro" if cuenta else "felicitación"}"}}')
+            n = (len(re.findall(r"win \d", t)) or 1) if cuenta else 0  # "Win 1… Win 2…" = varias wins
+            salida.append(f'{{"id": {mid}, "cuenta": {str(cuenta).lower()}, "wins": {n}, "resumen": "{texto[:25] if cuenta else ""}", "motivo": "{"logro" if cuenta else "felicitación"}"}}')
         return '{"mensajes": [' + ",".join(salida) + "]}"
 
     monkeypatch.setattr(fx, "_preguntar", responder)
@@ -235,6 +237,69 @@ def test_editar_una_win_la_vuelve_a_leer(canales):
     assert _win(mid)["cuenta"] is True
     with db_session:
         assert not any(m.id == mid for m in fx._pendientes(100))
+
+
+def test_varias_wins_en_un_mensaje_suman_por_separado(canales, equipo):
+    antes = _wins(D)
+    mid = _enviar(_cli(D), canales["wins"], "Les tiro wins. Win 1: cerré 2 clientes. Win 2: subí el precio. Win 3: contraté setter")
+    cambios = fx.revisar()
+    assert any(c["mensaje_id"] == mid and c["win"]["cantidad"] == 3 for c in cambios)
+    assert _wins(D) == antes + 3
+    with db_session:
+        assert fx.wins_de_mensajes([mid])[mid]["cantidad"] == 3
+    d = fx.detalle(equipo["admin"], D)
+    assert d["insignia"]["wins"] == antes + 3
+    assert next(w for w in d["wins"] if w["mensaje_id"] == mid)["cantidad"] == 3
+    # El equipo la saca: resta las 3; la vuelve a contar: suman las 3 otra vez.
+    fx.corregir(mid, False, equipo["admin"]["usuario_id"])
+    assert _wins(D) == antes
+    fx.corregir(mid, True, equipo["admin"]["usuario_id"])
+    assert _wins(D) == antes + 3
+
+
+def test_lo_contado_antes_se_relee_una_vez_para_saber_cuantas_trae(canales, equipo, _ia_falsa):
+    from src.models import FlexWin
+
+    mid = _enviar(_cli(D), canales["wins"], "Dos wins juntas: win 1 vendí un upsell, win 2 sumé closer")
+    no_cuenta = _enviar(_cli(D), canales["wins"], "Felicitaciones a todos")
+    a_mano = _enviar(_cli(D), canales["wins"], "Win 1 armé el VSL, win 2 lancé ads")
+    fx.revisar()
+    fx.corregir(a_mano, True, equipo["admin"]["usuario_id"])
+    # Como quedaron las filas de antes del cambio: contadas sin cantidad.
+    with db_session:
+        for i in (mid, a_mano):
+            FlexWin[i].cantidad = None
+        FlexWin[no_cuenta].cantidad = None
+    antes = _wins(D)
+    with db_session:
+        pend = {m.id for m in fx._pendientes(100)}
+    assert mid in pend, "la contada por la IA se relee"
+    assert no_cuenta not in pend, "la que no contó no hace falta releerla"
+    assert a_mano not in pend, "lo que decidió el equipo no lo toca la IA"
+    fx.revisar()
+    prompt = _ia_falsa[-1]
+    assert "Dos wins juntas" in prompt.split("Mensajes a revisar")[1]
+    assert "Dos wins juntas" not in prompt.split("Mensajes a revisar")[0], "no se ve a sí misma como repetida"
+    assert _wins(D) == antes + 1  # pasó de valer 1 a valer 2
+    with db_session:
+        assert FlexWin[mid].cantidad == 2 and FlexWin[mid].cuenta is True
+        assert not any(m.id == mid for m in fx._pendientes(100)), "se relee una sola vez"
+
+
+def test_si_al_releer_la_ia_dice_que_no_cuenta_igual_sigue_contando(canales, monkeypatch):
+    from src.models import FlexWin
+
+    mid = _enviar(_cli(D), canales["wins"], "Cerré mi primer high ticket")
+    fx.revisar()
+    with db_session:
+        FlexWin[mid].cantidad = None
+    antes = _wins(D)
+    monkeypatch.setattr(fx, "_preguntar", lambda u: '{"mensajes": [%s]}' % ",".join(
+        f'{{"id": {i}, "cuenta": false, "wins": 0, "resumen": "", "motivo": "x"}}' for i in re.findall(r"\[id (\d+)\]", u)))
+    fx.revisar()
+    with db_session:
+        assert FlexWin[mid].cuenta is True and FlexWin[mid].cantidad == 1
+    assert _wins(D) == antes
 
 
 # --- Corrección del equipo -------------------------------------------------------------------------------------------

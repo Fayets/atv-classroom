@@ -1163,6 +1163,9 @@ class FlexWin(db.Entity):
     mensaje_id = PrimaryKey(int)
     cliente_id = Required(int, index=True)
     cuenta = Required(bool, default=False)
+    # Cuántas wins distintas trae el mensaje ("Win 1… Win 2…" suman por separado). Vacío = leído antes de que
+    # existiera: cuenta 1 y la IA lo vuelve a leer una vez para saber cuántas son.
+    cantidad = Optional(int, nullable=True)
     resumen = Optional(str, nullable=True)  # la win en pocas palabras ("cerró 3 ventas por cuotas")
     motivo = Optional(str, nullable=True)  # por qué cuenta o no (lo ve el equipo)
     origen = Required(str, default="ia")  # ia · equipo

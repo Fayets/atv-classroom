@@ -39,6 +39,7 @@ function Win({ w, equipo, onCambiar, descartada }) {
       <div className="flex-win__cabeza">
         <time dateTime={w.creado_en}>{fecha(w.creado_en)}</time>
         {w.autor_nombre ? <span>{w.autor_nombre}</span> : null}
+        {!descartada && w.cantidad > 1 ? <span className="flex-win__origen">{w.cantidad} wins</span> : null}
         {w.origen === 'equipo' ? <span className="flex-win__origen">{descartada ? 'sacada por el equipo' : 'contada por el equipo'}</span> : null}
       </div>
       {resumenWin(w.resumen, w.texto) ? <b className="flex-win__resumen">{w.resumen}</b> : null}
@@ -165,7 +166,7 @@ function Detalle({ clienteId }) {
           <li>Algo que implementaste</li>
           <li>Un comentario que ayudó a otro</li>
         </ul>
-        <p>No hace falta un texto largo, ni un video, ni un número de facturación. La misma win publicada dos veces suma una sola vez. Cuenta desde el 1 de diciembre.</p>
+        <p>No hace falta un texto largo, ni un video, ni un número de facturación. Varias wins distintas en un mismo mensaje suman por separado; la misma win publicada dos veces suma una sola vez. Cuenta desde el 1 de diciembre.</p>
       </aside>
     </>
   )
