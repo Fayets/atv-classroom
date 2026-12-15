@@ -1,5 +1,6 @@
 import asyncio
 import json
+import logging
 
 from urllib.parse import quote
 
@@ -352,7 +353,20 @@ async def enviar(canal_id: int, body: MensajeNuevo, sesion: dict = Depends(sesio
     tarea = asyncio.create_task(run_in_threadpool(push_service.avisar_mensaje, mensaje, canal["id"]))
     _avisos_en_curso.add(tarea)
     tarea.add_done_callback(_avisos_en_curso.discard)
+    _flex_al_publicar(mensaje, canal)
     return mensaje
+
+
+def _flex_al_publicar(mensaje: dict, canal: dict) -> None:
+    """Monday Flex: lo que un cliente publica (o edita) en #wins lo lee la IA enseguida."""
+    if canal.get("tipo") != "grupo" or (mensaje.get("autor") or {}).get("tipo") != "cliente":
+        return
+    try:  # el mensaje ya salió: nada del Monday Flex puede hacer fallar el envío
+        from src.controllers.flex_controller import revisar_en_segundo_plano
+
+        revisar_en_segundo_plano(canal["id"])
+    except Exception:
+        logging.getLogger("flex").exception("Flex: no se pudo programar la revisión")
 
 
 @router.post("/canales/{canal_id}/adjuntos", status_code=201)
@@ -393,6 +407,7 @@ async def editar(mensaje_id: int, body: MensajeEdicion, sesion: dict = Depends(s
     # Al que se etiquetó editando le llega la mención como si fuera un mensaje nuevo.
     for admin_id in mensaje.pop("menciones_nuevas", []):
         await hub.emitir_a_equipo(admin_id, {"tipo": "mencion", "canal_id": canal["id"], "mensaje": mensaje})
+    _flex_al_publicar(mensaje, canal)
     return mensaje
 
 
@@ -433,6 +448,13 @@ async def vistos(mensaje_id: int, sesion: dict = Depends(sesion_mensajes)):
 async def borrar(mensaje_id: int, sesion: dict = Depends(sesion_mensajes)):
     mensaje, canal = await run_in_threadpool(service.borrar, sesion, mensaje_id)
     await hub.emitir({"tipo": "borrado", "mensaje": mensaje}, canal)
+    if canal.get("tipo") == "grupo":
+        try:  # ya se borró: el aviso del Monday Flex no puede hacer fallar el borrado
+            from src.controllers.flex_controller import avisar_borrado
+
+            avisar_borrado(mensaje, canal["id"])
+        except Exception:
+            logging.getLogger("flex").exception("Flex: no se pudo avisar el borrado")
     return mensaje
 
 

@@ -45,6 +45,7 @@ from src.controllers.leverage_controller import router as leverage_router
 from src.controllers.juan_controller import router as juan_router
 from src.controllers.seguimiento_controller import router as seguimiento_router
 from src.controllers.avisos_whatsapp_controller import router as avisos_whatsapp_router
+from src.controllers.flex_controller import router as flex_router
 from src.db import init_db
 from src.schemas import HealthResponse
 from src.storage.recursos import UPLOADS_DIR, ensure_upload_dirs
@@ -221,6 +222,27 @@ async def _piloto_siempre():
         await asyncio.sleep(_PILOTO_CADA_SEG)
 
 
+# Monday Flex: la IA lee lo que falta de #wins (la primera vez, todo desde el 1 de diciembre; después, lo que no se
+# pudo leer al publicar). Lo nuevo se lee al publicarse; esta vuelta es la red de seguridad. FLEX=0 la apaga.
+_FLEX = config("FLEX", default=True, cast=bool)
+_FLEX_CADA_MIN = config("FLEX_CADA_MIN", default=15, cast=int)
+
+
+async def _flex_siempre():
+    from src.controllers.flex_controller import revisar_y_avisar
+
+    await asyncio.sleep(150)
+    while True:
+        if _hora_de_trabajo(8, 24):
+            try:
+                n = await revisar_y_avisar()
+                if n:
+                    logging.getLogger("flex").info("Monday Flex: %s mensajes de #wins revisados", n)
+            except Exception:
+                logging.getLogger("flex").exception("Monday Flex: falló la revisión")
+        await asyncio.sleep(_FLEX_CADA_MIN * 60)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     ensure_upload_dirs()
@@ -242,8 +264,9 @@ async def lifespan(_app: FastAPI):
 
     seguimiento = asyncio.create_task(programados_siempre())
     piloto = asyncio.create_task(_piloto_siempre()) if _PILOTO and config("ANTHROPIC_API_KEY", default="") else None
+    flex = asyncio.create_task(_flex_siempre()) if _FLEX and config("ANTHROPIC_API_KEY", default="") else None
     yield
-    for t in (tarea, fathom, avisos, webhooks, espera, pruebas, piloto, seguimiento):
+    for t in (tarea, fathom, avisos, webhooks, espera, pruebas, piloto, seguimiento, flex):
         if t:
             t.cancel()
 
@@ -305,6 +328,7 @@ app.include_router(leverage_router)
 app.include_router(juan_router)
 app.include_router(seguimiento_router)
 app.include_router(avisos_whatsapp_router)
+app.include_router(flex_router)
 
 ensure_upload_dirs()
 # En producción solo /api llega al backend: los PDF se sirven por /api/uploads (y /uploads para links viejos).

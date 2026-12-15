@@ -21,6 +21,7 @@ from src.models import Adjunto, Admin, Canal, ClienteExterno, Encuesta, Encuesta
 from src.storage import adjuntos as almacen
 from src.services.auth_service import _emails_del_cliente, _tiene_acceso, actualizar_plan_en_sesiones, es_equipo, ve_plata
 from src.services.cuenta_service import foto_de, fotos_de
+from src.services import flex_service
 from src.services.roles_canal import validar_roles
 from src.services.tiempo_real import puede_ver
 
@@ -182,6 +183,8 @@ class _Autores:
                     "foto_url": foto_de("cliente", autor_id),
                     "rol": None,
                     "area": None,
+                    # Monday Flex: el rango por wins en #wins (lo del equipo del cliente suma a la cuenta).
+                    "flex": flex_service.insignia_de(autor_id) if c else None,
                 }
         return self._cache[clave]
 
@@ -326,7 +329,7 @@ def _autor(m, autores: _Autores) -> dict:
     return base
 
 
-def _mensaje_dict(m: MensajeCanal, autores: _Autores, adjuntos: dict[int, list[dict]] | None = None, reacciones: dict[int, list[dict]] | None = None, menciones: dict[int, list[int]] | None = None, tildes: dict[int, list[str]] | None = None, supports: dict[int, list[dict]] | None = None, encuestas: dict[int, dict] | None = None) -> dict:
+def _mensaje_dict(m: MensajeCanal, autores: _Autores, adjuntos: dict[int, list[dict]] | None = None, reacciones: dict[int, list[dict]] | None = None, menciones: dict[int, list[int]] | None = None, tildes: dict[int, list[str]] | None = None, supports: dict[int, list[dict]] | None = None, encuestas: dict[int, dict] | None = None, wins: dict[int, dict] | None = None) -> dict:
     respuesta = None
     if m.respuesta_a:
         original = MensajeCanal.get(id=m.respuesta_a)
@@ -352,7 +355,17 @@ def _mensaje_dict(m: MensajeCanal, autores: _Autores, adjuntos: dict[int, list[d
         "tildes": [] if m.borrado else (tildes if tildes is not None else _tildes_de([m.id])).get(m.id, []),
         "supports": [] if m.borrado else (supports if supports is not None else _supports_de([m.id])).get(m.id, []),
         "encuesta": None if m.borrado else (encuestas if encuestas is not None else _encuestas_de([m.id])).get(m.id),
+        # Monday Flex: en #wins, si este mensaje ya se revisó y si suma (None: no es de #wins o falta revisarlo).
+        "win": None if m.borrado else (wins if wins is not None else _wins_si_corresponde(m)).get(m.id),
     }
+
+
+def _wins_si_corresponde(m: MensajeCanal) -> dict[int, dict]:
+    """Para un mensaje suelto (enviar, editar): solo se consulta si es de #wins."""
+    try:
+        return flex_service.wins_de_mensajes([m.id]) if m.canal.id in flex_service.canales_wins() else {}
+    except Exception:
+        return {}
 
 
 def _nombre_de_canal(nombre: str) -> str:
@@ -767,9 +780,10 @@ class MensajeriaServices:
             tildes = _tildes_de([m.id for m in lista])
             supports = _supports_de([m.id for m in lista])
             encuestas = _encuestas_de([m.id for m in lista])
+            wins = flex_service.wins_de_mensajes([m.id for m in lista]) if canal.id in flex_service.canales_wins() else {}
             salida = []
             for m in lista:
-                salida.append(_mensaje_dict(m, autores, adjuntos, reacciones, menciones, tildes, supports, encuestas))
+                salida.append(_mensaje_dict(m, autores, adjuntos, reacciones, menciones, tildes, supports, encuestas, wins))
             return {
                 "canal": {"id": canal.id, "tipo": canal.tipo, "nombre": canal.nombre, "descripcion": canal.descripcion},
                 "mensajes": salida,
@@ -799,7 +813,7 @@ class MensajeriaServices:
             autores = _Autores()
             return {"total": total, "resultados": [
                 {"id": d["id"], "texto": d["texto"], "autor": d["autor"], "creado_en": d["creado_en"]}
-                for d in (_mensaje_dict(m, autores, {}, {}, {}, {}, {}, {}) for m in lista)
+                for d in (_mensaje_dict(m, autores, {}, {}, {}, {}, {}, {}, {}) for m in lista)
             ]}
 
     def texto_completo(self, sesion: dict, canal_id: int) -> dict:

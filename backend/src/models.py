@@ -1153,6 +1153,23 @@ class SeguimientoEnvio(db.Entity):
     enviado_en = Optional(datetime, nullable=True)
 
 
+class FlexWin(db.Entity):
+    """Monday Flex: un mensaje del canal #wins ya revisado. `cuenta` dice si suma al rango del cliente (el de la
+    cuenta: lo que escribe su equipo también es suyo). Lo decide la IA (`origen` "ia") y el equipo lo puede
+    corregir (`origen` "equipo", con quién lo hizo): eso ya no lo vuelve a tocar la IA, aunque se edite."""
+
+    _table_ = (DB_SCHEMA, "flex_wins")
+
+    mensaje_id = PrimaryKey(int)
+    cliente_id = Required(int, index=True)
+    cuenta = Required(bool, default=False)
+    resumen = Optional(str, nullable=True)  # la win en pocas palabras ("cerró 3 ventas por cuotas")
+    motivo = Optional(str, nullable=True)  # por qué cuenta o no (lo ve el equipo)
+    origen = Required(str, default="ia")  # ia · equipo
+    decidido_por = Optional(int, nullable=True)  # admin que la corrigió
+    revisado_en = Required(datetime, default=datetime.utcnow)
+
+
 class JuanPedido(db.Entity):
     """Un pedido a Juan AI en un chat de cliente: alguien del equipo tocó "Que conteste Juan AI" (modo "borrador")
     o "Abrir en Juan AI" (modo "abrir"), o lo armó solo un trigger de su Juan AI (origen "sin_respuesta"). Lo toma

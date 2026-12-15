@@ -23,8 +23,12 @@ import { SelectorPiloto, TarjetaBorrador, usePiloto } from './Piloto'
 import { buscarAtajos, conEmojis } from '../../utils/emojis'
 import { textoAlGuardar, textoParaEditar } from '../../utils/updates'
 import { contarAccion } from '../../api/cierre'
+import { FLEX_CAMBIO, corregirWin } from '../../api/flex'
+import { ConContador, EtiquetaFlex, resumenWin } from './InsigniaFlex'
+import { useNavigate } from 'react-router-dom'
 
 const AGRUPAR_MS = 5 * 60 * 1000
+const FLEX_DESDE = '2026-12-01T03:00:00' // el Monday Flex cuenta desde el 1 de diciembre (00:00 de Argentina)
 // Sugerencias con la caja vacía ya pedidas, por chat: volver a un chat no paga otra.
 const cacheVacio = new Map() // canalId → { mensaje, fantasma }
 const SEGUIMIENTO_DESPUES_MS = 60 * 60 * 1000 // si escribiste vos último, la sugerencia de seguimiento aparece pasada una hora
@@ -371,6 +375,14 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
   }, [eligiendo])
   const mensajesRef = useRef(mensajes)
   mensajesRef.current = mensajes
+  // "?c=…&m=…" (desde el Monday Flex): al terminar de cargar el canal, va hasta ese mensaje.
+  const fueAlPedido = useRef(false)
+  useEffect(() => {
+    if (fueAlPedido.current || !datos || !mensajes.length) return
+    const pedido = Number(new URLSearchParams(window.location.search).get('m')) || null
+    fueAlPedido.current = true
+    if (pedido) setTimeout(() => irAlMensaje(pedido), 60)
+  }, [datos, mensajes.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Carga inicial del canal.
   useEffect(() => {
@@ -453,6 +465,17 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
           setMensajes((m) => m.map((x) => (x.id === ev.mensaje_id ? { ...x, supports: ev.supports } : x)))
         } else if (ev.tipo === 'encuesta' && ev.canal_id === canalId) {
           setMensajes((m) => m.map((x) => (x.id === ev.mensaje_id ? { ...x, encuesta: ev.encuesta } : x)))
+        } else if (ev.tipo === 'win') {
+          // Monday Flex: la win del mensaje (contada o no) y el rango nuevo del cliente en todos sus mensajes.
+          setMensajes((m) =>
+            m.map((x) => {
+              const mismo = x.id === ev.mensaje_id && ev.canal_id === canalId
+              const delCliente = x.autor?.tipo === 'cliente' && x.autor.id === ev.cliente_id
+              if (!mismo && !delCliente) return x
+              return { ...x, ...(mismo ? { win: ev.win } : null), ...(delCliente ? { autor: { ...x.autor, flex: ev.flex } } : null) }
+            }),
+          )
+          window.dispatchEvent(new CustomEvent(FLEX_CAMBIO, { detail: ev }))
         } else if (ev.tipo === 'reacciones' && ev.canal_id === canalId) {
           setMensajes((m) => m.map((x) => (x.id === ev.mensaje_id ? { ...x, reacciones: ev.reacciones } : x)))
         } else if (ev.tipo === 'borrado' && ev.mensaje.canal_id === canalId) {
@@ -1250,6 +1273,28 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
   // 2K: su chat es solo para pedir las sesiones 1 a 1 (los coaches no dan consultas por acá).
   const solo1a1 = esPrivado && !isEquipo && (user?.permisos?.chat ?? (user?.rol === '2k' ? '1a1' : 'si')) === '1a1'
   const esGrupo = canal.tipo === 'grupo'
+  // Monday Flex: el canal #wins (no wins-personales), igual que en el servidor (flex_service.es_nombre_wins).
+  const esFlex = esGrupo && (canal.nombre || '').toLowerCase().replace(/[^a-z]/g, '') === 'wins'
+  const corregibleFlex = (m) =>
+    esFlex && isEquipo && !user?.miembro && typeof m.id === 'number' && m.id > 0 && !m.borrado &&
+    m.autor?.tipo === 'cliente' && m.autor.id > 0 && m.creado_en >= FLEX_DESDE
+  const marcarWin = async (m, cuenta) => {
+    setEligiendo(null)
+    const antes = m.win ?? null
+    setMensajes((ms) => ms.map((x) => (x.id === m.id ? { ...x, win: { ...(x.win || {}), cuenta, origen: 'equipo' } } : x)))
+    try {
+      const ev = await corregirWin(m.id, cuenta)
+      setMensajes((ms) =>
+        ms.map((x) =>
+          x.id === m.id ? { ...x, win: ev.win, autor: { ...x.autor, flex: ev.flex } } : x.autor?.tipo === 'cliente' && x.autor.id === ev.cliente_id ? { ...x, autor: { ...x.autor, flex: ev.flex } } : x,
+        ),
+      )
+      window.dispatchEvent(new CustomEvent(FLEX_CAMBIO, { detail: ev }))
+    } catch (err) {
+      setMensajes((ms) => ms.map((x) => (x.id === m.id ? { ...x, win: antes } : x)))
+      setError(err.message || 'No se pudo corregir la win.')
+    }
+  }
   // Encuestas: las crea el equipo de ATV (no el equipo de un cliente) en los canales de la comunidad.
   const puedeEncuesta = isEquipo && !user?.miembro && (esGrupo || canal.tipo === 'anuncios')
   // Privado entre clientes: se ve como un directo, pero con otro cliente (y el equipo de ATV no lo ve).
@@ -1473,7 +1518,9 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
                     <time className="msj-m__hora-lateral">{hora(m.creado_en)}</time>
                   ) : (
                     <button type="button" className="msj-m__quien" onClick={(e) => verPerfil(e, m.autor)} aria-label={`Ver el perfil de ${m.autor.nombre}`}>
-                      <Avatar persona={m.autor} />
+                      <ConContador flex={m.autor.flex}>
+                        <Avatar persona={m.autor} />
+                      </ConContador>
                     </button>
                   )}
                   <div className="msj-m__cuerpo">
@@ -1483,6 +1530,7 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
                           {m.autor.nombre}
                         </b>
                         {m.autor.tipo === 'equipo' ? <span className="msj-rol">ATV</span> : null}
+                        <EtiquetaFlex flex={m.autor.flex} onClick={(e) => verPerfil(e, m.autor)} />
                         <time dateTime={m.creado_en}>{hora(m.creado_en)}</time>
                         {m.origen === 'discord' ? <span className="msj-m__origen" title="Mensaje traído del historial de Discord">Discord</span> : null}
                       </div>
@@ -1507,6 +1555,16 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
                       </>
                     )}
                     {m.editado && !m.borrado ? <span className="msj-editado">(editado)</span> : null}
+                    {esFlex && !m.borrado && m.win?.cuenta ? (
+                      <span className="flex-marca" title={resumenWin(m.win.resumen, m.texto) ? `Win contada: ${m.win.resumen}` : 'Win contada para el Monday Flex'}>
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
+                        Win contada{resumenWin(m.win.resumen, m.texto) ? <em> · {m.win.resumen}</em> : null}
+                      </span>
+                    ) : esFlex && !m.borrado && m.win && corregibleFlex(m) ? (
+                      <span className="flex-marca is-no" title={m.win.origen === 'equipo' ? 'El equipo la sacó del Monday Flex' : 'La IA no la contó como win'}>
+                        No cuenta · {m.win.origen === 'equipo' ? 'equipo' : 'IA'}
+                      </span>
+                    ) : null}
                     {piloto.datos?.marcas?.[m.id] !== undefined ? (
                       <span className="msj-m__piloto" title="Lo mandó el piloto solo">
                         Piloto · en la voz de {piloto.datos.marcas[m.id] || 'quien lleva el chat'}
@@ -1580,6 +1638,11 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
                           }}
                         >
                           Editar
+                        </button>
+                      ) : null}
+                      {corregibleFlex(m) ? (
+                        <button type="button" className="flex-accion" onClick={() => marcarWin(m, !m.win?.cuenta)}>
+                          {m.win?.cuenta ? 'No contar win' : 'Contar win'}
                         </button>
                       ) : null}
                       {isEquipo && typeof m.id === 'number' ? (
@@ -1857,6 +1920,7 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
           }}
           onEditar={() => setEditando(opciones.id)}
           onBorrar={() => setABorrar(opciones)}
+          win={corregibleFlex(opciones) ? { cuenta: !!opciones.win?.cuenta, cambiar: () => marcarWin(opciones, !opciones.win?.cuenta) } : null}
         />
       ) : null}
     </section>
@@ -1867,6 +1931,7 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
 // y, si se puede, el botón para escribirle por privado.
 function TarjetaPerfil({ autor, caja, accion, onCerrar }) {
   const tarjeta = useRef(null)
+  const navegar = useNavigate()
   const [pos, setPos] = useState({ left: caja.left, top: caja.bottom + 6, visible: false })
   useLayoutEffect(() => {
     const el = tarjeta.current
@@ -1899,6 +1964,34 @@ function TarjetaPerfil({ autor, caja, accion, onCerrar }) {
       <div className="msj-perfil__cuerpo">
         <b>{autor.nombre}</b>
         <span>{quien}</span>
+        {autor.flex ? (
+          <div className="flex-perfil">
+            <div className="flex-perfil__fila">
+              <EtiquetaFlex flex={autor.flex} />
+              <small>{autor.flex.wins} {autor.flex.wins === 1 ? 'win' : 'wins'}</small>
+            </div>
+            {autor.flex.siguiente ? (
+              <>
+                <div className="flex-barra" aria-hidden="true">
+                  <i style={{ transform: `scaleX(${Math.min(1, autor.flex.wins / autor.flex.siguiente.wins)})` }} />
+                </div>
+                <small>Le {autor.flex.faltan === 1 ? 'falta 1 win' : `faltan ${autor.flex.faltan} wins`} para {autor.flex.siguiente.nombre}</small>
+              </>
+            ) : (
+              <small>Llegó al rango más alto del Monday Flex.</small>
+            )}
+            <button
+              type="button"
+              className="is-secundaria"
+              onClick={() => {
+                onCerrar()
+                navegar(`/flex/${autor.id}`)
+              }}
+            >
+              Ver sus wins
+            </button>
+          </div>
+        ) : null}
         {(accion?.acciones || []).map((a) => (
           <button
             key={a.texto}
@@ -1928,7 +2021,7 @@ function avisoCorto(texto) {
 }
 
 // Celu: lo que abre mantener apretado un mensaje, como una hoja que sube desde abajo.
-function HojaOpciones({ m, mio, puedeEscribir, puedeBorrar, onCerrar, onReaccionar, onResponder, onEditar, onBorrar }) {
+function HojaOpciones({ m, mio, puedeEscribir, puedeBorrar, onCerrar, onReaccionar, onResponder, onEditar, onBorrar, win }) {
   const abierta = useRef(Date.now())
   const hacer = (accion) => () => {
     if (Date.now() - abierta.current < 350) return
@@ -1967,6 +2060,7 @@ function HojaOpciones({ m, mio, puedeEscribir, puedeBorrar, onCerrar, onReaccion
         {m.texto ? <button type="button" role="menuitem" onClick={hacer(copiar)}>Copiar texto</button> : null}
         {imagen && window.ClipboardItem ? <button type="button" role="menuitem" onClick={hacer(copiarImagen)}>Copiar imagen</button> : null}
         {mio && m.texto && puedeEscribir ? <button type="button" role="menuitem" onClick={hacer(onEditar)}>Editar</button> : null}
+        {win ? <button type="button" role="menuitem" onClick={hacer(win.cambiar)}>{win.cuenta ? 'No contar win' : 'Contar win'}</button> : null}
         {puedeBorrar ? <button type="button" role="menuitem" className="is-peligro" onClick={hacer(onBorrar)}>Eliminar</button> : null}
         <button type="button" className="msj-hoja__cancelar" onClick={onCerrar}>Cancelar</button>
       </div>

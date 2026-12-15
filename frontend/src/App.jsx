@@ -31,6 +31,7 @@ import CerebroPage from './pages/CerebroPage'
 import EquipoPage from './pages/EquipoPage'
 import AvisosPage from './pages/AvisosPage'
 import FrentePage from './pages/FrentePage'
+import FlexPage from './pages/FlexPage'
 import HomePage from './pages/HomePage'
 import LeveragePage from './pages/LeveragePage'
 import LoginPage from './pages/LoginPage'
@@ -198,6 +199,22 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <RoadmapPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/flex"
+          element={
+            <ProtectedRoute>
+              <FlexPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/flex/:clienteId"
+          element={
+            <ProtectedRoute>
+              <FlexPage />
             </ProtectedRoute>
           }
         />

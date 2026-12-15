@@ -49,6 +49,7 @@ const I = {
   // Los dos botones de crear: cada uno dice qué suma (una persona / una clase), también con la barra plegada.
   alta: <><circle cx="10" cy="8" r="3.5" /><path d="M3.5 19.5c.7-3.6 3.3-5.5 6.5-5.5 1 0 1.9.2 2.7.5" /><path d="M18 13.5v7M14.5 17h7" /></>,
   claseNueva: <><path d="M11.5 18H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3.5" /><path d="M9 8.8v5.4l4.2-2.7z" /><path d="M18 13.5v7M14.5 17h7" /></>,
+  flex: <><path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v3M8.5 20h7M10 16h4v4h-4z" /></>,
   sop: <><path d="M6 3.5h8l4 4v13H6z" /><path d="M14 3.5v4h4M9 12h6M9 15.5h6" /></>,
 }
 const Icono = ({ n }) => <svg viewBox="0 0 24 24" aria-hidden="true">{I[n]}</svg>
@@ -175,7 +176,7 @@ export default function Sidebar() {
   // Las secciones en grupos: lo de todos y, para el equipo, sus herramientas (y las del admin).
   const grupos = isEquipo
     ? [
-        ['General', [['/mensajes', 'Mensajes', 'mensajes', contador], ['/classroom', 'Classroom', 'material']]],
+        ['General', [['/mensajes', 'Mensajes', 'mensajes', contador], ['/classroom', 'Classroom', 'material'], ['/flex', 'Monday Flex', 'flex']]],
         [
           isAdmin ? 'Equipo y admin' : 'Equipo',
           [
@@ -195,6 +196,8 @@ export default function Sidebar() {
             ...(conRoadmap ? [['/roadmap', 'Roadmap', 'roadmap']] : []),
             ...(conTools ? [['/tools', 'Tools', 'tools']] : []),
             ...(habilitada ? [['/mensajes', 'Mensajes', 'mensajes', contador]] : []),
+            // Monday Flex: solo quien ve la comunidad (#wins). El 2K no tiene chat.
+            ...(habilitada && user?.rol !== '2k' && (user?.permisos?.chat ?? 'si') !== '1a1' ? [['/flex', 'Monday Flex', 'flex']] : []),
           ],
         ],
       ]
