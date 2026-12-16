@@ -88,9 +88,10 @@ def agente_desde_request(request: Request) -> dict:
         try:
             agente = agente_de_clave(huella)
         except Exception:
-            # Si la base no responde, la clave personal no se puede validar: se rechaza como cualquier otra.
+            # Si la base no responde (un deploy, un corte), la clave no está rechazada: es un 503 para probar de nuevo.
+            # Antes era un 401 y Juan AI daba la clave por vencida para siempre (Franco, 16-12-2026).
             logger.exception("Agentes: no se pudo buscar la clave personal")
-            agente = None
+            raise HTTPException(status_code=503, detail="El classroom no pudo validar la clave ahora. Probá de nuevo en un rato.")
     if agente is None:
         logger.warning("Agentes: clave rechazada en %s %s", request.method, request.url.path)
         raise HTTPException(status_code=401, detail="Clave de agente inválida.")

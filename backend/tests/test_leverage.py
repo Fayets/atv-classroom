@@ -171,3 +171,25 @@ def test_dejar_un_mensaje_listo_solo_a_nombre_de_la_persona(base, monkeypatch):
     assert cliente.post("/api/agentes/piloto/borradores", headers={"X-Agente-Key": general}, json={"cliente_id": 68, "texto": "x"}).status_code == 403
     assert cliente.post("/api/agentes/piloto/borradores", headers={"X-Agente-Key": c["clave"]}, json={"texto": "x"}).status_code == 422
     assert len(pedidos) == 1
+
+
+def test_si_la_base_no_responde_es_503_y_no_clave_invalida(monkeypatch):
+    """Un corte de la base no puede parecer una clave rechazada: Juan AI la daba por vencida para siempre."""
+    from types import SimpleNamespace
+
+    from fastapi import HTTPException
+
+    from src.services import agentes_service, leverage_service
+
+    def cae(_huella, ahora=None):
+        raise RuntimeError("la base no responde")
+
+    monkeypatch.setattr(leverage_service, "agente_de_clave", cae)
+    monkeypatch.setattr(agentes_service, "_claves", lambda: {"general": {"sha256": "x" * 64, "scopes": ["lectura"]}})
+    pedido = SimpleNamespace(headers={agentes_service.ENCABEZADO: "lev_una_clave"}, method="GET", url=SimpleNamespace(path="/api/agentes/juan/pedidos"))
+    try:
+        agentes_service.agente_desde_request(pedido)
+    except HTTPException as e:
+        assert e.status_code == 503
+    else:
+        raise AssertionError("tenía que fallar")
