@@ -209,7 +209,39 @@ html[data-modo="azul"] .flex-av__n--rising_star { background: #4a4642; }
 .flex-tabla__nombre { flex: 1; min-width: 0; overflow: hidden; font-size: 14.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .flex-tabla__ultima { flex: none; width: 110px; font-size: 12px; color: var(--fx-ink-3); text-align: right; }
 
+.flex-tabla li.is-yo button { background: var(--fx-rojo-lavado); }
+.flex-tabla__nombre em, .flex-podio__nombre em { font-style: normal; font-weight: 500; color: var(--fx-rojo); }
+
+/* ---------- El ranking que ve el cliente ---------- */
+.flex-vistas { display: inline-flex; align-self: flex-start; gap: 4px; padding: 4px; border-radius: 12px; background: var(--fx-tarjeta); box-shadow: inset 0 0 0 1px var(--fx-linea); }
+.flex-vistas button { padding: 8px 16px; border: 0; border-radius: 8px; background: none; color: var(--fx-ink-2); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.flex-vistas button[aria-pressed='true'] { background: var(--fx-ink); color: var(--fx-lienzo); }
+.flex-mipuesto { margin: 0; font-size: 16px; text-align: center; color: var(--fx-ink-2); text-wrap: balance; }
+.flex-mipuesto b { color: var(--fx-ink); }
+.flex-mipuesto a { color: var(--fx-rojo); font-weight: 600; }
+
+/* El podio: el canvas va detrás y cada columna (muñequito + nombre) es un botón. La proporción es la de la escena. */
+.flex-podio { position: relative; width: 100%; max-width: 660px; margin: 0 auto; }
+.flex-podio__3d { position: absolute; inset: 0 0 auto; width: 100%; aspect-ratio: 6.6 / 4.5; display: block; pointer-events: none; }
+.flex-podio ol { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.flex-podio__puesto--1 { grid-area: 1 / 2; }
+.flex-podio__puesto--2 { grid-area: 1 / 1; }
+.flex-podio__puesto--3 { grid-area: 1 / 3; }
+.flex-podio button { width: 100%; display: flex; flex-direction: column; align-items: center; padding: 0 6px 8px; border: 0; border-radius: 14px; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; }
+.flex-podio button:focus-visible { outline: 2px solid var(--fx-rojo); outline-offset: -2px; }
+.flex-podio__escena { width: calc(100% + 12px); aspect-ratio: 2.2 / 4.5; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 12px; }
+.flex-podio__nombre { max-width: 100%; margin-top: 4px; font-size: 16px; font-weight: 650; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
+.flex-podio button:hover .flex-podio__nombre { text-decoration: underline; text-underline-offset: 3px; }
+.flex-podio__wins { margin: 2px 0 8px; font-size: 13.5px; color: var(--fx-ink-2); }
+.flex-podio.is-plano .flex-podio__escena { aspect-ratio: auto; height: 250px; }
+.flex-podio__bloque { width: 92%; display: grid; place-items: center; border-radius: 12px 12px 0 0; background: var(--fx-tarjeta); box-shadow: inset 0 0 0 1px var(--fx-linea); font-size: 28px; font-weight: 700; color: var(--fx-ink-3); }
+.flex-podio__puesto--1 .flex-podio__bloque { height: 140px; color: var(--fx-rojo); }
+.flex-podio__puesto--2 .flex-podio__bloque { height: 96px; }
+.flex-podio__puesto--3 .flex-podio__bloque { height: 64px; }
+
 @media (max-width: 720px) {
+  .flex-podio__nombre { font-size: 14px; }
+  .flex-podio__wins { font-size: 12.5px; margin-bottom: 6px; }
   .flex-pagina { padding: 24px 16px 96px; gap: 24px; }
   .flex-escalera, .flex-resumen { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
   .flex-escalon { padding: 10px 6px; align-items: center; text-align: center; }

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import AppHeader from '../components/AppHeader'
 import Avatar from '../components/mensajes/Avatar'
+import Podio from '../components/flex/Podio'
 import { ConContador, EtiquetaFlex, resumenWin } from '../components/mensajes/InsigniaFlex'
 import { FLEX_CAMBIO, RANGOS, corregirWin, fetchFlexCliente, fetchFlexMio, fetchFlexTabla, revisarWins } from '../api/flex'
 import { useAuth } from '../context/AuthContext'
@@ -9,7 +10,8 @@ import { conEmojis } from '../utils/emojis'
 import '../styles/flex.css'
 
 // Monday Flex (presentación de ATV): cada win compartida en #wins suma, y con las wins se sube de rango.
-//   /flex          el cliente ve lo suyo; el equipo, la tabla de todos.
+//   /flex          el ranking: podio en 3D y la tabla de todos. El cliente lo ve igual, con su fila marcada, y tiene
+//                  al lado "Mis wins" con lo suyo.
 //   /flex/:id      las wins de un cliente (desde la tarjeta de perfil del chat).
 // Cuenta desde el 1 de diciembre. Lo lee la IA y el equipo corrige.
 
@@ -172,7 +174,26 @@ function Detalle({ clienteId }) {
   )
 }
 
-function Tabla() {
+// Dónde viene el cliente en la tabla, y cuánto le falta.
+function MiPuesto({ datos }) {
+  const i = datos.clientes.findIndex((c) => c.cliente_id === datos.yo)
+  if (i < 0) {
+    return (
+      <p className="flex-mipuesto">
+        Todavía no estás en la tabla. Compartí tu primera win en <Link to={`/mensajes?c=${datos.canal_id}`}>#wins</Link> y entrás.
+      </p>
+    )
+  }
+  const ins = datos.clientes[i].insignia
+  return (
+    <p className="flex-mipuesto">
+      Venís <b className="num">{i + 1}º</b> de <span className="num">{datos.clientes.length}</span>
+      {ins.siguiente ? <>. Te {ins.faltan === 1 ? 'falta 1 win' : `faltan ${ins.faltan} wins`} para <b>{ins.siguiente.nombre}</b></> : null}.
+    </p>
+  )
+}
+
+function Tabla({ equipo }) {
   const { isAdmin } = useAuth()
   const navegar = useNavigate()
   const [datos, setDatos] = useState(null)
@@ -203,6 +224,7 @@ function Tabla() {
 
   if (error && !datos) return <p className="flex-aviso" role="alert">{error}</p>
   if (!datos) return <p className="flex-aviso">Cargando…</p>
+  const abrir = (id) => navegar(`/flex/${id}`)
   const porRango = RANGOS.map((r) => ({ ...r, n: datos.clientes.filter((c) => c.insignia.rango === r.clave).length })).reverse()
 
   return (
@@ -211,38 +233,43 @@ function Tabla() {
       <header className="flex-cabeza flex-cabeza--tabla">
         <div>
           <p className="flex-sobre">Monday Flex</p>
-          <h1>Rangos de la comunidad</h1>
+          <h1>{equipo ? 'Rangos de la comunidad' : 'Ranking de la comunidad'}</h1>
           <p className="flex-cabeza__bajada">
             <span className="num">{datos.clientes.length}</span> {datos.clientes.length === 1 ? 'cliente con wins' : 'clientes con wins'} desde el 1 de diciembre
             {datos.pendientes ? <> · <span className="num">{datos.pendientes}</span> {datos.pendientes === 1 ? 'mensaje' : 'mensajes'} de #wins sin leer</> : null}
           </p>
         </div>
-        {isAdmin && datos.ia && datos.pendientes ? (
+        {equipo && isAdmin && datos.ia && datos.pendientes ? (
           <button type="button" className="flex-boton" onClick={leerYa} disabled={leyendo}>
             {leyendo ? 'Leyendo #wins…' : 'Leer #wins ahora'}
           </button>
         ) : null}
       </header>
 
-      <div className="flex-resumen" role="list" aria-label="Clientes por rango">
-        {porRango.map((r) => (
-          <div key={r.clave} role="listitem" className={`flex-resumen__item flex-resumen__item--${r.clave}`}>
-            <b className="num">{r.n}</b>
-            <span>{r.nombre}</span>
-          </div>
-        ))}
-      </div>
+      {datos.clientes.length ? <Podio clientes={datos.clientes} yo={datos.yo} onAbrir={abrir} /> : null}
+      {equipo ? null : <MiPuesto datos={datos} />}
+
+      {equipo ? (
+        <div className="flex-resumen" role="list" aria-label="Clientes por rango">
+          {porRango.map((r) => (
+            <div key={r.clave} role="listitem" className={`flex-resumen__item flex-resumen__item--${r.clave}`}>
+              <b className="num">{r.n}</b>
+              <span>{r.nombre}</span>
+            </div>
+          ))}
+        </div>
+      ) : null}
 
       {datos.clientes.length ? (
         <ol className="flex-tabla">
           {datos.clientes.map((c, i) => (
-            <li key={c.cliente_id}>
-              <button type="button" onClick={() => navegar(`/flex/${c.cliente_id}`)}>
+            <li key={c.cliente_id} className={c.cliente_id === datos.yo ? 'is-yo' : undefined}>
+              <button type="button" onClick={() => abrir(c.cliente_id)}>
                 <span className="flex-tabla__pos num">{i + 1}</span>
                 <ConContador flex={c.insignia}>
                   <Avatar persona={{ tipo: 'cliente', nombre: c.nombre, foto_url: c.foto_url }} size={34} />
                 </ConContador>
-                <span className="flex-tabla__nombre">{c.nombre}</span>
+                <span className="flex-tabla__nombre">{c.nombre}{c.cliente_id === datos.yo ? <em> (vos)</em> : null}</span>
                 <EtiquetaFlex flex={c.insignia} />
                 <span className="flex-tabla__ultima">{c.ultima ? `última ${fecha(c.ultima)}` : ''}</span>
               </button>
@@ -252,9 +279,24 @@ function Tabla() {
       ) : (
         <p className="flex-vacio">
           Todavía no hay wins contadas.{' '}
-          {datos.ia ? 'La IA lee #wins cada 15 minutos y apenas alguien publica.' : 'Falta la clave de la IA en el servidor: por ahora el equipo las marca a mano en #wins.'}
+          {!equipo ? 'La primera que se comparta en #wins abre la tabla.' : datos.ia ? 'La IA lee #wins cada 15 minutos y apenas alguien publica.' : 'Falta la clave de la IA en el servidor: por ahora el equipo las marca a mano en #wins.'}
         </p>
       )}
+    </>
+  )
+}
+
+// El cliente elige entre el ranking de todos y lo suyo.
+function VistaCliente() {
+  const [params, setParams] = useSearchParams()
+  const mias = params.get('v') === 'mias'
+  return (
+    <>
+      <nav className="flex-vistas" aria-label="Monday Flex">
+        <button type="button" aria-pressed={!mias} onClick={() => setParams({}, { replace: true })}>Ranking</button>
+        <button type="button" aria-pressed={mias} onClick={() => setParams({ v: 'mias' }, { replace: true })}>Mis wins</button>
+      </nav>
+      {mias ? <Detalle /> : <Tabla equipo={false} />}
     </>
   )
 }
@@ -271,9 +313,9 @@ export default function FlexPage() {
         {id ? (
           <Detalle key={id} clienteId={id} />
         ) : equipo ? (
-          <Tabla />
+          <Tabla equipo />
         ) : (
-          <Detalle />
+          <VistaCliente />
         )}
       </main>
     </div>

@@ -446,14 +446,34 @@ def test_la_vista_de_un_cliente(canales, equipo):
     assert e.value.status_code == 404
 
 
-def test_la_tabla_del_equipo(canales):
-    t = fx.tabla()
+def test_la_tabla_del_equipo(canales, equipo):
+    t = fx.tabla(equipo["coach"])
     filas = {f["cliente_id"]: f for f in t["clientes"]}
     assert filas[A]["insignia"]["wins"] == _wins(A)
     orden = [f["insignia"]["wins"] for f in t["clientes"]]
     assert orden == sorted(orden, reverse=True)
     assert C not in filas
     assert t["ia"] is True and isinstance(t["pendientes"], int)
+
+
+def test_el_ranking_que_ve_un_cliente(canales, equipo):
+    t = fx.tabla(_cli(A))
+    assert [f["cliente_id"] for f in t["clientes"]] == [f["cliente_id"] for f in fx.tabla(equipo["coach"])["clientes"]]
+    assert t["yo"] == A and t["canal_id"] == canales["wins"]
+    # Lo interno no viaja: ni el plan, ni lo que falta leer, ni un mail.
+    assert "pendientes" not in t and "ia" not in t
+    assert all(set(f) == {"cliente_id", "nombre", "foto_url", "insignia", "ultima"} for f in t["clientes"])
+    assert not any("@" in f["nombre"] for f in t["clientes"])
+    # El 2K no ve la comunidad: tampoco el ranking.
+    with pytest.raises(HTTPException) as e:
+        fx.tabla(_cli(C, rol="2k"))
+    assert e.value.status_code in (403, 404)
+
+
+def test_con_las_mismas_wins_va_primero_quien_llego_antes():
+    f = lambda nombre, wins, ultima: {"nombre": nombre, "insignia": {"wins": wins}, "ultima": ultima}
+    orden = fx.ordenar([f("Ana", 1, "2026-12-15T10:00:00Z"), f("Zoe", 1, "2026-12-07T10:00:00Z"), f("Leo", 4, "2026-12-16T10:00:00Z")])
+    assert [x["nombre"] for x in orden] == ["Leo", "Zoe", "Ana"]
 
 
 def test_veinte_wins_es_atv_legend(canales, equipo):
@@ -488,7 +508,8 @@ def test_api_permisos(http, canales, equipo):
     assert r.status_code == 200 and r.json()["cliente"]["id"] == A
     assert http.get("/api/flex/yo", headers=coach).status_code == 404
     assert http.get(f"/api/flex/clientes/{B}", headers=cli).status_code == 200
-    assert http.get("/api/flex/tabla", headers=cli).status_code == 403
+    assert http.get("/api/flex/tabla", headers=cli).json()["yo"] == A
+    assert http.get("/api/flex/tabla", headers=_token(_cli(C, rol="2k"))).status_code in (403, 404)
     assert http.get("/api/flex/tabla", headers=coach).status_code == 200
     assert http.get("/api/flex/rangos", headers=cli).json()["rangos"][-1]["nombre"] == "ATV Legend"
     mid = _enviar(_cli(A), canales["wins"], "Mi primer reel con 10k vistas")

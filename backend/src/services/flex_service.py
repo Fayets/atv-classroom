@@ -456,18 +456,33 @@ def es_de_wins(canal_id: int) -> bool:
         return int(canal_id) in canales_wins()
 
 
-def tabla() -> dict:
-    """Para el equipo: todos los que ya tienen wins, de más a menos (el resumen de cada lunes y el top del mes),
-    y cuántos mensajes de #wins faltan leer."""
+def ordenar(filas: list[dict]) -> list[dict]:
+    """El ranking: más wins primero; con las mismas wins, va adelante quien llegó antes a ese número."""
+    return sorted(filas, key=lambda f: (-f["insignia"]["wins"], f["ultima"] or "9999", f["nombre"].lower()))
+
+
+def tabla(sesion: dict) -> dict:
+    """El ranking: todos los que ya tienen wins, de más a menos. Lo ve el equipo y cualquier cliente que vea #wins;
+    el plan y lo que falta leer son solo del equipo."""
+    from fastapi import HTTPException
     from pony.orm import db_session
 
     from src.db import DB_SCHEMA, db
     from src.models import ClienteExterno
-    from src.services.auth_service import nombre_titular
+    from src.services.auth_service import es_equipo, nombre_titular
     from src.services.cuenta_service import fotos_de
+    from src.services.mensajeria_service import _canal_visible
 
+    equipo = es_equipo(sesion) and not sesion.get("miembro_id")
     with db_session:
-        invalidar()
+        if equipo:
+            invalidar()
+        else:
+            # Quien no ve #wins (2K, sin comunidad) tampoco ve el ranking.
+            canales = sorted(canales_wins())
+            if not canales:
+                raise HTTPException(status_code=404, detail="No hay canal de wins.")
+            _canal_visible(sesion, canales[0])
         wins = wins_por_cliente()
         ultimas = {int(c): cuando for c, cuando in db.select(
             f'SELECT f.cliente_id, max(m.creado_en) FROM "{DB_SCHEMA}"."flex_wins" f JOIN "{DB_SCHEMA}"."mensajes_canal" m ON m.id = f.mensaje_id '
@@ -480,13 +495,18 @@ def tabla() -> dict:
             c = ClienteExterno.get(id=cid)
             if c is None:
                 continue
-            filas.append({"cliente_id": cid, "nombre": nombre_titular(cid) or c.nombre or c.email, "foto_url": fotos.get(cid),
-                          "plan": c.plan_actual, "insignia": insignia(n),
-                          "ultima": ultimas[cid].isoformat(timespec="seconds") + "Z" if ultimas.get(cid) else None})
-        filas.sort(key=lambda f: (-f["insignia"]["wins"], f["nombre"].lower()))
-        pendientes = len(_pendientes(1000))
-    return {"clientes": filas, "rangos": RANGOS, "desde": DESDE.isoformat(timespec="seconds") + "Z",
-            "pendientes": pendientes, "ia": bool(config("ANTHROPIC_API_KEY", default=""))}
+            fila = {"cliente_id": cid, "foto_url": fotos.get(cid), "insignia": insignia(n),
+                    # A otro cliente nunca se le muestra un mail.
+                    "nombre": nombre_titular(cid) or c.nombre or (c.email if equipo else "Cliente"),
+                    "ultima": ultimas[cid].isoformat(timespec="seconds") + "Z" if ultimas.get(cid) else None}
+            if equipo:
+                fila["plan"] = c.plan_actual
+            filas.append(fila)
+        pendientes = len(_pendientes(1000)) if equipo else 0
+    salida = {"clientes": ordenar(filas), "rangos": RANGOS, "desde": DESDE.isoformat(timespec="seconds") + "Z"}
+    if equipo:
+        return {**salida, "pendientes": pendientes, "ia": bool(config("ANTHROPIC_API_KEY", default=""))}
+    return {**salida, "yo": sesion["usuario_id"], "canal_id": canales[0]}
 
 
 def detalle(sesion: dict, cliente_id: int) -> dict:

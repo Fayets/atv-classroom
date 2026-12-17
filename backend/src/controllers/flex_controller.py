@@ -89,9 +89,7 @@ def rangos(_sesion: dict = Depends(sesion_mensajes)):
 
 @router.get("/tabla")
 def tabla(sesion: dict = Depends(sesion_mensajes)):
-    if not es_equipo(sesion) or sesion.get("miembro_id"):
-        raise HTTPException(status_code=403, detail="Solo para el equipo.")
-    return flex_service.tabla()
+    return flex_service.tabla(sesion)
 
 
 @router.get("/yo")

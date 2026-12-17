@@ -89,15 +89,15 @@ export const rutas = [
   ['GET', /^\/api\/flex\/yo$/, (_, o) => (equipo(o) ? noEncontrado('El Monday Flex es de los clientes.') : detalle(141, o))],
   ['GET', /^\/api\/flex\/clientes\/(\d+)$/, ([, id], o) => detalle(Number(id), o)],
   ['GET', /^\/api\/flex\/tabla$/, (_, o) => {
-    if (!equipo(o)) return prohibido('Solo para el equipo.')
     const clientes = Object.keys(CLIENTES)
       .map(Number)
       .map((cid) => {
         const ultima = MENSAJES[CANAL].filter((x) => x.autor.id === cid && x.win?.cuenta).at(-1)
-        return { cliente_id: cid, nombre: CLIENTES[cid], foto_url: null, plan: 'boost', insignia: insignia(contados(cid)), ultima: ultima?.creado_en || null }
+        return { cliente_id: cid, nombre: CLIENTES[cid], foto_url: null, ...(equipo(o) ? { plan: 'boost' } : {}), insignia: insignia(contados(cid)), ultima: ultima?.creado_en || null }
       })
       .filter((c) => c.insignia)
-      .sort((a, b) => b.insignia.wins - a.insignia.wins || a.nombre.localeCompare(b.nombre))
+      .sort((a, b) => b.insignia.wins - a.insignia.wins || (a.ultima || '9').localeCompare(b.ultima || '9') || a.nombre.localeCompare(b.nombre))
+    if (!equipo(o)) return json({ clientes, rangos: RANGOS, desde: DESDE, yo: 141, canal_id: CANAL })
     const pendientes = MENSAJES[CANAL].filter((x) => x.autor.tipo === 'cliente' && !x.win && !x.borrado).length
     return json({ clientes, rangos: RANGOS, desde: DESDE, pendientes, ia: true })
   }],
