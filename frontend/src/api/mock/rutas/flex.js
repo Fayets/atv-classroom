@@ -40,7 +40,7 @@ const m = (id, cid, texto, min, win, extra = {}) => ({
   id, canal_id: CANAL, autor: cid ? autor(cid) : lucas, texto, adjuntos: [], borrado: false, editado: false, respuesta_a: null,
   reacciones: [], creado_en: iso(min), origen: null, menciones: [], tildes: [], win, ...extra,
 })
-const si = (resumen, cantidad = 1) => ({ cuenta: true, origen: 'ia', resumen, cantidad })
+const si = (resumen, cantidad = 1) => ({ cuenta: true, origen: 'ia', resumen, cantidad }) // cantidad 0: va con la anterior
 const no = (motivo) => ({ cuenta: false, origen: 'ia', resumen: null, motivo, cantidad: 0 })
 
 MENSAJES[CANAL] = [
@@ -49,7 +49,8 @@ MENSAJES[CANAL] = [
     adjuntos: [{ id: 91, nombre: 'ventas.png', tipo_mime: 'image/png', tamano: 120000, url: 'https://placehold.co/900x520/EBE8E2/1D1D1F?text=ventas.png' }],
   }),
   m(903, 143, 'Felicitaciones Cris!!! 👏', 4290, no('felicita a otro cliente')),
-  m(904, 141, 'Win 1: primera semana con el setter, 11 agendas (antes eran 4). Win 2: subí el ticket a 1.500 USD', 2900, si('pasó de 4 a 11 agendas · subió el ticket a 1.500', 2)),
+  m(904, 141, 'Win 1: primera semana con el setter, 11 agendas (antes eran 4). Win 2: subí el ticket a 1.500 USD', 2900, si('pasó de 4 a 11 agendas · subió el ticket a 1.500')),
+  m(909, 141, 'Y otra: sumé una closer', 2890, si('sumó una closer', 0)),
   m(905, 145, 'Grabé mi primer reel con guion. Me costó pero salió', 1500, si('grabó su primer reel con guion')),
   m(906, 147, 'Hoy no pude hacer nada jaja', 700, no('no cuenta un avance')),
   m(907, 131, 'Le pasé a @Ema el formato de guion que me dio Juan, a ver si le sirve 🙌', 300, si('ayudó a Ema con el formato de guion')),
@@ -57,7 +58,7 @@ MENSAJES[CANAL] = [
 ]
 
 function contados(cid) {
-  return (ANTES[cid] || 0) + MENSAJES[CANAL].filter((x) => !x.borrado && x.autor.id === cid && x.autor.tipo === 'cliente' && x.win?.cuenta).reduce((s, x) => s + (x.win.cantidad || 1), 0)
+  return (ANTES[cid] || 0) + MENSAJES[CANAL].filter((x) => !x.borrado && x.autor.id === cid && x.autor.tipo === 'cliente' && x.win?.cuenta).reduce((s, x) => s + (x.win.cantidad ?? 1), 0)
 }
 // Cada mensaje del canal lleva el rango de su autor (como _Autores.de en el servidor).
 function refrescarAutores() {
@@ -71,7 +72,7 @@ const equipo = (o) => quien(o) !== 'cliente'
 const detalle = (cid, o) => {
   if (!CLIENTES[cid]) return noEncontrado('Cliente no encontrado.')
   const propios = MENSAJES[CANAL].filter((x) => !x.borrado && x.autor.tipo === 'cliente' && x.autor.id === cid && x.win)
-  const item = (x) => ({ mensaje_id: x.id, canal_id: CANAL, texto: x.texto, resumen: x.win.resumen, creado_en: x.creado_en, origen: x.win.origen, autor_nombre: x.autor.nombre, cantidad: x.win.cuenta ? x.win.cantidad || 1 : 0 })
+  const item = (x) => ({ mensaje_id: x.id, canal_id: CANAL, texto: x.texto, resumen: x.win.resumen, creado_en: x.creado_en, origen: x.win.origen, autor_nombre: x.autor.nombre, cantidad: x.win.cuenta ? x.win.cantidad ?? 1 : 0 })
   const total = contados(cid)
   return json({
     cliente: { id: cid, nombre: CLIENTES[cid], foto_url: null },
@@ -107,7 +108,7 @@ export const rutas = [
     if (!x || x.borrado) return noEncontrado('Ese mensaje no está en #wins.')
     if (x.autor.tipo !== 'cliente') return json({ detail: 'Solo cuentan las wins de clientes.' }, 422)
     const { cuenta } = cuerpo(o)
-    x.win = { cuenta: Boolean(cuenta), origen: 'equipo', resumen: x.win?.resumen || x.texto.slice(0, 80), cantidad: cuenta ? x.win?.cantidad || 1 : 0 }
+    x.win = { cuenta: Boolean(cuenta), origen: 'equipo', resumen: x.win?.resumen || x.texto.slice(0, 80), cantidad: cuenta ? 1 : 0 }
     refrescarAutores()
     return json({ tipo: 'win', canal_id: CANAL, mensaje_id: x.id, cliente_id: x.autor.id, win: x.win, flex: insignia(contados(x.autor.id)) })
   }],

@@ -44,7 +44,7 @@ def test_leer_respuesta_toma_solo_los_ids_pedidos():
 ```"""
     r = fx.leer_respuesta(texto, [10, 11, 12, 13])
     assert set(r) == {10, 11, 13}
-    assert r[10] == {"cuenta": True, "cantidad": 1, "resumen": "cerró 3 ventas por cuotas", "motivo": "venta nueva"}
+    assert r[10] == {"cuenta": True, "resumen": "cerró 3 ventas por cuotas", "motivo": "venta nueva"}
     assert r[11]["cuenta"] is False and r[11]["resumen"] is None
     assert r[13]["resumen"] is None
 
@@ -73,13 +73,7 @@ def test_desde_el_primero_de_diciembre_en_argentina():
     assert fx.DESDE.isoformat() == "2026-12-01T03:00:00"
 
 
-def test_varias_wins_en_un_mensaje():
-    from src.services.flex_service import MAX_POR_MENSAJE, cantidad_de, leer_respuesta
-
-    r = leer_respuesta(
-        '{"mensajes": [{"id": 1, "cuenta": true, "wins": 3}, {"id": 2, "cuenta": true}, {"id": 3, "cuenta": false, "wins": 2},'
-        ' {"id": 4, "cuenta": true, "wins": 0}, {"id": 5, "cuenta": true, "wins": 99}, {"id": 6, "cuenta": true, "wins": "dos"}]}',
-        [1, 2, 3, 4, 5, 6],
-    )
-    assert [r[i]["cantidad"] for i in range(1, 7)] == [3, 1, 0, 1, MAX_POR_MENSAJE, 1]
-    assert cantidad_de(False, 3) == 0 and cantidad_de(True, None) == 1 and cantidad_de(True, 2) == 2
+def test_la_ia_ya_no_decide_cuantas_wins_trae_un_mensaje():
+    r = fx.leer_respuesta('{"mensajes": [{"id": 1, "cuenta": true, "wins": 5, "resumen": "a · b"}]}', [1])
+    assert r[1] == {"cuenta": True, "resumen": "a · b", "motivo": None}
+    assert '"wins"' not in fx.SISTEMA and "una sola win" in fx.SISTEMA

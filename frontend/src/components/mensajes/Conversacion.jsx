@@ -1558,7 +1558,7 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
                     {esFlex && !m.borrado && m.win?.cuenta ? (
                       <span className="flex-marca" title={resumenWin(m.win.resumen, m.texto) ? `Win contada: ${m.win.resumen}` : 'Win contada para el Monday Flex'}>
                         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
-                        {m.win.cantidad > 1 ? `${m.win.cantidad} wins contadas` : 'Win contada'}{resumenWin(m.win.resumen, m.texto) ? <em> · {m.win.resumen}</em> : null}
+                        {m.win.cantidad === 0 ? 'Va con la win anterior' : 'Win contada'}{resumenWin(m.win.resumen, m.texto) ? <em> · {m.win.resumen}</em> : null}
                       </span>
                     ) : esFlex && !m.borrado && m.win && corregibleFlex(m) ? (
                       <span className="flex-marca is-no" title={m.win.origen === 'equipo' ? 'El equipo la sacó del Monday Flex' : 'La IA no la contó como win'}>
