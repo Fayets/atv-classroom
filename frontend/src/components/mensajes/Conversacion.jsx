@@ -1972,7 +1972,7 @@ function TarjetaPerfil({ autor, caja, accion, onCerrar }) {
             </div>
             {autor.flex.siguiente ? (
               <>
-                <div className="flex-barra" aria-hidden="true">
+                <div className={`flex-barra flex-barra--${autor.flex.rango}`} aria-hidden="true">
                   <i style={{ transform: `scaleX(${Math.min(1, autor.flex.wins / autor.flex.siguiente.wins)})` }} />
                 </div>
                 <small>Le {autor.flex.faltan === 1 ? 'falta 1 win' : `faltan ${autor.flex.faltan} wins`} para {autor.flex.siguiente.nombre}</small>
