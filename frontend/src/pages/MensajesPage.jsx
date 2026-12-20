@@ -25,6 +25,7 @@ import NuevoCliente from '../components/mensajes/NuevoCliente'
 import { useAuth } from '../context/AuthContext'
 import { useMensajeria } from '../context/MensajeriaContext'
 import { cuandoCorto, haceCuanto, normal } from '../utils/mensajes'
+import { fetchUltimaConexion } from '../api/clientes'
 import '../styles/mensajes.css'
 import IconoCanal from '../components/mensajes/IconoCanal'
 import { esCanalWins, nombreVisible } from '../utils/canales'
@@ -360,6 +361,27 @@ function PanelSena({ sena, alHacerOnboarding }) {
   )
 }
 
+// Última vez que el cliente usó el classroom: solo la ve el equipo. Verde hasta 7 días, amarillo hasta 30, rojo después o nunca.
+function UltimaConexion({ clienteId }) {
+  const [dato, setDato] = useState(undefined)
+  useEffect(() => {
+    let vivo = true
+    setDato(undefined)
+    fetchUltimaConexion(clienteId).then((d) => vivo && setDato(d?.ultima ?? null)).catch(() => vivo && setDato(undefined))
+    return () => { vivo = false }
+  }, [clienteId])
+  if (dato === undefined) return null
+  const dias = dato ? (Date.now() - new Date(dato).getTime()) / 86400000 : Infinity
+  const nivel = dias <= 7 ? 'is-al-dia' : dias <= 30 ? 'is-tibio' : 'is-frio'
+  const fecha = dato ? new Date(dato).toLocaleString('es-AR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : null
+  return (
+    <p className={`msj-panel__conexion ${nivel}`} title={fecha ? `Última conexión: ${fecha}` : 'Nunca entró al classroom'}>
+      <i aria-hidden="true" />
+      {dato ? `Última conexión ${haceCuanto(dato)}` : 'Nunca entró al classroom'}
+    </p>
+  )
+}
+
 // Datos, contexto y acciones del cliente: un cajón que se abre desde su nombre en el chat.
 // Queda armado aunque esté cerrado, así el roadmap y lo que pensó el Tab siguen al día.
 function PanelCliente({ item, abierto = false, alCerrar, alVerFicha, llamadaId = null, onLlamadaUsada, onGracia }) {
@@ -417,6 +439,7 @@ function PanelCliente({ item, abierto = false, alCerrar, alVerFicha, llamadaId =
           <b>{cliente.nombre}</b>
         </div>
       )}
+      <UltimaConexion clienteId={cliente.id} />
       <dl className="msj-panel__datos">
         <div>
           <dt>Plan</dt>

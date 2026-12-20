@@ -941,6 +941,11 @@ export const rutas = [
   // Clientes (solo admin)
   ['GET', /^\/api\/admin\/clientes$/, con('admin', () => json(clientesCanal().map(itemCarpeta)))],
   ['GET', /^\/api\/admin\/clientes\/(\d+)\/dispositivos$/, con('admin', ([, id]) => (canalDe(Number(id)) ? json({ dispositivos: dispositivosDe(Number(id)), ...alertaDe(dispositivosDe(Number(id))) }) : noEncontrado('Ese cliente no existe.')))],
+  // Última conexión (equipo): unos días según el id, y uno que nunca entró, para ver los tres colores.
+  ['GET', /^\/api\/admin\/clientes\/(\d+)\/ultima-conexion$/, ([, id]) => {
+    const dias = [0.02, 2, 12, 45, null][Number(id) % 5]
+    return json({ ultima: dias === null ? null : new Date(Date.now() - dias * 86400000).toISOString() })
+  }],
   ['DELETE', /^\/api\/admin\/clientes\/dispositivos\/(\d+)$/, con('admin', ([, id]) => {
     for (const [cid, lista] of DISPOSITIVOS) {
       const i = lista.findIndex((d) => d.id === Number(id))

@@ -87,10 +87,17 @@ def registrar(token_hash: str, request) -> None:
         try:
             ciudad, pais = _ubicar(ip)
             with db_session:
+                ahora_dt = datetime.utcnow()
                 db.execute(
                     f"UPDATE {T} SET ultima_actividad = $ahora, user_agent = $ua, "
                     "ciudad = coalesce($ciudad, ciudad), pais = coalesce($pais, pais) WHERE token_hash = $h",
-                    {"ahora": datetime.utcnow(), "ua": ua, "ciudad": ciudad, "pais": pais, "h": token_hash},
+                    {"ahora": ahora_dt, "ua": ua, "ciudad": ciudad, "pais": pais, "h": token_hash},
+                )
+                db.execute(
+                    f'INSERT INTO "{DB_SCHEMA}"."conexion_cliente" (cliente_id, ultima) '
+                    f"SELECT usuario_id, $ahora FROM {T} WHERE token_hash = $h AND tipo = 'cliente' "
+                    "ON CONFLICT (cliente_id) DO UPDATE SET ultima = excluded.ultima",
+                    {"ahora": ahora_dt, "h": token_hash},
                 )
         except Exception:
             logger.exception("Dispositivos: no se pudo anotar la sesión")
@@ -183,3 +190,10 @@ def cerrar_de_cliente(sesion_id: int) -> None:
     if not fila:
         raise HTTPException(status_code=404, detail="Esa sesión no existe.")
     _cerrar(sesion_id, fila[0])
+
+
+def ultima_conexion(cliente_id: int) -> dict:
+    """Para el equipo: la última vez que el cliente (o alguien de su equipo) usó el classroom. None = nunca."""
+    with db_session:
+        filas = db.select(f'SELECT ultima FROM "{DB_SCHEMA}"."conexion_cliente" WHERE cliente_id = $c', {"c": cliente_id})
+    return {"ultima": filas[0].isoformat() + "Z" if filas else None}

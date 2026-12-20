@@ -143,6 +143,17 @@ def _apply_migrations() -> None:
                 _agregar_columna(cur, "cerebro_sugerencias", "enviado", "TEXT")
                 _agregar_columna(cur, "cerebro_sugerencias", "mensaje_id", "INTEGER")
                 _agregar_columna(cur, "cerebro_sugerencias", "cambio_pct", "INTEGER")
+                # Última conexión de cada cliente, aparte de las sesiones: cerrar sesión borra la fila.
+                cur.execute(
+                    f'CREATE TABLE IF NOT EXISTS "{DB_SCHEMA}"."conexion_cliente" '
+                    "(cliente_id INTEGER PRIMARY KEY, ultima TIMESTAMP NOT NULL)"
+                )
+                if _tabla_existe(cur, "sesiones"):
+                    cur.execute(
+                        f'INSERT INTO "{DB_SCHEMA}"."conexion_cliente" (cliente_id, ultima) '
+                        f"SELECT usuario_id, max(coalesce(ultima_actividad, creado_en)) FROM \"{DB_SCHEMA}\".\"sesiones\" "
+                        "WHERE tipo = 'cliente' GROUP BY usuario_id ON CONFLICT (cliente_id) DO NOTHING"
+                    )
                 # Equipo del cliente (setters, closers, socios): quién escribió, sesión y progreso propios.
                 _agregar_columna(cur, "mensajes_canal", "miembro_id", "INTEGER")
                 _agregar_columna(cur, "mensajes_canal", "enviado_por", "INTEGER")
@@ -165,8 +176,8 @@ def _apply_migrations() -> None:
                     _agregar_columna(cur, "cierres_respuestas", "creador", "VARCHAR NOT NULL DEFAULT ''")
                     cur.execute(f'ALTER TABLE "{DB_SCHEMA}"."cierres_respuestas" DROP CONSTRAINT IF EXISTS unq_cierres_respuestas__periodo_cliente_id')
                     cur.execute(
-                        f'CREATE UNIQUE INDEX IF NOT EXISTS unq_cierres_respuestas__periodo_cliente_id_creador '
-                        f'ON "{DB_SCHEMA}"."cierres_respuestas" (periodo, cliente_id, creador)'
+                          f'CREATE UNIQUE INDEX IF NOT EXISTS unq_cierres_respuestas__periodo_cliente_id_creador '
+                          f'ON "{DB_SCHEMA}"."cierres_respuestas" (periodo, cliente_id, creador)'
                     )
                 cur.execute(
                     f"""

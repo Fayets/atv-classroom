@@ -19,3 +19,4 @@ export function fetchFicha(id) {
 
 export const fetchDispositivosCliente = (id) => request(`/api/admin/clientes/${id}/dispositivos`)
 export const cerrarDispositivoCliente = (sesionId) => request(`/api/admin/clientes/dispositivos/${sesionId}`, { method: 'DELETE' })
+export const fetchUltimaConexion = (id) => request(`/api/admin/clientes/${id}/ultima-conexion`)

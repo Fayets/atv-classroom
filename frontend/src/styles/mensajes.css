@@ -1526,3 +1526,11 @@ html .app-header__menu-logout:hover { background: rgba(215, 0, 21, 0.06); color:
 /* Equipo del cliente (acción rápida): sumar a alguien. */
 .eqc-form { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
 .eqc-form input { flex: 1 1 140px; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid var(--m-borde, #d2d2d7); border-radius: 8px; background: var(--m-campo, #fff); color: var(--m-t1, #1d1d1f); font: inherit; font-size: 13px; }
+
+/* Última conexión del cliente (solo equipo), bajo su nombre en el panel */
+.msj-panel__conexion { display: flex; align-items: center; justify-content: center; gap: 6px; margin: -10px 0 16px; font-size: 12px; color: var(--m-t3); }
+.msj-panel__conexion i { width: 7px; height: 7px; border-radius: 50%; background: var(--conexion, var(--m-t3)); flex: none; }
+.msj-panel__conexion.is-al-dia { --conexion: var(--m-ok); }
+.msj-panel__conexion.is-tibio { --conexion: var(--m-aviso); }
+.msj-panel__conexion.is-frio { --conexion: var(--m-acento, #c0392b); color: var(--m-acento, #c0392b); }
+.msj-panel__quien.is-link + .msj-panel__conexion { margin-top: -18px; }
