@@ -362,14 +362,18 @@ function PanelSena({ sena, alHacerOnboarding }) {
 }
 
 // Última vez que el cliente usó el classroom: solo la ve el equipo. Verde hasta 7 días, amarillo hasta 30, rojo después o nunca.
-function UltimaConexion({ clienteId }) {
+// El panel queda armado aunque esté cerrado: se vuelve a pedir al abrirlo, con cada mensaje nuevo y cada minuto.
+function UltimaConexion({ clienteId, abierto, ultimoMensaje }) {
   const [dato, setDato] = useState(undefined)
+  useEffect(() => setDato(undefined), [clienteId])
   useEffect(() => {
+    if (!abierto) return undefined
     let vivo = true
-    setDato(undefined)
-    fetchUltimaConexion(clienteId).then((d) => vivo && setDato(d?.ultima ?? null)).catch(() => vivo && setDato(undefined))
-    return () => { vivo = false }
-  }, [clienteId])
+    const pedir = () => fetchUltimaConexion(clienteId).then((d) => vivo && setDato(d?.ultima ?? null)).catch(() => {})
+    pedir()
+    const t = setInterval(pedir, 60_000)
+    return () => { vivo = false; clearInterval(t) }
+  }, [clienteId, abierto, ultimoMensaje])
   if (dato === undefined) return null
   const dias = dato ? (Date.now() - new Date(dato).getTime()) / 86400000 : Infinity
   const nivel = dias <= 7 ? 'is-al-dia' : dias <= 30 ? 'is-tibio' : 'is-frio'
@@ -439,7 +443,7 @@ function PanelCliente({ item, abierto = false, alCerrar, alVerFicha, llamadaId =
           <b>{cliente.nombre}</b>
         </div>
       )}
-      <UltimaConexion clienteId={cliente.id} />
+      <UltimaConexion clienteId={cliente.id} abierto={abierto} ultimoMensaje={item.ultimo?.creado_en} />
       <dl className="msj-panel__datos">
         <div>
           <dt>Plan</dt>

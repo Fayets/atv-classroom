@@ -194,6 +194,13 @@ def cerrar_de_cliente(sesion_id: int) -> None:
 
 def ultima_conexion(cliente_id: int) -> dict:
     """Para el equipo: la última vez que el cliente (o alguien de su equipo) usó el classroom. None = nunca."""
+    # Un mensaje suyo también es estar conectado (el registro de uso se anota cada 5 minutos como mucho).
+    # Los de id negativo son historial traído de Discord: no cuentan.
     with db_session:
-        filas = db.select(f'SELECT ultima FROM "{DB_SCHEMA}"."conexion_cliente" WHERE cliente_id = $c', {"c": cliente_id})
-    return {"ultima": filas[0].isoformat() + "Z" if filas else None}
+        filas = db.select(
+            f'SELECT greatest((SELECT ultima FROM "{DB_SCHEMA}"."conexion_cliente" WHERE cliente_id = $c), '
+            f'(SELECT max(creado_en) FROM "{DB_SCHEMA}"."mensajes_canal" WHERE autor_tipo = \'cliente\' AND autor_id = $c AND id > 0))',
+            {"c": cliente_id},
+        )
+    ultima = filas[0] if filas else None
+    return {"ultima": ultima.isoformat() + "Z" if ultima else None}
