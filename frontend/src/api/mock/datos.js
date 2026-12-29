@@ -303,7 +303,7 @@ export const MENSAJES = {
     mensaje(103, 41, lucho, '@everyone ¡únanse a la clase de Sistemas! 🎙️ traigan sus dudas que los esté frenando esta semana, que la resolvemos ahí', 8640),
     mensaje(104, 41, alejandro, 'feliz inicio de semana Alan! 👋', 35),
     mensaje(105, 41, alejandro, '¿Qué objetivos te pusiste esta semana? Así vemos cómo te damos un SOP, un loom personalizado o un roadmap para lograrlo. Quedo atento, @Alan', 30, {
-      reacciones: [{ emoji: '✅', quienes: ['cliente:141', 'equipo:1', 'cliente:142'], nombres: ['Alan', 'Nick', 'Lucía'], completos: ['Alan Klein', 'Nick Díaz', 'Lucía Pérez'] }, { emoji: '🔥', quienes: ['cliente:143'], nombres: ['Tomás'], completos: ['Tomás Ruiz'] }],
+      reacciones: [{ emoji: '✅', quienes: ['cliente:141', 'equipo:1', 'cliente:142'], nombres: ['Alan', 'Nick', 'Lucía'], completos: ['Scale Boost', 'Nicolás Martín', 'Andres Rangel'] }, { emoji: '🔥', quienes: ['cliente:143'], nombres: ['Tomás'], completos: ['Tomás Ruiz'] }],
     }),
     // El último es del cliente: así el Tab sugiere una respuesta y aparece "Qué pensó".
     mensaje(106, 41, cliente(141, 'Alan Klein'), 'Quiero cerrar 3 clientes nuevos este mes. ¿Me pasan el link de la clase de ventas?', 8),
