@@ -250,9 +250,12 @@ def _reacciones_de(mensaje_ids: list[int], autores: _Autores) -> dict[int, list[
     ids = ",".join(str(int(i)) for i in mensaje_ids)
     por_mensaje: dict[int, dict[str, dict]] = defaultdict(dict)
     for r in list(Reaccion.select_by_sql(f'SELECT * FROM "{DB_SCHEMA}"."reacciones" WHERE mensaje_id IN ({ids}) ORDER BY id')):
-        grupo = por_mensaje[r.mensaje_id].setdefault(r.emoji, {"emoji": r.emoji, "quienes": [], "nombres": []})
+        grupo = por_mensaje[r.mensaje_id].setdefault(r.emoji, {"emoji": r.emoji, "quienes": [], "nombres": [], "completos": []})
         grupo["quienes"].append(r.quien)
-        grupo["nombres"].append(_nombre_de_quien(r.quien, autores).split(" ")[0])
+        completo = _nombre_de_quien(r.quien, autores)
+        grupo["nombres"].append(completo.split(" ")[0])
+        # El nombre entero, para la lista de quién reaccionó.
+        grupo["completos"].append(completo)
     return {mid: list(grupos.values()) for mid, grupos in por_mensaje.items()}
 
 

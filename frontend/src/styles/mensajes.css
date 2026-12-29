@@ -1534,3 +1534,22 @@ html .app-header__menu-logout:hover { background: rgba(215, 0, 21, 0.06); color:
 .msj-panel__conexion.is-tibio { --conexion: var(--m-aviso); }
 .msj-panel__conexion.is-frio { --conexion: var(--m-acento, #c0392b); color: var(--m-acento, #c0392b); }
 .msj-panel__quien.is-link + .msj-panel__conexion { margin-top: -18px; }
+
+/* Quién reaccionó: globo al pasar el mouse y lista entera con clic derecho o manteniendo apretado. */
+.msj-reac-caja { position: relative; display: inline-flex; }
+.msj-reac-tip { position: absolute; bottom: calc(100% + 8px); left: 50%; z-index: 20; display: grid; justify-items: center; gap: 4px; width: max-content; max-width: 240px; padding: 9px 11px; border-radius: 10px; background: #1d1d1f; color: #f5f5f7; font-size: 12.5px; line-height: 1.35; text-align: center; box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.45); opacity: 0; pointer-events: none; transform: translate(-50%, 4px); transition: opacity 120ms ease, transform 120ms ease; }
+.msj-reac-tip__emoji { font-size: 22px; line-height: 1; }
+.msj-reac-tip small { color: #a1a1a6; font-size: 11px; }
+@media (hover: hover) { .msj-reac-caja:hover .msj-reac-tip { opacity: 1; transform: translate(-50%, 0); transition-delay: 250ms; } }
+.msj-reac-caja:focus-within .msj-reac-tip { opacity: 1; transform: translate(-50%, 0); }
+.msj-quienes { width: min(380px, calc(100vw - 32px)); }
+.msj-quienes__emojis { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+.msj-quienes__emojis button { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border: 0; border-radius: 14px; background: rgba(var(--m-osc, 0, 0, 0), 0.05); color: var(--m-t2); font: inherit; font-size: 12.5px; cursor: pointer; }
+.msj-quienes__emojis button span { font-size: 15px; }
+.msj-quienes__emojis button.is-activo { background: rgba(var(--m-osc, 0, 0, 0), 0.12); color: var(--m-t1); font-weight: 600; }
+.msj-quienes__lista { margin: 0; padding: 0; list-style: none; max-height: min(360px, 55vh); overflow-y: auto; }
+.msj-quienes__lista li { display: flex; align-items: center; gap: 10px; padding: 7px 2px; font-size: 13.5px; }
+.msj-quienes__lista li + li { box-shadow: inset 0 1px 0 var(--m-linea); }
+.msj-quienes__lista em { margin-left: auto; padding: 1px 7px; border-radius: 6px; background: rgba(192, 57, 43, 0.12); color: var(--m-acento, #c0392b); font-style: normal; font-size: 11px; font-weight: 600; }
+.msj-quienes__pie { display: flex; justify-content: flex-end; margin-top: 14px; }
+.msj-quienes__cerrar { height: 30px; padding: 0 14px; border: 0; border-radius: 8px; background: rgba(var(--m-osc, 0, 0, 0), 0.07); color: var(--m-t1); font: inherit; font-size: 13px; cursor: pointer; }

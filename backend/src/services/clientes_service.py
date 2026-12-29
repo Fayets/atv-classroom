@@ -113,6 +113,11 @@ class ClientesServices:
         except (TypeError, ValueError):
             otros_mails = []
         c["otros_mails"] = otros_mails
+        # Los totales guardados en la ficha pueden quedar viejos (los recalcula ATV Clients solo cuando se toca
+        # una cuota desde ahí): acá salen de las cuotas y sus pagos imputados, con la misma cuenta que ATV Clients.
+        if f.get("totales"):
+            c["total_pagado_usd"] = f["totales"]["pagado"]
+            c["total_adeudado_usd"] = f["totales"]["adeudado"]
         c["estado_texto"] = _ESTADOS.get(c.get("estado_efectivo"), c.get("estado_efectivo"))
 
         ob = f.get("onboarding")
@@ -151,6 +156,13 @@ _SQL_FICHA = """SELECT
      WHERE cliente_id = $id ORDER BY fecha DESC, id DESC) x) AS pagos,
   (SELECT json_agg(x)::text FROM (SELECT numero_cuota, monto_usd::float AS monto_usd, fecha_vence, fecha_pago, estado, notas
      FROM clients.cuotas WHERE cliente_id = $id ORDER BY fecha_vence, id) x) AS cuotas,
+  (SELECT row_to_json(x)::text FROM (
+     SELECT coalesce(sum(imp), 0)::float AS pagado,
+            coalesce(sum(greatest(monto_usd + coalesce(arrastre_usd, 0) - coalesce(transferido_usd, 0) - imp, 0)), 0)::float AS adeudado
+     FROM (SELECT q.monto_usd, q.arrastre_usd, q.transferido_usd,
+                  coalesce((SELECT sum(i.monto_usd) FROM clients.pago_imputaciones i WHERE i.cuota_id = q.id), 0) AS imp
+           FROM clients.cuotas q WHERE q.cliente_id = $id) t
+     HAVING count(*) > 0) x) AS totales,
   (SELECT json_agg(x)::text FROM (SELECT autor, texto, created_at FROM clients.observaciones
      WHERE cliente_id = $id ORDER BY created_at DESC) x) AS observaciones,
   (SELECT json_agg(x)::text FROM (SELECT fecha_llamada, mentor, contenido, link FROM clients.proximos_pasos

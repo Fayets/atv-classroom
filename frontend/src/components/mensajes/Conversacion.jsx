@@ -239,6 +239,59 @@ const guardarBorrador = (clave, valor) => {
 const EMOJIS = ['👍', '❤️', '🔥', '🙌', '👏', '😂', '🎉', '💪', '👀', '🙏', '✅', '🚀']
 // Los íconos con que Mauri arma los updates: a mano en la edición, sin buscarlos en el selector.
 const EMOJIS_UPDATES = ['⚠️', '⏳', '📓', '✅', '--']
+// Quién reaccionó: en el globo hasta MAX_TIP nombres; la lista entera, con clic derecho o manteniendo apretado.
+const MAX_TIP = 12
+function textoQuienes(nombres) {
+  if (nombres.length <= 1) return nombres[0] || ''
+  const vistos = nombres.slice(0, MAX_TIP)
+  const resto = nombres.length - vistos.length
+  if (resto > 0) return `${vistos.join(', ')} y ${resto} más`
+  return `${vistos.slice(0, -1).join(', ')} y ${vistos[vistos.length - 1]}`
+}
+
+function tipoDeQuien(quien) {
+  return String(quien).startsWith('equipo:') ? 'admin' : 'cliente'
+}
+
+function QuienReacciono({ mensaje, emoji, alCambiar, alCerrar }) {
+  useEffect(() => {
+    const esc = (e) => e.key === 'Escape' && alCerrar()
+    document.addEventListener('keydown', esc)
+    return () => document.removeEventListener('keydown', esc)
+  }, [alCerrar])
+  const grupos = mensaje?.reacciones || []
+  const activo = grupos.find((g) => g.emoji === emoji) || grupos[0]
+  if (!activo) return null
+  const nombres = activo.completos?.length ? activo.completos : activo.nombres
+  return createPortal(
+    <div className="msj-modal__fondo" onMouseDown={(e) => e.target === e.currentTarget && alCerrar()}>
+      <div className="msj-modal msj-quienes" role="dialog" aria-modal="true" aria-labelledby="msj-quienes-titulo">
+        <h2 id="msj-quienes-titulo">Reacciones</h2>
+        <div className="msj-quienes__emojis" role="tablist">
+          {grupos.map((g) => (
+            <button key={g.emoji} type="button" role="tab" aria-selected={g.emoji === activo.emoji} className={g.emoji === activo.emoji ? 'is-activo' : ''} onClick={() => alCambiar(g.emoji)}>
+              <span>{g.emoji}</span><b>{g.quienes.length}</b>
+            </button>
+          ))}
+        </div>
+        <ul className="msj-quienes__lista">
+          {nombres.map((n, i) => (
+            <li key={`${activo.quienes[i]}-${i}`}>
+              <Avatar persona={{ tipo: tipoDeQuien(activo.quienes[i]), nombre: n }} size={28} />
+              <span>{n}</span>
+              {tipoDeQuien(activo.quienes[i]) === 'admin' ? <em>ATV</em> : null}
+            </li>
+          ))}
+        </ul>
+        <div className="msj-quienes__pie">
+          <button type="button" className="msj-quienes__cerrar" onClick={alCerrar}>Cerrar</button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )
+}
+
 const PRESION_MS = 450 // en el celular, mantener apretado un mensaje abre sus opciones; las reacciones van por su botón
 // Celu/tablet: ahí mantener apretado es nuestro menú, no la selección de texto del sistema.
 const TACTIL = typeof window !== 'undefined' && window.matchMedia?.('(hover: none) and (pointer: coarse)').matches
@@ -357,6 +410,8 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
   // Quién reacciona: cada persona del equipo del cliente por su lado (comparten cuenta, no reacción).
   const yoReaccion = isEquipo ? yo : user?.miembro ? `miembro:${user.miembro.id}` : yo
   const [eligiendo, setEligiendo] = useState(null) // id del mensaje con el selector de emojis abierto
+  const [verReacciones, setVerReacciones] = useState(null) // { id, emoji }: la lista de quién reaccionó
+  const presionReac = useRef({ t: null, abrio: false })
   const [opciones, setOpciones] = useState(null) // celu: mensaje que se mantuvo apretado (hoja de opciones)
   const [perfil, setPerfil] = useState(null) // { autor, caja }: la tarjeta de quien escribió, como en Discord
   const verPerfil = (e, autor) => {
@@ -1574,19 +1629,37 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
                       <div className="msj-reacciones">
                         {m.reacciones.map((r) => {
                           const mia = r.quienes.includes(yoReaccion)
+                          const nombres = r.completos?.length ? r.completos : r.nombres
                           return (
-                            <button
-                              key={r.emoji}
-                              type="button"
-                              className={`msj-reac con-color${mia ? ' is-mia' : ''}`}
-                              style={{ '--k': colorReaccion(r.emoji) }}
-                              title={r.nombres.join(', ')}
-                              aria-pressed={mia}
-                              onClick={() => alternarReaccion(m, r.emoji)}
-                            >
-                              <span>{r.emoji}</span>
-                              <b>{r.quienes.length}</b>
-                            </button>
+                            <span key={r.emoji} className="msj-reac-caja">
+                              <button
+                                type="button"
+                                className={`msj-reac con-color${mia ? ' is-mia' : ''}`}
+                                style={{ '--k': colorReaccion(r.emoji) }}
+                                aria-pressed={mia}
+                                aria-label={`${r.emoji} ${r.quienes.length}: ${nombres.join(', ')}`}
+                                onClick={(e) => {
+                                  // Después de mantener apretado (celular) se abrió la lista: ese toque no cambia la reacción.
+                                  if (presionReac.current.abrio) { presionReac.current.abrio = false; e.preventDefault(); return }
+                                  alternarReaccion(m, r.emoji)
+                                }}
+                                onContextMenu={(e) => { e.preventDefault(); setVerReacciones({ id: m.id, emoji: r.emoji }) }}
+                                onTouchStart={() => {
+                                  clearTimeout(presionReac.current.t)
+                                  presionReac.current.t = setTimeout(() => { presionReac.current.abrio = true; setVerReacciones({ id: m.id, emoji: r.emoji }) }, PRESION_MS)
+                                }}
+                                onTouchMove={() => clearTimeout(presionReac.current.t)}
+                                onTouchEnd={() => clearTimeout(presionReac.current.t)}
+                              >
+                                <span>{r.emoji}</span>
+                                <b>{r.quienes.length}</b>
+                              </button>
+                              <span className="msj-reac-tip" role="tooltip">
+                                <span className="msj-reac-tip__emoji">{r.emoji}</span>
+                                <span>{textoQuienes(nombres)}</span>
+                                {nombres.length > MAX_TIP ? <small>Clic derecho para ver todos</small> : null}
+                              </span>
+                            </span>
                           )
                         })}
                         <button type="button" className="msj-reac msj-reac-abrir" aria-label="Agregar reacción" onClick={() => setEligiendo(eligiendo === m.id ? null : m.id)}>
@@ -1921,6 +1994,14 @@ export default function Conversacion({ canalId, item, onVolver, oculta = false, 
           onEditar={() => setEditando(opciones.id)}
           onBorrar={() => setABorrar(opciones)}
           win={corregibleFlex(opciones) ? { cuenta: !!opciones.win?.cuenta, cambiar: () => marcarWin(opciones, !opciones.win?.cuenta) } : null}
+        />
+      ) : null}
+      {verReacciones ? (
+        <QuienReacciono
+          mensaje={mensajes.find((x) => x.id === verReacciones.id)}
+          emoji={verReacciones.emoji}
+          alCambiar={(emoji) => setVerReacciones((v) => ({ ...v, emoji }))}
+          alCerrar={() => setVerReacciones(null)}
         />
       ) : null}
     </section>
